@@ -12,7 +12,7 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-8c"
+BASE = ROOT / "build/phase-9"
 CACHED_VENDOR = ROOT / "build/phase-6/vendor"
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"

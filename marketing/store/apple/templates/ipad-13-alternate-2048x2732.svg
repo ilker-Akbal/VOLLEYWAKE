@@ -4,7 +4,7 @@
   <rect width="2048" height="2732" fill="#0b1420"/>
   <g id="editorial-caption" fill="#f5f2e8" font-family="Arial, Helvetica, sans-serif">
     <text x="113" y="167" font-size="47" letter-spacing="4" fill="#55e8d0">CAPTURE LAYOUT</text>
-    <text id="headline" x="113" y="342" font-size="150" font-weight="700">Catch their attacks.</text>
+    <text id="headline" x="113" y="342" font-size="150" font-weight="700">Defend the core.</text>
   </g>
   <g id="capture-slot">
     <desc>Replace this rectangle with a native full-frame image at the same x, y, width and height. Keep preserveAspectRatio="xMidYMid meet".</desc>

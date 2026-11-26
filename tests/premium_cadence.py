@@ -98,7 +98,7 @@ def sample_quality(shell, tap, menu, frame, package):
         try:
             select(quality)
             _, cx, play_y, scale = home()
-            screen(cx, play_y - 619 * scale, lambda: located(96, 320))
+            screen(cx + 118 * scale, play_y + 435 * scale, lambda: located(96, 320))
             store = presented()
             screen(360, 335, lambda: located(295, 320))
             screen(175, 490, lambda: not located(295, 320))

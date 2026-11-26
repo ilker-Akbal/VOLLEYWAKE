@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 kind = 6
-health = 5
+health = 23
 hit_radius = 38
-cooldown = 1.68
-warning = 0.88
+cooldown = 3.9
+warning = 1.05
 burst_count = 1
 burst_gap = 0.2
 energy = 3
@@ -16,3 +16,6 @@ threat_cost = 3
 speed_scale = 1
 points = 185
 xp = 3
+advance = 13
+orbit_speed = -0.15
+impact_damage = 6

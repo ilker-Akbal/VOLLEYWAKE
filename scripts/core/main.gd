@@ -212,30 +212,62 @@ func _command(key: StringName, value: Variant = null) -> void:
 				ui.overlay.collection.notice = "save_error"
 			_apply_settings()
 			ui.refresh(false)
-		&"play", &"run_again", &"replay", &"start_mode":
-			if key == &"run_again" and not developer_preview and run.reward.is_empty() and profile.last_error != OK:
-				run.reward = _record_result()
-				if run.reward.is_empty() and profile.last_error != OK:
-					ui.refresh(false)
-					return
-			if key == &"run_again" and not run.state in [RunSession.State.WON, RunSession.State.LOST]: return
-			if key != &"run_again" and run.state != RunSession.State.MENU: return
-			if key == &"start_mode":
-				if not MetaCatalog.MODES.has(String(value)) or (value == "boss_rush" and not profile.data.trained): return
-				run.mode = MetaCatalog.MODES[String(value)]
-			elif key != &"run_again":
-				run.mode = MetaCatalog.MODES["classic"]
-			ads.leave(key == &"run_again")
-			run.equipment = MetaCatalog.EQUIPMENT[profile.data.selected.equipment]
-			run.selected_looks = profile.data.selected.duplicate()
-			ui.overlay.shown = &""
-			ui.overlay.abandoned = false
-			ui.hud.overflow_time = 0.0
+		&"map",&"upgrades",&"missions",&"arsenal",&"history":
+			if run.state!=RunSession.State.MENU:
+				if key!=&"upgrades" or not run.state in [RunSession.State.WON,RunSession.State.LOST] or not _saved_result(): return
+				ads.leave(false)
+				run.return_to_menu()
+			if key==&"map":
+				ui.overlay.career.world=Career.encounter(Career.next_level(profile.data)).world_index
+				ui.overlay.career.map_level=0
+			ui.overlay.career.notice=""
+			ui.overlay.render(key,false)
+		&"guide_shield":
+			if run.state!=RunSession.State.WON or not _saved_result(): return
+			_command(&"menu")
+			_command(&"hangar")
+			_command(&"arsenal")
+			ui.overlay.career.tab("modules")
+		&"buy_rank",&"gear":
+			if run.state!=RunSession.State.MENU or not value is Array: return
+			if key==&"buy_rank" and ui.overlay.shown==&"upgrades" and value.size()==2:
+				ui.overlay.career.notice=profile.buy_rank(value[0],value[1])
+			elif key==&"gear" and ui.overlay.shown==&"arsenal" and value.size()==3:
+				ui.overlay.career.notice=profile.gear_action(value[0],value[1],value[2])
+			_apply_settings()
+			ui.refresh(false)
+		&"play",&"run_again",&"next_battle",&"level",&"replay",&"start_mode":
+			var result_action := key in [&"run_again",&"next_battle"]
+			if result_action:
+				if not run.state in [RunSession.State.WON,RunSession.State.LOST] or not _saved_result(): return
+			elif run.state!=RunSession.State.MENU: return
+			if key==&"next_battle" and profile.data.cleared>=Career.count():
+				_command(&"menu")
+				_command(&"map")
+				return
+			if key==&"start_mode":
+				var id := str(value)
+				if not MetaCatalog.MODES.has(id) or profile.data.cleared<Career.gate(id): return
+				run.mode=MetaCatalog.MODES[id]
+			elif key!=&"run_again":
+				var number := int(value) if key==&"level" else Career.next_level(profile.data)
+				if number<1 or number>Career.next_level(profile.data): return
+				run.mode=Career.MODE
+				run.course=Career.encounter(1 if key==&"replay" else number)
+			ads.leave(result_action)
+			run.permanent=profile.data.upgrades.duplicate()
+			run.weapons=profile.data.weapons.duplicate()
+			run.modules=profile.data.modules.duplicate()
+			run.tuning=profile.data.tuning.duplicate()
+			run.equipment=MetaCatalog.EQUIPMENT[profile.data.selected.equipment]
+			run.selected_looks=profile.data.selected.duplicate()
+			ui.overlay.shown=&""
+			ui.overlay.abandoned=false
 			arena.set_cover(false)
-			if key == &"run_again":
-				playtest.event("voluntary_retry")
-			run.first_warden = profile.data.runs == 0
-			run.start(fixed_seed if fixed_seed >= 0 else seed_rng.randi(), run.mode.family == &"classic" and (key == &"replay" or not profile.data.trained))
+			if key==&"run_again": playtest.event("voluntary_retry")
+			var tutorial: bool = run.mode==Career.MODE and (not profile.data.station_trained or key==&"replay")
+			audio.set_world(run.course.world if run.mode==Career.MODE else Career.RULES.worlds[0])
+			run.start(fixed_seed if fixed_seed>=0 else seed_rng.randi(),tutorial)
 		&"pause": run.pause()
 		&"resume": run.resume()
 		&"pick": run.select(int(value))
@@ -267,6 +299,12 @@ func _command(key: StringName, value: Variant = null) -> void:
 		&"settings":
 			ui.overlay.render(&"settings", bool(profile.data.effects) and bool(profile.data.shake))
 		&"back":
+			if ui.overlay.shown in [&"challenges",&"achievements",&"history"]:
+				ui.overlay.render(&"missions",false)
+				return
+			if ui.overlay.shown==&"arsenal":
+				ui.overlay.render(&"hangar",false)
+				return
 			if ui.overlay.shown in [&"display_options", &"about"]:
 				ui.overlay.render(&"settings",false)
 				return
@@ -322,6 +360,8 @@ func _apply_settings() -> void:
 	audio.set_gains(profile.data.music, profile.data.sfx)
 	audio.set_theme(str(profile.data.selected.core))
 	arena.look = profile.data.selected.duplicate()
+	arena.cover_world = Career.encounter(Career.next_level(profile.data)).world_index
+	arena.home_shield = "orbit_shield" in profile.data.modules
 	arena.quality = profile.data.quality
 	arena.fx.decorative_fraction = {"low": 0.35, "standard": 0.8, "high": 1.0}[arena.quality]
 	arena.fx.cap = 40 if arena.quality == "low" else RULES.effect_limit
@@ -329,12 +369,16 @@ func _apply_settings() -> void:
 	Engine.max_fps = DisplaySettings.target(profile.data.frame_rate, arena.quality, ui.overlay.refresh_hz, OS.has_feature("mobile"), desktop_cap)
 	arena.detail = profile.data.effects
 	arena.shake_enabled = profile.data.shake
-	run.intense = profile.data.effects
 
 func _segment_started(tutorial: bool) -> void:
 	if not tutorial and not developer_preview:
 		ticket_failed = not profile.register_run(run.run_id)
 	playtest.segment(tutorial)
+
+func _saved_result() -> bool:
+	if developer_preview or not run.reward.is_empty(): return true
+	run.reward = _record_result()
+	return not run.reward.is_empty()
 
 func _record_result() -> Dictionary:
 	if ticket_failed:
@@ -346,6 +390,7 @@ func _trained() -> void:
 	playtest.tutorial_finish(true)
 	var newly_trained: bool = not "learned" in profile.data.achieved
 	profile.data.trained = true
+	profile.data.station_trained = true
 	if profile.save() and newly_trained and "learned" in profile.data.achieved:
 		playtest.event("achievement", {"id": "learned"})
 	audio.play_event(&"upgrade")
@@ -353,6 +398,9 @@ func _trained() -> void:
 func _state_changed() -> void:
 	pointer.reset()
 	var menu_open := run.state == RunSession.State.MENU
+	if menu_open:
+		arena.cover_world = Career.encounter(Career.next_level(profile.data)).world_index
+		audio.set_world(Career.RULES.worlds[arena.cover_world])
 	if arena.cover != menu_open:
 		arena.set_cover(menu_open)
 	else:
@@ -363,7 +411,7 @@ func _state_changed() -> void:
 		ui.overlay.new_record = run.reward.get("best", false)
 		if not developer_preview and not playtest.enabled() and not run.reward.is_empty():
 			ads.surface(&"result",_ads_removed())
-			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.trained and not ui.overlay.abandoned)
+			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.station_trained and not ui.overlay.abandoned)
 			ads.result(run.run_id)
 	playtest.state_changed()
 	ui.refresh()
@@ -379,12 +427,11 @@ func _feedback(key: StringName, point: Vector2, amount: int) -> void:
 	playtest.combat(key)
 	arena.feedback(key, point, amount)
 	audio.play_event(key, amount)
-	if key == &"overflow":
-		ui.hud.overflow_time = 0.85
+
 	if OS.has_feature("mobile") and profile.data.haptics:
 		match key:
-			&"full", &"hurt": Input.vibrate_handheld(32, 0.42)
-			&"fire", &"fusion_fire", &"prism_fire", &"pulse_fire": Input.vibrate_handheld(13, 0.28)
+			&"shield_contact", &"hurt": Input.vibrate_handheld(32, 0.42)
+			&"critical_hit", &"victory": Input.vibrate_handheld(13, 0.28)
 
 func _ad_changed() -> void:
 	if initialized and (run.state in [RunSession.State.WON,RunSession.State.LOST] or ui.overlay.shown == &"settings"):
@@ -410,7 +457,7 @@ func _back() -> void:
 	last_back_request_ms = now
 	if ui.overlay.shown == &"store" and not ui.overlay.store.detail.is_empty():
 		ui.overlay.store._back()
-	elif ui.overlay.shown in [&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	elif ui.overlay.shown in [&"map",&"upgrades",&"missions",&"arsenal",&"history",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
 		_command(&"back")
 	elif run.active():
 		run.pause()

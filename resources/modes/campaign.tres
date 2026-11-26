@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"campaign"
+family = &"campaign"
+crystal_cap = 32

@@ -1,9 +1,9 @@
 class_name WaveDirector
 extends RefCounted
 
-signal spawn_bolt(origin: Vector2, kind: int, speed_scale: float)
+signal spawn_bolt(origin: Vector2, kind: int, speed: float, damage: float)
 signal cue(key: StringName, at: Vector2, amount: int)
-signal hit(enemy: OrbitEnemy, damage: int)
+signal hit(enemy: OrbitEnemy, damage: float, critical: bool)
 signal destroyed(enemy: OrbitEnemy)
 
 const SHOOTER: EnemySpec = preload("res://resources/enemies/shooter.tres")
@@ -14,193 +14,148 @@ const SNIPER: EnemySpec = preload("res://resources/enemies/sniper.tres")
 const PRISM: EnemySpec = preload("res://resources/enemies/prism.tres")
 const PULSE: EnemySpec = preload("res://resources/enemies/pulse.tres")
 const ARCHITECT: EnemySpec = preload("res://resources/enemies/architect.tres")
-const ENCOUNTERS := [[SHOOTER], [BURST, SHOOTER, SNIPER, SHOOTER],
-	[HEAVY, PRISM, SHOOTER, SNIPER, BURST], [PULSE, PRISM, HEAVY, SNIPER, SHOOTER, BURST]]
-const LANES := 12
-var deck: Array[EnemySpec] = []
-var boss_spec: EnemySpec = BOSS
+const FLEET: Array[EnemySpec] = [SHOOTER,BURST,HEAVY,BOSS,SNIPER,PRISM,PULSE,ARCHITECT]
 var enemies: Array[OrbitEnemy] = []
-var balance: GameBalance
 var rng: RandomNumberGenerator
+var wave := 0
 var pressure := 0
-var pattern: StringName
-var wave: int = 0
-var next_spawn: float = 0.0
-var reserved: float = 0.0
-var serial: int = 0
-var wave_spawns: int = 0
+var boss_spec: EnemySpec = BOSS
+var style := 0
+var crowd := 3
+var quota := 0
+var spawned := 0
+var serial := 0
+var delay := 0.0
+var cadence := 2.8
+var speed := 1.0
+var deck: Array = [0,1,4]
+var lane := 0.0
+var elite_group := false
+var reserved := 0.0
 
-func _init(rules: GameBalance, random: RandomNumberGenerator) -> void:
-	balance = rules
+func _init(_balance: GameBalance, random: RandomNumberGenerator) -> void:
 	rng = random
-	boss_spec = ARCHITECT if posmod(rng.seed, 2) == 0 else BOSS
 
-func spawn(spec: EnemySpec, point: Vector2) -> OrbitEnemy:
+func formation(roster: Array, count: int, limit: int, difficulty: int, spacing: float, velocity: float, variant: int) -> void:
+	deck = roster
+	quota = count
+	crowd = limit
+	pressure = difficulty
+	cadence = spacing
+	speed = velocity
+	style = posmod(variant, 5)
+	spawned = 0
+	delay = 0
+	elite_group = false
+	wave = 0
+	lane = rng.randf_range(-PI, PI)
+
+func spawn(spec: EnemySpec, point: Vector2, elite: bool = false) -> OrbitEnemy:
 	serial += 1
-	var enemy := OrbitEnemy.new(spec, serial, point, balance.entry_time)
-	enemies.append(enemy)
-	return enemy
+	var e := OrbitEnemy.new(spec, serial, point, 0.35)
+	e.elite = elite
+	e.max_health = spec.health * (1.0 + minf(0.85, pressure * 0.095)) * (2.4 if elite else 1.0)
+	e.health = e.max_health
+	e.rest = maxf(0.8, spec.cooldown * (1.0 - minf(0.32, pressure * 0.035))) + rng.randf_range(0.1, 0.8)
+	enemies.append(e)
+	return e
 
-func set_wave(index: int) -> void:
-	deck.clear()
-	wave = index
-	wave_spawns = 0
-	next_spawn = 0.0
-	if wave == balance.wave_starts.size() - 1:
-		enemies.clear()
-		reserved = 0.0
-		spawn(boss_spec, Vector2.from_angle(balance.boss_bearings[0]) * 398.0)
-		cue.emit(&"boss_entry", enemies[0].pos, boss_spec.kind)
+func champion(spec: EnemySpec, elite: bool) -> void:
+	quota = 0
+	wave = 3 if elite else 4
+	boss_spec = spec
+	spawn(spec, Vector2.from_angle(lane) * 380, elite)
+	cue.emit(&"boss_entry", enemies.back().pos, spec.kind)
 
-func relocate(enemy: OrbitEnemy, angle: float, duration: float) -> void:
-	enemy.departure = enemy.pos.angle()
-	enemy.destination = angle
-	enemy.orbit_radius = enemy.pos.length()
-	enemy.transit_duration = duration
-	enemy.transit = duration
-	enemy.remaining = 0
-	enemy.warning = 0.0
-	enemy.rest = duration + 0.10
-	reserved = maxf(reserved, enemy.rest)
+func completed() -> bool:
+	return spawned >= quota and enemies.is_empty()
 
-func tick(delta: float, training: bool, allow_attack: bool = true) -> void:
-	next_spawn -= delta
-	reserved = maxf(0.0, reserved - delta)
-	if not training and wave < balance.crowd_limits.size() and next_spawn <= 0.0 and enemies.size() < balance.crowd_limits[wave]:
-		_spawn_regular()
-	for enemy: OrbitEnemy in enemies:
-		if enemy.health <= 0:
-			continue
-		enemy.entry = maxf(0.0, enemy.entry - delta)
-		enemy.flash = maxf(0.0, enemy.flash - delta)
-		enemy.rest -= delta
-		if enemy.transit > 0.0:
-			enemy.transit = maxf(0.0, enemy.transit - delta)
-			var t := smoothstep(0.0, 1.0, 1.0 - enemy.transit / enemy.transit_duration)
-			enemy.pos = Vector2.from_angle(lerp_angle(enemy.departure, enemy.destination, t)) * enemy.orbit_radius
-		if enemy.remaining > 0:
-			enemy.warning = maxf(0.0, enemy.warning - delta)
-			enemy.next_bolt -= delta
-			if enemy.next_bolt <= 0.0:
-				spawn_bolt.emit(shot_origin(enemy, enemy.pattern_count - enemy.remaining), enemy.pattern_kind, enemy.spec.speed_scale)
-				enemy.remaining -= 1
-				enemy.next_bolt += enemy.spec.burst_gap
-				if enemy.remaining == 0:
-					enemy.rest = enemy.spec.cooldown
-					if enemy.spec == PULSE:
-						# The ring carrier moves after firing. Lead the return or target its escort.
-						relocate(enemy, enemy.pos.angle() + (0.34 if enemy.attacks % 2 else -0.34), 0.46)
-						enemy.rest += enemy.spec.cooldown
+func tick(dt: float) -> void:
+	delay -= dt
+	reserved = maxf(0, reserved - dt)
+	if spawned < quota and enemies.size() < crowd and delay <= 0:
+		var idx := int(deck[spawned % deck.size()])
+		var angle := lane + (spawned * (0.44 if style in [1,3] else 2.39996)) + rng.randf_range(-0.12, 0.12)
+		spawn(FLEET[idx], Vector2.from_angle(angle) * (425 + spawned % 3 * 12))
+		spawned += 1
+		delay = cadence * (0.58 if style == 3 and spawned % 3 else 1.0)
 	for i: int in range(enemies.size() - 1, -1, -1):
-		if enemies[i].health <= 0:
+		var e := enemies[i]
+		if e.health <= 0:
 			enemies.remove_at(i)
-	if reserved <= 0.0 and allow_attack:
-		var next: OrbitEnemy = null
-		for enemy: OrbitEnemy in enemies:
-			if enemy.entry <= 0.0 and enemy.rest <= 0.0 and enemy.remaining == 0 and (next == null or enemy.rest < next.rest):
-				next = enemy
-		if next != null:
-			_prepare(next)
+			continue
+		e.flash = maxf(0, e.flash - dt)
+		e.weak_left = maxf(0, e.weak_left - dt)
+		e.slow_left = maxf(0, e.slow_left - dt)
+		e.entry = maxf(0, e.entry - dt)
+		if e.entry > 0: continue
+		var step := dt * (0.48 if e.slow_left > 0 else 1.0)
+		var kind := e.spec.kind
+		var travel := 3.0 if e.spec.boss else e.spec.advance
+		if e.warning <= 0.0:
+			e.radius = maxf(150 if not e.spec.boss else 305, e.radius - travel * step)
+			e.angle += (1 if e.id % 2 else -1) * e.spec.orbit_speed * step * (1.0 + 0.22 * e.phase)
+			e.pos = Vector2.from_angle(e.angle) * e.radius
+		if e.warning > 0:
+			e.warning -= step
+			if e.warning <= 0: _attack(e)
+		elif e.rest > 0:
+			e.rest -= step
+		elif reserved <= 0:
+			e.warning_length = maxf(0.65, e.spec.warning - e.phase * 0.06)
+			e.warning = e.warning_length
+			e.port = 0.24 if (e.spec == ARCHITECT or e.elite) and (e.attacks % 2) else 0.0
+			e.pattern_kind = e.spec.energy if not e.spec.boss else (style + e.phase + e.attacks) % 4
+			reserved = e.warning_length + maxf(0.32, 0.80 - pressure * 0.055)
+			cue.emit(&"warning", e.pos, kind)
 
-func _spawn_regular() -> void:
-	var available := balance.wave_budgets[wave] + mini(3, pressure) - used_budget()
-	if pattern == &"pair":
-		if enemies.is_empty():
-			var axis := Vector2.UP.rotated(rng.randf_range(-PI, PI))
-			spawn(SHOOTER, axis * 360).health = 1
-			spawn(SHOOTER, axis.rotated(0.22) * 370).health = 1
-		next_spawn = 0.9
-		return
-	if available <= 0:
-		next_spawn = 0.18
-		return
-	if deck.is_empty():
-		match pattern:
-			&"heavy", &"fusion": deck.assign([HEAVY, HEAVY, SHOOTER])
-			&"prism": deck.assign([PRISM, PRISM, SHOOTER])
-			&"precision": deck.assign([SNIPER, SHOOTER])
-			_:
-				deck.assign(ENCOUNTERS[wave])
-				if pressure > 0 and wave >= 2:
-					var specialists := [PRISM, PULSE, SNIPER, HEAVY]
-					deck.append(specialists[pressure % specialists.size()])
-		for i: int in range(deck.size() - 1, 0, -1):
-			var j := rng.randi_range(0, i)
-			var swapped := deck[j]
-			deck[j] = deck[i]
-			deck[i] = swapped
-	var spec := SHOOTER
-	for i: int in range(deck.size()):
-		if deck[i].threat_cost <= available:
-			spec = deck[i]
-			deck.remove_at(i)
-			break
-	var lane := rng.randi_range(0, LANES - 1) if serial > 0 else 0
-	var location := Vector2.ZERO
-	for attempt: int in range(LANES):
-		var direction := Vector2.UP.rotated(TAU * float((lane + attempt) % LANES) / LANES)
-		location = direction * Vector2(395, 434)
-		var free := true
-		for enemy: OrbitEnemy in enemies:
-			if enemy.pos.distance_squared_to(location) < 115.0 * 115.0:
-				free = false
-				break
-		if free:
-			break
-	spawn(spec, location)
-	wave_spawns += 1
-	next_spawn = balance.spawn_delays[wave] / (1.0 + 0.6 * pressure / (pressure + 5.0)) * rng.randf_range(1.0 - balance.rhythm_variation, 1.0 + balance.rhythm_variation)
+func _attack(e: OrbitEnemy) -> void:
+	var kind := e.pattern_kind
+	var count := 1
+	if e.spec.boss:
+		count = 2 + int(e.phase == 2) if style in [1,2] or e.spec == ARCHITECT else 1 + int(e.phase > 0)
+	elif e.elite or e.spec == BURST:
+		count = 2
+	for i: int in range(count):
+		var angle := e.angle + e.port + (i - (count - 1) * 0.5) * (0.32 if style == 2 else 0.14)
+		var origin := Vector2.from_angle(angle) * e.radius
+		spawn_bolt.emit(origin, kind, (235.0 + 16.0 * kind + (85.0 if e.spec == SNIPER else 0.0)) * speed, e.spec.impact_damage)
+	e.attacks += 1
+	e.weak_left = 1.65 if e.spec.boss else 0.95
+	if e.spec.boss and style in [3,4]: e.angle += (0.32 if style == 3 else -0.48)
+	e.rest = maxf(0.95, e.spec.cooldown / (1.0 + 0.065 * pressure + 0.14 * e.phase))
 
-func used_budget() -> int:
-	var total := 0
-	for enemy: OrbitEnemy in enemies:
-		if enemy.health > 0:
-			total += enemy.spec.threat_cost
-	return total
-
-func shot_origin(enemy: OrbitEnemy, index: int) -> Vector2:
-	if enemy.spec == ARCHITECT:
-		var offset := [-1.0, 1.0, 0.0]
-		return enemy.pos.rotated(float(offset[index % 3]) * balance.architect_port_angle)
-	if enemy.spec == PRISM:
-		return enemy.pos.rotated(0.14 if index % 2 else -0.14)
-	return enemy.pos
-
-func _prepare(enemy: OrbitEnemy) -> void:
-	var count := enemy.spec.burst_count
-	var kind: int = enemy.spec.energy
-	if enemy.spec.boss:
-		var fraction := float(enemy.health) / enemy.spec.health
-		var phase := int(fraction <= balance.boss_phase_health[0]) + int(fraction <= balance.boss_phase_health[1])
-		if phase > enemy.phase:
-			enemy.phase = phase
-			var bearings := balance.architect_bearings if enemy.spec == ARCHITECT else balance.boss_bearings
-			relocate(enemy, bearings[phase], balance.boss_transit)
-			cue.emit(&"boss_phase", enemy.pos, phase + 1)
-			return
-		var heavy_pattern := enemy.attacks % 2 == 1
-		kind = AmmoInventory.Energy.HEAVY if heavy_pattern else AmmoInventory.Energy.STANDARD
-		count = balance.boss_heavy_salvos[enemy.phase] if heavy_pattern else balance.boss_standard_salvos[enemy.phase]
-		if enemy.spec == ARCHITECT:
-			var material := [AmmoInventory.Energy.PRISM, AmmoInventory.Energy.PULSE, AmmoInventory.Energy.HEAVY]
-			kind = material[(enemy.attacks + enemy.phase) % material.size()]
-			count = 3 if enemy.phase >= 1 else 2
-	enemy.pattern_kind = kind
-	enemy.pattern_count = count
-	enemy.remaining = count
-	enemy.warning = enemy.spec.warning
-	enemy.next_bolt = enemy.warning
-	enemy.attacks += 1
-	if enemy.spec == SNIPER or enemy.spec.boss or enemy.spec == PULSE:
-		cue.emit(&"warning", shot_origin(enemy, 0), enemy.spec.kind)
-	# Reserve the arrival lane through the last bolt. A slower heavy cannot hide a second volley.
-	reserved = enemy.warning + (count - 1) * enemy.spec.burst_gap + (enemy.pos.length() - balance.shield_radius) / (balance.inbound_speed[kind] * enemy.spec.speed_scale) + balance.shot_spacing[wave] / (1.0 + 0.9 * pressure / (pressure + 5.0))
-
-func strike(enemy: OrbitEnemy, damage: int) -> void:
-	if enemy.health <= 0:
-		return
-	enemy.health = maxi(0, enemy.health - damage)
-	enemy.flash = 0.12
-	hit.emit(enemy, damage)
-	if enemy.health == 0:
-		destroyed.emit(enemy)
+func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: bool = false) -> void:
+	if e == null or e.health <= 0: return
+	var multiplier := 1.0
+	if e.spec == HEAVY and not piercing: multiplier = 0.72
+	if e.spec == PRISM or e.spec.boss:
+		multiplier = (1.55 if focused else 1.15) if e.weak_left > 0 else (0.8 if piercing or focused else 0.58)
+	if e.spec.boss and e.guard!=null and e.guard.health>0: multiplier *= 0.12
+	var damage := raw * multiplier
+	if e.spec.boss:
+		# The next phase requires its telegraphed exposure. Escorts can be targeted during the wind-up.
+		var boundary := [0.66,0.32,0.0]
+		var floor_hp := e.max_health*float(boundary[e.phase])
+		if e.weak_left<=0.0 or (e.guard!=null and e.guard.health>0):
+			damage=minf(damage,maxf(0,e.health-floor_hp-0.1))
+		elif e.phase<2:
+			damage=minf(damage,maxf(0,e.health-floor_hp+0.1))
+	if damage<=0.0001: return
+	e.health = maxf(0, e.health - damage)
+	e.flash = 0.12
+	hit.emit(e, damage, critical)
+	if e.health <= 0:
+		destroyed.emit(e)
+	elif e.spec.boss:
+		var phase := int(e.health < e.max_health * 0.66) + int(e.health < e.max_health * 0.32)
+		if phase > e.phase:
+			e.phase = phase
+			e.weak_left = 0.0
+			e.rest = 0.65
+			e.warning = 0.0
+			var type := PRISM if e.spec==ARCHITECT else (BURST if style%2==0 else SNIPER)
+			e.guard = spawn(type,Vector2.from_angle(e.angle+0.62*(1 if phase==1 else -1))*333)
+			e.guard.rest = 0.4
+			e.angle += (0.5 if e.spec == BOSS else -0.75)
+			cue.emit(&"boss_phase", e.pos, phase + 1)

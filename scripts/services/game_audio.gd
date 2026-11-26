@@ -32,10 +32,16 @@ func set_theme(core_id: String) -> void:
 	costume_sounds.clear()
 	if MetaCatalog.theme(core_id) < 0: return
 	for key: StringName in PremiumArt.EVENTS:
-		var path := "res://assets/audio/themes/%s_%s.wav" % [core_id,key]
+		var path := "res://assets/audio/themes/%s_%s.wav" % [core_id,PremiumArt.SOUND_ASSETS[key]]
 		costume_sounds[key] = load(path) as AudioStreamWAV
 
 var layers := AudioStreamSynchronized.new()
+var world_drive := 0.2
+
+func set_world(world: Dictionary) -> void:
+	music.pitch_scale = float(world.pitch)
+	world_drive = float(world.drive)
+
 var intensity := 0.0
 var drive_gain := 0.0
 var warning_duck := 0.0
@@ -74,7 +80,7 @@ func _process(delta: float) -> void:
 	if not audible or music.stream_paused:
 		return
 	warning_duck = maxf(0, warning_duck - delta)
-	var target := intensity * (0.15 if warning_duck > 0 else 0.66)
+	var target := (world_drive + intensity * 0.6) * (0.15 if warning_duck > 0 else 0.66)
 	drive_gain = move_toward(drive_gain, target, delta * (3.5 if warning_duck > 0 else 0.9))
 	layers.set_sync_stream_volume(1, linear_to_db(maxf(0.00025, drive_gain)))
 
@@ -92,7 +98,7 @@ func set_gains(track: float, sounds: float) -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effects"), linear_to_db(maxf(0.0001, sounds * 0.47)))
 
 func play_event(event: StringName, amount: int = 0) -> void:
-	var key := &"fire" if event == &"fusion_fire" else event
+	var key: StringName = {&"critical_hit":&"perfect_return",&"shield_contact":&"perfect_catch",&"level_clear":&"victory",&"blast":&"nova"}.get(event,event)
 	if not audible or sfx_gain <= 0.0 or not SOUNDS.has(key):
 		return
 	if key == &"warning":
@@ -113,7 +119,7 @@ func play_event(event: StringName, amount: int = 0) -> void:
 	last_played[key] = now
 	priorities[slot] = priority
 	var voice := voices[slot]
-	voice.stream = costume_sounds.get(key,SOUNDS[key])
+	voice.stream = costume_sounds.get(event,SOUNDS[key])
 	voice.pitch_scale = 0.94 + minf(0.38, amount * 0.048) if key == &"catch" else (0.78 if event == &"fusion_fire" else 1.0)
 	if key == &"combo":
 		voice.pitch_scale = 1.0 + mini(5, floori(amount / 5.0)) * 0.06

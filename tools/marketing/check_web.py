@@ -1,17 +1,18 @@
 """Launch isolated Chromium test contexts and exercise the local HTML without network access."""
 
 import argparse
-from html.parser import HTMLParser
 import json
 import re
-from urllib.parse import urlsplit, unquote
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
+
+from media_tools import ROOT
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from media_tools import ROOT
 
 SITE = ROOT / "marketing/website"
 PREVIEW = ROOT / "marketing/preview"
-EVIDENCE = ROOT / "docs/media/phase7"
+EVIDENCE = ROOT / "build/phase-9/qa/web"
 
 
 class Links(HTMLParser):
@@ -63,6 +64,11 @@ def links():
 def exercise(executable, complete):
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     result = {"local_links": links() if complete else None, "contexts": []}
+    manifest = json.loads(
+        (ROOT / "marketing/trailers/sources.json").read_text(encoding="utf8")
+    )
+    assert manifest["version"] == "0.9.0"
+    videos = {take["language"]: take["trailer"] for take in manifest["takes"]}
     external = []
     with sync_playwright() as runner:
         browser = runner.chromium.launch(executable_path=executable, headless=True)
@@ -75,7 +81,7 @@ def exercise(executable, complete):
                 )
                 page = context.new_page()
                 failures = []
-                page.on("pageerror", lambda error: failures.append(str(error)))
+                page.on("pageerror", lambda error, errors=failures: errors.append(str(error)))
                 page.on(
                     "request",
                     lambda req: (
@@ -86,6 +92,7 @@ def exercise(executable, complete):
                 )
                 home = SITE / ("tr" if lang == "tr" else "") / "index.html"
                 page.goto(home.as_uri())
+                video = videos[lang]
                 page.evaluate("document.fonts.ready")
                 assert page.locator("html").get_attribute("lang") == lang
                 assert page.evaluate(
@@ -115,7 +122,8 @@ def exercise(executable, complete):
                     "document.querySelector('video').currentTime > 0.10", timeout=8000
                 )
                 assert page.locator("video").evaluate(
-                    "(e)=>e.videoWidth===720 && Math.abs(e.duration-27)<0.09"
+                    "(e,info)=>e.videoWidth === info.size[0] && e.videoHeight === info.size[1] && Math.abs(e.duration - info.duration_seconds) < 0.09",
+                    video,
                 )
                 page.locator("video").evaluate("(e)=>e.pause()")
                 page.locator(".languages a").nth(0 if lang == "tr" else 1).click()
@@ -139,27 +147,24 @@ def exercise(executable, complete):
         )
         page = context.new_page()
         page.goto((PREVIEW / "index.html").as_uri())
-        page.select_option("#name", "ARC REPRISE")
-        for size in ("32", "48", "64", "128", "192"):
-            page.select_option("#size", size)
-            assert page.locator("#icons img").first.evaluate(
-                "(e)=>Math.round(e.getBoundingClientRect().width)"
-            ) == int(size)
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.select_option("#locale", "en")
-        assert (
-            page.locator("#clips video").count() == 6
-            and page.locator("#posters a").count() == 6
-        )
-        for clip in page.locator("#clips video").all():
-            assert clip.evaluate(
-                "(v)=>{v.muted=true; return v.play().then(()=>{v.pause(); return v.videoWidth===1080})}"
+        for lang in ("en", "tr"):
+            page.select_option("#locale", lang)
+            assert page.locator("#posters a").count() == 6
+            assert (
+                page.locator("#trailer").get_attribute("href")
+                == f"../website/media/{lang}/trailer.mp4"
             )
-        result["comparison"] = {
-            "icons": [32, 48, 64, 128, 192],
-            "videos_played": 6,
-            "posters": 6,
-            "name": "ARC REPRISE",
+            for thumb in page.locator("#posters img").all():
+                assert thumb.evaluate(
+                    "(img)=>img.decode().then(()=>img.naturalWidth>0)"
+                )
+            page.locator("#film").evaluate("(v)=>{v.muted=true;return v.play()}")
+            page.wait_for_function("document.querySelector('#film').currentTime>0.10")
+            page.locator("#film").evaluate("(v)=>v.pause()")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        result["gallery"] = {
+            "localized_trailers": 2,
+            "localized_posters": 12,
             "offline": True,
         }
         assert not external, external
@@ -171,7 +176,7 @@ def exercise(executable, complete):
     print(
         "Offline layout/video checks passed:",
         len(result["contexts"]),
-        "plus the comparison page. Local links:",
+        "plus the campaign gallery. Local links:",
         result["local_links"],
     )
 

@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-8c"
+BUILD = ROOT / "build/phase-9"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -102,7 +102,7 @@ def exercise(
             current = frame()
             ys = [
                 y
-                for y in range(HEIGHT * 3 // 4, HEIGHT)
+                for y in range(HEIGHT // 2, HEIGHT * 4 // 5)
                 if teal(current.getpixel((WIDTH * 2 // 3, y)))
             ]
             if len(ys) > HEIGHT * 0.023:
@@ -229,7 +229,7 @@ def exercise(
 
         # The OS surface is 720 x 1280 for both private images. Sample the filled tab backgrounds.
         touch_screen(
-            "store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320)))
+            "store", cx + 118 * scale, play_y + 435 * scale, lambda im: teal(im.getpixel((96, 320)))
         )
         premium = touch_screen(
             "premium", WIDTH / 2, 335, lambda im: teal(im.getpixel((295, 320)))

@@ -1,6 +1,6 @@
 # Mağaza metinleri · Türkçe
 
-VOLLEYWAKE 0.8.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
+VOLLEYWAKE 0.9.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
 
 ## Google Play
 
@@ -15,22 +15,24 @@ VOLLEYWAKE
 
 <!-- store:google.short -->
 ```text
-Düşman ateşini yakala, güçleri birleştir ve geri gönder.
+Yörünge istasyonunu geliştir, çekirdeğini 300 seviyelik kariyerde savun.
 ```
 
 ### Tam açıklama
 
 <!-- store:google.description -->
 ```text
-Onların mühimmatı. Senin silahın.
+GELİŞTİR. SAVUN. HÜKMET.
 
-Gelen mermiye doğru tek parmağını basılı tut ve enerjisini kalkanında yakala. Parmağını ateş eden gemiye doğru kaydır, ardından kaldır ve karşı ateşe geç. Bir mermi daha biriktirip salvonu büyütebilir ya da fırsat penceresi kapanmadan kusursuz karşılık verebilirsin.
+Gemiler her yönden istasyonuna yaklaşıyor. Ücretsiz başlangıç silahın Darbe Topu menziline bir gemi girince ateş açar. Keskin nişancıya öncelik vermek için ona doğru basılı tut. Parmağını kaldırdığında sıradaki hedefi istasyon seçer.
 
-Klasik modda iki dakikada beş dalgayı aş. Sonsuz modda her beşinci sektörde bir boss seni bekler. Boss Serisi’nde önce Muhafız’ın, sonra Mimar’ın saldırı düzenini çöz. Sekiz mücadelede prizma mermilerini yakalamaktan iki düşmanı tek atışla indirmeye kadar farklı becerilerini sına.
+On dünyada 300 kariyer seviyesi var. Bir görevde süre dolana kadar çekirdeği savunur, diğerinde bir filoyu temizler ya da bir boss’u yenersin. Daha önce geçtiğin seviyelere dönüp üç yıldıza ulaşabilirsin. 10. seviyede Sonsuz, 30. seviyede Boss Serisi açılır. Sekiz görev ve Arcade Antrenmanı farklı donanımları denemene imkân tanır.
 
-Turlar boyunca sekiz gücün ikişer kademesini dene. Zincir ilk isabeti ikinci bir gemiye taşır. Bölünme ilk hedefin arkasına parçalar yollar. Savaşta kazandığın kristallerle farklı yakalama yaylarına ve toparlanma sürelerine sahip kalkanları aç. Hangar’da çekirdeğinin, kalkanının ve atış izinin görünümünü seç.
+Raylı top aynı sıradaki gemileri deler. Tesla Arkı birbirine yakın düşmanlar arasında sıçrar. Güdümlü füzeler hareketli hedefi izler. Silahlarını onarım modülü, savaş dronu veya yörünge kalkanıyla tamamla. Düşman imha ettikçe XP kazanıp savaş içinde yeni güçler seçersin.
 
-VOLLEYWAKE’in dört modunu da çevrimdışı oynayabilirsin. Ticari sürüm reklam ve uygulama içi satın alma içerir. Menülerde alt banner, her üç uygun tur bitişinde bir geçiş reklamı gösterilebilir. Ödüllü reklam isteğe bağlıdır. Market’te altı kristal paketi, tek seferlik başlangıç paketi ve banner ile geçiş reklamlarını kaldıran kalıcı ürün vardır. Yerel fiyatı platform mağazası belirler. Araştırma sürümü reklamsızdır. Geliştirme sürümlerinde gerçek ödeme kapalıdır.
+Kredilerini silah açmak ve istasyonunu kalıcı olarak geliştirmek için harca. Kristallerle çekirdek, kalkan ve mermi izlerinin görünümünü değiştir. Kariyer ve ekipmanların çevrimdışı çalışır, ilerlemen cihazında saklanır.
+
+Android monetizasyon test sürümünde demo reklamlar kullanılır. Savaş dışındaki ekranlarda banner, her üç uygun tur bitişinde bir geçiş reklamı gösterilebilir. Tam ekran reklamlar arasında en az iki dakika vardır. Ödüllü reklam isteğe bağlıdır. Market’te altı kristal paketi, tek seferlik başlangıç paketi ve banner ile geçiş reklamlarını kalıcı olarak kaldıran bir ürün yer alır. Fiyatları platform mağazası sağlar. Geliştirme sürümlerinde gerçek ödeme kapalıdır.
 ```
 
 ## Apple App Store
@@ -46,34 +48,36 @@ VOLLEYWAKE
 
 <!-- store:apple.subtitle -->
 ```text
-Düşman ateşini geri gönder
+Tek parmakla yörünge savunması
 ```
 
 ### Tanıtım metni
 
 <!-- store:apple.promo -->
 ```text
-Kalabalık bir arenada tek bir atışın kime döneceğine sen karar ver. Mermiyi yakala, kalkanı çevir ve tam zamanında bırak.
+Keskin nişancı ateşe hazırlanıyor. Silahlarını ona yöneltmek için basılı tut. Yeni bir seviye kazandığında silahını seç ve bir sonraki dalgada dene.
 ```
 
 ### Açıklama
 
 <!-- store:apple.description -->
 ```text
-Yakalamak için basılı tut. Nişan almak için çevir. Geri göndermek için bırak. Volleywake’te sana yönelen her saldırı bir karşılık fırsatı.
+GELİŞTİR. SAVUN. HÜKMET.
 
-Kalkanının yayını gelen ateşe tut ve topladığın enerjiyi hedefe gönder. Son anda kusursuz bir yakalama yap ya da iki geminin aynı atış hattına girmesini bekle. Seçtiğin güç, bir sonraki isabetini parçalanan bir salvoya veya zincirleme saldırıya dönüştürebilir.
+İlk hangi gemiyi vuracağına sen karar ver. İstasyonun mühimmatını üretip otomatik ateş eder. Silahlarını bir gemiye yöneltmek için ona doğru basılı tut. Parmağını kaldırdığında istasyon hedef seçmeye devam eder.
 
-Klasik modda iki dakikan ve beş dalgan var. Sonsuz modda sektörleri aş. Boss Serisi’nde iki boss ile art arda yüzleş veya sekiz mücadeleden birini seç. Savaşta kazandığın kristallerle farklı kalkan profillerini aç. Turlar arasında Hangar’da çekirdek, kalkan ve atış izini kendi zevkine göre değiştir.
+On silah ailesi arasından donanımını oluştur. Buz topuyla bir düşmanı yavaşlat, ardından plazmayla vur. İkinci hedefi izlemek için dron kuşan veya çekirdeğin etrafında dönerek mermileri engelleyen bir kalkan seç. XP ile aldığın güçler o savaş boyunca sürer. Savaşta kazandığın kredilerle kalıcı yükseltmeler alırsın.
 
-VOLLEYWAKE’in dört modunu da çevrimdışı oynayabilirsin. Ticari sürüm reklam ve uygulama içi satın alma içerir. Menülerde alt banner, her üç uygun tur bitişinde bir geçiş reklamı gösterilebilir. Ödüllü reklam isteğe bağlıdır. Market’te altı kristal paketi, tek seferlik başlangıç paketi ve banner ile geçiş reklamlarını kaldıran kalıcı ürün vardır. Yerel fiyatı platform mağazası belirler. Araştırma sürümü reklamsızdır. Geliştirme sürümlerinde gerçek ödeme kapalıdır.
+On dünyada 300 kariyer seviyesi seni bekliyor. Hedefi tamamla ve ek yıldızlar için tekrar oyna. 10. seviyede Sonsuz sektörler, 30. seviyede tekrarlanabilir Boss Serisi açılır. Kariyeri çevrimdışı, Türkçe veya İngilizce oynayabilirsin.
+
+Market’te altı kristal paketi, kozmetik içeren tek seferlik başlangıç paketi ve kalıcı reklam kaldırma ürünü yer alır. Fiyatları platform mağazası belirler. Kalıcı ürünler aynı mağaza hesabıyla geri yüklenebilir. Tüketilebilir bakiyeler cihazda tutulur ve uygulama yeniden kurulursa kaybolabilir.
 ```
 
 ### Anahtar kelimeler
 
 <!-- store:apple.keywords -->
 ```text
-arcade,kalkan,nişan,refleks,yörünge,karşılık,salvo,çevrimdışı,kombo,boss,çekirdek
+arcade,yörünge,istasyon,savunma,lazer,dron,roguelite,çevrimdışı,boss,kariyer
 ```
 
 ### Destek URL’si
@@ -94,7 +98,7 @@ arcade,kalkan,nişan,refleks,yörünge,karşılık,salvo,çevrimdışı,kombo,bo
 
 Mağaza bildirimlerini gönderilen ikiliyle eşleştirin. Geliştirici monetizasyon APK’sı resmî Google test reklamları kullanır. Play lisans ödemesi ürün kaydı, uygulamanın Play lisans açık anahtarı ve lisans testçisi gerektirir. Oyuncu araştırma paketinde iki SDK da yoktur.
 
-Android savaşında emülatörde yaklaşık 39–49 FPS ölçüldü. Fiziksel Android performansı ve iOS cihaz testi bekliyor. Gerçek oyuncu oturumu ve gelir sıfır. Mağaza yayın tarihi ile arama hacmi verisi bulunmuyor.
+Türkçe ve İngilizce istasyon görüntüleri Windows Godot derlemesinden gelir. Fiziksel Android ve iOS performansı, gerçek oyuncu testi ve canlı ödemeler henüz doğrulanmadı. Yayın tarihi ve herkese açık destek adresleri bekleniyor.
 
 Google’ın üç metin alanı sırasıyla 30, 80 ve 4.000 karakterle sınırlıdır. [Google Play mağaza alanları](https://support.google.com/googleplay/android-developer/answer/9859152?hl=tr)
 

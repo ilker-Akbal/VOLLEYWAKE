@@ -1,21 +1,17 @@
-"""Create the five portable distribution archives from explicit public asset lists."""
+"""Package the checked Phase 9 marketing sources into local distribution archives."""
 
 import hashlib
 import json
-import shutil
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-from media_tools import BUILD, ROOT
+from pathlib import PurePosixPath
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-M = ROOT / "marketing"
+from media_tools import ROOT
+from screenshots import verify as verify_screens
+
+MARKET = ROOT / "marketing"
+BUILD = ROOT / "build/phase-9"
 DIST = BUILD / "distribution"
-EN = [
-    "their-ammo",
-    "perfect-catch",
-    "perfect-return",
-    "chain-reaction",
-    "power-combo",
-    "boss-counter",
-]
+LANGS = ("en", "tr")
 ALLOWED = {
     ".md",
     ".txt",
@@ -31,37 +27,37 @@ ALLOWED = {
     ".html",
     ".js",
     ".woff2",
-    ".zip",
 }
 
 
-def tree(root, dest, suffixes=None):
+def tree(root, dest, extensions):
     return {
-        dest + "/" + p.relative_to(root).as_posix(): p
+        str(PurePosixPath(dest) / p.relative_to(root).as_posix()): p
         for p in root.rglob("*")
-        if p.is_file() and (not suffixes or p.suffix.lower() in suffixes)
+        if p.is_file() and p.suffix.lower() in extensions
     }
 
 
 def write(kind, members):
-    path = DIST / f"GeriGonder-{kind}.zip"
+    path = DIST / f"VOLLEYWAKE-{kind}.zip"
     DIST.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".partial")
     with ZipFile(temp, "w") as archive:
-        for name, p in sorted(members.items()):
-            name = name.lstrip("/")
+        for name, source in sorted(members.items()):
+            target = PurePosixPath(name)
             if (
-                not p.is_file()
-                or p.suffix.lower() not in ALLOWED
-                or ".." in name.split("/")
-                or name.startswith(".")
-                or p.name == "app-ads.txt"
+                not source.is_file()
+                or source.suffix.lower() not in ALLOWED
+                or target.is_absolute()
+                or ".." in target.parts
+                or any(p.startswith(".") for p in target.parts)
+                or source.name == "app-ads.txt"
             ):
-                raise ValueError((name, p))
+                raise ValueError((name, source))
             info = ZipInfo(name, date_time=(2026, 11, 26, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, p.read_bytes(), compresslevel=4)
+            archive.writestr(info, source.read_bytes(), compresslevel=4)
     with ZipFile(temp) as archive:
         if archive.testzip() or len(archive.namelist()) != len(members):
             raise ValueError(kind)
@@ -75,100 +71,130 @@ def write(kind, members):
     }
 
 
+def current_media():
+    manifest = json.loads((MARKET / "trailers/sources.json").read_text(encoding="utf8"))
+    if manifest["version"] != "0.9.0":
+        raise ValueError("Recreate the station trailer with tools/marketing/video.py.")
+    verify_screens()
+    trailers, gameplay, screens, posters = {}, {}, {}, {}
+    for lang in LANGS:
+        trailers[f"video/trailer-{lang}.mp4"] = (
+            MARKET / "website/media" / lang / "trailer.mp4"
+        )
+        gameplay[f"video/gameplay-{lang}.mp4"] = (
+            BUILD / "media" / f"VOLLEYWAKE-gameplay-{lang}.mp4"
+        )
+        for i in range(1, 7):
+            name = f"{i:02}.png"
+            screens[f"screenshots/{lang}/{name}"] = (
+                MARKET / "screenshots/phone" / lang / name
+            )
+            posters[f"phone/{lang}/{name}"] = (
+                MARKET / "store/google/phone" / lang / name
+            )
+    return trailers, gameplay, screens, posters
+
+
 def main():
-    reports = []
+    trailers, gameplay, screens, posters = current_media()
     licenses = {
         f"licenses/{p.name}": p for p in (ROOT / "assets/fonts").glob("*-OFL.txt")
     }
-    press = {
-        **licenses,
-        **tree(M / "presskit", ""),
-        **tree(M / "store/feature", "feature", {".png"}),
+    feature = tree(MARKET / "store/feature", "feature", {".png", ".svg"})
+    notes = tree(MARKET / "presskit", "", {".md"})
+    logos = {
+        f"logos/{name}{ext}": MARKET / "brand" / (name + ext)
+        for name in ("lockup-dark", "lockup-light", "mono", "symbol")
+        for ext in (".svg", ".png")
     }
-    for name in ("lockup-dark", "lockup-light", "mono", "symbol"):
-        for ext in (".svg", ".png"):
-            press["logos/" + name + ext] = M / "brand" / (name + ext)
-    for name, p in {
-        "play-512.png": "play-512.png",
-        "master-1024.png": "catch-shield/master.png",
-        "concepts.png": "concepts.png",
-    }.items():
-        press["icons/" + name] = M / "icons" / p
-    for lang in ("en", "tr"):
-        press.update(
-            tree(M / "screenshots/phone" / lang, "screenshots/" + lang, {".png"})
+    listings = {
+        f"listing/{lang}.md": ROOT / "docs" / f"STORE_LISTING_{lang.upper()}.md"
+        for lang in LANGS
+    }
+    reports = [
+        write(
+            "PressKit", {**licenses, **notes, **logos, **feature, **screens, **trailers}
+        ),
+        write(
+            "GooglePlay-Assets",
+            {
+                **licenses,
+                **feature,
+                **posters,
+                **listings,
+                "icon/play-512.png": MARKET / "icons/play-512.png",
+                "ALT_TEXT.md": MARKET / "store/google/ALT_TEXT.md",
+                "capture-sources.json": MARKET / "screenshots/sources.json",
+            },
+        ),
+        write(
+            "Social-Videos",
+            {
+                **licenses,
+                **trailers,
+                **gameplay,
+                "capture-sources.json": MARKET / "trailers/sources.json",
+                "README.md": MARKET / "trailers/README.md",
+            },
+        ),
+    ]
+    site = MARKET / "website"
+    # Scope distribution to the six pages and the assets those pages use. Old private
+    # archives or publisher files on a local checkout never become website downloads.
+    website = {
+        name: site / name
+        for name in (
+            "site.css",
+            "site.js",
+            "app-ads.txt.example",
+            "index.html",
+            "tr/index.html",
+            "support/index.html",
+            "tr/support/index.html",
+            "privacy/index.html",
+            "tr/privacy/index.html",
+            "support/feedback.txt",
+            "tr/support/feedback.txt",
+            "media/logo.svg",
+            "media/symbol.svg",
+            "media/key-art.svg",
         )
-        press["video/gameplay-trailer-" + lang + ".mp4"] = (
-            M / "trailers" / lang / "gameplay-trailer.mp4"
+    }
+    website.update(tree(site / "fonts", "fonts", {".txt", ".woff2"}))
+    for lang in LANGS:
+        for file in [
+            "poster.webp",
+            "trailer.mp4",
+            *(f"{i:02}.webp" for i in range(1, 7)),
+        ]:
+            key = f"media/{lang}/{file}"
+            website[key] = site / key
+    reports.append(write("Website", website))
+    preview = tree(MARKET / "preview", "marketing/preview", {".html", ".css", ".js"})
+    for key, path in website.items():
+        if key.startswith(("media/", "fonts/")):
+            preview["marketing/website/" + key] = path
+    for key, path in posters.items():
+        preview["marketing/store/google/" + key] = path
+    reports.append(
+        write(
+            "Brand-Concepts",
+            {
+                **preview,
+                **tree(
+                    MARKET / "brand", "marketing/brand", {".svg", ".png", ".md", ".txt"}
+                ),
+                **tree(
+                    MARKET / "icons",
+                    "marketing/icons",
+                    {".svg", ".png", ".json", ".xml"},
+                ),
+            },
         )
-    for name in EN:
-        press["video/" + name + ".mp4"] = M / "social/en" / (name + ".mp4")
-        press["video/originals/" + name + ".mp4"] = M / "social/clean" / (name + ".mp4")
-    press["video/gameplay-trailer-clean.mp4"] = (
-        M / "trailers/clean/gameplay-trailer.mp4"
     )
-    reports.append(write("PressKit", press))
-    public_press = M / "website/press/GeriGonder-PressKit.zip"
-    public_press.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(DIST / reports[-1]["name"], public_press)
-    play = {
-        **tree(M / "store/google", ""),
-        **tree(M / "store/feature", "feature", {".png"}),
-        "icon/play-512.png": M / "icons/play-512.png",
-        **licenses,
-    }
-    for lang in ("en", "tr"):
-        play.update(
-            tree(M / "screenshots/phone" / lang, "clean-phone/" + lang, {".png"})
-        )
-        play["listing/" + lang + ".md"] = (
-            ROOT / "docs" / ("STORE_LISTING_" + lang.upper() + ".md")
-        )
-    play.update(tree(M / "screenshots/hud-free", "hud-free", {".png"}))
-    play.update(
-        tree(
-            M / "screenshots/android-reference",
-            "android-runtime-reference",
-            {".md", ".png", ".json"},
-        )
+    (DIST / "packages.json").write_text(
+        json.dumps(reports, indent=2) + "\n", encoding="utf8"
     )
-    reports.append(write("GooglePlay-Assets", play))
-    social = {
-        **tree(M / "social", "social", {".mp4"}),
-        **tree(M / "trailers", "trailer", {".mp4"}),
-        **licenses,
-        "production-notes.md": M / "trailers/README.md",
-        "capture-events.json": ROOT / "docs/media/phase7/capture-events.json",
-        "codec-audio-checks.json": ROOT / "docs/media/phase7/video-checks.json",
-    }
-    reports.append(write("Social-Videos", social))
-    brand = {
-        **tree(M / "brand", "marketing/brand"),
-        **tree(M / "icons", "marketing/icons"),
-        **tree(M / "preview", "marketing/preview"),
-        **tree(M / "website/fonts", "marketing/website/fonts"),
-        "docs/BRAND_RESEARCH.md": ROOT / "docs/BRAND_RESEARCH.md",
-        "docs/media/phase7/name-screen.json": ROOT
-        / "docs/media/phase7/name-screen.json",
-        **tree(M / "store/feature", "marketing/store/feature", {".svg", ".png"}),
-    }
-    for p in (ROOT / "assets/fonts").glob("*-OFL.txt"):
-        brand["assets/fonts/" + p.name] = p
-    for lang in ("en", "tr"):
-        brand.update(tree(M / "social" / lang, "marketing/social/" + lang, {".mp4"}))
-        brand.update(
-            tree(
-                M / "website/media" / lang, "marketing/website/media/" + lang, {".webp"}
-            )
-        )
-        brand["marketing/trailers/" + lang + "/gameplay-trailer.mp4"] = (
-            M / "trailers" / lang / "gameplay-trailer.mp4"
-        )
-    reports.append(write("Brand-Concepts", brand))
-    reports.append(write("Website", tree(M / "website", "")))
-    out = ROOT / "docs/media/phase7/packages.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(reports, indent=2) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

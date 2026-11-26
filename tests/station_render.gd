@@ -1,0 +1,59 @@
+extends SceneTree
+
+const PILOT := preload("res://tests/station_pilot.gd")
+var game: OrbitGame
+var reference := ""
+var samples: Array[Dictionary]=[]
+var failed := false
+var ticking := false
+var fixed_steps := 0
+
+func _initialize() -> void: call_deferred("exercise")
+
+func _physics_process(delta: float) -> bool:
+	if ticking and fixed_steps<420:
+		PILOT.play(game.run)
+		game.run.tick(delta)
+		fixed_steps+=1
+	return false
+
+func exercise() -> void:
+	game=preload("res://scenes/game/main.tscn").instantiate()
+	game.developer_preview=true
+	game.profile=ProfileStore.new("")
+	root.add_child(game)
+	game.set_physics_process(false)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	game._command(&"play")
+	for quality: String in ["low","standard","high"]:
+		for hz: int in [30,60,120]:
+			game.profile.data.quality=quality
+			game._apply_settings()
+			Engine.max_fps=hz
+			game.run.course=Career.encounter(278)
+			game.run.weapons=["pulse","railgun","gatling"]
+			game.run.modules=["orbit_shield","drone"]
+			game.run.start(77271,false)
+			fixed_steps=0
+			ticking=true
+			var times: Array[float]=[]
+			var last:=Time.get_ticks_usec()
+			while fixed_steps<420:
+				await process_frame
+				var now:=Time.get_ticks_usec()
+				if fixed_steps>=60: times.append((now-last)*0.001)
+				last=now
+			ticking=false
+			times.sort()
+			var r:=game.run
+			var digest:=var_to_str([r.health,r.kills,r.rng.state,r.station.fired,r.field.impacts,r.criticals,r.station.weapons,r.field.shots.size(),r.sector,r.elapsed]).sha256_text()
+			if reference.is_empty(): reference=digest
+			failed=failed or reference!=digest or times.is_empty()
+			if not times.is_empty(): samples.append({"quality":quality,"cap":hz,"frames":times.size(),"p50_ms":times[floori(times.size()*0.5)],"p95_ms":times[floori(times.size()*0.95)],"digest":digest})
+	var f:=FileAccess.open("res://build/phase-9/qa/render-matrix.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify({"device":RenderingServer.get_video_adapter_name(),"window":str(root.size),"physics_steps":420,"rows":samples},"  "))
+	f.close()
+	game.queue_free()
+	await process_frame
+	print("RENDER MATRIX cases=%d failed=%d"%[samples.size(),int(failed)])
+	quit(1 if failed else 0)

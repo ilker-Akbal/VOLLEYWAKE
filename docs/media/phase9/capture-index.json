@@ -1,0 +1,210 @@
+[
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "home-en.png",
+    "level": 1,
+    "page": "",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "home-tr.png",
+    "level": 1,
+    "page": "",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "map-en.png",
+    "level": 1,
+    "page": "map",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "map-tr.png",
+    "level": 1,
+    "page": "map",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 5.13333333333332,
+    "file": "draft-en.png",
+    "level": 1,
+    "page": "choose",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 5.13333333333332,
+    "file": "draft-tr.png",
+    "level": 1,
+    "page": "choose",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 11.4833333333335,
+    "file": "world-01-en.png",
+    "level": 1,
+    "page": "",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 11.4833333333335,
+    "file": "world-01-tr.png",
+    "level": 1,
+    "page": "",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 31.9166666666661,
+    "file": "upgrades-en.png",
+    "level": 1,
+    "page": "upgrades",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 31.9166666666661,
+    "file": "upgrades-tr.png",
+    "level": 1,
+    "page": "upgrades",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 31.9166666666661,
+    "file": "arsenal-en.png",
+    "level": 1,
+    "page": "arsenal",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 31.9166666666661,
+    "file": "arsenal-tr.png",
+    "level": 1,
+    "page": "arsenal",
+    "seed": 49201
+  },
+  {
+    "cleared": 10,
+    "elapsed": 43.5666666666655,
+    "file": "unlock-10-en.png",
+    "level": 10,
+    "page": "result",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 43.5666666666655,
+    "file": "unlock-10-tr.png",
+    "level": 10,
+    "page": "result",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 43.5666666666655,
+    "file": "map-progress-en.png",
+    "level": 10,
+    "page": "map",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 43.5666666666655,
+    "file": "map-progress-tr.png",
+    "level": 10,
+    "page": "map",
+    "seed": 49210
+  },
+  {
+    "cleared": 29,
+    "elapsed": 42.1999999999989,
+    "file": "boss-en.png",
+    "level": 30,
+    "page": "",
+    "seed": 49230
+  },
+  {
+    "cleared": 29,
+    "elapsed": 42.1999999999989,
+    "file": "boss-tr.png",
+    "level": 30,
+    "page": "",
+    "seed": 49230
+  },
+  {
+    "cleared": 30,
+    "elapsed": 49.5833333333318,
+    "file": "unlock-30-en.png",
+    "level": 30,
+    "page": "result",
+    "seed": 49230
+  },
+  {
+    "cleared": 30,
+    "elapsed": 49.5833333333318,
+    "file": "unlock-30-tr.png",
+    "level": 30,
+    "page": "result",
+    "seed": 49230
+  },
+  {
+    "cleared": 90,
+    "elapsed": 10.2333333333334,
+    "file": "world-04-en.png",
+    "level": 91,
+    "page": "",
+    "seed": 49291
+  },
+  {
+    "cleared": 90,
+    "elapsed": 10.2333333333334,
+    "file": "world-04-tr.png",
+    "level": 91,
+    "page": "",
+    "seed": 49291
+  },
+  {
+    "cleared": 180,
+    "elapsed": 9.70000000000006,
+    "file": "world-07-en.png",
+    "level": 181,
+    "page": "",
+    "seed": 49381
+  },
+  {
+    "cleared": 180,
+    "elapsed": 9.70000000000006,
+    "file": "world-07-tr.png",
+    "level": 181,
+    "page": "",
+    "seed": 49381
+  },
+  {
+    "cleared": 270,
+    "elapsed": 9.00000000000003,
+    "file": "world-10-en.png",
+    "level": 271,
+    "page": "",
+    "seed": 49471
+  },
+  {
+    "cleared": 270,
+    "elapsed": 9.00000000000003,
+    "file": "world-10-tr.png",
+    "level": 271,
+    "page": "",
+    "seed": 49471
+  }
+]

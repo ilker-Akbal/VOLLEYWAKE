@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ArsenalSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/arsenal_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weapons = {
+"pulse":{"damage":6,"interval":0.64,"speed":730,"range":570,"pierce":0,"crit":0.09,"area":0,"price":0,"gate":0,"behavior":"lock","tiers":3},
+"gatling":{"damage":2.4,"interval":0.22,"speed":940,"range":465,"pierce":0,"crit":0.06,"area":0,"price":135,"gate":1,"behavior":"lock","tiers":3},
+"railgun":{"damage":13,"interval":1.5,"speed":1500,"range":640,"pierce":3,"crit":0.16,"area":0,"price":310,"gate":5,"tile":1,"behavior":"line","tiers":3},
+"missiles":{"damage":9,"interval":1.15,"speed":370,"range":650,"pierce":0,"crit":0.08,"area":36,"price":360,"gate":8,"tile":1,"behavior":"seek","tiers":3},
+"tesla":{"damage":6,"interval":1.05,"speed":0,"range":490,"pierce":0,"crit":0.13,"area":180,"price":440,"gate":12,"behavior":"arc","tiers":3},
+"plasma":{"damage":9,"interval":1.4,"speed":480,"range":580,"pierce":0,"crit":0.08,"area":118,"price":380,"gate":9,"tile":3,"behavior":"splash","tiers":3},
+"frost":{"damage":4.8,"interval":0.73,"speed":680,"range":570,"pierce":0,"crit":0.09,"area":0,"price":285,"gate":5,"tile":2,"behavior":"slow","tiers":3},
+"scatter":{"damage":3.5,"interval":0.95,"speed":770,"range":500,"pierce":0,"crit":0.08,"area":0,"price":245,"gate":3,"tile":2,"behavior":"fan","tiers":3},
+"beam":{"damage":2,"interval":0.19,"speed":0,"range":550,"pierce":0,"crit":0.04,"area":0,"price":650,"gate":20,"behavior":"beam","tiers":3},
+"drone_gun":{"damage":4.5,"interval":0.81,"speed":685,"range":560,"pierce":0,"crit":0.12,"area":0,"price":480,"gate":15,"tile":3,"behavior":"independent","tiers":3}
+}
+modules = {
+"orbit_shield":{"price":100,"gate":0,"tiers":3},
+"barrier":{"price":200,"gate":2,"tiers":3},
+"repair":{"price":265,"gate":5,"tiers":3},
+"blades":{"price":245,"gate":3,"tiers":3},
+"drone":{"price":395,"gate":8,"tiers":3},
+"amplifier":{"price":240,"gate":5,"tiers":3},
+"booster":{"price":235,"gate":4,"tiers":3},
+"critical":{"price":265,"gate":6,"tiers":3},
+"cooling":{"price":275,"gate":7,"tiers":3},
+"collector":{"price":230,"gate":4,"tiers":3}
+}
+powers = PackedStringArray("fusion","echo","chain","split","ricochet","nova","overcharge","capacitor")

@@ -1,1301 +1,295 @@
 {
-  "baseline": "bf37443",
-  "game_version": "0.6.0",
-  "origin": "Godot renderer on Windows, deterministic controlled capture",
-  "physical_screenshots": false,
-  "max_header_fraction": 0.12239583333333333,
+  "version": "0.9.0",
+  "source": "Godot GL Compatibility on Windows, isolated gameplay capture",
+  "hardware_device_captures": false,
   "images": [
     {
-      "class": "phone",
       "language": "en",
       "file": "01.png",
-      "shot": "perfect-catch",
+      "shot": "world-01",
+      "render": "world-01-en.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 11.4833333333335,
+      "page": "",
+      "cleared_levels": 0,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "4c459228af7cf2af1d91610f2a93145c6521605f1cb57743b187ef0dc32910be",
-      "store_sha256": "eda551ef0dc707348f1264dc82268d947d3a8c27cda803e0d88b8d751b034545",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
+      "capture_sha256": "c91443dc4738420ae5be578af1373418ae16a8505eaac99ae2103ce8cd05d183",
+      "clean_sha256": "ed022ba1e717e6e14b587dd1b7792ee6627f583671f36094047dc52584f9b9e2",
+      "store_sha256": "496f62368d54072b9315912c6b38949e000249e45ee278b3e6b1ffd26ac9e9bd"
     },
     {
-      "class": "phone",
       "language": "en",
       "file": "02.png",
-      "shot": "perfect-return",
+      "shot": "draft",
+      "render": "draft-en.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 5.13333333333332,
+      "page": "choose",
+      "cleared_levels": 0,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "2dbece9a55116f53bdfa3167b6c7ca9c585dda3903c160e176d63c90c659c151",
-      "store_sha256": "b3320bda79f52ad452602628f29106bd1e67de633dc2e3a3e0441e0670af7dfd",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
+      "capture_sha256": "6d9272f8b13c1b7da3dca953b520ba244c58ecdff6ac74862f57b9f65cc4b37b",
+      "clean_sha256": "2936218be32ea4bc5d9e36fddd7f0b4db58249289f9408928227888485340615",
+      "store_sha256": "92516078c0bacceadda267726ae97d62f39157af1ffcb44067bea6dd1ca16801"
     },
     {
-      "class": "phone",
       "language": "en",
       "file": "03.png",
-      "shot": "power-combo",
+      "shot": "arsenal",
+      "render": "arsenal-en.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 31.9166666666661,
+      "page": "arsenal",
+      "cleared_levels": 1,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "f9a5cb85fc8b195f11d94e414b7ca00f2d3f2a8b0d391bcec0a283296a26be69",
-      "store_sha256": "79371b3e64ef2819aeb33a6f787b0d48d86c8933ea2c2b61606e7a0aa18f0477",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
+      "capture_sha256": "47cc06a2d63a6e3f1460f5cf2dbafc9e2248d5089bcc98f5b231d86f90d40929",
+      "clean_sha256": "ca545d8010fc512a92af28962499dbbdd7378525016c7acf8e239ef09b9b897b",
+      "store_sha256": "933e72c4e21eb3981af3e02dc20bf354d9afffc376b001f78add9d491ae3b36f"
     },
     {
-      "class": "phone",
       "language": "en",
       "file": "04.png",
-      "shot": "boss-counter",
+      "shot": "boss",
+      "render": "boss-en.png",
+      "seed": 49230,
+      "level": 30,
+      "active_seconds": 42.1999999999989,
+      "page": "",
+      "cleared_levels": 29,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "7dc5c91b48431ffa20b2e8f59cb635b32a37023521a8ce9de62db713b9613159",
-      "store_sha256": "ac37bf681a95d7bf34fb6add485042f9765d3336b165e3ee97567abe5906157c",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
+      "capture_sha256": "1d85423c2ce70abfee0ae2ccbee35d774cbffabe1f0e53a674921efaa3117a44",
+      "clean_sha256": "1a33ef8d05c1b1dd0fd92e4e9794919b0ef0b0ae06dcd93d50a2f9c89d82cfe8",
+      "store_sha256": "f1b99c05e2f82dd6a3bbfc3e9194216e060dd22bbea51b5c2b1c2e5380fd6830"
     },
     {
-      "class": "phone",
       "language": "en",
       "file": "05.png",
-      "shot": "hangar",
+      "shot": "map-progress",
+      "render": "map-progress-en.png",
+      "seed": 49210,
+      "level": 10,
+      "active_seconds": 43.5666666666655,
+      "page": "map",
+      "cleared_levels": 10,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "277128b38f73a334e166bd0c38354caaeae15374838751d5a3f1db617c03ff3b",
-      "store_sha256": "0d11deef330eb3143461ef8fac137830009ec9f711278947739615e4a41a1e4c",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
+      "capture_sha256": "2cfba09c3df193d6fd969825b2cd614679b7a6a26e26082157a5496c49430373",
+      "clean_sha256": "81341e0f04a7ddee75bec88656af0fc47371b71bc116354141c254553f12c371",
+      "store_sha256": "ecf8e2150dc94b41ee11fadbf510fc54f6f470cbe177e693fd27c1e49a01e558"
     },
     {
-      "class": "phone",
       "language": "en",
       "file": "06.png",
-      "shot": "modes",
+      "shot": "upgrades",
+      "render": "upgrades-en.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 31.9166666666661,
+      "page": "upgrades",
+      "cleared_levels": 1,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "b4a59b8badf6ed0e7c0d57aaedc9a330d3005bb27b1e0f93cba27e5671c430e9",
-      "store_sha256": "61194ff905c1561f2d8b8419fdc5962dff52dd8aaa8b0dae9c5fca04a0acd0b6",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
+      "capture_sha256": "78a2567bde930cb2876ff7fd038b918837337add6e51dc166f6faf6aed2fc1ec",
+      "clean_sha256": "08534d5543aa4ccb2e02c438fd11fc2b09c0b7b7e4f152fc9499da309a91900d",
+      "store_sha256": "ce8ba676dd4f3e8563bb6704acd65fbc6132b0d21a90b8dc4a99e5854b77f823"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "01.png",
-      "shot": "perfect-catch",
+      "shot": "world-01",
+      "render": "world-01-tr.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 11.4833333333335,
+      "page": "",
+      "cleared_levels": 0,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "a40cc89bd85f25ef4c10445b4f073d2de817859477a23aae8df72af09635085a",
-      "store_sha256": "8a5f8bde742ca207c00466c46080b1dd283abb9d16b33a6f4c7ca5b37467e5cb",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
+      "capture_sha256": "20c67f2cd1b234132104d3129f33b444fafcf5e002d4be77259e2b997cb837dc",
+      "clean_sha256": "8fe239d6139a3cbd483118ba8fd3c3bfead56ca445023709ccdb69dfee235bb9",
+      "store_sha256": "16c392286363eb85a4e4d6b5fb64823a78e62fb7f3616386d6b9e8f9875b818e"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "02.png",
-      "shot": "perfect-return",
+      "shot": "draft",
+      "render": "draft-tr.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 5.13333333333332,
+      "page": "choose",
+      "cleared_levels": 0,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "f20b23d7448aef6760cdfdbf108b6fff8a1c4a3a653c28be1762166656639984",
-      "store_sha256": "119b5332af4f9b4d1688bcb42b3832e6adedb6c65ba80ab86b0115fb9b0004c3",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
+      "capture_sha256": "fd5bf4da77a53876a5aa9093576b758c007b343de1efe9965906c8a5164c5bb1",
+      "clean_sha256": "347b497aac74a05191f7c97bb856a98aaaa19de065066e7e39e9a8628e358639",
+      "store_sha256": "ad76401a7bc7f6f0ff7bc021631a90336bcd315fcc146b2b9def807de54b6478"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "03.png",
-      "shot": "power-combo",
+      "shot": "arsenal",
+      "render": "arsenal-tr.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 31.9166666666661,
+      "page": "arsenal",
+      "cleared_levels": 1,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "b36f7a12635d623e7f959fa7d3b504a858c55c0fe86179fc65c1b8711d91b2fe",
-      "store_sha256": "cccc1dc8a93db12640d79c90476d9b5c09959c97cc19ca5bf7f7384a37f14816",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
+      "capture_sha256": "0ccf9e82b3bd63f73399eebf29dbec9b94ef17307dd9811001cb75e4ba045540",
+      "clean_sha256": "0252c9a7402454675294ea8eada4bd9b560deec5af828413dcd58873bdde7bdd",
+      "store_sha256": "4bf71341127d21d603542d19f023a8d09f21322beae72a8f018bb9465f95d66e"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "04.png",
-      "shot": "boss-counter",
+      "shot": "boss",
+      "render": "boss-tr.png",
+      "seed": 49230,
+      "level": 30,
+      "active_seconds": 42.1999999999989,
+      "page": "",
+      "cleared_levels": 29,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "df612eef3f49de1fe3be4bfcbd64eaed0666c52cde25d33469f4d286104dcda6",
-      "store_sha256": "5954ad70249aef1ccb0ed057b2620160e7e33b8ce917d9eb49875f5da9eb25e7",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
+      "capture_sha256": "1635f6987f259090401a611a08bde00225c4603654286ce92f8783f8a696eb5c",
+      "clean_sha256": "a288b5fb59dfe18f0cb77796f4075ad3b1b99f8fef08b25f68b59d955d522f88",
+      "store_sha256": "9485ea126f51dadc884951d143fa7d3169279bf2f67867be4487b78e231d3b84"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "05.png",
-      "shot": "hangar",
+      "shot": "map-progress",
+      "render": "map-progress-tr.png",
+      "seed": 49210,
+      "level": 10,
+      "active_seconds": 43.5666666666655,
+      "page": "map",
+      "cleared_levels": 10,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
       ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "2b134a83a2ae0c7a25e5c69edd6e9a2312e648e90864cdd5e63ab8fc0d3371cf",
-      "store_sha256": "5a2a6e769163e17243e72ddeada622a3b34921a0c70c14ca03352b38b4403e93",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
+      "capture_sha256": "cbfa28b3efa2e83670f30362d845a1ad1b6270e92dd36f4b81fd294d548e09bf",
+      "clean_sha256": "20d6d4a9ec65981c5cded73a6931072c2ce55b0f4bcb86170fa4aa8b190dbf4f",
+      "store_sha256": "f6bb8025166446291f91690aa87418fd6a02ceb542e8e115102f2cf5d7947643"
     },
     {
-      "class": "phone",
       "language": "tr",
       "file": "06.png",
-      "shot": "modes",
+      "shot": "upgrades",
+      "render": "upgrades-tr.png",
+      "seed": 49201,
+      "level": 1,
+      "active_seconds": 31.9166666666661,
+      "page": "upgrades",
+      "cleared_levels": 1,
       "source_pixels": [
         1080,
         1920
       ],
-      "output_pixels": [
-        1080,
-        1920
-      ],
-      "listing_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "headline_concept_image_xywh": [
-        76,
-        248,
-        927,
-        1648
-      ],
-      "clean_sha256": "abe62f3ab7548648d9a04b382e45a94566a8375019195aac181f20f04ffdc5d7",
-      "store_sha256": "bf9b1b73e1bc2ad2a047324f05a9157ca21a24a50571ad1bf35303646017a851",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "01.png",
-      "shot": "perfect-catch",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "148df55920d8dfe57e59a9552efcd42f6cf2a7d833f3fc6c05ea79d05541ab8d",
-      "store_sha256": "ce499e26465dd330c644da616390f37f914bc110fca4429b57e5496d06d0fad1",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "02.png",
-      "shot": "perfect-return",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "dcff85eea38585662eacab0d766a22cebad0794d44d6fa703e8f301f0ecf5a96",
-      "store_sha256": "28525ea4e9e3bd31907867b5fc78b1225281639c2bd5c29b85538c7dee28684f",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "03.png",
-      "shot": "power-combo",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "1437233751e07a574ef2e198ea7fd0b2664c8a510bff0e8e9a5c37523492d6f5",
-      "store_sha256": "8c4790ee76c30c367fc7c7ed626fc6920fd1780589bb4e5ad3d555170cd9c9ef",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "04.png",
-      "shot": "boss-counter",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "53e55e2aa1308d317942034864a94dfde12742230af4ca86729f312f8ec25641",
-      "store_sha256": "9dbc5a2adf3ecbeb654793a69ecb7ced53a2eb08107ec372e0c84ed4e8dbef60",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "05.png",
-      "shot": "hangar",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "cb626dea896fdded656b74d4448cdc6086a885aed9b9c5bfb50020fcad3614ce",
-      "store_sha256": "c9cea2a48f5308b9ce4d0b7f1747feb05c6f12b94ab78b64e1c202b6ff54428c",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "en",
-      "file": "06.png",
-      "shot": "modes",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "3983a7b3f5f743c96d74119c2ce09185054146b9b63283da09c7988b13365c38",
-      "store_sha256": "caf8b588ee2c168382b41fab2e21de659032ccb7f049040a6de15f9af067cb84",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "01.png",
-      "shot": "perfect-catch",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "9ce6bfc1d7a77d8dc31f1c0dad992429d014ba3dc3325bbd700be7f96e6d32bd",
-      "store_sha256": "dc0fe2ce1ba867282eb4a0396de95b45cbbdaff11e801ecb96a666609e07f690",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "02.png",
-      "shot": "perfect-return",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "289fad34eaf82636ed6ea7fd6cf12d9d9002f9de132d6fe6672d4a849693b099",
-      "store_sha256": "6a72a7932d82a70a0c2f592d22f136bc64ec9391bd7979ad2c6a113e1e2bef94",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "03.png",
-      "shot": "power-combo",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "5aba55c764ca2fe9366a8f3e3f1993b45f1a0e3bb7d7e313e0f9a6644b935106",
-      "store_sha256": "5715cecffd7cb7f883e0b7d023432661fa9f9536eea4ba4c864d2793be29c797",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "04.png",
-      "shot": "boss-counter",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "3c62c232d28ace2796d5bcb987c2dd11c65c2c1fc3786b9820f497fe146a6cd3",
-      "store_sha256": "e0470f0aee5a74a722949765052fc05df0d031069b0748e37c2431a403a1a47d",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "05.png",
-      "shot": "hangar",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "5be2594b9530f62ae2dc47d1ec602f126f397731ffdfa4794fa8f487cecfaef2",
-      "store_sha256": "6e4cc851d91e0fbcefed4f10247535f276f6c4d1093bcbf9f228470499ea12e5",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet7",
-      "language": "tr",
-      "file": "06.png",
-      "shot": "modes",
-      "source_pixels": [
-        1200,
-        1920
-      ],
-      "output_pixels": [
-        1440,
-        2560
-      ],
-      "listing_image_xywh": [
-        0,
-        128,
-        1440,
-        2304
-      ],
-      "headline_concept_image_xywh": [
-        35,
-        333,
-        1370,
-        2192
-      ],
-      "clean_sha256": "17704ef337ce7697cd8ba0d4b809aa2ac7aed64c563fd4721d703b70a10da030",
-      "store_sha256": "19bad44e1a11a3cd05db17919dc77a705f7ec1ae973b3fdeea75a515b4a98f25",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "01.png",
-      "shot": "perfect-catch",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "4b8a235438cb88021a489dfda9822f6f2b23f61c270f3d48f1d00f2a75447687",
-      "store_sha256": "64a4f55c187f24f835e1af4bdcfcb82ec2545d89975fccec7f5efae1d2db1b67",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "02.png",
-      "shot": "perfect-return",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "5fe6dd2fafa5850986aff2b272ee6eac44aeebeb04be2a36f28a4378b4b67f07",
-      "store_sha256": "a53f86ceaaad79c8bd030309d77cbc6cb7f78242ca6ceb6f19065eda44d93e3a",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "03.png",
-      "shot": "power-combo",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "c3db5a1f1610b17a8d07cc7375fe6d800004da0d4fb129fa1a76cfcebec96f03",
-      "store_sha256": "1e7c31dcbb939f70cb233a5681e98bae84d6f3a7e164aa92a6f8e9c96835c8b2",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "04.png",
-      "shot": "boss-counter",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "7ebbd4a1103397b906d05f466eb474a9c64b0cbfdbcf2c22c6b9e1f3f9064de2",
-      "store_sha256": "1e5d3b815b2eb6688c515fe90f861dc2b076395c77a208b5b9cc9f9020f6602d",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "05.png",
-      "shot": "hangar",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "bf186c7e9f700ac4e75d0ddd9c784c9d9913cff185a59b0f386cd84db338ece9",
-      "store_sha256": "a13f02f0c90178693acd5c6f48b58afcc9949ff138a694f876cbefff9049c2a1",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "en",
-      "file": "06.png",
-      "shot": "modes",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "5231a4385355750222e84941a4a75dfb453d9b9a3c3fe33c22ad39e0b33ad4d9",
-      "store_sha256": "df42f6a1a45537b2ffde1c4b08d55765eaad9586a24176165d4287421e0f3b22",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "01.png",
-      "shot": "perfect-catch",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "86c22b18b5c5465b8cd4c1e5b66b329a9fbba0bc9d6629e77457b38e380bc43f",
-      "store_sha256": "e0fb0379c3e9aaef068b6e2c07d82fe31464c0e61d5a9ff42bc660f38abc9938",
-      "mode": "classic",
-      "seed": 97.0,
-      "simulation_tick": 3775,
-      "equipped_powers": {
-        "chain": 1,
-        "fusion": 1,
-        "nova": 1,
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "02.png",
-      "shot": "perfect-return",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "a96fc01ce70f824ab734e29f5598310c963c7633d83828ef61c0de43c20638e3",
-      "store_sha256": "41cc0d4e0dc8b06504b477638d1d370db7411594e1d5603c546fe2d7cbbc3314",
-      "mode": "classic",
-      "seed": 34.0,
-      "simulation_tick": 5081,
-      "equipped_powers": {
-        "echo": 1,
-        "overcharge": 1,
-        "ricochet": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "03.png",
-      "shot": "power-combo",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "0ded2b3d5b456a700cb0f5924585e240ccde0ecb51e5069216ca174a03dd87c9",
-      "store_sha256": "3504070328ab5e3ca68dff9a0706bbb6777f56c715d59ecc659c6e4f33f43a60",
-      "mode": "endless",
-      "seed": 77.0,
-      "simulation_tick": 4593,
-      "equipped_powers": {
-        "chain": 2,
-        "echo": 1,
-        "fusion": 1,
-        "split": 2
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "04.png",
-      "shot": "boss-counter",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "7977c9db24d31ec9506f98137f714ce774fa932ccc6e11b736ebe595f65f0c2d",
-      "store_sha256": "916bcdcef75f0824508c4ea9cc16fd3754818de86f0f60c9940baf3d6cddcfbd",
-      "mode": "boss_rush",
-      "seed": 72.0,
-      "simulation_tick": 497,
-      "equipped_powers": {
-        "overcharge": 1
-      },
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "05.png",
-      "shot": "hangar",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "707945999196da8ff962098a745c5a67853c203228aabd512aa91717c3f7da74",
-      "store_sha256": "6265824a28c24f3976ca020e55b87c33bd59713ebeb043bdd48ac52305a591ad",
-      "mode": "hangar",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
-    },
-    {
-      "class": "tablet10",
-      "language": "tr",
-      "file": "06.png",
-      "shot": "modes",
-      "source_pixels": [
-        1600,
-        2560
-      ],
-      "output_pixels": [
-        2160,
-        3840
-      ],
-      "listing_image_xywh": [
-        0,
-        192,
-        2160,
-        3456
-      ],
-      "headline_concept_image_xywh": [
-        50,
-        496,
-        2060,
-        3296
-      ],
-      "clean_sha256": "652a452d68b48c214a5cb47ca23eb5c1713985aa03cdcf0c737e5fb21352f5c4",
-      "store_sha256": "09f61f39c6dcfceabb691072327f73220c96bb2fd97370584a31d4ad0762f28b",
-      "mode": "modes",
-      "seed": null,
-      "simulation_tick": 0,
-      "equipped_powers": {},
-      "profile_storage": ""
+      "store_frame_xywh": [
+        58,
+        191,
+        963,
+        1712
+      ],
+      "capture_sha256": "ba8b99e75847aa17a610da18d2c928790b5a42fe9f081976214381243b9451c2",
+      "clean_sha256": "8c58194e48e10b0dc41a0df94d1d73889ebe74df674bec1cb5a0d94c09808f2b",
+      "store_sha256": "9a65555f5d082ea11b28bf678e3ea2d69bec38f31c37484ef8d5111822bdf890"
     }
-  ],
-  "optional_hud_free": [
-    "screenshots/hud-free/phone/en/boss-counter.png",
-    "screenshots/hud-free/phone/en/chain-reaction.png",
-    "screenshots/hud-free/phone/en/perfect-catch.png",
-    "screenshots/hud-free/phone/en/perfect-return.png",
-    "screenshots/hud-free/phone/en/power-combo.png",
-    "screenshots/hud-free/phone/en/their-ammo.png"
   ]
 }

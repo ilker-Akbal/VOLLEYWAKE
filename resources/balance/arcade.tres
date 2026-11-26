@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-capacity = 8
+health = 100
 duration = 120.0
-wave_starts = PackedFloat32Array(0, 15, 40, 70, 100)
-xp_levels = PackedInt32Array(5, 15, 32, 55)
+hostile_limit = 48
+shot_limit = 64
+effect_limit = 88

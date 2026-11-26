@@ -39,8 +39,8 @@ func _draw() -> void:
 		var ray := Vector2.from_angle(TAU*i/24)
 		draw_line(p+ray*147,p+ray*(154 if i%3==0 else 150),Ink.LINE,2,true)
 	CollectionArt.core(self,p,74,looks.core,t,false)
-	var aim := -0.65+sin(t*0.6)*0.16
-	var half := 0.83*eq.arc_scale
+	var aim := -0.65+t*0.75
+	var half := 0.20*eq.arc_scale
 	draw_arc(p,128,aim-half,aim+half,42,Ink.LINE,14,true)
 	draw_arc(p,133,aim-half,aim+half,42,Ink.TEAL,4,true)
 	CollectionArt.shield(self,p,128,aim,half,looks.shield,eq.silhouette,Ink.TEAL)

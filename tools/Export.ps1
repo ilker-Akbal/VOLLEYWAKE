@@ -7,10 +7,10 @@ if ($EnableLicenseCheckout -and $Target -notin @('AdTest','MonetizationTest')) {
 $publishing = $EnableLive -or $EnableProductionCheckout
 if ($publishing -and $Target -ne 'Production') { throw 'Publisher options require -Target Production.' }
 if ($LicenseRehearsal -and ($EnableLicenseCheckout -or $Target -ne 'MonetizationTest')) { throw 'License rehearsal requires the separate MonetizationTest target.' }
-$qa = Get-BuildDirectory 'phase-8c/qa'
+$qa = Get-BuildDirectory 'phase-9/qa'
 Invoke-ProjectImport
 if ($Target -in @('Both','Windows')) {
-    $exe = Join-Path (Get-BuildDirectory 'phase-8c/windows') 'VOLLEYWAKE.exe'
+    $exe = Join-Path (Get-BuildDirectory 'phase-9/windows') 'VOLLEYWAKE.exe'
     Invoke-Godot -EngineArgs @('--headless','--export-release','Windows Desktop',$exe)
     $runLog = Join-Path $qa 'windows-runtime.log'
     $process = Start-Process -FilePath $exe -ArgumentList @('--rendering-method','gl_compatibility','--quit-after','120','--log-file',('"' + $runLog + '"')) -WindowStyle Hidden -PassThru -Wait
@@ -80,7 +80,7 @@ try {
         }
         if ($jobs[0] -is [string]) { $jobs = ,$jobs }
         foreach ($job in $jobs) {
-            $file = Join-Path (Get-BuildDirectory 'phase-8c/android') ('VOLLEYWAKE-' + $job[1])
+            $file = Join-Path (Get-BuildDirectory 'phase-9/android') ('VOLLEYWAKE-' + $job[1])
             $log = Join-Path $qa ($job[1] + '-export.log')
             $savedPreference = $ErrorActionPreference
             try {

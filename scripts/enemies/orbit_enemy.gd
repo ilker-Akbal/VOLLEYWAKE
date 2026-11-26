@@ -4,29 +4,30 @@ extends RefCounted
 var spec: EnemySpec
 var id: int
 var pos: Vector2
-var health: int
-var entry: float
-var rest: float
-var warning: float = 0.0
-var next_bolt: float = 0.0
-var remaining: int = 0
-var pattern_kind: int
-var pattern_count: int
-var phase: int = 0
-var attacks: int = 0
-var transit: float = 0.0
-var transit_duration: float = 0.0
-var orbit_radius: float = 0.0
-var departure: float = 0.0
-var destination: float = 0.0
-var flash: float = 0.0
+var health: float
+var max_health: float
+var guard: OrbitEnemy
+var elite := false
+var phase := 0
+var attacks := 0
+var angle: float
+var radius: float
+var entry := 0.48
+var rest := 1.0
+var warning := 0.0
+var warning_length := 0.8
+var weak_left := 0.0
+var slow_left := 0.0
+var flash := 0.0
+var pattern_kind := 0
+var port := 0.0
 
 func _init(definition: EnemySpec, serial: int, location: Vector2, arrival: float) -> void:
 	spec = definition
 	id = serial
 	pos = location
-	health = spec.health
+	angle = location.angle()
+	radius = location.length()
 	entry = arrival
-	rest = arrival + 0.12
-	pattern_kind = spec.energy
-	pattern_count = spec.burst_count
+	max_health = definition.health
+	health = max_health

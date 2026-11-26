@@ -36,7 +36,7 @@ func check(ok: bool, note: String) -> void:
 		failed += 1
 		printerr("AD_PLACEMENT FAIL ",note)
 
-func finish(p: ProfileStore, placement: CommercialPlacements, seconds: float = 20.0, family: StringName = &"classic", trained: bool = true, reason: StringName = &"standard") -> String:
+func finish(p: ProfileStore, placement: CommercialPlacements, seconds: float = 20.0, family: StringName = &"classic", trained: bool = true, reason: StringName = &"breach") -> String:
 	var r: RunSession = Fixtures.settle(p,12,reason)
 	placement.natural_result(r.run_id,seconds,family,trained)
 	return r.run_id
@@ -81,7 +81,7 @@ func _run() -> void:
 	fake.inter_loaded.emit(ticket)
 	var third := Fixtures.settle(p)
 	var balance := int(p.data.crystals)
-	units.natural_result(third.run_id,30,&"challenges",true)
+	units.natural_result(third.run_id,30,&"campaign",true)
 	check(fake.shows == [ticket] and p.data.interstitial_count == 3 and p.data.interstitial_time == time,"third prepared result atomically reserves before show")
 	fake.inter_shown.emit(ticket)
 	ads.result(third.run_id)
