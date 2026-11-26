@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import socket
@@ -131,6 +132,44 @@ def exercise(
         diff = ImageChops.difference(before.resize((36, 64)), after.resize((36, 64)))
         return sum(max(rgb) > 24 for rgb in diff.getdata()) > 145
 
+    def touch_reticle():
+        # The arena draws a 13-design-unit teal ring at the owned contact. Count its
+        # circumference on the real 720px-wide surface independently of the HUD text.
+        right, lower = (542, 650), (348, 823)
+
+        def sample(label):
+            screen = frame()
+            (OUT / ("control-" + label + ".png")).write_bytes(png(screen))
+            counts = []
+            for x, y in (right, lower):
+                hits = 0
+                for i in range(32):
+                    angle = math.tau * i / 32
+                    hits += any(
+                        teal(screen.getpixel((round(x+r*math.cos(angle)),round(y+r*math.sin(angle)))))
+                        for r in (7, 8, 9, 10)
+                    )
+                counts.append(hits)
+            return counts
+
+        idle = sample("idle")
+        try:
+            shell("input", "motionevent", "DOWN", *right)
+            time.sleep(0.35)
+            held = sample("pressed")
+            shell("input", "motionevent", "MOVE", *lower)
+            time.sleep(0.35)
+            dragged = sample("dragged")
+        finally:
+            shell("input", "motionevent", "UP", *lower)
+        time.sleep(0.3)
+        lifted = sample("released")
+        rows = {"idle":idle, "held":held, "dragged":dragged, "released":lifted}
+        if not (held[0] >= 22 and dragged[1] >= 22 and held[0]-idle[0] >= 14
+                and held[0]-dragged[0] >= 14 and dragged[1]-lifted[1] >= 14):
+            raise RuntimeError("Native touch did not move and release the visible reticle: " + str(rows))
+        return rows
+
     def test_variant(suffix, package, expect_billing, use_splits=False):
         guard()
         apk = (
@@ -246,11 +285,13 @@ def exercise(
             lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))),
         )
 
+        control_samples = {}
         if offline:
             shell("am", "force-stop", package)
             shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
             before, x, y, _ = menu()
             touch_screen("offline-play", x, y, lambda im: changed(before, im) and not teal(im.getpixel((round(x), round(y)))))
+            if profiles: control_samples = touch_reticle()
             shell("cmd", "connectivity", "airplane-mode", "disable")
             shell("svc", "wifi", "enable")
         logs = shell(
@@ -336,6 +377,7 @@ def exercise(
             "am_start_cold_ms": timing,
             "menu_total_pss_kib": int(pss[1]),
             "offline_market_and_play": offline,
+            "touch_reticle_spokes": control_samples,
             "market_open": True,
             "premium_open": True,
             "costume_open": True,

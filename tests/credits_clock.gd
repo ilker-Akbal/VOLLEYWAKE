@@ -12,7 +12,7 @@ func _initialize() -> void:
 		var profile:=ProfileStore.new("")
 		for n: int in range(1,61): profile.data.stars[str(n)]=2
 		profile.data.cleared=60
-		lanes.append({"id":id,"pilot":PILOT.new(),"p":profile,"r":RunSession.new(RULES),"credits":0,"active":0.0,"delay":0.0,"attempts":0,"drafts":0,"losses":0})
+		lanes.append({"id":id,"pilot":PILOT.new(),"p":profile,"r":RunSession.new(RULES),"bosses":0,"kills":0,"elites":0,"credits":0,"active":0.0,"delay":0.0,"attempts":0,"drafts":0,"losses":0})
 		start(lanes.back())
 	started=Time.get_ticks_usec()
 
@@ -37,6 +37,9 @@ func bank(lane: Dictionary) -> void:
 	var p: ProfileStore=lane.p
 	var result:=p.record(r)
 	if not result.is_empty():
+		lane.bosses += r.boss_count
+		lane.kills += r.kills
+		lane.elites += r.elite_count
 		lane.credits+=int(result.credits)
 		lane.active+=r.elapsed
 		lane.losses+=int(r.end_reason==&"breach")

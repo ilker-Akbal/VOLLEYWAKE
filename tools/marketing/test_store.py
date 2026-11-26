@@ -45,6 +45,8 @@ class StoreChecks(unittest.TestCase):
             ]
             for value in published:
                 self.assertNotIn(retired, value.lower())
+                self.assertIn("hold" if lang == "en" else "basılı tut", value.lower())
+                self.assertNotIn("fires automatically" if lang == "en" else "otomatik ateş", value.lower())
                 self.assertIn("300", value)
             self.assertIn(slogan, fields["google.description"])
             self.assertIn(slogan, fields["apple.description"])

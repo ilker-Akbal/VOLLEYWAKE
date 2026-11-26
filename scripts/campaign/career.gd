@@ -60,16 +60,18 @@ static func settle(data: Dictionary, run: RunSession) -> Dictionary:
 	var opened := ""
 	if (run.elapsed >= float(rules.min_seconds) or run.boss_count>0) and run.field.impacts + run.kills >= 2:
 		var rate := 1.0
+		var boss_award := int(rules.boss)
 		if run.mode.family == &"endless":
 			rate = float(rules.endless_rate)
 			credits += (run.sector - 1) * int(rules.sector)
 		elif run.mode.family == &"boss_rush":
 			rate = float(rules.rush_rate)
+			boss_award = int(rules.rush_boss)
 			credits += run.boss_count * int(rules.ladder)
 		# Cap eligible time by recorded impacts and kills.
 		var engaged_seconds := minf(run.elapsed, (run.field.impacts + run.kills) * 4.0)
 		credits += floori(engaged_seconds * float(rules.active_per_second) * rate)
-		credits += run.kills * int(rules.kill) + run.elite_count * int(rules.elite) + run.boss_count * int(rules.boss)
+		credits += run.kills * int(rules.kill) + run.elite_count * int(rules.elite) + run.boss_count * boss_award
 	if run.mode.family == &"campaign" and run.state == RunSession.State.WON and run.course.number <= next_level(data):
 		var course := run.course
 		var key := str(course.number)
