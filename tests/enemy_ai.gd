@@ -135,6 +135,21 @@ func exercise() -> void:
 	check(boss.phase==2 and boss.melee(),"mixed phase includes close attack")
 	boss.attacks=1
 	check(not boss.melee(),"mixed phase alternates to ranged fire")
+	# An escort can die mid-telegraph. A distant volley stays ranged until it actually finishes.
+	var pivot := director()
+	var captain := pivot.spawn(WaveDirector.BOSS,Vector2.RIGHT*WaveDirector.BOSS.reach)
+	captain.phase=1
+	captain.guard=pivot.spawn(WaveDirector.SHOOTER,Vector2.LEFT*350)
+	captain.guard_id=captain.guard.id
+	for i: int in 160:
+		pivot.tick(DT)
+		if captain.state==OrbitEnemy.State.WINDUP: break
+	check(captain.state==OrbitEnemy.State.WINDUP and not captain.swing_melee,"boss commits to the ranged telegraph")
+	var contact_count := hits.size()
+	var shots_before := volleys
+	pivot.strike(captain.guard,400,false,false)
+	for i: int in 85: pivot.tick(DT)
+	check(hits.size()==contact_count and volleys>shots_before,"losing escort cannot turn a distant volley into contact damage")
 	var limited := director()
 	for i: int in RULES.enemy_limit: limited.spawn(WaveDirector.SWARM,Vector2.from_angle(i)*435)
 	check(limited.spawn(WaveDirector.SWARM,Vector2.RIGHT*438)==null,"production cap rejects excess enemies")

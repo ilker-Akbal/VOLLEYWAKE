@@ -206,6 +206,7 @@ func _move_or_prepare(e: OrbitEnemy, dt: float) -> void:
 		return
 	e.state = OrbitEnemy.State.RECOVERY
 	if e.rest>0 or reserved>0: return
+	e.swing_melee = melee
 	e.warning_length = maxf(0.57,e.spec.warning-e.phase*0.055)
 	e.warning = e.warning_length
 	e.port = 0.20 if (e.spec==ARCHITECT or e.elite) and e.attacks%2 else 0.0
@@ -248,7 +249,7 @@ func _attack(e: OrbitEnemy) -> void:
 	e.attack_left = 0.23
 	e.rest = maxf(0.95,e.spec.cooldown/(1.0+0.055*pressure+0.10*e.phase))
 	e.weak_left = 1.65 if e.spec.boss else 0.95
-	if e.melee():
+	if e.swing_melee:
 		melee_attack.emit(e)
 		if e.spec == BOMBER and not e.elite:
 			cue.emit(&"blast",e.pos,88)

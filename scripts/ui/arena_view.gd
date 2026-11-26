@@ -159,9 +159,9 @@ func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 		draw_dashed_line(e.pos,e.guard.pos,Color(Ink.VIOLET,0.72),3,13,true,true)
 	if e.warning>0:
 		var origin := e.pos.rotated(e.port)
-		if e.spec == WaveDirector.ARTILLERY or (e.spec == WaveDirector.ARCHITECT and e.phase == 2 and not e.melee()):
+		if e.spec == WaveDirector.ARTILLERY or (e.spec == WaveDirector.ARCHITECT and e.phase == 2 and not e.swing_melee):
 			draw_arc(e.ground_mark,78,0,TAU,24,Color(Ink.RED,0.62),3,true)
-		elif e.melee():
+		elif e.swing_melee:
 			draw_arc(Vector2.ZERO,71,e.angle-0.23,e.angle+0.23,10,Ink.RED,5,true)
 		else:
 			draw_dashed_line(origin,origin.normalized()*73,Color(Ink.RED,0.65),3,11,true,true)
@@ -172,7 +172,7 @@ func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 			draw_arc(e.pos,radius+12,a,a+0.39,7,Ink.GOLD if manual else Ink.TEAL,3,true)
 	if e.elite or e.weak_left>0 or e.slow_left>0: draw_arc(e.pos,radius,0,TAU,30,Ink.AQUA if e.slow_left>0 else tint,2,true)
 	var body := e.pos
-	if e.state==OrbitEnemy.State.ATTACK and e.melee():
+	if e.state==OrbitEnemy.State.ATTACK and e.swing_melee:
 		body -= e.pos.normalized()*sin(PI*clampf(e.attack_left/0.23,0,1))*28
 	if e.buff>0: draw_arc(e.pos,radius+3,0,TAU,14,Ink.TEAL,2)
 	_ship(body,(-e.pos).angle(),e.spec.kind,1.22 if e.elite else 1.0,e.flash)

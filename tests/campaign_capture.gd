@@ -46,7 +46,7 @@ func capture() -> void:
 				boss_shot=true
 			if r.active() and (not contact_shot or not siege_shot):
 				for enemy: OrbitEnemy in r.director.enemies:
-					if not contact_shot and enemy.melee() and enemy.state==OrbitEnemy.State.WINDUP and enemy.warning<0.45:
+					if not contact_shot and enemy.swing_melee and enemy.radius<125 and enemy.state==OrbitEnemy.State.WINDUP and enemy.warning<0.45:
 						await both("melee-contact")
 						contact_shot=true
 					if not siege_shot and enemy.spec==WaveDirector.ARTILLERY and enemy.state==OrbitEnemy.State.WINDUP:

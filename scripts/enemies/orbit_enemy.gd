@@ -28,6 +28,7 @@ var state := State.SPAWN
 var slot := -1
 var cell := -1
 var goal_angle := 0.0
+var swing_melee := false
 var attack_left := 0.0
 var stagger := 0.0
 var shove_cooldown := 0.0
@@ -63,6 +64,7 @@ func reset(definition: EnemySpec, serial: int, location: Vector2, arrival: float
 	state = State.SPAWN
 	slot = -1
 	cell = -1
+	swing_melee = false
 	attack_left = 0
 	stagger = 0
 	shove_cooldown = 0

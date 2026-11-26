@@ -37,4 +37,4 @@ upgrades = {
 "drone_power":{"cap":20,"base":125,"step":3.5,"gate":8},
 "crystal_gain":{"cap":10,"base":260,"step":3.0,"gate":5}
 }
-rewards = {"min_seconds":12,"active_per_second":0.95,"kill":2,"elite":12,"boss":20,"win":14,"first":38,"star":8,"world":100,"endless_rate":2.25,"rush_rate":1.12,"sector":3,"ladder":5}
+rewards = {"min_seconds":12,"active_per_second":0.95,"kill":2,"elite":12,"boss":20,"win":14,"first":38,"star":8,"world":100,"endless_rate":2.25,"rush_rate":1.48,"sector":3,"ladder":5}
