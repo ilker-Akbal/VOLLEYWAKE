@@ -1,6 +1,6 @@
 # VOLLEYWAKE privacy notice
 
-Development draft for 0.9.0, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
+Development draft for 0.9.1, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
 
 ## Playing and research
 

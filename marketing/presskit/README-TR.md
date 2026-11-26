@@ -6,7 +6,7 @@ VOLLEYWAKE, yörüngedeki bir savaş istasyonunu savunduğun, çevrimdışı bir
 
 ## Savaş sırasında
 
-Başlangıç silahı Darbe Topu menzile giren gemiye ateş açar. Top zırhlı bir gemiyi izlerken arenanın kenarındaki bir keskin nişancı atışa hazırlanabilir. Oyuncu keskin nişancıya doğru basılı tutarak silahların ateşini ona yöneltir. Parmağını kaldırdığında otomatik hedefleme devralır.
+Darbe Topu ile ateş etmek için arenaya basılı tut. Üzerine gelen bombacıyı izlemek veya uzaktaki keskin nişancıya dönmek için çekirdeğin çevresinde sürükle. Parmağını kaldırdığında namlu susar, ateşlediğin mermiler yoluna devam eder.
 
 İmha edilen düşmanlar XP verir. Savaş içindeki seçimlerde yeni silah eklemek, var olan bir silahı geliştirmek veya bir destek eklentisi edinmek mümkündür. Raylı top aynı hattaki gemileri deler. Savaş dronu bağımsız bir hedefe ateş açabilir. İsteğe bağlı kalkanın parçaları çekirdeğin çevresinde dönerek kapladıkları yaydan gelen atışları engeller.
 
@@ -23,7 +23,7 @@ On dünyanın her birinde 30 seviye bulunur. Görevler belirli bir süre çekird
 | Konu | Geliştirme durumu |
 | --- | --- |
 | Ticari ad | VOLLEYWAKE |
-| Sürüm | 0.9.0, Godot 4.7.2, GL Compatibility |
+| Sürüm | 0.9.1, Godot 4.7.2, GL Compatibility |
 | Diller | İngilizce ve Türkçe |
 | Platformlar | Windows ve Android geliştirme paketleri. iPhone görüntüleri, cihaz testi ve App Store başvurusu bekleniyor. |
 | Savaş sistemi | On silah ailesi, on destek eklentisi ve kalıcı istasyon yükseltmeleri. Başlangıçtaki Darbe Topu ücretsizdir. |
@@ -32,7 +32,7 @@ On dünyanın her birinde 30 seviye bulunur. Görevler belirli bir süre çekird
 
 ## Görüntüler, video ve kaynak
 
-Galeride savaş, XP seçimi, ekipman, boss, dünya haritası ve kalıcı yükseltmeler yer alır. Her kare çalışan oyundaki ilgili dil arayüzünden çekilir. Fragman Windows’ta Godot ile çalışan oyunun dikey kaydıdır. Görüntü kaynağını **VOLLEYWAKE 0.9.0 · Windows geliştirme sürümü** olarak belirtin. Fiziksel telefon performansı ve oyuncu deneyimi ayrı test gerektirir.
+Galeride savaş, XP seçimi, ekipman, boss, dünya haritası ve kalıcı yükseltmeler yer alır. Her kare çalışan oyundaki ilgili dil arayüzünden çekilir. Fragman Windows’ta Godot ile çalışan oyunun dikey kaydıdır. Görüntü kaynağını **VOLLEYWAKE 0.9.1 · Windows geliştirme sürümü** olarak belirtin. Fiziksel telefon performansı ve oyuncu deneyimi ayrı test gerektirir.
 
 Logo, mağaza illüstrasyonları, oyun görselleri ve müzik proje için hazırlanmıştır. Logonun koyu, açık ve tek renkli sürümleri vardır. Oynanışı kırparken çekirdek, hedef alınan tehdit ve görev bilgisi görünür kalsın. Yazı tipi lisansları kite dahildir. [Medya kaynakları](CREDITS.md)
 

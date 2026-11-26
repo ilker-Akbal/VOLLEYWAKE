@@ -6,7 +6,7 @@ VOLLEYWAKE is an offline arcade roguelite about defending a station in orbit. Th
 
 ## Inside a battle
 
-The Pulse Cannon starts firing as soon as a ship is in range. Its current target might be an armored ship circling the core when a sniper starts lining up a shot from the edge of the arena. Holding toward the sniper focuses the station’s guns there. Lifting restores automatic targeting.
+Hold inside the arena to fire the Pulse Cannon. Drag around the core to track a charging bomber or turn toward a sniper. Lifting stops the guns immediately. Shots already in flight keep travelling.
 
 Defeated enemies grant XP. Each power choice can add a weapon, strengthen one already firing, or introduce support equipment. A Railgun punches through a line of ships. A Combat Drone can attack an independent target. An optional shield rotates around the core and intercepts fire along the arcs its segments cover. These combinations change across runs.
 
@@ -23,7 +23,7 @@ Level 10 opens Endless, where sectors continue to rise. Level 30 opens Boss Rush
 | Item | Development status |
 | --- | --- |
 | Title | VOLLEYWAKE |
-| Build | 0.9.0, Godot 4.7.2, GL Compatibility |
+| Build | 0.9.1, Godot 4.7.2, GL Compatibility |
 | Languages | English and Turkish |
 | Platforms | Windows and Android development builds. iPhone footage, device testing and App Store submission are pending. |
 | Combat | Ten weapon families, ten support attachments and permanent station upgrades. The starting Pulse Cannon is free. |
@@ -32,7 +32,7 @@ Level 10 opens Endless, where sectors continue to rise. Level 30 opens Boss Rush
 
 ## Images, video and credit
 
-The gallery covers a live battle, an XP choice, equipment, a boss, the world map and permanent upgrades. The localized interface in each still comes from the running game. The trailer shows Windows Godot gameplay in portrait format. Credit the footage as **VOLLEYWAKE 0.9.0 · Windows development build**. Physical phone performance and human play outcomes require separate testing.
+The gallery covers a live battle, an XP choice, equipment, a boss, the world map and permanent upgrades. The localized interface in each still comes from the running game. The trailer shows Windows Godot gameplay in portrait format. Credit the footage as **VOLLEYWAKE 0.9.1 · Windows development build**. Physical phone performance and human play outcomes require separate testing.
 
 The logo, store artwork, game visuals and music were created for the project. The wordmark is available in dark, light and monochrome variants. Keep the core, the threat being targeted and the objective readable when cropping gameplay. Typeface notices accompany the kit. [Media credits](CREDITS.md)
 

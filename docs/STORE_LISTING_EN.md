@@ -1,6 +1,6 @@
 # Store listing · English
 
-English submission draft for VOLLEYWAKE 0.9.0. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
+English submission draft for VOLLEYWAKE 0.9.1. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
 
 ## Google Play
 
@@ -24,7 +24,7 @@ Build an orbital station and defend its core across 300 offline campaign levels.
 ```text
 BUILD. DEFEND. DOMINATE.
 
-Runners and swarms rush your core, bombers wind up at close range, and artillery marks the ground from afar. Your free Pulse Cannon opens fire as soon as a target is in range. Focus a sniper before it fires or leave it to the station while you decide which weapon to add.
+Runners and swarms rush your core, bombers wind up at close range, and artillery marks the ground from afar. Hold inside the arena to fire your free Pulse Cannon. Drag from a bomber to a sniper to turn the barrel. Lift to stop firing.
 
 Fight through 300 levels across ten worlds. An encounter might ask you to hold the core until time runs out, clear a formation or defeat a boss. Replay a level to earn up to three stars. Clear level 10 for Endless and level 30 for Boss Rush. Eight missions and Arcade Practice give you other places to test a build.
 
@@ -55,7 +55,7 @@ One-finger orbital defense
 
 <!-- store:apple.promo -->
 ```text
-The sniper is lining up a shot. Hold on it to focus your guns, then lift to cover the next wave. Pick a weapon as you level up and see how the pairing plays.
+The sniper is lining up a shot. Hold to fire, drag to track the sniper, then lift to stop. Pick a weapon as you level up and see how the pairing plays.
 ```
 
 ### Description
@@ -64,7 +64,7 @@ The sniper is lining up a shot. Hold on it to focus your guns, then lift to cove
 ```text
 BUILD. DEFEND. DOMINATE.
 
-Pick the target that matters. Your station produces its own ammunition and fires automatically. Hold toward a ship to focus your guns there. Lift your finger and the station resumes choosing targets.
+Pick the target that matters. Hold to fire in the direction of your finger. Drag around the core to switch from a charging bomber to a distant sniper. Lift your finger and the guns fall silent.
 
 Build around ten weapon families. Slow a target with frost, then hit it with plasma. Equip a drone to cover a second target, or choose a shield that orbits the core and blocks incoming shots. Every XP choice changes the current run. Credits earned in battle pay for permanent upgrades.
 

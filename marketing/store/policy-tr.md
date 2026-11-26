@@ -1,6 +1,6 @@
 # VOLLEYWAKE gizlilik bildirimi
 
-26 Kasım 2026 tarihli 0.9.0 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
+26 Kasım 2026 tarihli 0.9.1 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
 
 ## Oyun ve araştırma
 

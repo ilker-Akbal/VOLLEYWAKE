@@ -39,8 +39,8 @@ EN ve TR karelerini oyun dilini değiştirerek çekin. Her iPad modelinde kendi 
 
 | Zaman | Oyun içinden görüntü | Ses / başlık |
 | --- | --- | --- |
-| 0–4 sn | İlk gemiler girerken istasyon otomatik ateşe başlar. | Oyun içi Darbe Topu sesi |
-| 4–8 sn | Tehdit işaretine manuel öncelik verilir. Namlu ve hedef aynı kadrajda kalır. | Focus fire / Hedefe odaklan |
+| 0–4 sn | İlk gemiler yaklaşırken oyuncu arenaya basılı tutar ve namlu ateş açar. | Oyun içi Darbe Topu sesi |
+| 4–8 sn | Oyuncu nişanı ikinci tehdide sürükler, ardından ateşi kesmek için bırakır. Namlu ve hedef aynı kadrajda kalır. | Focus fire / Hedefe odaklan |
 | 8–12 sn | İmha ve XP artışı üç seçenekli seçime götürür. | Seçim sesi |
 | 12–17 sn | Alınan ekipmanın etkisi aynı savaşta görülür. | Silahın oyun içi sesi |
 | 17–21 sn | Saldırı uyarısı ve boss’un bir sonraki evresi izlenir. | Faz geçişinin sesi |

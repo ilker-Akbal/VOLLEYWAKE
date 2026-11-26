@@ -1,6 +1,6 @@
 # Mağaza metinleri · Türkçe
 
-VOLLEYWAKE 0.9.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
+VOLLEYWAKE 0.9.1 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
 
 ## Google Play
 
@@ -24,7 +24,7 @@ Yörünge istasyonunu geliştir, çekirdeğini 300 seviyelik kariyerde savun.
 ```text
 GELİŞTİR. SAVUN. HÜKMET.
 
-Koşucular ve sürüler çekirdeğe atılır, bombacılar yakın mesafede patlamaya hazırlanır. Uzaktaki topçunun işaretlediği alanı da takip et. Ücretsiz başlangıç silahın Darbe Topu menziline bir gemi girince ateş açar. Keskin nişancıya öncelik vermek için ona doğru basılı tut. Parmağını kaldırdığında sıradaki hedefi istasyon seçer.
+Koşucular ve sürüler çekirdeğe atılır, bombacılar yakın mesafede patlamaya hazırlanır. Uzaktaki topçunun işaretlediği alanı da takip et. Ücretsiz Darbe Topu ile ateş etmek için arenaya basılı tut. Nişanını bombacıdan keskin nişancıya çevirmek için sürükle. Parmağını kaldırdığında ateş kesilir.
 
 On dünyada 300 kariyer seviyesi var. Bir görevde süre dolana kadar çekirdeği savunur, diğerinde bir filoyu temizler ya da bir boss’u yenersin. Daha önce geçtiğin seviyelere dönüp üç yıldıza ulaşabilirsin. 10. seviyede Sonsuz, 30. seviyede Boss Serisi açılır. Sekiz görev ve Arcade Antrenmanı farklı donanımları denemene imkân tanır.
 
@@ -64,7 +64,7 @@ Keskin nişancı ateşe hazırlanıyor. Silahlarını ona yöneltmek için bası
 ```text
 GELİŞTİR. SAVUN. HÜKMET.
 
-İlk hangi gemiyi vuracağına sen karar ver. İstasyonun mühimmatını üretip otomatik ateş eder. Silahlarını bir gemiye yöneltmek için ona doğru basılı tut. Parmağını kaldırdığında istasyon hedef seçmeye devam eder.
+İlk hangi gemiyi vuracağına sen karar ver. Basılı tuttuğun sürece silahların parmağının yönünde ateş eder. Nişanı bombacıdan keskin nişancıya kaydırmak için çekirdeğin çevresinde sürükle. Ateşi durdurmak için bırak.
 
 On silah ailesi arasından donanımını oluştur. Buz topuyla bir düşmanı yavaşlat, ardından plazmayla vur. İkinci hedefi izlemek için dron kuşan veya çekirdeğin etrafında dönerek mermileri engelleyen bir kalkan seç. XP ile aldığın güçler o savaş boyunca sürer. Savaşta kazandığın kredilerle kalıcı yükseltmeler alırsın.
 

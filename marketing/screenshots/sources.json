@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "source": "Godot GL Compatibility on Windows, isolated gameplay capture",
   "hardware_device_captures": false,
   "images": [
@@ -23,9 +23,9 @@
         963,
         1712
       ],
-      "capture_sha256": "33dd9394846942a1b9618e4e388aa5c220309cea4be0060eb148ed1c71379211",
-      "clean_sha256": "afb5ed4bd630c68d8bf51d48366f38ad8a77b999d38298d35887aacb2e2adc38",
-      "store_sha256": "3bbdaa776f71061efe99ddc516e892717912ab172c88054e1c0f400ddaa2df71"
+      "capture_sha256": "0558ffa49c015da5ec04b9c7e2c770886b9a83a957f67f810b51285348244e09",
+      "clean_sha256": "d78d67f8be9779584e7375c32bd6b145e9bf0105dfe1775c5cd6e00122aaad53",
+      "store_sha256": "1f11e7eeb247744fb3da5183aa117185d67cd687171617fbc358d59b03be1792"
     },
     {
       "language": "en",
@@ -34,7 +34,7 @@
       "render": "draft-en.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 5.76666666666665,
+      "active_seconds": 5.39999999999999,
       "page": "choose",
       "cleared_levels": 0,
       "source_pixels": [
@@ -47,9 +47,9 @@
         963,
         1712
       ],
-      "capture_sha256": "1c60c1badf894326c084d611ea8ed185d65caff7755a9f2734a1245133665ce2",
-      "clean_sha256": "9a6dc1eb4a8fc0fd2336b3878fc842e25dd7a72d24dc6004e855cac68a8f32aa",
-      "store_sha256": "e91585a8c93e67e5570cec1c638b0a2bf745269491d440fb738ad5ae7e11453a"
+      "capture_sha256": "e14ccdd8b8621dd5c634c2bacb65ae0c226415f4cd6c69351bf9112b5b0e9b83",
+      "clean_sha256": "89830aef291b299cff3598e0085b2b60d84a907cbc378de151d081295f09b8be",
+      "store_sha256": "fc0241e9f0c506bee15495867b1c27e27e2134ede03f765ac94fd398e09e5c57"
     },
     {
       "language": "en",
@@ -58,7 +58,7 @@
       "render": "arsenal-en.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 33.0499999999994,
+      "active_seconds": 32.9833333333327,
       "page": "arsenal",
       "cleared_levels": 1,
       "source_pixels": [
@@ -82,7 +82,7 @@
       "render": "boss-en.png",
       "seed": 49230,
       "level": 30,
-      "active_seconds": 39.0333333333324,
+      "active_seconds": 39.0833333333324,
       "page": "",
       "cleared_levels": 29,
       "source_pixels": [
@@ -95,9 +95,9 @@
         963,
         1712
       ],
-      "capture_sha256": "12b2789209bade5938020f20976ab42ccfa7d217659a064f392a2c27f38deccc",
-      "clean_sha256": "c020b309c59b0b67304a71589155b4f3fb19008514c0ddc0f4e055407441bf15",
-      "store_sha256": "dff875b7d1418df7f9cf54cca881bdc1d62973f815a0e502ccbe337ac385fd21"
+      "capture_sha256": "0f4ce14483ba669231272b1cd2a700d806a319546d5cc6c76339530cd7da8904",
+      "clean_sha256": "0aca680991c6dddc9f95be73fc9c3c6f0e3aa3ada7b33c6224c93ca083db2740",
+      "store_sha256": "0d6c6a499420f9cd0984d7d53549e4fc205c1f1f68430cd238478edd44646a28"
     },
     {
       "language": "en",
@@ -106,7 +106,7 @@
       "render": "map-progress-en.png",
       "seed": 49210,
       "level": 10,
-      "active_seconds": 41.7166666666656,
+      "active_seconds": 41.1999999999989,
       "page": "map",
       "cleared_levels": 10,
       "source_pixels": [
@@ -119,9 +119,9 @@
         963,
         1712
       ],
-      "capture_sha256": "7bae1299ebb19fffc4b6238e06e427b2a4f5a835aff5d0bdb6475d24a2556bdd",
-      "clean_sha256": "123c5f76e28f56779c8ac33529d2a23db568b14840ad4f0378a3857d97ac659d",
-      "store_sha256": "1ef3e264f99792a5fefb9aadf5963762bfdaef3c4e46241cd38ea49e2f0c29c0"
+      "capture_sha256": "30c100411d4d80fe4739955bb4bc8252dba0560c3feb0a914889bf80b72b0d00",
+      "clean_sha256": "f30eadbb07ec30c0879f5bafc73f04a9374ab385c762e78f9b11e9134a586587",
+      "store_sha256": "fa209fe557444df77105ff35daf8ae0da81e3544a70d992185487499c8fe84b1"
     },
     {
       "language": "en",
@@ -130,7 +130,7 @@
       "render": "upgrades-en.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 33.0499999999994,
+      "active_seconds": 32.9833333333327,
       "page": "upgrades",
       "cleared_levels": 1,
       "source_pixels": [
@@ -143,9 +143,9 @@
         963,
         1712
       ],
-      "capture_sha256": "83ea182bcb694a5c3b518048ae8ed1f9dfb192d45969c277bc59a53bc0e28f79",
-      "clean_sha256": "b6455b56e78bdc5f38a05f556e08fccd5383024aa2dd9060890adcc9ea4ab490",
-      "store_sha256": "68bac91ba481a59fca644d703c6d315a7ba030732f4a29861576e02c3ac861f4"
+      "capture_sha256": "da5dc09a83e11cd04ce71146aa696d40a8d15416069ebcf6f53c61f1e6b2bee0",
+      "clean_sha256": "384b4f60a20eccae004e2d659dcbcb92db6a87e3f904d920dff2bcf3ff18157d",
+      "store_sha256": "31bb6ff7b08d17891ed259915316c842f511447d1c3d0eee88e31f538e6a74d5"
     },
     {
       "language": "tr",
@@ -167,9 +167,9 @@
         963,
         1712
       ],
-      "capture_sha256": "de098029a0fafdf7d2adf75c57279420a76c6e4a424f9030b943592974dee419",
-      "clean_sha256": "fac160b48cf86c8e2c299f1dcd049698775ea1563d578950c8c4c51a1f6a26c0",
-      "store_sha256": "1832ee0603ccebb78be3bf4390c01db99ffcb916f29c92a45f2a2048b612b9ad"
+      "capture_sha256": "60f9e4b6a43e7319b6838a290bde4f6d8eb7b5c16ee5f8f14c803039494a14e7",
+      "clean_sha256": "d219144a1366113394a0b103e37e43cc08189ffc4517305fe6486d016661601a",
+      "store_sha256": "128ad4b9991eed53e82c0d5b0711e8d0ab93d30b35bddeb5e87806d7d41ff1a1"
     },
     {
       "language": "tr",
@@ -178,7 +178,7 @@
       "render": "draft-tr.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 5.76666666666665,
+      "active_seconds": 5.39999999999999,
       "page": "choose",
       "cleared_levels": 0,
       "source_pixels": [
@@ -191,9 +191,9 @@
         963,
         1712
       ],
-      "capture_sha256": "77f338216b27ddb6f4f0d5caf94b4c9e43141607b8c2b630523e936eb94141c4",
-      "clean_sha256": "e7cd890f1140e58e78abe5c71ebcaaaaac7710a2e3b63187692fc5ebb5c1ea7e",
-      "store_sha256": "3ff56fdab609e5b636e840f4355469904eae3cc69934fd7ca8fe686cccc3afea"
+      "capture_sha256": "7c7e233dbd176a1f3987324235f0c681cb2445d6593b38227ea5dbde03ee816b",
+      "clean_sha256": "71439c2564f32638f4ff90ece19a20b6b50c3728c68b4040fcd8f747035d7be3",
+      "store_sha256": "bf068f296d87311b61c51c052ffd416506912821e643e26f70f1eab2b2588293"
     },
     {
       "language": "tr",
@@ -202,7 +202,7 @@
       "render": "arsenal-tr.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 33.0499999999994,
+      "active_seconds": 32.9833333333327,
       "page": "arsenal",
       "cleared_levels": 1,
       "source_pixels": [
@@ -226,7 +226,7 @@
       "render": "boss-tr.png",
       "seed": 49230,
       "level": 30,
-      "active_seconds": 39.0333333333324,
+      "active_seconds": 39.0833333333324,
       "page": "",
       "cleared_levels": 29,
       "source_pixels": [
@@ -239,9 +239,9 @@
         963,
         1712
       ],
-      "capture_sha256": "7fef95ff2f6f9ef002dbfe6dddc14c6436e3d2ea453e4f87e3ded1e4ae4c4e58",
-      "clean_sha256": "8048eac264715ed69a028360cef0d32a44784c164b7a08cbabd22a128ba58d8f",
-      "store_sha256": "50b434a73756d05e8701d411e71274ff53edfb4ba25cfa122fd29b198ed771b3"
+      "capture_sha256": "f132f85438d66af2ce90beb299f44d73b006539cf2ecb56b850dd759264e696b",
+      "clean_sha256": "1a3a0d1c75ac0e45f190e0d41f289484e6e6e9df3a8b7b67585bf48732362bbe",
+      "store_sha256": "2f664664cd658dbe5a154566989677b1935ee8ec8107ca8e854e280529e9579e"
     },
     {
       "language": "tr",
@@ -250,7 +250,7 @@
       "render": "map-progress-tr.png",
       "seed": 49210,
       "level": 10,
-      "active_seconds": 41.7166666666656,
+      "active_seconds": 41.1999999999989,
       "page": "map",
       "cleared_levels": 10,
       "source_pixels": [
@@ -263,9 +263,9 @@
         963,
         1712
       ],
-      "capture_sha256": "feb61a4f7317b27bfd5b98b17c3a0386c72833a6fad364df94c769a27784eaf8",
-      "clean_sha256": "ad5e6be6eb7c71666f3978315f58e477a55c326c693b578cffe35ea0dc8447f0",
-      "store_sha256": "aaaad938de033009844146b5b353d64c9bce88c80ce3dc65d224b83eed4d1a93"
+      "capture_sha256": "96f72b5add73bc8018577511f5ddb4237be69bb3f11e9a6791bb064e155be436",
+      "clean_sha256": "9aad0834abc2e3c1b9b75bfd5c6130cbda48256146d70ebbd50c665a93ec3e04",
+      "store_sha256": "505845928ab0284075b35b0b0e979ecb4713a8373894de30c4c35c9b0031fadc"
     },
     {
       "language": "tr",
@@ -274,7 +274,7 @@
       "render": "upgrades-tr.png",
       "seed": 49201,
       "level": 1,
-      "active_seconds": 33.0499999999994,
+      "active_seconds": 32.9833333333327,
       "page": "upgrades",
       "cleared_levels": 1,
       "source_pixels": [
@@ -287,9 +287,9 @@
         963,
         1712
       ],
-      "capture_sha256": "edd971ca376926d391738f7a6d85ecd38dfd6bb5fd9794f5723bfdc89c4a048a",
-      "clean_sha256": "3571d4940a7c2941c8248df9afe277ea117e99ada23920d2291a79b2ec02ae77",
-      "store_sha256": "12c65ed689dae70c68e0d9f86b9d1462a8fd1a96733afde038b6c64a36bd77fe"
+      "capture_sha256": "6bfcaeeae19654f71ef393b14b97787bc8fe4b4ce819eea1861517171d173b29",
+      "clean_sha256": "b6d123e982445fa0528b66ec14624e6860ad89425f0a668b60d85d8093183282",
+      "store_sha256": "84d4333d7be772b7b386b37259d44f11ab5a372f9218968c660c26368a625c8b"
     }
   ]
 }

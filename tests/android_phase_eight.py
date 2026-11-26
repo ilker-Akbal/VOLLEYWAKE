@@ -31,6 +31,8 @@ def exercise(
     profiles=False,
     profiles_only=False,
     run_label="",
+    baseline_apk=None,
+    compare_crowds=None,
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
@@ -170,6 +172,40 @@ def exercise(
             raise RuntimeError("Native touch did not move and release the visible reticle: " + str(rows))
         return rows
 
+    def install_research(apk, version):
+        guard()
+        apk = apk.resolve(strict=True)
+        digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+        if shell("pm", "path", PACKAGE, check=False).startswith("package:"):
+            if b"Success" not in adb("-s", SERIAL, "uninstall", PACKAGE):
+                raise RuntimeError("Could not replace the private research installation")
+        if b"Success" not in adb("-s", SERIAL, "install", apk):
+            raise RuntimeError("Could not install the comparison APK")
+        installed = shell("dumpsys", "package", PACKAGE)
+        if f"versionName={version}" not in installed:
+            raise RuntimeError("Unexpected comparison package version")
+        origin = shell("pm", "path", PACKAGE).splitlines()[0].removeprefix("package:")
+        if shell("sha256sum", origin).split()[0] != digest:
+            raise RuntimeError("Installed comparison bytes differ from the supplied APK")
+        return digest
+
+    def crowd_sample(package):
+        shell("am", "force-stop", package)
+        shell("run-as", package, "rm", "-f", "files/crowd-qa.json")
+        shell("run-as", package, "touch", "files/crowd-qa.request")
+        shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
+        for _ in range(90):
+            raw_stress = shell("run-as", package, "cat", "files/crowd-qa.json", check=False)
+            if raw_stress.startswith("{"):
+                stress = json.loads(raw_stress)
+                if [x["minimum_roster"] for x in stress["rows"]] != [30, 60, 100, 150]:
+                    raise RuntimeError("Android crowd populations differ from the requested matrix")
+                if not all(x["frames"] > 1 and x["physics_steps"] == 360 for x in stress["rows"]):
+                    raise RuntimeError("Missing Android crowd timing samples")
+                return stress
+            time.sleep(1)
+        raise RuntimeError("Android crowd research trace unavailable")
+
     def test_variant(suffix, package, expect_billing, use_splits=False):
         guard()
         apk = (
@@ -291,7 +327,8 @@ def exercise(
             shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
             before, x, y, _ = menu()
             touch_screen("offline-play", x, y, lambda im: changed(before, im) and not teal(im.getpixel((round(x), round(y)))))
-            if profiles: control_samples = touch_reticle()
+            if profiles:
+                control_samples = touch_reticle()
             shell("cmd", "connectivity", "airplane-mode", "disable")
             shell("svc", "wifi", "enable")
         logs = shell(
@@ -390,22 +427,7 @@ def exercise(
             row["active_costume_by_quality"] = sample_quality(
                 shell, tap, menu, frame, package
             )
-            shell("am", "force-stop", package)
-            shell("run-as", package, "touch", "files/crowd-qa.request")
-            shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
-            for _ in range(90):
-                raw_stress = shell("run-as", package, "cat", "files/crowd-qa.json", check=False)
-                if raw_stress.startswith("{"):
-                    stress = json.loads(raw_stress)
-                    if [x["minimum_roster"] for x in stress["rows"]] != [30, 60, 100, 150]:
-                        raise RuntimeError("Android crowd populations differ from the requested matrix")
-                    if not all(x["frames"] > 1 and x["physics_steps"] == 360 for x in stress["rows"]):
-                        raise RuntimeError("Missing Android crowd timing samples")
-                    row["crowd_stress"] = stress
-                    break
-                time.sleep(1)
-            else:
-                raise RuntimeError("Android crowd research trace unavailable")
+            row["crowd_stress"] = crowd_sample(package)
         print(
             f"{suffix}: market, premium and costume screens rendered, Billing events {events}",
             flush=True,
@@ -524,6 +546,23 @@ def exercise(
                     )
 
                 output["completed"] = False
+                if compare_crowds:
+                    candidate = BUILD / "android/VOLLEYWAKE-research-debug.apk"
+                    runs = []
+                    output["crowd_comparison"] = runs
+                    # Reverse the sample order in the second pair to expose warm-up and host drift.
+                    for version, apk in (("0.9.0", compare_crowds), ("0.9.1", candidate),
+                                         ("0.9.1", candidate), ("0.9.0", compare_crowds)):
+                        digest = install_research(apk, version)
+                        shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
+                        menu()
+                        stress = crowd_sample(PACKAGE)
+                        runs.append({"version": version, "sha256": digest, "stress": stress})
+                        print(version, [round(row["fps"], 2) for row in stress["rows"]], flush=True)
+                        record()
+                    output["completed"] = True
+                    record()
+                    return
                 for suffix, package, has_billing in variants:
                     output["variants"].append(
                         test_variant(suffix, package, has_billing)
@@ -583,6 +622,22 @@ def exercise(
                         raise RuntimeError(
                             "Requested SurfaceFlinger quality samples are incomplete"
                         )
+                if baseline_apk:
+                    if not profiles or play_store:
+                        raise ValueError("Use the paired baseline on the private research performance device")
+                    baseline_hash = install_research(baseline_apk, "0.9.0")
+                    from premium_cadence import sample_quality
+
+                    control = sample_quality(shell, tap, menu, frame, PACKAGE)
+                    for quality in ("low", "standard", "high"):
+                        combat = control.get(quality, {}).get("station_combat", {})
+                        if combat.get("n", 0) < 1:
+                            raise RuntimeError("Paired combat samples unavailable for " + quality)
+                    output["paired_baseline"] = {
+                        "version": "0.9.0",
+                        "sha256": baseline_hash,
+                        "quality": control,
+                    }
                 output["completed"] = True
                 record()
             finally:
@@ -645,7 +700,15 @@ if __name__ == "__main__":
         help="Run only the release research APK quality comparison on a fresh 16 KiB emulator",
     )
     parser.add_argument("--run-label", default="", help="Keep evidence from different builds in separate directories")
+    parser.add_argument("--baseline-apk", type=Path, help="Measure the previous research APK on the same private 16 KiB device")
+    parser.add_argument(
+        "--compare-crowds", type=Path, metavar="BASELINE_APK",
+        help="Compare two rounds of the same 30/60/100/150-enemy stress on the private emulator",
+    )
     args = parser.parse_args()
+    if args.compare_crowds and (args.profiles or args.profiles_only or args.bundle_splits
+                                or args.play_store or args.probe or args.baseline_apk):
+        parser.error("--compare-crowds runs by itself on the private 16 KiB research emulator")
     exercise(
         args.sdk.resolve(),
         probe=args.probe,
@@ -654,4 +717,6 @@ if __name__ == "__main__":
         profiles=args.profiles,
         profiles_only=args.profiles_only,
         run_label=args.run_label,
+        baseline_apk=args.baseline_apk,
+        compare_crowds=args.compare_crowds,
     )
