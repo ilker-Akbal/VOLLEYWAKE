@@ -1,0 +1,22 @@
+{
+  "build_source": "8919cca202e9ff453e29b9a08e0545274d87eb64",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "full_suite": [
+    "STATION TESTS checks=614 failed=0",
+    "ENEMY AI checks=30 failed=0",
+    "CAMPAIGN ROUTES won=300/300 checks=763 failed=0 first_upgrade=1 stars=900",
+    "LADDER SOAK scenarios=3 failed=0",
+    "PREMIUM TESTS checks=193 failed=0",
+    "STORE FLOW failed=0 checks=50 fixture=temporary",
+    "AD_PLACEMENT checks=23 failed=0",
+    "PROFILE CONTENTION payouts=1 purchases=1 runs=1 wallet=4 separate_runs=2 recovered=true passed=true",
+    "Ran 52 tests in 3.315s",
+    "Ran 9 tests in 1.426s"
+  ],
+  "graphics": [
+    "ENEMY CROWD cases=4 failed=0",
+    "RENDER MATRIX cases=9 failed=0"
+  ],
+  "media": 30,
+  "archives": 5
+}

@@ -1,0 +1,95 @@
+[
+  {
+    "variant": "adfree",
+    "bytes": 59588114,
+    "sha256": "785dac212bbbe0481d7b8f3460bbe6e30e65fb59ea1237c4798b9d49b8764f63",
+    "manifest_package": "package: name='com.gerigonder.arcade' versionCode='9' versionName='0.9.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "all_loads_16k": true,
+    "sdk": false,
+    "ump": false,
+    "play_billing": false,
+    "billing_library_version": null,
+    "license_checkout": false,
+    "store_catalog_verified": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "variant": "adtest",
+    "bytes": 73852803,
+    "sha256": "9223b014877a7ec1b3618a71f963c1d4e60a9b6a17276b5bd1dc5cbc8932d7a3",
+    "manifest_package": "package: name='com.gerigonder.arcade' versionCode='9' versionName='0.9.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "all_loads_16k": true,
+    "sdk": true,
+    "ump": true,
+    "play_billing": true,
+    "billing_library_version": "9.1.0",
+    "license_checkout": false,
+    "store_catalog_verified": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "variant": "verification",
+    "bytes": 61926381,
+    "sha256": "59ba08ac3ae8520d261d5961500d0b987a8fa3b2013877fa5ecf65272d25ffd4",
+    "manifest_package": "package: name='com.gerigonder.arcade.verification' versionCode='9' versionName='0.9.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "all_loads_16k": true,
+    "sdk": true,
+    "ump": true,
+    "play_billing": true,
+    "billing_library_version": "9.1.0",
+    "license_checkout": false,
+    "store_catalog_verified": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "name": "VOLLEYWAKE-verification-release.aab",
+    "package": "com.gerigonder.arcade.verification",
+    "bytes": 61774146,
+    "sha256": "7aee5bcc81fe2f2b8a20a32d3e06a4557d66ba3d925a6fc279a6243c13ae1454",
+    "sdk_and_ump": true,
+    "billing_sdk": "9.1.0",
+    "checkout_enabled": false,
+    "validated": true,
+    "all_elf_16k": true,
+    "abi_download": {
+      "arm64-v8a": "35298392,35298392",
+      "x86_64": "36666158,36666158"
+    }
+  },
+  {
+    "name": "VOLLEYWAKE-production-local.aab",
+    "package": "com.gerigonder.arcade",
+    "bytes": 55726379,
+    "sha256": "4590ef89d0a5ed0e167cf903a59b75e5674154f7758b64ea2b5df53c954fbaa0",
+    "sdk_and_ump": false,
+    "billing_sdk": "9.1.0",
+    "checkout_enabled": false,
+    "validated": true,
+    "all_elf_16k": true,
+    "abi_download": {
+      "arm64-v8a": "29497346,29497346",
+      "x86_64": "30865094,30865094"
+    }
+  }
+]

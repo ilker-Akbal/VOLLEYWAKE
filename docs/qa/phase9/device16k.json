@@ -1,0 +1,296 @@
+{
+  "runtime": "Android Emulator",
+  "abi": "x86_64",
+  "api": 36,
+  "page_bytes": 16384,
+  "screen_px": [
+    720,
+    1280
+  ],
+  "density_dpi": 280,
+  "play_store_installed": true,
+  "real_purchases": 0,
+  "variants": [
+    {
+      "file": "VOLLEYWAKE-research-debug.apk",
+      "sha256": "785dac212bbbe0481d7b8f3460bbe6e30e65fb59ea1237c4798b9d49b8764f63",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "sdk_billing_expected": false,
+      "billing_events": [],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 1178,
+        "WaitTime": 1191
+      },
+      "menu_total_pss_kib": 208518,
+      "offline_market_and_play": true,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 1,
+      "active_costume_by_quality": {
+        "low": {
+          "crystal_store": {
+            "n": 188,
+            "p50_ms": 16.9,
+            "p95_ms": 50.09,
+            "mean_fps": 44.42
+          },
+          "active_inferno_hangar": {
+            "n": 248,
+            "p50_ms": 16.635,
+            "p95_ms": 18.408,
+            "mean_fps": 60.0
+          },
+          "station_combat": {
+            "n": 245,
+            "windows": 4,
+            "p50_ms": 16.71,
+            "p95_ms": 20.06,
+            "mean_fps": 60.01
+          }
+        },
+        "standard": {
+          "crystal_store": {
+            "n": 249,
+            "p50_ms": 16.692,
+            "p95_ms": 18.377,
+            "mean_fps": 59.99
+          },
+          "active_inferno_hangar": {
+            "n": 250,
+            "p50_ms": 16.617,
+            "p95_ms": 17.902,
+            "mean_fps": 60.0
+          },
+          "station_combat": {
+            "n": 245,
+            "windows": 4,
+            "p50_ms": 16.71,
+            "p95_ms": 33.3,
+            "mean_fps": 59.01
+          }
+        },
+        "high": {
+          "crystal_store": {
+            "n": 249,
+            "p50_ms": 16.658,
+            "p95_ms": 17.725,
+            "mean_fps": 60.0
+          },
+          "active_inferno_hangar": {
+            "n": 249,
+            "p50_ms": 16.679,
+            "p95_ms": 18.227,
+            "mean_fps": 59.75
+          },
+          "station_combat": {
+            "n": 243,
+            "windows": 4,
+            "p50_ms": 16.66,
+            "p95_ms": 18.27,
+            "mean_fps": 59.73
+          }
+        }
+      },
+      "crowd_stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "births": 65,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 53.6000981833574,
+            "frame_p50_ms": 17.115,
+            "frame_p95_ms": 26.141,
+            "frames": 321,
+            "minimum_roster": 30,
+            "peak_bolts": 4,
+            "physics_p95_ms": 0.494,
+            "physics_steps": 360,
+            "wall_seconds": 5.988795
+          },
+          {
+            "births": 122,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 49.3525085175044,
+            "frame_p50_ms": 17.61,
+            "frame_p95_ms": 29.724,
+            "frames": 294,
+            "minimum_roster": 60,
+            "peak_bolts": 7,
+            "physics_p95_ms": 0.75,
+            "physics_steps": 360,
+            "wall_seconds": 5.957144
+          },
+          {
+            "births": 169,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 50.7710710765032,
+            "frame_p50_ms": 17.133,
+            "frame_p95_ms": 28.757,
+            "frames": 305,
+            "minimum_roster": 100,
+            "peak_bolts": 4,
+            "physics_p95_ms": 0.768,
+            "physics_steps": 360,
+            "wall_seconds": 6.007358
+          },
+          {
+            "births": 213,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 49.8675906330867,
+            "frame_p50_ms": 17.375,
+            "frame_p95_ms": 30.818,
+            "frames": 297,
+            "minimum_roster": 150,
+            "peak_bolts": 5,
+            "physics_p95_ms": 1.043,
+            "physics_steps": 360,
+            "wall_seconds": 5.955772
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      }
+    },
+    {
+      "file": "VOLLEYWAKE-monetization-test.apk",
+      "sha256": "9223b014877a7ec1b3618a71f963c1d4e60a9b6a17276b5bd1dc5cbc8932d7a3",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=3 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 784,
+        "WaitTime": 790
+      },
+      "menu_total_pss_kib": 265547,
+      "offline_market_and_play": false,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.apk",
+      "sha256": "59ba08ac3ae8520d261d5961500d0b987a8fa3b2013877fa5ecf65272d25ffd4",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 1,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 986,
+        "WaitTime": 992
+      },
+      "menu_total_pss_kib": 211698,
+      "offline_market_and_play": false,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.aab",
+      "sha256": "7aee5bcc81fe2f2b8a20a32d3e06a4557d66ba3d925a6fc279a6243c13ae1454",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 5,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 518,
+        "WaitTime": 521
+      },
+      "menu_total_pss_kib": 240472,
+      "offline_market_and_play": false,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-production-local.aab",
+      "sha256": "4590ef89d0a5ed0e167cf903a59b75e5674154f7758b64ea2b5df53c954fbaa0",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 5,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 347,
+        "WaitTime": 349
+      },
+      "menu_total_pss_kib": 182073,
+      "offline_market_and_play": false,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    }
+  ],
+  "completed": true,
+  "billing_library_instrument": {
+    "billing_connection_code": 3,
+    "billing_owned_count": 0,
+    "billing_product_count": 0,
+    "billing_query_code": -1,
+    "billing_restore_code": -1
+  },
+  "quality_completed": true
+}
