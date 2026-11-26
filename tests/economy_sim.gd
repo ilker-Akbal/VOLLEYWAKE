@@ -63,7 +63,7 @@ func _initialize() -> void:
 			if index in POINTS:
 				checkpoints[str(index)]={"crystals":p.data.crystals,"affordable":affordable,"owned":p.data.owned.duplicate(),"achievements":p.data.achieved.size()}
 		report.scenarios[name]={"inputs":CASES[name],"checkpoints":checkpoints,"first_affordable":first_affordable}
-	var output := ProjectSettings.globalize_path("res://build/phase-8a/qa/economy.json")
+	var output := ProjectSettings.globalize_path("res://build/phase-8b/qa/economy.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file:=FileAccess.open(output,FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"  "))

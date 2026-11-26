@@ -1,6 +1,6 @@
 extends "res://tests/fixed_load.gd"
 
-const OUT := "res://build/phase-8a/qa"
+const OUT := "res://build/phase-8b/qa"
 const WINDOW := 360
 
 func showcase() -> void:
