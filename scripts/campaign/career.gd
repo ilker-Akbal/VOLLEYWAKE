@@ -66,7 +66,7 @@ static func settle(data: Dictionary, run: RunSession) -> Dictionary:
 		elif run.mode.family == &"boss_rush":
 			rate = float(rules.rush_rate)
 			credits += run.boss_count * int(rules.ladder)
-		# Credit time with meaningful interaction. Idling with two catches cannot accrue forever.
+		# Cap eligible time by recorded impacts and kills.
 		var engaged_seconds := minf(run.elapsed, (run.field.impacts + run.kills) * 4.0)
 		credits += floori(engaged_seconds * float(rules.active_per_second) * rate)
 		credits += run.kills * int(rules.kill) + run.elite_count * int(rules.elite) + run.boss_count * int(rules.boss)

@@ -14,8 +14,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Apk) {
-    $distributed = Join-Path $PSScriptRoot '../Android/VOLLEYWAKE-research-debug.apk'
-    $Apk = if (Test-Path -LiteralPath $distributed -PathType Leaf) { $distributed } else { Join-Path $PSScriptRoot '../build/phase-9/android/VOLLEYWAKE-research-debug.apk' }
+    $current = Join-Path $PSScriptRoot '../build/phase-9/android/VOLLEYWAKE-research-debug.apk'
+    $Apk = if (Test-Path -LiteralPath $current -PathType Leaf) { $current } else { Join-Path $PSScriptRoot '../Android/VOLLEYWAKE-research-debug.apk' }
 }
 . (Join-Path $PSScriptRoot 'python.ps1')
 $opts = @((Join-Path $PSScriptRoot 'android_qa.py'), '--apk', $Apk, '--data', $DataDir, '--output', $OutputDir,

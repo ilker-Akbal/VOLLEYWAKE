@@ -228,9 +228,23 @@ func interface() -> void:
 	check(game.profile.data.station_trained and game.profile.data.cleared==1 and game.run.reward.credits>=80,"real first battle tutorial XP, draft and credit settlement")
 	game._command(&"guide_shield")
 	check(game.ui.overlay.shown==&"arsenal" and game.ui.overlay.career.selected=="orbit_shield","first result guides shield unlock")
+	var wallet := int(game.profile.data.credits)
+	game.ui.overlay.card.get_node("Acquire").pressed.emit()
+	check(game.profile.data.credits==wallet-100 and not game.profile.data.modules.has("orbit_shield"),"workshop buys shield for the displayed price")
+	game.ui.overlay.card.get_node("Equip").pressed.emit()
 	game._command(&"menu")
 	game._command(&"play")
 	check(game.run.course.number==2 and not game.run.tutorial_active,"next career level")
+	check(game.run.station.segments()==1 and game.run.station.shield_hp>0,"equipped workshop shield starts in orbit")
+	var survival := Career.encounter(3)
+	game.run.state=RunSession.State.WON
+	game.run.kills=survival.survival_mastery_kills()-1
+	check(survival.fresh_stars(game.run)==2,"survival bonus requires the displayed kill goal")
+	game.run.kills+=1
+	check(survival.fresh_stars(game.run)==3,"survival mastery at the exact preview threshold")
+	for lang: String in ["en","tr"]:
+		TranslationServer.set_locale(lang)
+		check(survival.mastery_text()==tr("stars_survive") % game.run.kills,"localized survival preview "+lang)
 	game.queue_free()
 	await process_frame
 

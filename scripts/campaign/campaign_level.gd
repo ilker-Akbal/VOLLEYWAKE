@@ -44,20 +44,23 @@ func _init(n: int, spec: CampaignSpec) -> void:
 		_: target = groups * quota
 	deadline = target + 1.0 if objective == "survive" else (78.0 if n <= 10 else minf(158.0, 105 + pressure * 10))
 
+func survival_mastery_kills() -> int:
+	return ceili(target / 5.0)
+
 func fresh_stars(run: RunSession) -> int:
 	if run.state != RunSession.State.WON: return 0
 	var clean := run.health * 4 >= run.balance.health * 3
 	var accurate := run.field.impacts * 5 >= run.field.discharges * 3 and run.field.impacts > 0
 	var quick := run.elapsed <= deadline * 0.76
 	match objective:
-		"survive": return 1 + int(clean) + int(run.kills >= ceili(target / 5.0))
+		"survive": return 1 + int(clean) + int(run.kills >= survival_mastery_kills())
 		"hits","mixed": return 1 + int(accurate) + int(run.criticals >= 3 + pressure)
 		"elite","boss","final": return 1 + int(clean) + int(quick)
 		_: return 1 + int(quick) + int(run.damage_taken == 0)
 
 func mastery_text() -> String:
 	match objective:
-		"survive": return TranslationServer.translate("stars_survive") % ceili(target/6.0)
+		"survive": return TranslationServer.translate("stars_survive") % survival_mastery_kills()
 		"hits","mixed": return TranslationServer.translate("stars_hits") % (3+pressure)
 		"elite","boss","final": return TranslationServer.translate("stars_boss") % floori(deadline*0.76)
 		_: return TranslationServer.translate("stars_clear") % floori(deadline*0.76)
