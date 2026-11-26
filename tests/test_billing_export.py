@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -80,6 +81,12 @@ class BillingExportTest(unittest.TestCase):
                 + json.dumps(pem)
             )
             GATE.check_license_config(root)
+
+    def test_native_offer_uses_selected_price_currency_and_buy_option(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(["javac", "-d", output, str(ROOT/"tools/billing/native/OfferQuote.java"),
+                            str(ROOT/"tests/android/OfferQuoteCheck.java")], check=True)
+            subprocess.run(["java", "-cp", output, "com.gerigonder.billing.OfferQuoteCheck"], check=True)
 
     def test_preset_isolation(self):
         config = configparser.ConfigParser(interpolation=None, strict=True)

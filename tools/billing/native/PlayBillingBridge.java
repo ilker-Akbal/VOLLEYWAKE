@@ -190,7 +190,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                         if (result.getResponseCode() == OK) {
                             for (ProductDetails product : response.getProductDetailsList()) {
                                 ProductDetails.OneTimePurchaseOfferDetails offer = buyOffer(product);
-                                if (offer == null || offer.getPriceAmountMicros() <= 0 || !offer.getPriceCurrencyCode().matches("[A-Z]{3}") || offer.getFormattedPrice().isEmpty()) { missing.put(product.getProductId()); continue; }
+                                if (offer == null || !OfferQuote.available(offer.getFormattedPrice(), offer.getPriceCurrencyCode(), offer.getPriceAmountMicros())) { missing.put(product.getProductId()); continue; }
                                 displayedOffers.put(product.getProductId(), priceKey(offer));
                                 found.put(object("id", product.getProductId(), "title", product.getName(),
                                         "description", product.getDescription(), "price", offer.getFormattedPrice(),
@@ -227,7 +227,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                 ProductDetails product = found.size() == 1 ? found.get(0) : null;
                 ProductDetails.OneTimePurchaseOfferDetails offer = product == null ? null : buyOffer(product);
                 if (result.getResponseCode() != OK || offer == null || !id.equals(product.getProductId())
-                        || !expected.equals(displayedQuote) || !expected.equals(priceKey(offer)) || activity.isFinishing() || activity.isDestroyed()) {
+                        || !OfferQuote.unchanged(displayedQuote, expected, priceKey(offer)) || activity.isFinishing() || activity.isDestroyed()) {
                     purchasing = false;
                     state("flow", "failed", result.getResponseCode() == OK ? ERROR : result.getResponseCode()); return;
                 }

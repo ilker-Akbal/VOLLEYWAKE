@@ -240,7 +240,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
     java_dir = app / f"src/{flavor}/java/com/gerigonder/privacy"
     source = Path(__file__).with_name("native")
     billing_dir = app / f"src/{flavor}/java/com/gerigonder/billing"
-    for filename in ("PlayBillingBridge.java", "SecureSessionStore.java"):
+    for filename in ("PlayBillingBridge.java", "SecureSessionStore.java", "OfferQuote.java"):
         if has_billing:
             billing_dir.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
