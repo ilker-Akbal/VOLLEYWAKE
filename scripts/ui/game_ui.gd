@@ -3,6 +3,8 @@ extends Control
 
 signal command(key: StringName, value: Variant)
 var frame := Control.new()
+var safe_scroll := ScrollContainer.new()
+var scroll_content := Control.new()
 var menu := Control.new()
 var hud := GameHUD.new()
 var pause_button: Button
@@ -17,6 +19,15 @@ func setup(session: RunSession, local: ProfileStore) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(safe_scroll)
+	safe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	safe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	safe_scroll.follow_focus = true
+	safe_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	scroll_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	safe_scroll.add_child(scroll_content)
+	safe_scroll.hide()
 	add_child(frame)
 	frame.add_child(menu)
 	frame.add_child(hud)
@@ -33,14 +44,30 @@ func setup(session: RunSession, local: ProfileStore) -> void:
 func send(key: StringName, value: Variant = null) -> void:
 	command.emit(key, value)
 
-func arrange(safe: Rect2, field_view: ArenaView, dp_per_canvas_unit: float = 0.0) -> void:
-	var factor := minf(safe.size.x / 1080.0, safe.size.y / 1920.0)
+func arrange(safe: Rect2, field_view: ArenaView, dp_per_canvas_unit: float = 0.0, full_safe: Rect2 = Rect2()) -> void:
+	var anchored := full_safe.has_area()
+	var reference := full_safe if anchored else safe
+	var factor := minf(reference.size.x / 1080.0, reference.size.y / 1920.0)
 	if factor <= 0.0:
 		return
-	design_height = minf(2160.0, safe.size.y / factor)
+	design_height = minf(2160.0, reference.size.y / factor)
+	if anchored:
+		# Controls keep their physical position as the native banner fills or collapses.
+		# On a short display only the clipped content's scroll range changes.
+		if frame.get_parent() != scroll_content:
+			frame.reparent(scroll_content,false)
+			safe_scroll.scroll_vertical = 0
+		safe_scroll.position = safe.position
+		safe_scroll.size = safe.size
+		safe_scroll.show()
+		if overlay.shown == &"store": design_height = safe.size.y / factor
+		scroll_content.custom_minimum_size = Vector2(0,design_height*factor)
+	elif frame.get_parent() != self:
+		frame.reparent(self,false)
+		safe_scroll.hide()
 	frame.size = Vector2(1080, design_height)
 	frame.scale = Vector2.ONE * factor
-	frame.position = safe.get_center() - frame.size * factor * 0.5
+	frame.position = Vector2((safe.size.x-frame.size.x*factor)*0.5,0) if anchored else safe.get_center() - frame.size * factor * 0.5
 	overlay.min_target = 48.0 / (factor * dp_per_canvas_unit) if dp_per_canvas_unit > 0 else 0.0
 	var hit := maxf(120.0, overlay.min_target)
 	pause_button.size = Vector2(hit,maxf(118,overlay.min_target))
@@ -48,7 +75,7 @@ func arrange(safe: Rect2, field_view: ArenaView, dp_per_canvas_unit: float = 0.0
 	menu.size = frame.size
 	hud.size = frame.size
 	overlay.size = frame.size
-	field_view.position = safe.get_center()
+	field_view.position = reference.get_center()
 	field_view.scale = Vector2.ONE * factor
 	refresh(false)
 
@@ -61,7 +88,7 @@ func refresh(animate: bool = true) -> void:
 	hud.queue_redraw()
 	if in_menu:
 		_menu()
-	if overlay.shown in [&"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	if overlay.shown in [&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
 		overlay.render(overlay.shown, false)
 		return
 	var page: StringName = &""
@@ -75,7 +102,11 @@ func _menu() -> void:
 	for child: Node in menu.get_children():
 		menu.remove_child(child)
 		child.queue_free()
-	ArenaGlyph.put(menu, &"mark", Rect2(63, 65, 53, 53), Ink.TEAL)
+	var mark := TextureRect.new()
+	mark.texture = preload("res://icon.svg")
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.place(mark,menu,Rect2(56,52,78,78))
 	UIKit.label(menu, tr(&"test_mode") if overlay.test_active else tr(&"genre"), Rect2(139, 62, 640, 58), Ink.MONO, 27, Ink.TEAL)
 	var gear := UIKit.button(menu, "", Rect2(896, 36, 120, 118), send.bind(&"settings"))
 	gear.size = pause_button.size
@@ -84,14 +115,16 @@ func _menu() -> void:
 	gear.accessibility_name = tr(&"settings")
 	ArenaGlyph.put(gear, &"settings", Rect2(33, 32, 54, 54), Ink.PAPER)
 	UIKit.line(menu, Rect2(64, 163, 952, 2))
-	var size_px := 173
-	var first_width := Ink.DISPLAY.get_string_size("GERI", HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-	UIKit.label(menu, "GERI", Rect2(58, 183, first_width, 211), Ink.DISPLAY, size_px, Ink.PAPER)
-	UIKit.label(menu, "GONDER", Rect2(58 + first_width, 183, 655, 211), Ink.DISPLAY, size_px, Ink.TEAL)
+	var size_px := 164
+	var first_width := Ink.DISPLAY.get_string_size("VOLLEY", HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	UIKit.label(menu, "VOLLEY", Rect2(58, 183, first_width, 211), Ink.DISPLAY, size_px, Ink.PAPER)
+	UIKit.label(menu, "WAKE", Rect2(58 + first_width, 183, 655, 211), Ink.DISPLAY, size_px, Ink.TEAL)
 	UIKit.label(menu, tr(&"subtitle"), Rect2(65, 389, 951, 69), Ink.BODY, 40, Ink.MUTED)
 	var row_extra := maxf(0, overlay.min_target - 116)
 	var y := design_height - 736 - row_extra*3
 	_menu_stats(y)
+	var store := UIKit.button(menu,tr(&"store"),Rect2(64,y-148-row_extra,952,116+row_extra),send.bind(&"store"),false,48)
+	store.name = "Store"
 	var pages := [&"hangar", &"modes", &"challenges", &"achievements"]
 	for i: int in range(pages.size()):
 		var key: StringName = pages[i]
@@ -109,4 +142,4 @@ func _menu_stats(y: float) -> void:
 	UIKit.label(menu, tr(&"best"), Rect2(64, y + 17, 490, 46), Ink.MONO, 25, Ink.MUTED)
 	UIKit.label(menu, "%06d" % profile.data.best, Rect2(62, y + 56, 500, 87), Ink.DISPLAY, 67, Ink.PAPER)
 	UIKit.label(menu, tr(&"crystals"), Rect2(588, y + 17, 428, 46), Ink.MONO, 25, Ink.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
-	UIKit.label(menu, str(profile.data.crystals), Rect2(588, y + 56, 428, 87), Ink.DISPLAY, 67, Ink.PAPER, HORIZONTAL_ALIGNMENT_RIGHT)
+	UIKit.label(menu, str(profile.crystal_balance()), Rect2(588, y + 56, 428, 87), Ink.DISPLAY, 67, Ink.PAPER, HORIZONTAL_ALIGNMENT_RIGHT)

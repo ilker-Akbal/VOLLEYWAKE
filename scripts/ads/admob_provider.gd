@@ -4,6 +4,9 @@ extends RewardedProvider
 var mobile: Object
 var rewarded: Object
 var ump: Object
+var interstitial: Object
+var inter_token := -1
+var inter_uid := -1
 var requests: Dictionary = {}
 var transactions: Dictionary = {}
 var proofs: Dictionary = {}
@@ -25,12 +28,66 @@ func _init() -> void:
 	rewarded.connect("on_rewarded_ad_failed_to_show_full_screen_content", _show_failed, CONNECT_DEFERRED)
 	rewarded.connect("on_rewarded_ad_dismissed_full_screen_content", _closed, CONNECT_DEFERRED)
 	rewarded.connect("on_rewarded_ad_user_earned_reward", _reward, CONNECT_DEFERRED)
+	if (AdPolicy.developer_ads() or OS.has_feature("release_verify")) and Engine.has_singleton("PoingGodotAdMobInterstitialAd"):
+		interstitial = Engine.get_singleton("PoingGodotAdMobInterstitialAd")
+		ump.connect("banner_space", _banner_size, CONNECT_DEFERRED)
+		interstitial.connect("on_interstitial_ad_loaded", _inter_load, CONNECT_DEFERRED)
+		interstitial.connect("on_interstitial_ad_failed_to_load", _inter_error, CONNECT_DEFERRED)
+		interstitial.connect("on_interstitial_ad_showed_full_screen_content", _inter_show, CONNECT_DEFERRED)
+		interstitial.connect("on_interstitial_ad_failed_to_show_full_screen_content", _inter_error, CONNECT_DEFERRED)
+		interstitial.connect("on_interstitial_ad_dismissed_full_screen_content", _inter_close, CONNECT_DEFERRED)
 
 func available() -> bool: return ump != null
 func allowed() -> bool: return available() and bool(ump.call("allowed"))
 func refresh_consent() -> void: ump.call("refreshConsent")
 func privacy_options() -> void: ump.call("privacyOptions")
 func initialize_sdk() -> void: mobile.call("initialize")
+
+func commercial_available() -> bool:
+	return interstitial != null and not String(ump.call("bannerUnit")).is_empty() and not String(ump.call("interstitialUnit")).is_empty()
+
+func load_banner(request: int) -> void:
+	if allowed(): ump.call("loadBanner",request)
+	else: banner_space.emit(request,0)
+
+func confirm_banner(request: int, pixels: int) -> void:
+	if allowed(): ump.call("confirmBanner",request,pixels)
+
+func drop_banner() -> void:
+	if interstitial != null: ump.call("clearBanner")
+
+func _banner_size(request: int, pixels: int) -> void: banner_space.emit(request,pixels)
+
+func load_interstitial(request: int) -> void:
+	if not allowed():
+		inter_failed.emit(request)
+		return
+	inter_token = request
+	inter_uid = int(interstitial.call("create"))
+	interstitial.call("load", String(ump.call("interstitialUnit")), {"mediation_extras":{},"extras":{},"google_request_agent":"Godot-PoingStudios-5.1.0"}, PackedStringArray(), inter_uid)
+
+func show_interstitial(request: int) -> void:
+	if request == inter_token and allowed(): interstitial.call("show",inter_uid)
+	else: inter_failed.emit(request)
+
+func drop_interstitial(request: int) -> void:
+	if request != inter_token or inter_uid < 0: return
+	interstitial.call("destroy",inter_uid)
+	inter_token = -1
+	inter_uid = -1
+
+func _inter_load(uid: int) -> void:
+	if uid == inter_uid: inter_loaded.emit(inter_token)
+	else: interstitial.call("destroy",uid)
+
+func _inter_error(uid: int, _error: Dictionary) -> void:
+	if uid == inter_uid: inter_failed.emit(inter_token)
+
+func _inter_show(uid: int) -> void:
+	if uid == inter_uid: inter_shown.emit(inter_token)
+
+func _inter_close(uid: int) -> void:
+	if uid == inter_uid: inter_closed.emit(inter_token)
 
 func load_ad(token: int) -> void:
 	var unit := String(ump.call("rewardedUnit"))
@@ -110,7 +167,9 @@ func _reward(uid: int, _item: Dictionary) -> void:
 	if item.closed: _release_closed(uid)
 
 func shutdown() -> void:
-	for native: Object in [ump,mobile,rewarded]:
+	drop_banner()
+	drop_interstitial(inter_token)
+	for native: Object in [ump,mobile,rewarded,interstitial]:
 		if native == null: continue
 		for info: Dictionary in native.get_signal_list():
 			for link: Dictionary in native.get_signal_connection_list(info.name):

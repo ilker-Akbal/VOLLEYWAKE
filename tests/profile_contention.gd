@@ -66,6 +66,8 @@ func run_case() -> void:
 	if DirAccess.make_dir_recursive_absolute(folder) != OK:
 		quit(1)
 		return
+	# Seed only the price difference in the isolated test fixture.
+	marker(folder.path_join("profile.json"), JSON.stringify({"version":2,"crystals":MetaCatalog.price("core_solar")-12}))
 	var store := ProfileStore.new(folder.path_join("profile.json"))
 	var ticket := Crypto.new().generate_random_bytes(16).hex_encode()
 	if not store.register_run(ticket):

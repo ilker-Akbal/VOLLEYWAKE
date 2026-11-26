@@ -12,10 +12,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from inspect_apk import elf_segments
+from inspect_apk import check_store_assets, elf_segments
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-6"
+BASE = ROOT / "build/phase-8a"
+CACHE = ROOT / "build/phase-6"
 SHA = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
 BT = "bundletool-all-1.18.3.jar"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
@@ -28,7 +29,7 @@ def run(*args, env=None):
 
 
 def bundletool():
-    jar = BASE / "vendor" / BT
+    jar = CACHE / "vendor" / BT
     if not jar.exists():
         jar.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(
@@ -45,7 +46,7 @@ def inventory(file):
         for entry in z.infolist():
             n = entry.filename
             if re.search(
-                r"(?:^|/)(tests|tools|docs|playtest-data)/|\.(?:p12|jks|keystore|ps1)$",
+                r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:p12|jks|keystore|ps1)$",
                 n,
                 re.I,
             ):
@@ -85,19 +86,29 @@ def verify(file, jar, qa, sign, bt):
     )
     assert app.get(ANDROID + "debuggable", "false") == "false"
     assert (
-        root.get(ANDROID + "versionName") == "0.6.0"
-        and root.get(ANDROID + "versionCode") == "6"
+        root.get(ANDROID + "versionName") == "0.7.0"
+        and root.get(ANDROID + "versionCode") == "7"
     )
     assert (
         root.find("uses-sdk").get(ANDROID + "minSdkVersion") == "24"
         and root.find("uses-sdk").get(ANDROID + "targetSdkVersion") == "36"
     )
     with zipfile.ZipFile(file) as z:
+        check_store_assets(z, "assetPackInstallTime/")
         names = z.namelist()
         dex = b"".join(z.read(n) for n in names if n.endswith(".dex"))
         assert (b"Lcom/google/android/ump/" in dex) == demo and (
             b"Lcom/google/android/libraries/ads/mobile/sdk/" in dex
         ) == demo
+        assert (b"Lcom/android/billingclient/api/BillingClient;" in dex) == demo
+        assert (b"Lcom/gerigonder/billing/PlayBillingBridge;" in dex) == demo
+        assert ("ca-app-pub-3940256099942544/9214589741" in xml) == demo
+        assert ("ca-app-pub-3940256099942544/1033173712" in xml) == demo
+        if demo:
+            checkout = app.find(
+                "meta-data[@" + ANDROID + "name='com.gerigonder.LICENSE_CHECKOUT']"
+            )
+            assert checkout is not None and checkout.get(ANDROID + "value") == "false"
         assert b"geri_ump_eea" not in dex and b"geri_ump_reset" not in dex
         assert ("ca-app-pub-3940256099942544~3347511713" in xml) == demo and (
             "ca-app-pub-3940256099942544/5224354917" in xml
@@ -126,6 +137,7 @@ def verify(file, jar, qa, sign, bt):
         )
     perms = sorted(e.get(ANDROID + "name") for e in root.findall("uses-permission"))
     assert ("android.permission.INTERNET" in perms) == demo
+    assert ("com.android.vending.BILLING" in perms) == demo
     assert not any("AD_ID" in p or "AD_SERVICES" in p for p in perms)
     assert (
         "jar verified"
@@ -148,6 +160,9 @@ def verify(file, jar, qa, sign, bt):
         "permissions": perms,
         "sdk_and_ump": demo,
         "debug_consent": False,
+        "store_catalog_verified": True,
+        "billing_sdk": "9.1.0" if demo else None,
+        "checkout_enabled": False,
         "debuggable": False,
         "all_elf_16k": True,
         "validated": True,
@@ -176,7 +191,7 @@ def verify(file, jar, qa, sign, bt):
         data["abi_download"][abi] = size.strip().splitlines()[-1]
     with zipfile.ZipFile(apks) as outer, tempfile.TemporaryDirectory() as d:
         for entry in outer.namelist():
-            if not entry.startswith("splits/") or not entry.endswith(".apk"):
+            if not entry.startswith(("splits/", "asset-slices/")) or not entry.endswith(".apk"):
                 continue
             path = Path(d) / Path(entry).name
             path.write_bytes(outer.read(entry))
@@ -190,7 +205,7 @@ def verify(file, jar, qa, sign, bt):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--build-tools", type=Path, default=BASE / "android-sdk/build-tools/36.0.0"
+        "--build-tools", type=Path, default=CACHE / "android-sdk/build-tools/36.0.0"
     )
     a = parser.parse_args()
     qa = BASE / "qa/bundles"
@@ -224,7 +239,7 @@ if __name__ == "__main__":
         )
         for filename in ("verification-release", "production-local"):
             verify(
-                BASE / f"android/GeriGonder-{filename}.aab",
+                BASE / f"android/VOLLEYWAKE-{filename}.aab",
                 jar,
                 qa,
                 [

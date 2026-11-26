@@ -1,6 +1,6 @@
 param(
     [string] $Serial,
-    [string] $Apk = (Join-Path $PSScriptRoot '../build/phase-6/android/GeriGonder-adfree-debug.apk'),
+    [string] $Apk,
     [string] $AdbPath,
     [string] $BuildTools,
     [switch] $Performance, [switch] $Verify, [switch] $Install, [switch] $Launch, [switch] $Collect, [switch] $ListSessions,
@@ -10,9 +10,13 @@ param(
     [ValidateRange(0,86400)] [int] $DurationSeconds = 0,
     [ValidateRange(1,3600)] [int] $IntervalSeconds = 10,
     [string] $DataDir = (Join-Path $PSScriptRoot '../playtest-data'),
-    [string] $OutputDir = (Join-Path $PSScriptRoot '../build/phase-6/qa/android')
+    [string] $OutputDir = (Join-Path $PSScriptRoot '../build/phase-8a/qa/android')
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Apk) {
+    $distributed = Join-Path $PSScriptRoot '../Android/VOLLEYWAKE-research-debug.apk'
+    $Apk = if (Test-Path -LiteralPath $distributed -PathType Leaf) { $distributed } else { Join-Path $PSScriptRoot '../build/phase-8a/android/VOLLEYWAKE-research-debug.apk' }
+}
 . (Join-Path $PSScriptRoot 'python.ps1')
 $opts = @((Join-Path $PSScriptRoot 'android_qa.py'), '--apk', $Apk, '--data', $DataDir, '--output', $OutputDir,
           '--source', $Source.ToLowerInvariant(), '--assistance', $Assistance.ToLowerInvariant(),

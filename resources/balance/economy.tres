@@ -10,112 +10,268 @@ cosmetics = {
     "cost": 0,
     "unlock": "starter",
     "color": "60EFD7",
-    "variant": 0
+    "variant": 0,
+    "rarity": "common"
   },
   "core_solar": {
     "slot": "core",
-    "cost": 12,
+    "cost": 25,
     "unlock": "",
     "color": "FFBD58",
-    "variant": 1
+    "variant": 1,
+    "rarity": "common"
   },
   "core_violet": {
     "slot": "core",
-    "cost": 45,
+    "cost": 125,
     "unlock": "",
     "color": "BB99FF",
-    "variant": 2
+    "variant": 2,
+    "rarity": "rare"
   },
   "core_emerald": {
     "slot": "core",
-    "cost": 68,
+    "cost": 180,
     "unlock": "",
     "color": "79E8A5",
-    "variant": 3
+    "variant": 3,
+    "rarity": "rare"
   },
   "core_crimson": {
     "slot": "core",
-    "cost": 105,
+    "cost": 450,
     "unlock": "",
     "color": "FF8295",
-    "variant": 4
+    "variant": 4,
+    "rarity": "epic"
   },
   "core_arctic": {
     "slot": "core",
     "cost": 0,
     "unlock": "dual_boss",
     "color": "ADEBFF",
-    "variant": 5
+    "variant": 5,
+    "rarity": "common"
   },
   "shield_arc": {
     "slot": "shield",
     "cost": 0,
     "unlock": "starter",
     "color": "62EAD5",
-    "variant": 0
+    "variant": 0,
+    "rarity": "common"
   },
   "shield_brass": {
     "slot": "shield",
-    "cost": 10,
+    "cost": 30,
     "unlock": "",
     "color": "EDC382",
-    "variant": 1
+    "variant": 1,
+    "rarity": "common"
   },
   "shield_facet": {
     "slot": "shield",
-    "cost": 28,
+    "cost": 65,
     "unlock": "",
     "color": "A0DFFF",
-    "variant": 2
+    "variant": 2,
+    "rarity": "common"
   },
   "shield_lattice": {
     "slot": "shield",
-    "cost": 54,
+    "cost": 150,
     "unlock": "",
     "color": "91E9B9",
-    "variant": 3
+    "variant": 3,
+    "rarity": "rare"
   },
   "shield_orbit": {
     "slot": "shield",
-    "cost": 85,
+    "cost": 300,
     "unlock": "",
     "color": "C1A7EE",
-    "variant": 4
+    "variant": 4,
+    "rarity": "epic"
   },
   "shield_polar": {
     "slot": "shield",
     "cost": 0,
     "unlock": "trials_four",
     "color": "C0ECF3",
-    "variant": 5
+    "variant": 5,
+    "rarity": "common"
   },
   "trail_line": {
     "slot": "trail",
     "cost": 0,
     "unlock": "starter",
     "color": "7CF5E2",
-    "variant": 0
+    "variant": 0,
+    "rarity": "common"
   },
   "trail_twin": {
     "slot": "trail",
-    "cost": 18,
+    "cost": 50,
     "unlock": "",
     "color": "A4E7FF",
-    "variant": 1
+    "variant": 1,
+    "rarity": "common"
   },
   "trail_dots": {
     "slot": "trail",
-    "cost": 36,
+    "cost": 100,
     "unlock": "",
     "color": "EAC6FF",
-    "variant": 2
+    "variant": 2,
+    "rarity": "rare"
   },
   "trail_ribbon": {
     "slot": "trail",
-    "cost": 95,
+    "cost": 400,
     "unlock": "",
     "color": "F5D9A2",
-    "variant": 3
+    "variant": 3,
+    "rarity": "epic"
+  },
+  "core_inferno": {
+    "slot": "core",
+    "cost": 375,
+    "unlock": "",
+    "rarity": "epic",
+    "premium": true,
+    "theme": 0,
+    "color": "FF865A",
+    "accent": "FFE09C"
+  },
+  "core_frost": {
+    "slot": "core",
+    "cost": 175,
+    "unlock": "",
+    "rarity": "rare",
+    "premium": true,
+    "theme": 1,
+    "color": "9ADFFF",
+    "accent": "F3FEFF"
+  },
+  "core_void": {
+    "slot": "core",
+    "cost": 2000,
+    "unlock": "",
+    "rarity": "mythic",
+    "premium": true,
+    "theme": 2,
+    "color": "9B83FF",
+    "accent": "EAC0FF"
+  },
+  "core_celestial": {
+    "slot": "core",
+    "cost": 1100,
+    "unlock": "",
+    "rarity": "legendary",
+    "premium": true,
+    "theme": 3,
+    "color": "EAC175",
+    "accent": "FFF7BE"
+  },
+  "core_thunder": {
+    "slot": "core",
+    "cost": 475,
+    "unlock": "",
+    "rarity": "epic",
+    "premium": true,
+    "theme": 4,
+    "color": "9EB5FF",
+    "accent": "F9EE91"
+  },
+  "core_cyber": {
+    "slot": "core",
+    "cost": 200,
+    "unlock": "",
+    "rarity": "rare",
+    "premium": true,
+    "theme": 5,
+    "color": "72E6CB",
+    "accent": "EFB0EB"
+  },
+  "core_quantum": {
+    "slot": "core",
+    "cost": 950,
+    "unlock": "",
+    "rarity": "legendary",
+    "premium": true,
+    "theme": 6,
+    "color": "8AB4FF",
+    "accent": "FFA6C6"
+  },
+  "core_emperor": {
+    "slot": "core",
+    "cost": 2250,
+    "unlock": "",
+    "rarity": "mythic",
+    "premium": true,
+    "theme": 7,
+    "color": "FFA259",
+    "accent": "FFF184"
+  },
+  "core_toxic": {
+    "slot": "core",
+    "cost": 325,
+    "unlock": "",
+    "rarity": "epic",
+    "premium": true,
+    "theme": 8,
+    "color": "9AD857",
+    "accent": "D9FFA0"
+  },
+  "core_astral": {
+    "slot": "core",
+    "cost": 800,
+    "unlock": "",
+    "rarity": "legendary",
+    "premium": true,
+    "theme": 9,
+    "color": "6CC9ED",
+    "accent": "F9DB9E"
+  },
+  "core_eclipse": {
+    "slot": "core",
+    "cost": 1200,
+    "unlock": "",
+    "rarity": "legendary",
+    "premium": true,
+    "theme": 10,
+    "color": "FC7394",
+    "accent": "FFCEA1"
+  },
+  "core_obsidian": {
+    "slot": "core",
+    "cost": 2500,
+    "unlock": "",
+    "rarity": "mythic",
+    "premium": true,
+    "theme": 11,
+    "color": "AFB0EF",
+    "accent": "F3BDFF"
+  },
+  "core_starter": {
+    "slot": "core",
+    "cost": 0,
+    "unlock": "starter_pack",
+    "rarity": "exclusive",
+    "premium": false,
+    "theme": 12,
+    "color": "59CFBB",
+    "accent": "FFD299"
+  },
+  "trail_starter": {
+    "slot": "trail",
+    "cost": 0,
+    "unlock": "starter_pack",
+    "rarity": "exclusive",
+    "premium": false,
+    "color": "FFD299",
+    "accent": "59CFBB",
+    "theme": 12
   }
 }
 achievements = {

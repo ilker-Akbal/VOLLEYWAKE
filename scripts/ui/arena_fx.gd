@@ -10,6 +10,13 @@ class Particle:
 	var size: float
 	var ring: bool
 
+# One presentation stamp per event kind, independent of projectile, hit and score state.
+var theme_left := PackedFloat32Array([0,0,0,0])
+var theme_life := PackedFloat32Array([0,0,0,0])
+var theme_at := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+var theme_rows := PackedInt32Array([-1,-1,-1,-1])
+var theme_sizes := PackedFloat32Array([0,0,0,0])
+var theme_count := 0
 var active: Array[Particle] = []
 var spare: Array[Particle] = []
 var rng := RandomNumberGenerator.new()
@@ -36,7 +43,25 @@ func _emit(point: Vector2, velocity: Vector2, tint: Color, life: float, size: fl
 	item.ring = ring
 	active.append(item)
 
+func theme_event(row: int, key: StringName, point: Vector2, quality: String, motion: bool) -> void:
+	var slot: int = PremiumArt.EVENTS[key] - 2
+	if theme_left[slot] <= 0.0: theme_count += 1
+	theme_at[slot] = point
+	theme_rows[slot] = row
+	theme_life[slot] = (0.85 if slot == 3 else 0.33) if motion else 0.15
+	theme_left[slot] = theme_life[slot]
+	var extent := 100.0 if slot == 3 else 72.0
+	theme_sizes[slot] = extent * (0.7 if quality == "low" or not motion else (1.15 if quality == "high" else 1.0))
+
+func has_theme_effect() -> bool:
+	return theme_count > 0
+
 func step(delta: float) -> void:
+	if theme_count:
+		for i: int in range(4):
+			if theme_left[i] <= 0.0: continue
+			theme_left[i] = maxf(0.0,theme_left[i]-delta)
+			if theme_left[i] <= 0.0: theme_count -= 1
 	for i: int in range(active.size() - 1, -1, -1):
 		var p := active[i]
 		p.left -= delta
@@ -46,10 +71,17 @@ func step(delta: float) -> void:
 			active.remove_at(i)
 
 func clear() -> void:
+	theme_left.fill(0.0)
+	theme_count = 0
 	spare.append_array(active)
 	active.clear()
 
 func paint(canvas: Node2D) -> void:
+	if theme_count:
+		for i: int in range(4):
+			if theme_left[i] <= 0.0: continue
+			var strength := theme_left[i]/theme_life[i]
+			PremiumArt.stamp(canvas,theme_rows[i],i+2,theme_at[i],Vector2.ONE*theme_sizes[i]*(1.5-0.55*strength),minf(1,strength*3.0)*0.9)
 	for p: Particle in active:
 		var strength := p.left / p.life
 		var tint := Color(p.color, strength)

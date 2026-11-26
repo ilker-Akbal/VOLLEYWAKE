@@ -8,13 +8,17 @@ const INITIAL := {
 	"quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
 	"achieved": [], "challenges": {}, "records": {}, "stats": {}, "boss_types": [],
-	"short_run_credit_ms": 12000, "pending": {}, "receipt": {}, "bonus_used": {}, "ad_clock": 0, "ad_transactions": {}
+	"short_run_credit_ms": 12000, "pending": {}, "receipt": {}, "bonus_used": {}, "ad_clock": 0, "ad_transactions": {},
+	"interstitial_count": 0, "interstitial_time": 0, "interstitial_last_run": ""
 }
 var path: String
 var data: Dictionary = INITIAL.duplicate(true)
 var previous: Dictionary
 var last_error: Error = OK
 var lock_owner := ""
+var commercial_items: Array = []
+var commercial_balance := 0
+var commercial_online := false
 
 func _init(location: String = "user://profile.json") -> void:
 	path = location
@@ -72,12 +76,12 @@ func _normalize(raw: Dictionary) -> Dictionary:
 		if not raw.get(key) is Array: continue
 		for id: Variant in raw[key]:
 			if not id is String or id in out[key]: continue
-			if (key == "achieved" and MetaCatalog.RULES.achievements.has(id)) or (key == "boss_types" and id in ["warden","architect"]) or (key == "owned" and not MetaCatalog.slot_of(id).is_empty()):
+			if (key == "achieved" and MetaCatalog.RULES.achievements.has(id)) or (key == "boss_types" and id in ["warden","architect"]) or (key == "owned" and not MetaCatalog.slot_of(id).is_empty() and MetaCatalog.condition(id) != "starter_pack"):
 				out[key].append(id)
 	if raw.get("selected") is Dictionary:
 		for slot: String in MetaCatalog.DEFAULTS:
 			var id: Variant = raw.selected.get(slot)
-			if id is String and id in out.owned and MetaCatalog.slot_of(id) == slot:
+			if id is String and (id in out.owned or id in commercial_items) and MetaCatalog.slot_of(id) == slot:
 				out.selected[slot] = id
 	for key: String in ["records", "challenges"]:
 		if not raw.get(key) is Dictionary: continue
@@ -112,6 +116,10 @@ func _normalize(raw: Dictionary) -> Dictionary:
 			if not id is String or id.length() != 32 or not id.is_valid_hex_number(): continue
 			out.ad_transactions[tx] = {"run":id, "amount":_count(row.get("amount"),MetaCatalog.RULES.future_bonus_cap), "time":_unix(row.get("time")), "paid":row.get("paid")==true, "failed":row.get("failed")==true}
 	out.ad_clock = _unix(raw.get("ad_clock"))
+	out.interstitial_time = _unix(raw.get("interstitial_time"))
+	var last: Variant = raw.get("interstitial_last_run", "")
+	if last is String and last.length() == 32 and last.is_valid_hex_number():
+		out.interstitial_last_run = last
 	if out.best > 0 and not out.records.has("classic"):
 		out.records.classic = {"score": out.best, "wave": 0, "seconds": 0, "best_ms": 0, "wins": out.wins}
 	if raw.get("version") == 1:
@@ -367,7 +375,7 @@ func buy(id: String) -> String:
 	var cost := MetaCatalog.price(id)
 	var error := ""
 	if MetaCatalog.slot_of(id).is_empty(): error = "unknown_item"
-	elif id in data.owned: error = "owned_item"
+	elif owns(id): error = "owned_item"
 	elif cost <= 0 or not MetaCatalog.condition(id).is_empty(): error = "locked_item"
 	elif data.crystals < cost: error = "need_crystals"
 	if not error.is_empty():
@@ -382,7 +390,7 @@ func buy(id: String) -> String:
 func equip(id: String) -> bool:
 	if not _begin(): return false
 	var slot := MetaCatalog.slot_of(id)
-	if slot.is_empty() or not id in data.owned:
+	if slot.is_empty() or not owns(id):
 		_unlock()
 		return false
 	data.selected[slot] = id
@@ -450,3 +458,55 @@ func settle_ad(tx: String, verifier: RewardVerifier) -> int:
 	data.crystals += amount
 	if data.receipt.get("id") == row.run: data.receipt.bonus = tx.sha256_text()
 	return amount if _commit() else 0
+
+func owns(id: String) -> bool:
+	return id in commercial_items or (id in data.owned and MetaCatalog.condition(id) != "starter_pack")
+
+func paid_balance() -> int:
+	return maxi(0, commercial_balance)
+
+func crystal_balance() -> int:
+	return int(data.crystals) + paid_balance()
+
+func can_afford(id: String) -> bool:
+	var cost := MetaCatalog.price(id)
+	return cost > 0 and (data.crystals >= cost or (commercial_online and paid_balance() >= cost))
+
+func apply_wallet(wallet: Dictionary, online: bool) -> void:
+	commercial_online = online
+	commercial_balance = int(wallet.get("paid", 0))
+	var items: Array = wallet.get("items", [])
+	if items == commercial_items: return
+	commercial_items = items.duplicate()
+	if not path.is_empty():
+		data = _latest()
+		previous = data.duplicate(true)
+	else:
+		for slot: String in data.selected:
+			if not owns(data.selected[slot]): data.selected[slot] = MetaCatalog.DEFAULTS[slot]
+
+func observe_interstitial(run_id: String, now: int, ready: bool) -> bool:
+	if not _begin(): return false
+	var receipt: Dictionary = data.receipt
+	if receipt.get("id") != run_id or not receipt.get("natural", false) or data.interstitial_last_run == run_id:
+		_unlock()
+		return false
+	data.interstitial_last_run = run_id
+	data.interstitial_count = _count(int(data.interstitial_count) + 1)
+	var latest := maxi(int(data.ad_clock), int(data.interstitial_time))
+	for tx: Dictionary in data.ad_transactions.values():
+		if not tx.get("failed", false): latest = maxi(latest, int(tx.time))
+	var due: bool = data.interstitial_count % 3 == 0 and ready and now > 0 and (latest == 0 or now - latest >= 120)
+	if due:
+		data.interstitial_time = now
+		data.ad_clock = maxi(now, int(data.ad_clock))
+	return _commit() and due
+
+func mark_interstitial(run_id: String, now: int) -> void:
+	if not _begin(): return
+	if data.interstitial_last_run != run_id or data.interstitial_time <= 0 or now <= data.interstitial_time:
+		_unlock()
+		return
+	data.interstitial_time = _unix(now)
+	data.ad_clock = maxi(int(data.ad_clock),int(data.interstitial_time))
+	_commit()

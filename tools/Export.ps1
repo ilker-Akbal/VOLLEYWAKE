@@ -1,12 +1,13 @@
-param([ValidateSet('Both','Windows','Android','AdFree','AdTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $EnableLive)
+﻿param([ValidateSet('Both','Windows','Android','AdFree','AdTest','MonetizationTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $EnableLive, [switch] $EnableLicenseCheckout)
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
 . (Join-Path $PSScriptRoot 'private_editor.ps1')
 . (Join-Path $PSScriptRoot 'admob/sdk.ps1')
-$qa = Get-BuildDirectory 'phase-6/qa'
+if ($EnableLicenseCheckout -and $Target -notin @('AdTest','MonetizationTest')) { throw 'License checkout requires a dedicated monetization test build.' }
+$qa = Get-BuildDirectory 'phase-8a/qa'
 Invoke-ProjectImport
 if ($Target -in @('Both','Windows')) {
-    $exe = Join-Path (Get-BuildDirectory 'phase-6/windows') 'GeriGonder.exe'
+    $exe = Join-Path (Get-BuildDirectory 'phase-8a/windows') 'VOLLEYWAKE.exe'
     Invoke-Godot -EngineArgs @('--headless','--export-release','Windows Desktop',$exe)
     $runLog = Join-Path $qa 'windows-runtime.log'
     $process = Start-Process -FilePath $exe -ArgumentList @('--rendering-method','gl_compatibility','--quit-after','120','--log-file',('"' + $runLog + '"')) -WindowStyle Hidden -PassThru -Wait
@@ -23,6 +24,7 @@ $env:GRADLE_USER_HOME = Get-BuildDirectory 'phase-6/gradle-cache'
 $variants = switch ($Target) {
     'AdFree' { 'adfree' }
     'AdTest' { 'adtest' }
+    'MonetizationTest' { 'adtest' }
     'Verification' { 'verification' }
     'Production' { 'production' }
     default { 'adfree'; 'adtest'; 'verification'; 'production' }
@@ -49,10 +51,14 @@ try {
         $gate = @('--variant',$variant)
         if ($EnableLive) { $gate += '--enable-live' }
         Invoke-ProjectPython (@("$PSScriptRoot/admob/config_gate.py") + $gate)
+        if ($EnableLicenseCheckout) { $gate += '--license-checkout' }
         if ($variant -ne 'adfree') { Invoke-ProjectPython (@("$PSScriptRoot/admob/prepare.py") + $gate) }
         $jobs = switch ($variant) {
-            'adfree' { ,@('Android','adfree-debug.apk','--export-debug') }
-            'adtest' { ,@('Android Ad Test','adtest-debug.apk','--export-debug') }
+            'adfree' { ,@('Android','research-debug.apk','--export-debug') }
+            'adtest' {
+                if ($EnableLicenseCheckout) { ,@('Android License Test','license-test.apk','--export-debug') }
+                else { ,@('Android Monetization Test','monetization-test.apk','--export-debug') }
+            }
             'verification' {
                 ,@('Android Release Verification','verification-release.apk','--export-release')
                 ,@('Android Verification Bundle','verification-release.aab','--export-release')
@@ -64,7 +70,7 @@ try {
         }
         if ($jobs[0] -is [string]) { $jobs = ,$jobs }
         foreach ($job in $jobs) {
-            $file = Join-Path (Get-BuildDirectory 'phase-6/android') ('GeriGonder-' + $job[1])
+            $file = Join-Path (Get-BuildDirectory 'phase-8a/android') ('VOLLEYWAKE-' + $job[1])
             $log = Join-Path $qa ($job[1] + '-export.log')
             $savedPreference = $ErrorActionPreference
             try {
@@ -78,7 +84,11 @@ try {
                 $line
             } | Set-Content -Encoding UTF8 -LiteralPath $log
             if ($code -ne 0 -or (Select-String -LiteralPath $log -Pattern '^ERROR:|SCRIPT ERROR|BUILD FAILED')) { throw "Export failed. See $log" }
-            if ($file.EndsWith('.apk')) { Invoke-ProjectPython @("$PSScriptRoot/admob/inspect_apk.py",$file,$bt,$variant,$qa) }
+            if ($file.EndsWith('.apk')) {
+                $inspect = @("$PSScriptRoot/admob/inspect_apk.py",$file,$bt,$variant,$qa)
+                if ($EnableLicenseCheckout) { $inspect += '--license-checkout' }
+                Invoke-ProjectPython $inspect
+            }
             Write-Output $file
         }
     }

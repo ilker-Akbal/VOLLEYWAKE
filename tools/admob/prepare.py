@@ -12,7 +12,10 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-6"
+BASE = ROOT / "build/phase-8a"
+CACHED_VENDOR = ROOT / "build/phase-6/vendor"
+BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
+BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
 TEMPLATE_SHA = "a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3"
 PLUGIN_SHA = "f7fdf644d50c0e231d8f02ae044057e489d0bcafcf50e908a4858477e7ee05ee"
 GRADLE_SHA = "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531"
@@ -27,9 +30,21 @@ def digest(path):
     return sha.hexdigest()
 
 
-def prepare(variant="adtest", enable_live=False):
+def prepare(variant="adtest", enable_live=False, license_checkout=False):
     settings = read_config()
     mode = validate(settings, variant, enable_live)
+    if license_checkout and variant != "adtest":
+        raise ValueError(
+            "License checkout builds require the monetization test preset."
+        )
+    if license_checkout:
+        import sys
+
+        sys.path.insert(0, str(ROOT / "tools/billing"))
+        from export_gate import check_license_config
+
+        check_license_config(ROOT)
+    has_billing = variant in ("adtest", "verification")
     flavor = "debug" if variant == "adtest" else "release"
     ids = settings.get("test" if mode == "demo-only" else "production", {})
     template = (
@@ -41,6 +56,9 @@ def prepare(variant="adtest", enable_live=False):
     vendor = BASE / "vendor"
     vendor.mkdir(parents=True, exist_ok=True)
     plugin = vendor / "android-template-v4.7.2.zip"
+    cached = CACHED_VENDOR / plugin.name
+    if not plugin.exists() and cached.is_file() and digest(cached) == PLUGIN_SHA:
+        shutil.copyfile(cached, plugin)
     if mode != "disabled" and (not plugin.is_file() or digest(plugin) != PLUGIN_SHA):
         with tempfile.NamedTemporaryFile(
             dir=vendor, suffix=".part", delete=False
@@ -54,7 +72,7 @@ def prepare(variant="adtest", enable_live=False):
         finally:
             staging.unlink(missing_ok=True)
     android = ROOT / "android"
-    variant_root = android / variant
+    variant_root = android / ("license_test" if license_checkout else variant)
     app = variant_root / "build"
     app.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(template) as z:
@@ -100,6 +118,8 @@ def prepare(variant="adtest", enable_live=False):
             if mode != "disabled"
             else ""
         )
+        if has_billing:
+            deps += f'\n    {flavor}Implementation "{BILLING_COORDINATE}"\n'
         gradle = original("build.gradle").replace(
             "dependencies {", "dependencies {" + deps, 1
         )
@@ -113,6 +133,27 @@ def prepare(variant="adtest", enable_live=False):
             "enableV2Signing true\n            enableV3Signing true\n            File keystoreFile = new File(getReleaseKeystoreFile())",
         )
         gradle = gradle.replace("standardDebug", "standard" + flavor.title())
+        if has_billing:
+            gradle += (
+                """
+tasks.register("verifyVolleyPlayBilling") {
+    doLast {
+        def resolved = configurations.getByName("standardFLAVORRuntimeClasspath").resolvedConfiguration
+        def aar = resolved.resolvedArtifacts.find { artifact ->
+            artifact.moduleVersion.id.toString() == "PLAY_COORDINATE" && artifact.extension == "aar"
+        }
+        if (aar == null || java.security.MessageDigest.getInstance("SHA-256").digest(aar.file.bytes).encodeHex().toString() != "PLAY_SHA256") {
+            throw new GradleException("Unexpected Google Play Billing AAR")
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
+""".replace(
+                    "FLAVOR", flavor.title()
+                )
+                .replace("PLAY_COORDINATE", BILLING_COORDINATE)
+                .replace("PLAY_SHA256", BILLING_SHA)
+            )
         write("build.gradle", gradle)
         meta = [
             '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'
@@ -123,10 +164,22 @@ def prepare(variant="adtest", enable_live=False):
             + '"/>',
             '<meta-data android:name="org.godotengine.plugin.v2.GeriConsent" android:value="com.gerigonder.privacy.ConsentGate"/>',
         ]
+        if mode == "demo-only":
+            for name, unit in (
+                ("BANNER_UNIT", "9214589741"),
+                ("INTERSTITIAL_UNIT", "1033173712"),
+            ):
+                meta.append(
+                    f'<meta-data android:name="com.gerigonder.{name}" android:value="ca-app-pub-3940256099942544/{unit}"/>'
+                )
+        if has_billing:
+            meta += [
+                '<meta-data android:name="org.godotengine.plugin.v2.VolleyPlayBilling" android:value="com.gerigonder.billing.PlayBillingBridge"/>',
+                f'<meta-data android:name="com.gerigonder.LICENSE_CHECKOUT" android:value="{str(license_checkout).lower()}"/>',
+            ]
         for unused in (
             "AdView",
             "AdSize",
-            "InterstitialAd",
             "RewardedInterstitialAd",
             "ConsentInformation",
             "UserMessagingPlatform",
@@ -158,10 +211,39 @@ def prepare(variant="adtest", enable_live=False):
             )
             + "\n    <application\n",
         )
+        if has_billing:
+            backup_dir = app / "src/main/res/xml"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            exclusion = '<exclude domain="sharedpref" path="volley_credential.xml"/>'
+            write(
+                "src/main/res/xml/volley_backup_rules.xml",
+                "<full-backup-content>" + exclusion + "</full-backup-content>",
+            )
+            write(
+                "src/main/res/xml/volley_data_rules.xml",
+                "<data-extraction-rules><cloud-backup>"
+                + exclusion
+                + "</cloud-backup><device-transfer>"
+                + exclusion
+                + "</device-transfer></data-extraction-rules>",
+            )
+            manifest = manifest.replace(
+                'android:allowBackup="false"',
+                'android:allowBackup="false" android:fullBackupContent="@xml/volley_backup_rules" android:dataExtractionRules="@xml/volley_data_rules"',
+            )
         write("src/main/AndroidManifest.xml", manifest)
     notice = app / f"src/{flavor}/resources/META-INF/Poing-Studios-LICENSE.txt"
     java_dir = app / f"src/{flavor}/java/com/gerigonder/privacy"
     source = Path(__file__).with_name("native")
+    billing_dir = app / f"src/{flavor}/java/com/gerigonder/billing"
+    for filename in ("PlayBillingBridge.java", "SecureSessionStore.java"):
+        if has_billing:
+            billing_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(
+                ROOT / "tools/billing/native" / filename, billing_dir / filename
+            )
+        else:
+            (billing_dir / filename).unlink(missing_ok=True)
     targets = [
         app / f"libs/{flavor}/poing-godot-admob-{mod}-{flavor}.aar"
         for mod in ("ads", "core")
@@ -177,7 +259,8 @@ def prepare(variant="adtest", enable_live=False):
         notice.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(__file__).with_name("Poing-LICENSE.txt"), notice)
         java_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source / "ConsentGate.java", java_dir / "ConsentGate.java")
+        for filename in ("ConsentGate.java", "BannerSlot.java"):
+            shutil.copyfile(source / filename, java_dir / filename)
         shutil.copyfile(
             source / flavor / "ConsentParameters.java",
             java_dir / "ConsentParameters.java",
@@ -187,6 +270,7 @@ def prepare(variant="adtest", enable_live=False):
             *targets,
             notice,
             java_dir / "ConsentGate.java",
+            java_dir / "BannerSlot.java",
             java_dir / "ConsentParameters.java",
             app / "gradle.lockfile",
         ]:
@@ -203,5 +287,6 @@ if __name__ == "__main__":
         "--variant", choices=["adtest", "verification", "production"], default="adtest"
     )
     parser.add_argument("--enable-live", action="store_true")
+    parser.add_argument("--license-checkout", action="store_true")
     options = parser.parse_args()
-    prepare(options.variant, options.enable_live)
+    prepare(options.variant, options.enable_live, options.license_checkout)

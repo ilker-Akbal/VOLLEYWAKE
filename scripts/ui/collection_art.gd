@@ -10,6 +10,10 @@ static func core(c: CanvasItem, p: Vector2, r: float, id: String, time: float, h
 	var spec: Dictionary = MetaCatalog.RULES.cosmetics[id]
 	var tint := Color(spec.color)
 	if hurt: tint = tint.lerp(Ink.RED, 0.65)
+	if spec.has("theme"):
+		var pulse := 1.0 + sin(time * (1.2 + int(spec.theme) % 5 * 0.3)) * 0.035
+		PremiumArt.stamp(c,int(spec.theme),0,p,Vector2.ONE*r*1.72*pulse,1.0,Color(1,0.68,0.68) if hurt else Color.WHITE)
+		return
 	var dark := tint.darkened(0.62)
 	var pulse := 0.5 + 0.5 * sin(time * 2.4)
 	Ink.glow(c, p, r * (1.36 + 0.04 * pulse), Color(tint, 0.38))

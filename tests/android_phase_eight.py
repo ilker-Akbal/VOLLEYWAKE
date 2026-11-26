@@ -1,0 +1,474 @@
+"""Launch final artifacts on a fresh 16 KiB API 36 emulator and collect actual market screens."""
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import socket
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build/phase-8a"
+PACKAGE = "com.gerigonder.arcade"
+WIDTH, HEIGHT = 720, 1280
+DENSITY = 280
+
+
+def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles=False):
+    OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
+    NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
+    PORT = 5596 if play_store else 5594
+    ADB_PORT = 5066 if play_store else 5065
+    SERIAL = f"127.0.0.1:{PORT + 1}"
+    page_size = "4096" if play_store else "16384"
+    OUT.mkdir(parents=True, exist_ok=True)
+    env = dict(
+        os.environ,
+        ANDROID_ADB_SERVER_PORT=str(ADB_PORT),
+        ANDROID_HOME=str(sdk),
+        ANDROID_SDK_ROOT=str(sdk),
+    )
+
+    def adb(*args, check=True):
+        result = subprocess.run(
+            [sdk / "platform-tools/adb.exe", *map(str, args)],
+            env=env,
+            capture_output=True,
+            timeout=75,
+            check=False,
+        )
+        if check and result.returncode:
+            diagnostic = (result.stdout + result.stderr).decode("utf8", "replace")
+            raise RuntimeError("Private emulator command failed: " + diagnostic[-650:])
+        return result.stdout
+
+    def shell(*args, check=True):
+        return (
+            adb("-s", SERIAL, "shell", *args, check=check)
+            .decode("utf8", "replace")
+            .strip()
+        )
+
+    def guard():
+        if (
+            shell("getprop", "ro.boot.qemu.avd_name") != NAME
+            or shell("getconf", "PAGE_SIZE") != page_size
+        ):
+            raise RuntimeError("Unexpected emulator or memory page size")
+
+    def frame():
+        last = None
+        for _ in range(4):
+            try:
+                data = adb("-s", SERIAL, "exec-out", "screencap", "-p")
+                with Image.open(io.BytesIO(data)) as source:
+                    if source.size != (WIDTH, HEIGHT):
+                        raise RuntimeError(f"Unexpected Android dimensions {source.size}")
+                    return source.convert("RGB")
+            except (OSError, RuntimeError) as failure:
+                last = failure
+                adb("connect", SERIAL, check=False)
+                time.sleep(.5)
+        raise RuntimeError("Unable to read private Android display") from last
+
+    def teal(color):
+        r, g, b = color
+        return g > 175 and g - r > 55 and b > 135
+
+    def menu():
+        for _ in range(35):
+            current = frame()
+            ys = [
+                y
+                for y in range(HEIGHT * 3 // 4, HEIGHT)
+                if teal(current.getpixel((WIDTH * 2 // 3, y)))
+            ]
+            if len(ys) > HEIGHT * 0.023:
+                xs = [x for x in range(WIDTH) if teal(current.getpixel((x, ys[0] + 5)))]
+                if len(xs) > WIDTH * 0.55:
+                    scale = (max(xs) - min(xs) + 1) / 952
+                    return (
+                        current,
+                        (max(xs) + min(xs)) / 2,
+                        (max(ys) + min(ys)) / 2,
+                        scale,
+                    )
+            time.sleep(0.5)
+        raise RuntimeError("Game launch button was not visible")
+
+    def tap(x, y):
+        shell("input", "tap", round(x), round(y))
+        time.sleep(1.0)
+
+    def changed(before, after):
+        diff = ImageChops.difference(before.resize((36, 64)), after.resize((36, 64)))
+        return sum(max(rgb) > 24 for rgb in diff.getdata()) > 145
+
+    def test_variant(suffix, package, expect_billing, use_splits=False):
+        guard()
+        apk = (
+            BUILD
+            / "android"
+            / ("VOLLEYWAKE-" + suffix + (".aab" if use_splits else ".apk"))
+        )
+        sha = hashlib.sha256(apk.read_bytes()).hexdigest()
+        if use_splits:
+            archive = BUILD / "qa/bundles" / ("verification.apks" if expect_billing else "production.apks")
+            with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+                work = Path(tmp)
+                spec = work / "device.json"
+                spec.write_text(json.dumps({"supportedAbis":["x86_64"], "supportedLocales":["en"],
+                                            "screenDensity":DENSITY, "sdkVersion":36}), encoding="utf8")
+                extracted = work / "selected"
+                subprocess.run(["java", "-jar", str(ROOT / "build/phase-6/vendor/bundletool-all-1.18.3.jar"),
+                                "extract-apks", "--apks=" + str(archive), "--device-spec=" + str(spec),
+                                "--output-dir=" + str(extracted)], check=True, capture_output=True)
+                paths = list(extracted.rglob("*.apk"))
+                if not any("assetPackInstallTime" in part.name for part in paths):
+                    raise RuntimeError("Missing install-time game asset split")
+                installed = adb("-s", SERIAL, "install-multiple", "-r", *paths)
+        else:
+            installed = adb("-s", SERIAL, "install", "-r", apk)
+        if b"Success" not in installed:
+            raise RuntimeError("Private installation failed")
+        origins = shell("pm", "path", package).splitlines()
+        if (
+            not use_splits
+            and shell("sha256sum", origins[0].removeprefix("package:")).split()[0]
+            != sha
+        ):
+            raise RuntimeError("Installed APK bytes differ")
+        if shell("pm", "clear", package) != "Success":
+            raise RuntimeError("Fresh private QA data was unavailable")
+        shell("am", "force-stop", package)
+        shell("logcat", "-c")
+        launch = shell(
+            "am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher"
+        )
+        if "Status: ok" not in launch:
+            raise RuntimeError(launch)
+        base, cx, play_y, scale = menu()
+        meminfo = shell("dumpsys", "meminfo", package)
+        pss = re.search(r"TOTAL PSS:\s*(\d+)", meminfo)
+        timing = {key: int(ms) for key, ms in re.findall(r"(TotalTime|WaitTime):\s*(\d+)", launch)}
+        if not pss or "TotalTime" not in timing:
+            raise RuntimeError("Cold start or menu memory measurement unavailable")
+        def touch_screen(stage, x, y, done):
+            for attempt in range(5):
+                tap(x, y)
+                for _ in range(3):
+                    current = frame()
+                    if done(current):
+                        (OUT / (suffix + "-" + stage + ".png")).write_bytes(png(current))
+                        return current
+                    time.sleep(.4)
+            (OUT / (suffix + "-" + stage + "-failure.png")).write_bytes(png(current))
+            raise RuntimeError(f"{stage} was not reached by touch")
+
+        # The OS surface is 720 x 1280 for both private images. Sample the filled tab backgrounds.
+        market = touch_screen("store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320))))
+        premium = touch_screen("premium", WIDTH / 2, 335, lambda im: teal(im.getpixel((295, 320))))
+        touch_screen("costume", 175, 490, lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))))
+
+        logs = shell(
+            "logcat",
+            "-d",
+            "-v",
+            "brief",
+            "VolleyBilling:I",
+            "godot:I",
+            "AndroidRuntime:E",
+            "*:S",
+        )
+        (OUT / (suffix + "-native.log")).write_text(logs, encoding="utf8")
+        failures = []
+        shader_warnings = 0
+        for line in logs.splitlines():
+            if "SCRIPT ERROR" in line or "FATAL EXCEPTION" in line:
+                failures.append(line)
+            elif re.search(r"E/godot\b", line, re.I):
+                payload = line.partition(":")[2].strip()
+                if payload == "WARNING: Failed to load cached shader, recompiling.":
+                    shader_warnings += 1
+                elif payload and not (
+                    shader_warnings
+                    and "at: _load_from_cache (drivers/gles3/shader_gles3.cpp:"
+                    in payload
+                ):
+                    failures.append(line)
+        if failures:
+            raise RuntimeError(
+                "Runtime errors in Android log: " + " | ".join(failures[:5])
+            )
+        lifecycle = shell(
+            "logcat",
+            "-d",
+            "-v",
+            "brief",
+            "ActivityManager:I",
+            "ActivityTaskManager:I",
+            "libc:F",
+            "DEBUG:I",
+            "AndroidRuntime:E",
+            "*:S",
+        )
+        relevant = [
+            line
+            for line in lifecycle.splitlines()
+            if package in line or "Fatal signal" in line
+        ]
+        (OUT / (suffix + "-activity.log")).write_text(
+            "\n".join(relevant), encoding="utf8"
+        )
+        activity = shell("dumpsys", "activity", "activities")
+        resumed = any(
+            package + "/" in line and "resumedactivity" in line.lower()
+            for line in activity.splitlines()
+        )
+        if not resumed:
+            raise RuntimeError(
+                "Game did not remain resumed: " + "; ".join(relevant[-4:])
+            )
+        events = re.findall(
+            r"VolleyBilling[^:]*:\s*(connection code=-?\d+ state=\w+|(?:products|purchases) code=-?\d+ state=)",
+            logs,
+        )
+        if expect_billing != bool(events):
+            raise RuntimeError(
+                f"Unexpected billing connection evidence {events!r} for {suffix}"
+            )
+        renderer = [
+            ln.partition(": ")[-1]
+            for ln in logs.splitlines()
+            if "OpenGL" in ln and ("Compatibility" in ln or "Using Device" in ln)
+        ]
+        row = {
+            "file": apk.name,
+            "sha256": sha,
+            "package": package,
+            "installed_split_count": len(origins),
+            "sdk_billing_expected": expect_billing,
+            "billing_events": events,
+            "renderer": renderer,
+            "am_start_cold_ms": timing,
+            "menu_total_pss_kib": int(pss[1]),
+            "market_open": True,
+            "premium_open": True,
+            "costume_open": True,
+            "process_alive": True,
+            "gles_cache_recompiles": shader_warnings,
+        }
+        if profiles and suffix == "research-debug":
+            from premium_cadence import sample_quality
+            row["active_costume_by_quality"] = sample_quality(shell, tap, menu, frame, package)
+        print(
+            f"{suffix}: market, premium and costume screens rendered, Billing events {events}",
+            flush=True,
+        )
+        return row
+
+    # The 16 KiB image is the public Google APIs image, without a Play Store account.
+    tag = "google_apis_playstore" if play_store else "google_apis_ps16k"
+    image_path = f"system-images/android-36/{tag}/x86_64/"
+    if not (sdk / image_path / "system.img").is_file():
+        raise FileNotFoundError(f"Install system-images;android-36;{tag};x86_64")
+    for port in (PORT, PORT + 1, ADB_PORT):
+        with socket.socket() as test:
+            test.bind(("127.0.0.1", port))
+    with tempfile.TemporaryDirectory(prefix="avd-", dir=OUT) as scratch:
+        avd_home = Path(scratch).resolve()
+        if avd_home.parent != OUT.resolve():
+            raise RuntimeError("Unexpected temporary location")
+        avd = avd_home / (NAME + ".avd")
+        avd.mkdir()
+        config = {
+            "AvdId": NAME,
+            "avd.ini.displayname": NAME,
+            "abi.type": "x86_64",
+            "hw.cpu.arch": "x86_64",
+            "hw.cpu.ncore": 3,
+            "hw.ramSize": 3072,
+            "hw.lcd.width": WIDTH,
+            "hw.lcd.height": HEIGHT,
+            "hw.lcd.density": DENSITY,
+            "hw.gpu.enabled": "yes",
+            "hw.gpu.mode": "host",
+            "hw.keyboard": "yes",
+            "hw.mainKeys": "no",
+            "disk.dataPartition.size": "3G",
+            "image.sysdir.1": image_path,
+            "PlayStore.enabled": str(play_store).lower(),
+            "tag.id": "google_apis_playstore" if play_store else "google_apis",
+        }
+        (avd / "config.ini").write_text(
+            "".join(f"{k}={v}\n" for k, v in config.items()), encoding="ascii"
+        )
+        (avd_home / (NAME + ".ini")).write_text(
+            f"avd.ini.encoding=UTF-8\npath={avd}\ntarget=android-36\n", encoding="ascii"
+        )
+        env["ANDROID_AVD_HOME"] = str(avd_home)
+        adb("start-server")
+        with (OUT / "emulator.log").open("wb") as log:
+            proc = subprocess.Popen(
+                [
+                    sdk / "emulator/emulator.exe",
+                    "-avd",
+                    NAME,
+                    "-port",
+                    str(PORT),
+                    "-read-only",
+                    "-no-window",
+                    "-no-snapshot",
+                    "-no-audio",
+                    "-no-boot-anim",
+                    "-gpu",
+                    "host",
+                ],
+                env=env,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            try:
+                for _ in range(110):
+                    if proc.poll() is not None:
+                        raise RuntimeError("Private emulator exited while booting")
+                    adb("connect", SERIAL, check=False)
+                    if shell("getprop", "sys.boot_completed", check=False) == "1":
+                        break
+                    time.sleep(1.5)
+                else:
+                    raise RuntimeError("Private emulator did not boot")
+                guard()
+                shell("wm", "dismiss-keyguard")
+                shell(
+                    "settings",
+                    "put",
+                    "secure",
+                    "immersive_mode_confirmations",
+                    "confirmed",
+                )
+                output = {
+                    "runtime": "Android Emulator",
+                    "abi": shell("getprop", "ro.product.cpu.abi"),
+                    "api": int(shell("getprop", "ro.build.version.sdk")),
+                    "page_bytes": int(page_size),
+                    "screen_px": [WIDTH, HEIGHT],
+                    "density_dpi": DENSITY,
+                    "play_store_installed": bool(
+                        shell("pm", "path", "com.android.vending")
+                    ),
+                    "real_purchases": 0,
+                    "variants": [],
+                }
+                variants = (
+                    [("monetization-test", PACKAGE, True)]
+                    if play_store
+                    else [
+                        ("research-debug", PACKAGE, False),
+                        ("monetization-test", PACKAGE, True),
+                        ("verification-release", PACKAGE + ".verification", True),
+                    ]
+                )
+                def record():
+                    (OUT / "runtime.json").write_text(json.dumps(output, indent=2) + "\n", encoding="utf8")
+                output["completed"] = False
+                for suffix, package, has_billing in variants:
+                    output["variants"].append(test_variant(suffix, package, has_billing))
+                    record()
+                if probe:
+                    if b"Success" not in adb("-s", SERIAL, "install", "-r", probe.resolve()):
+                        raise RuntimeError(
+                            "Unable to install the isolated test instrument"
+                        )
+                    result = shell(
+                        "am",
+                        "instrument",
+                        "-w",
+                        "com.gerigonder.credentialtest/.StoreKeyProbe",
+                    )
+                    if (
+                        "credential_checks=passed" not in result
+                        or "INSTRUMENTATION_CODE: -1" not in result
+                    ):
+                        raise RuntimeError("Android Keystore instrumentation failed")
+                    output["android_keystore_roundtrip_tamper_and_clear"] = True
+                    output["billing_library_instrument"] = {key: int(value) for key, value in
+                        re.findall(r"INSTRUMENTATION_RESULT: (billing_[a-z_]+)=(-?\d+)", result)}
+                    if len(output["billing_library_instrument"]) != 5:
+                        raise RuntimeError("Missing real Play Billing connection, product or ownership response")
+                if bundle_splits:
+                    for suffix, package, has_billing in (
+                        ("verification-release", PACKAGE + ".verification", True),
+                        ("production-local", PACKAGE, False),
+                    ):
+                        shell("am", "force-stop", package)
+                        if b"Success" not in adb("-s", SERIAL, "uninstall", package):
+                            raise RuntimeError(
+                                "Unable to replace the private QA installation"
+                            )
+                        output["variants"].append(
+                            test_variant(suffix, package, has_billing, True)
+                        )
+                output["completed"] = True
+                record()
+            finally:
+                if shell("getprop", "ro.boot.qemu.avd_name", check=False) == NAME:
+                    shell("reboot", "-p", check=False)
+                try:
+                    proc.wait(timeout=25)
+                except subprocess.TimeoutExpired:
+                    proc.terminate()
+                    proc.wait(timeout=15)
+                # On Windows the emulator launcher can exit while its private QEMU process still holds cache.img.
+                import psutil
+                for owned in psutil.process_iter(["name", "cmdline"]):
+                    args = owned.info["cmdline"] or []
+                    if (owned.info["name"] == "qemu-system-x86_64-headless.exe" and "-avd" in args
+                            and args[args.index("-avd")+1] == NAME and "-port" in args
+                            and args[args.index("-port")+1] == str(PORT)):
+                        owned.terminate()
+                        owned.wait(timeout=15)
+                adb("kill-server", check=False)
+
+
+def png(frame):
+    with io.BytesIO() as out:
+        frame.save(out, format="PNG")
+        return out.getvalue()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", type=Path, default=ROOT / "build/phase-6/android-sdk")
+    parser.add_argument(
+        "--probe",
+        type=Path,
+        help="Optional dedicated debug-signed Android Keystore instrument",
+    )
+    parser.add_argument(
+        "--bundle-splits",
+        action="store_true",
+        help="Verify bundletool release splits after APKs",
+    )
+    parser.add_argument(
+        "--play-store",
+        action="store_true",
+        help="Run monetization APK on a fresh 4 KiB Play Store image without signing in",
+    )
+    parser.add_argument("--profiles", action="store_true", help="Measure real SurfaceFlinger presentation with all three quality presets")
+    args = parser.parse_args()
+    exercise(
+        args.sdk.resolve(),
+        probe=args.probe,
+        bundle_splits=args.bundle_splits,
+        play_store=args.play_store,
+        profiles=args.profiles,
+    )

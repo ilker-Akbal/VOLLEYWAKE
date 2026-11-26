@@ -1,0 +1,2 @@
+cryptography==50.0.2
+google-auth[requests]==2.63.1

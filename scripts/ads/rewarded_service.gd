@@ -3,10 +3,12 @@ extends Node
 
 signal changed
 signal fullscreen(active: bool)
+signal banner_space_changed(bottom_pixels: int)
 enum State { UNSUPPORTED, DISABLED, CONSENT_REQUIRED, INITIALIZING, LOADING, READY, SHOWING, REWARD_EARNED, CLOSED, FAILED }
 const RULES: AdPolicy = preload("res://resources/ads/policy.tres")
 var state := State.DISABLED
 var provider: RewardedProvider
+var placements: CommercialPlacements
 var profile: ProfileStore
 var logbook := AdUXLog.new()
 var native_test := false
@@ -55,7 +57,38 @@ func setup(store: ProfileStore, skip: bool, test_double: RewardedProvider = null
 	provider.dismissed.connect(_closed)
 	provider.show_failed.connect(_show_failed)
 	provider.earned.connect(_earned)
+	trace_event("placements_supported",int(provider.commercial_available()))
+	if provider.commercial_available():
+		placements = CommercialPlacements.new()
+		add_child(placements)
+		placements.setup(provider,profile,now)
+		placements.banner_space_changed.connect(func(pixels: int) -> void: banner_space_changed.emit(pixels))
+		placements.fullscreen.connect(func(active: bool) -> void: fullscreen.emit(active))
+		placements.diagnostic.connect(trace_event)
 	refresh_consent()
+
+func surface(page: StringName, remove_ads: bool, combat_opt_in: bool = false) -> void:
+	if placements == null: return
+	placements.screen(page,remove_ads,combat_opt_in and AdPolicy.developer_ads())
+	_maybe_initialize()
+
+func natural_result(run_id: String, elapsed: float, family: StringName, trained: bool) -> void:
+	if placements != null: placements.natural_result(run_id,elapsed,family,trained)
+
+func confirm_banner_space(bottom_pixels: int) -> void:
+	if placements != null: placements.confirm_space(bottom_pixels)
+
+func _access() -> void:
+	if placements != null: placements.access(permitted,initialized,suspended)
+
+func _maybe_initialize() -> void:
+	if initialized or initializing or suspended or not permitted or not provider.allowed(): return
+	if candidate.is_empty() and (placements == null or not placements.needs_sdk()): return
+	initializing = true
+	trace_event("sdk_initializing")
+	remaining = RULES.load_timeout
+	_state(State.INITIALIZING)
+	provider.initialize_sdk()
 
 func now() -> int:
 	return mini(int(Time.get_unix_time_from_system()),wall_start+floori((Time.get_ticks_msec()-ticks_start)/1000.0))
@@ -68,14 +101,17 @@ func _state(value: State) -> void:
 func refresh_consent() -> void:
 	if not native_test or suspended: return
 	permitted = false
+	_access()
 	_state(State.CONSENT_REQUIRED)
 	provider.refresh_consent()
 
 func privacy() -> void:
-	if not options_required or visible_ad or suspended or privacy_open: return
+	if not options_required or visible_ad or suspended or privacy_open or (placements != null and placements.inter == CommercialPlacements.Inter.SHOWING): return
 	_cancel_load()
 	permitted = false
 	privacy_open = true
+	if placements != null: placements.cover(true)
+	_access()
 	fullscreen.emit(true)
 	_state(State.CONSENT_REQUIRED)
 	provider.privacy_options()
@@ -86,7 +122,9 @@ func _consent(ok: bool, options: bool, code: int) -> void:
 	if privacy_open:
 		privacy_open = false
 		fullscreen.emit(false)
+		if placements != null: placements.cover(false)
 	permitted = ok and provider.allowed() and not suspended
+	_access()
 	if not permitted:
 		_cancel_load()
 		_state(State.CONSENT_REQUIRED)
@@ -96,12 +134,14 @@ func _consent(ok: bool, options: bool, code: int) -> void:
 	if state not in [State.LOADING,State.READY,State.INITIALIZING,State.SHOWING,State.REWARD_EARNED]:
 		_state(State.CLOSED)
 	_try_load()
+	_maybe_initialize()
 
 func _initialized() -> void:
 	if initialized or not initializing: return
 	initialized = true
 	trace_event("sdk_initialized")
 	initializing = false
+	_access()
 	if permitted and not suspended:
 		_state(State.CLOSED)
 		_try_load()
@@ -109,7 +149,7 @@ func _initialized() -> void:
 func result(run_id: String) -> void:
 	if candidate == run_id: return
 	leave(false)
-	if not native_test or suspended or not RULES.eligible(profile.data,run_id,now()): return
+	if not native_test or suspended or (placements != null and placements.inter_run == run_id) or not RULES.eligible(profile.data,run_id,now()): return
 	candidate = run_id
 	amount = RULES.bonus(profile.data.receipt.base)
 	_try_load()
@@ -119,11 +159,7 @@ func _try_load() -> void:
 	if state in [State.LOADING,State.READY] or visible_ad or loads >= RULES.max_loads: return
 	if not RULES.eligible(profile.data,candidate,now()): return
 	if not initialized:
-		if not initializing:
-			initializing = true
-			remaining = RULES.load_timeout
-			_state(State.INITIALIZING)
-			provider.initialize_sdk()
+		_maybe_initialize()
 		return
 	token += 1
 	loads += 1
@@ -151,7 +187,7 @@ func _load_failed(id: int, code: int) -> void:
 	_state(State.FAILED)
 
 func ready_for(run_id: String) -> bool:
-	return state == State.READY and candidate == run_id and not suspended and permitted and provider.allowed() and RULES.eligible(profile.data,run_id,now())
+	return state == State.READY and candidate == run_id and not suspended and permitted and provider.allowed() and (placements == null or placements.inter != CommercialPlacements.Inter.SHOWING) and RULES.eligible(profile.data,run_id,now())
 
 func select(run_id: String) -> bool:
 	if not ready_for(run_id): return false
@@ -163,6 +199,7 @@ func select(run_id: String) -> bool:
 	current_tx = tx
 	shown_native = false
 	visible_ad = true
+	if placements != null: placements.cover(true)
 	remaining = RULES.show_start_timeout
 	trace_event("reward_offer_selected")
 	fullscreen.emit(true)
@@ -186,12 +223,14 @@ func _show_failed(tx: String) -> void:
 
 func _closed(tx: String) -> void:
 	if tx != current_tx or not visible_ad: return
+	profile.mark_ad_shown(tx,now())
 	trace_event("ad_closed")
 	replay_ad = true
 	_finish_screen(State.CLOSED)
 
 func _finish_screen(next: State) -> void:
 	visible_ad = false
+	if placements != null: placements.cover(false)
 	fullscreen.emit(false)
 	_state(next)
 
@@ -237,6 +276,7 @@ func leave(retry: bool) -> void:
 
 func suspend(value: bool) -> void:
 	suspended = value
+	_access()
 	leave(false)
 	if value:
 		permitted = false

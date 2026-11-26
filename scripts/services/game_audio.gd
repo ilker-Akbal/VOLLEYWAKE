@@ -23,6 +23,18 @@ const SOUNDS := {
 }
 const TRACK: AudioStreamWAV = preload("res://assets/audio/orbit.wav")
 const DRIVE: AudioStreamWAV = preload("res://assets/audio/orbit_drive.wav")
+var costume_core := ""
+var costume_sounds: Dictionary = {}
+
+func set_theme(core_id: String) -> void:
+	if core_id == costume_core: return
+	costume_core = core_id
+	costume_sounds.clear()
+	if MetaCatalog.theme(core_id) < 0: return
+	for key: StringName in PremiumArt.EVENTS:
+		var path := "res://assets/audio/themes/%s_%s.wav" % [core_id,key]
+		costume_sounds[key] = load(path) as AudioStreamWAV
+
 var layers := AudioStreamSynchronized.new()
 var intensity := 0.0
 var drive_gain := 0.0
@@ -101,7 +113,7 @@ func play_event(event: StringName, amount: int = 0) -> void:
 	last_played[key] = now
 	priorities[slot] = priority
 	var voice := voices[slot]
-	voice.stream = SOUNDS[key]
+	voice.stream = costume_sounds.get(key,SOUNDS[key])
 	voice.pitch_scale = 0.94 + minf(0.38, amount * 0.048) if key == &"catch" else (0.78 if event == &"fusion_fire" else 1.0)
 	if key == &"combo":
 		voice.pitch_scale = 1.0 + mini(5, floori(amount / 5.0)) * 0.06

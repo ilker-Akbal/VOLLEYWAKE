@@ -36,6 +36,23 @@ static func condition(id: String) -> String:
 static func price(id: String) -> int:
 	return RULES.cosmetics.get(id, {}).get("cost", 0)
 
+static func premium_ids() -> Array[String]:
+	var result: Array[String] = []
+	for id: String in RULES.cosmetics:
+		if RULES.cosmetics[id].get("premium",false): result.append(id)
+	return result
+
+static func rarity(id: String) -> String:
+	return RULES.cosmetics.get(id,{}).get("rarity","common")
+
+static func theme(id: String) -> int:
+	return int(RULES.cosmetics.get(id,{}).get("theme",-1))
+
+static func trail_theme(looks: Dictionary) -> int:
+	var trail: String = looks.get("trail","trail_line")
+	if trail == "trail_line": return theme(looks.get("core","core_cyan"))
+	return theme(trail)
+
 static func quote(catches: int, seconds: float, stages: int, bosses: int, mode: GameModeSpec, completed_objective: bool = false) -> Dictionary:
 	if catches <= 0 or (seconds < RULES.participation_seconds and not completed_objective):
 		return {"engaged": false, "base": 0}

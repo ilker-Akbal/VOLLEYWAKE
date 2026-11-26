@@ -59,7 +59,7 @@ static func _equipped_payload(eq: EquipmentSpec, spec: UpgradeSpec, rank: int, e
 
 static func units(check: Callable, dir: String) -> void:
 	var rules := MetaCatalog.RULES
-	check.call(rules.achievements.size()>=20 and MetaCatalog.MODES.size()==11 and MetaCatalog.EQUIPMENT.size()==4 and rules.cosmetics.size()==16,"Complete equipment, challenge, achievement and cosmetic catalogs")
+	check.call(rules.achievements.size()>=20 and MetaCatalog.MODES.size()==11 and MetaCatalog.EQUIPMENT.size()==4 and rules.cosmetics.size()==30,"Complete equipment, challenge, achievement and cosmetic catalogs")
 	var eqs := MetaCatalog.EQUIPMENT
 	check.call(eqs.titan.arc_scale>1 and eqs.titan.recovery_scale>1 and eqs.phantom.arc_scale<1 and eqs.phantom.recovery_scale<1 and eqs.accumulator.capacity==10 and eqs.accumulator.arc_scale<1,"Equipment has explicit mechanical trade-offs")
 	for id: String in eqs:
@@ -123,7 +123,7 @@ static func units(check: Callable, dir: String) -> void:
 	var balance_after_trials := int(b.data.crystals)
 	check.call(a.record(loss).is_empty() and a.data.crystals == balance_after_trials, "Late delivery of an older run cannot settle after unrelated results")
 	var before := int(b.data.crystals)
-	check.call(b.buy("shield_brass")=="purchased" and a.buy("shield_brass")=="owned_item" and a.data.crystals==before-10,"Duplicate purchase from a stale profile instance is idempotent")
+	check.call(b.buy("shield_brass")=="purchased" and a.buy("shield_brass")=="owned_item" and a.data.crystals==before-MetaCatalog.price("shield_brass"),"Duplicate purchase from a stale profile instance is idempotent")
 	check.call(not b.equip("core_arctic") and not b.equip("unknown") and b.buy("unknown")=="unknown_item","Locked and unknown items cannot be equipped or bought")
 	check.call(b.buy("trail_ribbon")=="need_crystals" and b.data.crystals>=0,"Unaffordable cosmetics leave the wallet intact")
 	check.call(b.equip("shield_brass") and b.data.selected.equipment=="sentinel" and b.data.selected.shield=="shield_brass","Cosmetic selection is independent from the equipped profile")
@@ -168,7 +168,7 @@ static func interface(check: Callable, tree: SceneTree, click: Callable) -> void
 		click.call(game.ui.overlay.card.get_node("Tab_core"))
 		click.call(game.ui.overlay.card.get_node("Item_core_solar"))
 		check.call(game.ui.overlay.card.get_node("Apply").disabled and game.profile.data.selected.core=="core_cyan","Locked live preview leaves active core alone "+lang)
-		game.profile.data.crystals=18
+		game.profile.data.crystals=MetaCatalog.price("core_solar")+6
 		game.ui.refresh(false)
 		click.call(game.ui.overlay.card.get_node("Apply"))
 		click.call(game.ui.overlay.card.get_node("Apply"))

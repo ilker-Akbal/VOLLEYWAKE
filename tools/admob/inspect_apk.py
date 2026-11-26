@@ -28,7 +28,18 @@ def elf_segments(data):
     return result
 
 
-def inspect(apk, build_tools, variant, out):
+def check_store_assets(archive, prefix):
+    root = Path(__file__).resolve().parents[2]
+    path = prefix + "assets/resources/store/"
+    catalog = json.loads(archive.read(path + "products.json"))
+    expected = json.loads(
+        (root / "resources/store/products.json").read_text(encoding="utf8")
+    )
+    assert catalog == expected and len(catalog) == 8
+    assert b"[verifier]" in archive.read(path + "service.cfg")
+
+
+def inspect(apk, build_tools, variant, out, license_checkout=False):
     aapt = build_tools / "aapt.exe"
 
     def run(*cmd):
@@ -40,8 +51,17 @@ def inspect(apk, build_tools, variant, out):
     badging = run(aapt, "dump", "badging", apk)
     with zipfile.ZipFile(apk) as z:
         poing_license = "META-INF/Poing-Studios-LICENSE.txt" in z.namelist()
+        check_store_assets(z, "")
         entries = z.namelist()
-        forbidden = [n for n in entries if re.search(r"(?:^|/)(tests|tools|docs|playtest-data)/|\\.(?:jks|keystore|ps1)$", n, re.I)]
+        forbidden = [
+            n
+            for n in entries
+            if re.search(
+                r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:jks|keystore|ps1|p12)$",
+                n,
+                re.I,
+            )
+        ]
         assert not forbidden, forbidden
         elf = {}
         for n in z.namelist():
@@ -50,8 +70,29 @@ def inspect(apk, build_tools, variant, out):
         dex = [z.read(n) for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n)]
     sdk = any(b"Lcom/google/android/libraries/ads/mobile/sdk/" in d for d in dex)
     ump = any(b"Lcom/google/android/ump/" in d for d in dex)
+    billing = any(b"Lcom/android/billingclient/api/BillingClient;" in d for d in dex)
+    bridge = any(b"Lcom/gerigonder/billing/PlayBillingBridge;" in d for d in dex)
     is_demo = variant in ("adtest", "verification")
-    package = "com.gerigonder.arcade" + (".verification" if variant == "verification" else "")
+    checkout = re.search(
+        r"com\.gerigonder\.LICENSE_CHECKOUT[^\n]+\n\s+A: android:value[^\n]+\(type 0x12\)0x([0-9a-f]+)",
+        manifest,
+    )
+    if is_demo:
+        assert checkout and (int(checkout[1], 16) != 0) == license_checkout
+        assert re.search(
+            r'com\.google\.android\.play\.billingclient\.version[^\n]+\n[^\n]+"9\.1\.0"',
+            manifest,
+        )
+        assert re.search(r"android:allowBackup[^\n]+\(type 0x12\)0x0", manifest)
+        assert (
+            "android:dataExtractionRules" in manifest
+            and "android:fullBackupContent" in manifest
+        )
+    else:
+        assert checkout is None and not license_checkout
+    package = "com.gerigonder.arcade" + (
+        ".verification" if variant == "verification" else ""
+    )
     result = {
         "debuggable": "application-debuggable" in badging,
         "debug_consent": any(b"geri_ump_eea" in d for d in dex),
@@ -74,6 +115,13 @@ def inspect(apk, build_tools, variant, out):
             for rows in elf.values()
         ),
         "sdk": sdk,
+        "play_billing": billing,
+        "billing_bridge": bridge,
+        "billing_library_version": "9.1.0" if billing else None,
+        "license_checkout": license_checkout,
+        "store_catalog_verified": True,
+        "banner_demo": "ca-app-pub-3940256099942544/9214589741" in manifest,
+        "interstitial_demo": "ca-app-pub-3940256099942544/1033173712" in manifest,
         "ump": ump,
         "demo_app_id": "ca-app-pub-3940256099942544~3347511713" in manifest,
     }
@@ -94,7 +142,11 @@ def inspect(apk, build_tools, variant, out):
         and result["all_loads_16k"]
     )
     assert result["min_sdk"] == 24 and result["target_sdk"] == 36
-    assert "versionName='0.6.0'" in badging and "versionCode='6'" in badging
+    assert "versionName='0.7.0'" in badging and "versionCode='7'" in badging
+    assert "VOLLEYWAKE" in badging
+    assert billing == bridge == is_demo
+    assert ("com.android.vending.BILLING" in result["manifest_permissions"]) == is_demo
+    assert result["banner_demo"] == result["interstitial_demo"] == is_demo
     assert f"name='{package}'" in badging
     assert result["debuggable"] == (variant in ("adfree", "adtest"))
     assert result["debug_consent"] == (variant == "adtest")
@@ -109,6 +161,7 @@ def inspect(apk, build_tools, variant, out):
         assert present == is_demo, (variant, present)
     unexpected = set(result["manifest_permissions"]) - {
         "android.permission.VIBRATE",
+        "com.android.vending.BILLING",
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.WAKE_LOCK",
@@ -124,7 +177,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("apk", type=Path)
     p.add_argument("tools", type=Path)
-    p.add_argument("variant", choices=["adfree", "adtest", "verification", "production"])
+    p.add_argument(
+        "variant", choices=["adfree", "adtest", "verification", "production"]
+    )
     p.add_argument("out", type=Path)
+    p.add_argument("--license-checkout", action="store_true")
     a = p.parse_args()
-    inspect(a.apk, a.tools, a.variant, a.out)
+    inspect(a.apk, a.tools, a.variant, a.out, a.license_checkout)

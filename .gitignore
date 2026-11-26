@@ -12,3 +12,20 @@ __pycache__/
 *.pfx
 export_credentials.cfg
 local.properties
+
+# Local commerce state, toolchains and reproducible distribution artifacts.
+.env*
+*.apk
+*.aab
+*.exe
+*.zip
+*.sqlite*
+*.pem
+*.key
+*.mp4
+!marketing/website/media/*/trailer.mp4
+.ruff_cache/
+/backend/private/
+*.private
+*.p8
+*.pkcs12

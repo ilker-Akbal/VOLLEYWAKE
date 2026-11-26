@@ -103,7 +103,7 @@ func showcase() -> void:
 	game._toggle_playtest()
 	game._command(&"play")
 	play_until(150)
-	if game.run.state!=RunSession.State.WON or game.profile.data.crystals<12: failures+=1
+	if game.run.state!=RunSession.State.WON or game.profile.data.crystals<MetaCatalog.price("core_solar"): failures+=1
 	await snap("classic-result-tr")
 	game._command(&"menu")
 	await measure("hangar_open_preview_close",true)

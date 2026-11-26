@@ -15,7 +15,7 @@ func sweep() -> void:
 	for id: String in MetaCatalog.MODES:
 		if id != "classic":
 			route("sentinel",id,72,3650 if id=="endless" else 155)
-	var out := FileAccess.open("res://build/phase-6/qa/mode-routes.json",FileAccess.WRITE)
+	var out := FileAccess.open("res://build/phase-8a/qa/mode-routes.json",FileAccess.WRITE)
 	out.store_string(JSON.stringify(results,"  "))
 	out.close()
 	print("MODE ROUTES routes=%d failed=%d" % [results.size(),failed])

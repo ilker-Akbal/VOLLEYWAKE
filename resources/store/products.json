@@ -1,0 +1,41 @@
+{
+  "crystals_100": {
+    "kind": "consumable",
+    "crystals": 100
+  },
+  "crystals_550": {
+    "kind": "consumable",
+    "crystals": 550
+  },
+  "crystals_1200": {
+    "kind": "consumable",
+    "crystals": 1200
+  },
+  "crystals_2500": {
+    "kind": "consumable",
+    "crystals": 2500
+  },
+  "crystals_5500": {
+    "kind": "consumable",
+    "crystals": 5500
+  },
+  "crystals_12000": {
+    "kind": "consumable",
+    "crystals": 12000
+  },
+  "remove_ads": {
+    "kind": "permanent",
+    "crystals": 0,
+    "entitlement": "remove_ads"
+  },
+  "starter_pack": {
+    "kind": "permanent",
+    "crystals": 250,
+    "entitlement": "starter_pack",
+    "items": [
+      "core_starter",
+      "trail_starter"
+    ]
+  }
+}
+
