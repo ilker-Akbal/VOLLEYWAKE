@@ -29,7 +29,7 @@ python -B tests/android_phase_five.py --avd Pixel_8 --port 5582
 python -B tools/revenue.py --dau 100 --opportunities 2 --opt-in 0.5 --fill 0.8 --ecpm 3 --days 10 --completion 0.75
 ```
 
-Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.7.0 sürümünün versionCode değeri 7, uygulama kimliği `com.gerigonder.arcade` olarak korunur. İç proje adı önceki kullanıcı dizinini ve `user://profile.json` yolunu korur. Windows, SDK’sız araştırma APK’sı, monetizasyon testi ve geçici imzalı doğrulama AAB’si `build/phase-8a` altında üretilir. [Faz 8A raporu](docs/PHASE_08A_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md)
+Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.7.0 sürümünün versionCode değeri 7, uygulama kimliği `com.gerigonder.arcade` olarak korunur. İç proje adı önceki kullanıcı dizinini ve `user://profile.json` yolunu korur. Windows, SDK’sız araştırma APK’sı, monetizasyon testi ve geçici imzalı doğrulama AAB’si Faz 8B adayında `build/phase-8b` altında üretilir. [Faz 8B aday raporu](docs/PHASE_08B_REPORT.md). [Faz 8A raporu](docs/PHASE_08A_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md)
 
 ## Mimari ve kod
 

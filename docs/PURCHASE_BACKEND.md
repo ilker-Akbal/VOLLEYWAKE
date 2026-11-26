@@ -1,5 +1,8 @@
 # VOLLEYWAKE ödeme doğrulama servisi
 
+Faz 8B için güncel komutlar, ortamlar ve kurtarma kuralları [dağıtım rehberinde](PRODUCTION_DEPLOYMENT.md) ve [geri yükleme rehberinde](BACKUP_RESTORE.md) yer alır. Aşağıdaki Faz 8A uygulama kaydı tarihsel teslimi gösterir.
+
+
 Python ve SQLite tek süreçli bir HTTP servisi ve aynı veri tabanını kullanan uzlaştırma komutuyla çalışır. Katalog hem Godot hem de sunucu tarafından `resources/store/products.json` üzerinden okunur. Harcama tutarı `economy.tres` içindeki güncel kozmetik fiyatından gelir. 0.7.0 paketlerinde gerçek ödeme kapalıdır.
 
 ## Yerelde çalıştırma

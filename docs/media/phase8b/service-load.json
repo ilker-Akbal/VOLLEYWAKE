@@ -1,0 +1,34 @@
+{
+  "runtime": "Linux x86_64",
+  "python": "Python 3.12.16",
+  "sqlite": "3.40.1",
+  "tls_trust": "local Caddy CA; verified hostname localhost",
+  "trials": [
+    {
+      "clients": 1,
+      "verified_wallets": 12,
+      "seconds": 2.201,
+      "requests_per_second": 5.5,
+      "p50_ms": 12.7,
+      "p95_ms": 2060.3,
+      "api_cpu_seconds": 0.086
+    },
+    {
+      "clients": 4,
+      "verified_wallets": 60,
+      "seconds": 2.354,
+      "requests_per_second": 25.5,
+      "p50_ms": 12.8,
+      "p95_ms": 2073.5,
+      "api_cpu_seconds": 0.543
+    }
+  ],
+  "memory_current_bytes": {
+    "api": 30310400,
+    "worker": 28340224,
+    "proxy": 57602048,
+    "monitor": 15585280
+  },
+  "api_memory_peak_bytes": 43008000,
+  "data_kib": 120
+}

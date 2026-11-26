@@ -1,5 +1,8 @@
 # VOLLEYWAKE 0.7.0 ve Google Play Billing
 
+Faz 8B adayında doğrulanan iki lisans derleme yolu, güncel sekiz ürün ve gerçek mağaza testi koşulları [Play Console kurulum rehberinde](PLAY_CONSOLE_SETUP.md) yer alır.
+
+
 **Teslim edilen monetizasyon APK’sı Google Play Billing 9.1.0 ile bağlantı, ürün ayrıntıları ve sahip olunan ürün sorgularını kullanır. Ödeme penceresi yalnız ayrı bir lisans testi derlemesinde açılabilir.** Araştırma APK’sı ve Windows sürümü çevrimdışı çalışır. Yayıncı hesabı, ürün yayını, lisans test cihazı ve çalışan doğrulama hizmeti gerektiren uçtan uca adımlar uygulama sahibinin kontrolündedir.
 
 ## Sürüm seçimi

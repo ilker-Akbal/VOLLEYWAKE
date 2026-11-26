@@ -1,0 +1,15 @@
+{
+  "scope": "offline SQLite WAL; synthetic platform in network-isolated Linux container",
+  "sqlite": "3.40.1",
+  "writer_threads": 4,
+  "owners": 250,
+  "receipts": 2000,
+  "spends": 250,
+  "refunds": 250,
+  "ending_balance": 168750,
+  "elapsed_seconds": 16.008,
+  "process_cpu_seconds": 4.226,
+  "peak_rss_kib": 38560,
+  "data_bytes": 1081344,
+  "integrity": "ok"
+}

@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-26",
+  "python_source": "PyPI release JSON",
+  "python": [
+    {
+      "package": "certifi",
+      "version": "2026.11.20",
+      "advisories": []
+    },
+    {
+      "package": "cffi",
+      "version": "2.1.1",
+      "advisories": []
+    },
+    {
+      "package": "charset-normalizer",
+      "version": "3.5.3",
+      "advisories": []
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "advisories": []
+    },
+    {
+      "package": "cryptography",
+      "version": "50.0.2",
+      "advisories": []
+    },
+    {
+      "package": "google-auth",
+      "version": "2.63.1",
+      "advisories": []
+    },
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "advisories": []
+    },
+    {
+      "package": "idna",
+      "version": "3.20",
+      "advisories": []
+    },
+    {
+      "package": "pyasn1",
+      "version": "0.6.5",
+      "advisories": []
+    },
+    {
+      "package": "pyasn1_modules",
+      "version": "0.4.2",
+      "advisories": []
+    },
+    {
+      "package": "pycparser",
+      "version": "3.12",
+      "advisories": []
+    },
+    {
+      "package": "requests",
+      "version": "2.34.2",
+      "advisories": []
+    },
+    {
+      "package": "urllib3",
+      "version": "2.8.0",
+      "advisories": []
+    },
+    {
+      "package": "uvicorn",
+      "version": "0.54.0",
+      "advisories": []
+    }
+  ],
+  "maven_source": "OSV querybatch",
+  "android_direct": [
+    {
+      "package": "com.android.billingclient:billing",
+      "version": "9.1.0",
+      "advisories": []
+    },
+    {
+      "package": "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk",
+      "version": "1.4.0",
+      "advisories": []
+    },
+    {
+      "package": "com.google.android.ump:user-messaging-platform",
+      "version": "4.0.0",
+      "advisories": []
+    },
+    {
+      "package": "com.android.tools.build:gradle",
+      "version": "8.13.2",
+      "advisories": []
+    }
+  ],
+  "phase_8a_lock": {
+    "versions_queried": 95,
+    "findings": [
+      {
+        "package": "com.google.guava:guava",
+        "version": "32.0.0-android",
+        "advisories": [
+          "GHSA-xxph-c9ww-hj94"
+        ]
+      },
+      {
+        "package": "com.google.protobuf:protobuf-javalite",
+        "version": "3.22.3",
+        "advisories": [
+          "GHSA-735f-pc8j-v9w8"
+        ]
+      },
+      {
+        "package": "com.squareup.okio:okio-jvm",
+        "version": "3.2.0",
+        "advisories": [
+          "GHSA-w33c-445m-f8w7"
+        ]
+      },
+      {
+        "package": "com.squareup.okio:okio",
+        "version": "3.2.0",
+        "advisories": [
+          "GHSA-w33c-445m-f8w7"
+        ]
+      }
+    ]
+  },
+  "gradle_candidate_lock": {
+    "versions_queried": 94,
+    "findings": []
+  },
+  "production_candidate_lock": {
+    "versions_queried": 38,
+    "findings": []
+  }
+}

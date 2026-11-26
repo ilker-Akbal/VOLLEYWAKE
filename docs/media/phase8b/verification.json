@@ -1,0 +1,187 @@
+{
+  "date": "2026-11-26",
+  "baseline": "be4947cf6dd702884fef8d4d6842275253bdb2e0",
+  "tested_source": "274d5386e59a45b736ccc384416532463e4aba51",
+  "license_preflight_revision": "44f2ff46939626e03a20405e7f668d523b9b281b",
+  "clean_checkout": {
+    "initial_source": "new local Git clone, working tree pristine before setup",
+    "dependencies": "Python 3.12 isolated venv, pinned wheel hashes and pip check; installed Godot, SDK, JDK; shared downloaded Gradle artifacts and checksum-verified vendor packages",
+    "fresh_godot_import": true,
+    "main_scene_120_frames": true,
+    "windows_export_ran_120_frames": true,
+    "regression_markers": [
+      "RESULT suite=all checks=709 failed=0",
+      "MODE ROUTES routes=18 failed=0",
+      "AD_PLACEMENT checks=23 failed=0",
+      "PREMIUM TESTS checks=154 failed=0",
+      "STORE FLOW failed=0 checks=35",
+      "Ran 88 tests",
+      "Ran 8 tests"
+    ]
+  },
+  "android": {
+    "runtime": "Android Emulator",
+    "abi": "x86_64",
+    "api": 36,
+    "page_bytes": 16384,
+    "renderer": [
+      "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+    ],
+    "screen_px": [
+      720,
+      1280
+    ],
+    "density_dpi": 280,
+    "play_store_installed": true,
+    "variants": [
+      {
+        "file": "VOLLEYWAKE-research-debug.apk",
+        "package": "com.gerigonder.arcade",
+        "sha256": "38031e4bb808b838534191c8c38a536bdb2dc01f1d70a957c6361a3a96221149",
+        "installed_split_count": 1,
+        "sdk_billing_expected": false,
+        "am_start_cold_ms": {
+          "TotalTime": 2389,
+          "WaitTime": 2424
+        },
+        "bytes": 59492883
+      },
+      {
+        "file": "VOLLEYWAKE-monetization-test.apk",
+        "package": "com.gerigonder.arcade",
+        "sha256": "ba7cc3c768f34073f9a546e9abd8f16a0bc2b2a32b53b675ab08ffcb5771b9e0",
+        "installed_split_count": 1,
+        "sdk_billing_expected": true,
+        "am_start_cold_ms": {
+          "TotalTime": 2539,
+          "WaitTime": 2541
+        },
+        "bytes": 73763943
+      },
+      {
+        "file": "VOLLEYWAKE-license-rehearsal.apk",
+        "package": "com.gerigonder.arcade",
+        "sha256": "ac52bd14a4df4b933139bbc628c789aec3a45596a32f8eceacf953962bac0085",
+        "installed_split_count": 1,
+        "sdk_billing_expected": true,
+        "am_start_cold_ms": {
+          "TotalTime": 2165,
+          "WaitTime": 2173
+        },
+        "bytes": 73763951
+      },
+      {
+        "file": "VOLLEYWAKE-verification-release.apk",
+        "package": "com.gerigonder.arcade.verification",
+        "sha256": "b7d8c776db897bbd439467c71dc67f4f2d3978b45fddcfb2ba0928fe05e9a5d1",
+        "installed_split_count": 1,
+        "sdk_billing_expected": true,
+        "am_start_cold_ms": {
+          "TotalTime": 1631,
+          "WaitTime": 1653
+        },
+        "bytes": 61839645
+      },
+      {
+        "file": "VOLLEYWAKE-verification-release.aab",
+        "package": "com.gerigonder.arcade.verification",
+        "sha256": "d3b0a42231a05400e0acd78b0c6bd0c4cf6c272ac68d40b8a7c1c96295f9dd04",
+        "installed_split_count": 5,
+        "sdk_billing_expected": true,
+        "am_start_cold_ms": {
+          "TotalTime": 950,
+          "WaitTime": 953
+        },
+        "bytes": 61686202
+      },
+      {
+        "file": "VOLLEYWAKE-production-local.aab",
+        "package": "com.gerigonder.arcade",
+        "sha256": "6fc47116d6ab1b6840be5422e14ca18a074a277364c65d63f0b90b2f3b6c8a19",
+        "installed_split_count": 5,
+        "sdk_billing_expected": false,
+        "am_start_cold_ms": {
+          "TotalTime": 2089,
+          "WaitTime": 2102
+        },
+        "bytes": 54780403
+      }
+    ],
+    "market_premium_costume_and_lifecycle": true,
+    "billing_results": {
+      "billing_connection_code": 3,
+      "billing_owned_count": 0,
+      "billing_product_count": 0,
+      "billing_query_code": -1,
+      "billing_restore_code": -1
+    },
+    "keystore_session_and_P256_retired_wallet": true,
+    "real_purchases": 0,
+    "play_store_image_4k": {
+      "api": 36,
+      "page_bytes": 4096,
+      "billing": {
+        "billing_connection_code": 3,
+        "billing_owned_count": 0,
+        "billing_product_count": 0,
+        "billing_query_code": -1,
+        "billing_restore_code": -1
+      },
+      "market_open": true,
+      "device_key_probe": true,
+      "purchases": 0
+    },
+    "license_preset_native_checkout": false,
+    "license_preflight_without_tester": "rejected",
+    "jdk_jar_file_and_stream_signed_entries": {
+      "verification": 994,
+      "production": 502
+    },
+    "bundletool_validate_both": true,
+    "split_verify_v2_and_align_16k": true,
+    "bundle_abi_bytes": {
+      "verification": {
+        "arm64-v8a": "35212331,35212331",
+        "x86_64": "36580099,36580099"
+      },
+      "production": {
+        "arm64-v8a": "28641413,28641413",
+        "x86_64": "30009154,30009154"
+      }
+    },
+    "upload_key_used": false
+  },
+  "linux": {
+    "runtime": "Docker Desktop Linux x86_64, local isolated Compose project",
+    "api_uid_gid": "10001:10001",
+    "tls": "Caddy internal CA and hostname verification",
+    "file_certificate_config": "network-isolated Caddy validation passed with an ephemeral local certificate",
+    "publisher_identity": "synthetic service account scoped without OAuth exchange; wrong principal rejected",
+    "database": "SQLite WAL, one API and one worker on one host",
+    "restart": {
+      "api_and_worker": "ready",
+      "persisted_synthetic_accounts": 1
+    },
+    "monitor": {
+      "api_stopped": "commerce_alarm",
+      "api_restarted": "monitor_ok"
+    },
+    "backup_drill": {
+      "archive_bytes": 10980,
+      "database_bytes": 122880,
+      "sqlite_integrity": "ok",
+      "signer_restored": true,
+      "accounts": 1,
+      "active_sessions": 0,
+      "restore_hold": true
+    }
+  },
+  "external_gates": [
+    "Google Play Console and actual license purchase/refund cycle",
+    "public DNS/TLS and publisher account",
+    "real payment or commercial ad",
+    "physical Android",
+    "iOS / StoreKit / App Store",
+    "upload signing and store release"
+  ]
+}
