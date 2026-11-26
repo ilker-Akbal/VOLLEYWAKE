@@ -1,0 +1,8 @@
+services:
+  proxy:
+    environment:
+      TLS_MODE: /run/tls/fullchain.pem /run/tls/site.key
+      COMMERCE_HOST: ${COMMERCE_HOST:?Set the verified public verifier hostname}
+    volumes:
+      - ${TLS_CHAIN:?Set the certificate chain file}:/run/tls/fullchain.pem:ro
+      - ${TLS_PRIVATE:?Set the restricted TLS key file}:/run/tls/site.key:ro
