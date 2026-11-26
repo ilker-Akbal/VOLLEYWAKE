@@ -27,6 +27,19 @@ INSPECT = module("volley_inspector", "tools/admob/inspect_apk.py")
 
 
 class BillingExportTest(unittest.TestCase):
+    def test_android_release_dependency_locks(self):
+        def modules(filename):
+            return {line.split("=")[0] for line in (ROOT/"tools/admob"/filename).read_text().splitlines()
+                    if line.count(":") == 2}
+        store = modules("gradle.lockfile")
+        closed = modules("production.lockfile")
+        self.assertTrue({"com.google.guava:guava:33.8.0-android", "com.google.protobuf:protobuf-javalite:3.25.9",
+                         "com.squareup.okio:okio:3.4.0", "com.squareup.okio:okio-jvm:3.4.0",
+                         "com.android.billingclient:billing:9.1.0"}.issubset(store))
+        self.assertTrue(closed)
+        self.assertFalse(any(s.startswith(("com.android.billingclient:", "com.google.android.ump:",
+                                           "com.google.android.libraries.ads.mobile.sdk:")) for s in closed))
+
     def test_tester_attestation_and_public_service_required(self):
         with patch.dict(os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": ""}):
             with self.assertRaisesRegex(ValueError, "confirmed"):

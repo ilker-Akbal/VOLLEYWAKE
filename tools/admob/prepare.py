@@ -124,6 +124,14 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         )
         if has_billing:
             deps += f'\n    {flavor}Implementation "{BILLING_COORDINATE}"\n'
+        # Constraints upgrade these libraries only in variants that actually resolve them.
+        deps += """
+    constraints {
+        implementation "com.google.guava:guava:33.8.0-android"
+        implementation "com.google.protobuf:protobuf-javalite:3.25.9"
+        implementation "com.squareup.okio:okio:3.4.0"
+    }
+"""
         gradle = original("build.gradle").replace(
             "dependencies {", "dependencies {" + deps, 1
         )
@@ -256,10 +264,6 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
         with zipfile.ZipFile(plugin) as z:
             for target in targets:
                 target.write_bytes(z.read("ads/libs/" + target.name))
-        locked = Path(__file__).with_name("gradle.lockfile").read_text()
-        (app / "gradle.lockfile").write_text(
-            locked.replace("standardDebug", "standard" + flavor.title())
-        )
         notice.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(__file__).with_name("Poing-LICENSE.txt"), notice)
         java_dir.mkdir(parents=True, exist_ok=True)
@@ -276,9 +280,13 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
             java_dir / "ConsentGate.java",
             java_dir / "BannerSlot.java",
             java_dir / "ConsentParameters.java",
-            app / "gradle.lockfile",
         ]:
             file.unlink(missing_ok=True)
+    lockfile = "production.lockfile" if mode == "disabled" else "gradle.lockfile"
+    locked = Path(__file__).with_name(lockfile).read_text()
+    (app / "gradle.lockfile").write_text(
+        locked.replace("standardDebug", "standard" + flavor.title())
+    )
     (android / ".gdignore").touch()
     (app / ".gdignore").touch()
     (variant_root / ".build_version").write_text("4.7.2.stable\n", encoding="ascii")
