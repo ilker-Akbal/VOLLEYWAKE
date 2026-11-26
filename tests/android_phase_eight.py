@@ -343,6 +343,22 @@ def exercise(
             row["active_costume_by_quality"] = sample_quality(
                 shell, tap, menu, frame, package
             )
+            shell("am", "force-stop", package)
+            shell("run-as", package, "touch", "files/crowd-qa.request")
+            shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
+            for _ in range(90):
+                raw_stress = shell("run-as", package, "cat", "files/crowd-qa.json", check=False)
+                if raw_stress.startswith("{"):
+                    stress = json.loads(raw_stress)
+                    if [x["minimum_roster"] for x in stress["rows"]] != [30, 60, 100, 150]:
+                        raise RuntimeError("Android crowd populations differ from the requested matrix")
+                    if not all(x["frames"] > 1 and x["physics_steps"] == 360 for x in stress["rows"]):
+                        raise RuntimeError("Missing Android crowd timing samples")
+                    row["crowd_stress"] = stress
+                    break
+                time.sleep(1)
+            else:
+                raise RuntimeError("Android crowd research trace unavailable")
         print(
             f"{suffix}: market, premium and costume screens rendered, Billing events {events}",
             flush=True,

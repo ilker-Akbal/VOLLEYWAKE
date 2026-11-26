@@ -4,10 +4,10 @@ param([ValidateSet('all','unit','smoke','full','soak')] [string] $Suite = 'all',
 $qa = Get-BuildDirectory 'phase-9/qa'
 Invoke-ProjectImport
 $entries = switch ($Suite) {
-    'unit' { 'station_suite' }
+    'unit' { 'station_suite'; 'enemy_ai' }
     'smoke' { 'station_suite'; 'store_flow' }
     'soak' { 'campaign_routes'; 'ladder_soak' }
-    default { 'station_suite'; 'campaign_routes'; 'ladder_soak'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
+    default { 'station_suite'; 'enemy_ai'; 'campaign_routes'; 'ladder_soak'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
 }
 foreach ($entry in $entries) {
     $log = Join-Path $qa ($entry + '.log')
@@ -19,6 +19,7 @@ if ($Suite -in @('all','full')) {
     Invoke-ProjectPython -Modules @('PIL','fontTools') -PythonArgs @('-m','unittest','discover','-s',(Join-Path $ProjectRoot 'tools/marketing'),'-p','test_*.py')
 }
 if ($Visual) {
+    & (Join-Path $PSScriptRoot 'Benchmark.ps1') -CrowdOnly
     $log = Join-Path $qa 'station-render.log'
     Invoke-Godot -EngineArgs @('--rendering-method','gl_compatibility','--resolution','450x800','--log-file',$log,'--script','res://tests/station_render.gd')
     if (-not (Select-String -LiteralPath $log -Pattern '^RENDER MATRIX cases=9 failed=0') -or (Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR|^ERROR:')) { throw "Render matrix failed. See $log" }

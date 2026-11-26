@@ -8,6 +8,7 @@ var powers: Dictionary = {}
 var clocks: Dictionary = {}
 var permanent: Dictionary
 var profile: EquipmentSpec
+var target_serial := -1
 var target: OrbitEnemy
 var manual := false
 var aim := Vector2.UP
@@ -55,6 +56,9 @@ func intercept(at: Vector2) -> bool:
 	if manual and point_defense <= 0 and absf(angle_difference(aim.angle(), at.angle())) < 0.29:
 		point_defense = 0.86
 		return true
+	return shield_contact(at)
+
+func shield_contact(at: Vector2) -> bool:
 	if shield_hp <= 0 or shield_wait > 0 or segments() == 0: return false
 	var separation := TAU / segments()
 	if absf(wrapf(at.angle() - phase + separation*0.5,0,separation)-separation*0.5) > half_arc(): return false
@@ -77,16 +81,18 @@ func input(action: OrbitInput.Action, point: Vector2) -> void:
 		manual = true
 		aim = point.normalized()
 
-func _target(enemies: Array[OrbitEnemy], origin: Vector2, independent: bool = false) -> OrbitEnemy:
+func _target(enemies: Array[OrbitEnemy], origin: Vector2, independent: bool = false, reach: float = 730.0) -> OrbitEnemy:
 	scan_count += 1
 	var best: OrbitEnemy
 	var least := INF
 	for e: OrbitEnemy in enemies:
 		if e.health <= 0: continue
-		var priority := origin.distance_to(e.pos)
+		var distance := origin.distance_to(e.pos)
+		if distance > reach: continue
+		var priority := distance - e.urgency()
 		if manual and not independent: priority += 700 * absf(angle_difference(aim.angle(), e.angle))
-		if e.spec.boss and e.guard != null and e.guard.health > 0 and not manual: priority += 410
-		if e == target and not independent: priority -= 58
+		if e.spec.boss and e.guarded() and not manual: priority += 410
+		if e == target and e.id == target_serial and not independent: priority -= 58
 		if priority < least:
 			best = e
 			least = priority
@@ -134,8 +140,9 @@ func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: Random
 		repair_due += stacks("repair") + 1
 		repair_wait = 7.0
 	heat = maxf(0, heat - dt * (0.8 + stacks("cooling") * 0.24))
-	if retarget <= 0 or (target == null and not director.enemies.is_empty()) or (target != null and target.health <= 0):
+	if retarget <= 0 or (target == null and not director.enemies.is_empty()) or (target != null and (target.health <= 0 or target.id != target_serial)):
 		target = _target(director.enemies, Vector2.ZERO)
+		target_serial = target.id if target else -1
 		retarget = 0.18 if manual else 0.32
 	if target == null: return
 	barrel = rotate_toward(barrel, target.angle, dt * 11)
@@ -162,8 +169,13 @@ func _cycle(id: String, tier: int, dt: float, director: WaveDirector, field: Pro
 	var behavior := str(spec.behavior)
 	var drone := behavior == "independent"
 	var origin := Vector2.from_angle(-phase*1.3) * 115 if drone else Vector2.from_angle(barrel) * 56
-	var e := _target(director.enemies,origin,true) if drone else target
-	if e == null or e.health <= 0 or origin.distance_squared_to(e.pos) > pow(float(spec.range),2): return
+	var reach := float(spec.range)
+	var e := target
+	if drone or e == null or origin.distance_squared_to(e.pos)>reach*reach:
+		e = _target(director.enemies,origin,drone,reach)
+	if e == null or e.health <= 0:
+		clocks[id] = 0.18
+		return
 	var damage := float(spec.damage) * (1.0 + (tier-1)*0.20 + int(permanent.get("weapon_damage",0))*0.015 + stacks("amplifier")*0.10)
 	if drone: damage *= 1.0 + int(permanent.get("drone_power",0))*0.035 + (0.10*stacks("drone") if weapons.has(id) else 0.0)
 	if manual and e == target and absf(angle_difference(aim.angle(),e.angle)) < 0.32: damage *= 1.24

@@ -15,6 +15,8 @@ var crit := false
 var pierces := 0
 var bounces := 0
 var chain_range := 0.0
+var target_serial := -1
+var mark := Vector2.ZERO
 var target: OrbitEnemy
 var hit_ids: Array[int] = []
 
@@ -34,4 +36,6 @@ func reset(origin: Vector2, motion: Vector2, power: float, seconds: float) -> vo
 	bounces = 0
 	chain_range = 0
 	target = null
+	target_serial = -1
+	mark = Vector2.ZERO
 	hit_ids.clear()

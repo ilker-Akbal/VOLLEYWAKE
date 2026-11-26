@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemySpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 11
+family = &"artillery"
+melee = false
+health = 25
+hit_radius = 29
+advance = 54
+reach = 342
+cooldown = 5.3
+warning = 1.43
+impact_damage = 12
+threat_priority = 57
+xp = 4

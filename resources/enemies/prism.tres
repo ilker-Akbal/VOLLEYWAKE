@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 kind = 5
-health = 21
-hit_radius = 35
-cooldown = 4.3
-warning = 1.2
+health = 23
+hit_radius = 27
+cooldown = 3.6
+warning = 0.88
 burst_count = 2
 burst_gap = 0.36
 energy = 2
@@ -16,6 +16,10 @@ threat_cost = 2
 speed_scale = 1
 points = 150
 xp = 3
-advance = 10
+advance = 65
 orbit_speed = -0.11
 impact_damage = 7
+family = &"prism"
+melee = true
+reach = 105
+threat_priority = 34

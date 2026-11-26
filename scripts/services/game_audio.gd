@@ -98,7 +98,7 @@ func set_gains(track: float, sounds: float) -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effects"), linear_to_db(maxf(0.0001, sounds * 0.47)))
 
 func play_event(event: StringName, amount: int = 0) -> void:
-	var key: StringName = {&"critical_hit":&"perfect_return",&"shield_contact":&"perfect_catch",&"level_clear":&"victory",&"blast":&"nova"}.get(event,event)
+	var key: StringName = {&"melee_strike":&"heavy_catch",&"support":&"prism_fire",&"summon":&"pulse_fire",&"critical_hit":&"perfect_return",&"shield_contact":&"perfect_catch",&"level_clear":&"victory",&"blast":&"nova"}.get(event,event)
 	if not audible or sfx_gain <= 0.0 or not SOUNDS.has(key):
 		return
 	if key == &"warning":

@@ -40,6 +40,7 @@ var boss_count := 0
 var criticals := 0
 var reactions := 0
 var focused_hits := 0
+var spent_bombers := 0
 var armored_kills := 0
 var damage_taken := 0
 var xp := 0
@@ -70,6 +71,9 @@ func start(run_seed: int, tutorial: bool) -> void:
 	director = WaveDirector.new(balance,rng)
 	field = ProjectileField.new(balance)
 	director.spawn_bolt.connect(field.incoming)
+	director.shell_fired.connect(field.incoming_shell)
+	director.melee_attack.connect(_melee_attack)
+	director.spent.connect(_bomber_spent)
 	director.cue.connect(_feedback)
 	director.hit.connect(_hit)
 	director.destroyed.connect(_destroyed)
@@ -86,6 +90,7 @@ func start(run_seed: int, tutorial: bool) -> void:
 	criticals = 0
 	reactions = 0
 	focused_hits = 0
+	spent_bombers = 0
 	armored_kills = 0
 	damage_taken = 0
 	xp = 0
@@ -169,9 +174,8 @@ func _formation() -> void:
 	champion_stage = false
 	sector_started = elapsed
 	if mode.family == &"campaign":
-		var roster: Array = course.world.deck.duplicate()
-		if course.number < 4: roster = [0,1,0]
-		if course.objective == "mixed": roster.append(5 if course.number > 10 else 2)
+		var roster: Array = course.roster.duplicate()
+		if course.objective == "mixed": roster.append(5 if course.number > 30 else 1)
 		if sector % 2 == 0: roster.reverse()
 		var spacing := 3.8 if course.number <= 10 else maxf(2.5,3.7-course.pressure*0.11)
 		director.formation(roster,course.quota,course.crowd,course.pressure,spacing,course.speed,int(course.world.style)+sector+course.slot%3)
@@ -180,14 +184,15 @@ func _formation() -> void:
 			champion_stage = true
 			director.style = course.boss_style
 			var is_elite := course.objective == "elite"
-			var spec := WaveDirector.FLEET[int(course.world.deck[(course.world_index+sector)%course.world.deck.size()])] if is_elite else (WaveDirector.ARCHITECT if (course.world_index+course.slot+1)%3==0 else WaveDirector.BOSS)
+			var spec := WaveDirector.FLEET[int(course.roster[(course.world_index+sector)%course.roster.size()])] if is_elite else (WaveDirector.ARCHITECT if (course.world_index+course.slot+1)%3==0 else WaveDirector.BOSS)
 			director.champion(spec,is_elite)
 			if course.objective=="final": director.spawn(WaveDirector.PRISM,Vector2.from_angle(director.lane+0.9)*405)
 	elif mode.family == &"boss_rush":
 		var difficulty := mini(14,2+floori(sector/2.0))
 		director.formation([],0,1,difficulty,3.0,1.0+0.012*difficulty,0 if sector<=2 else (sector-2)%5)
-		director.champion(WaveDirector.ARCHITECT if sector%2==0 else WaveDirector.BOSS,false)
+		director.champion(WaveDirector.ARCHITECT if sector%2==0 else WaveDirector.BOSS,sector%5==0)
 		if sector%3==0: director.spawn(WaveDirector.PULSE,Vector2.from_angle(director.lane+0.7)*401,true)
+		elif sector>=4 and sector%2==0: director.spawn(WaveDirector.SUPPORT if sector%4==0 else WaveDirector.SNIPER,Vector2.from_angle(director.lane-1.25)*412)
 	elif mode.family == &"endless":
 		var band := mini(13,1+floori(sector/3.0))
 		var deck: Array = Career.RULES.worlds[(sector-1)%Career.RULES.worlds.size()].deck
@@ -195,7 +200,7 @@ func _formation() -> void:
 		if sector%5==0: director.champion(WaveDirector.BOSS if sector%10==5 else WaveDirector.ARCHITECT,false)
 		elif sector%3==0: director.champion(WaveDirector.HEAVY,true)
 	else:
-		var deck: Array = [0,1,4,2,5,6]
+		var deck: Array = [8,1,9,0,2,8,10,4]
 		match mode.id:
 			&"heavy_rain": deck = [2,2,0]
 			&"prism_storm": deck = [5,1,5]
@@ -217,7 +222,7 @@ func objective_progress() -> int:
 			"elite": return elite_count
 			"boss","final": return boss_count
 			"waves": return sector-1
-			_: return kills
+			_: return course.target if director.completed() and sector >= course.groups else mini(course.target-1,kills+spent_bombers)
 	match mode.id:
 		&"heavy_rain": return armored_kills
 		&"small_pocket": return kills
@@ -263,7 +268,7 @@ func tick(dt: float) -> void:
 		_formation()
 		_feedback(&"wave",Vector2.ZERO,sector)
 		if mode.family in [&"boss_rush",&"endless"]:
-			health = mini(balance.health,health + (10 if mode.family==&"boss_rush" else 4))
+			health = mini(balance.health,health + (6 if mode.family==&"boss_rush" else 4))
 			if mode.family==&"boss_rush": _offer()
 	if active() and xp >= threshold(): _offer()
 
@@ -272,6 +277,18 @@ func _finish(won: bool, why: StringName) -> void:
 	end_reason = why
 	if won: _feedback(&"level_clear",Vector2.ZERO,sector)
 	_change(State.WON if won else State.LOST)
+
+func _bomber_spent() -> void:
+	spent_bombers += 1
+
+func _melee_attack(enemy: OrbitEnemy) -> void:
+	if not active(): return
+	_feedback(&"melee_strike",enemy.pos,enemy.spec.kind)
+	if station.shield_contact(enemy.pos):
+		_feedback(&"shield_contact",Vector2.from_angle(enemy.angle)*146,1)
+		director.knock_back(enemy)
+	else:
+		_damage(enemy.spec.impact_damage*(1.35 if enemy.elite else 1.0))
 
 func _damage(raw: float) -> void:
 	if not active(): return

@@ -29,6 +29,8 @@ func capture() -> void:
 	game._command(&"back")
 	game._command(&"play")
 	var gun_bought := false
+	var contact_shot := false
+	var siege_shot := false
 	for n: int in range(1,272):
 		var r:=game.run
 		var pictured:=false
@@ -42,6 +44,14 @@ func capture() -> void:
 			if not boss_shot and n==30 and r.champion_stage and r.active() and r.director.enemies.size()>0 and r.director.enemies[0].warning>0:
 				await both("boss")
 				boss_shot=true
+			if r.active() and (not contact_shot or not siege_shot):
+				for enemy: OrbitEnemy in r.director.enemies:
+					if not contact_shot and enemy.melee() and enemy.state==OrbitEnemy.State.WINDUP and enemy.warning<0.45:
+						await both("melee-contact")
+						contact_shot=true
+					if not siege_shot and enemy.spec==WaveDirector.ARTILLERY and enemy.state==OrbitEnemy.State.WINDUP:
+						await both("artillery")
+						siege_shot=true
 			PILOT.play(r)
 			r.tick(1.0/60)
 			if r.state in [RunSession.State.WON,RunSession.State.LOST]: break
@@ -70,6 +80,9 @@ func capture() -> void:
 			if game.profile.gear_action("railgun","buy",0)=="saved":
 				game.profile.gear_action("railgun","equip",game.profile.data.weapons.duplicate())
 				gun_bought=true
+		if n>=10 and gun_bought:
+			for upgrade: String in ["weapon_damage","core_health","fire_rate"]:
+				if game.profile.buy_rank(upgrade,Career.rank(game.profile.data,upgrade))=="purchased": break
 		if n<271:
 			game.fixed_seed=49201+n
 			game._command(&"play")

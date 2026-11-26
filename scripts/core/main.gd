@@ -30,6 +30,10 @@ var initialized: bool = false
 var last_back_request_ms: int = -1000
 
 func _ready() -> void:
+	var crowd_research := OS.is_debug_build() and OS.has_feature("research") and FileAccess.file_exists("user://crowd-qa.request")
+	if crowd_research:
+		developer_preview = true
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://crowd-qa.request"))
 	if developer_preview and (profile == null or not profile.path.is_empty()):
 		profile = ProfileStore.new("")
 	elif profile == null:
@@ -77,6 +81,10 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_apply_settings()
 	initialized = true
+	if crowd_research:
+		var probe: Node = load("res://scripts/qa/crowd_probe.gd").new()
+		add_child(probe)
+		probe.call_deferred("begin", self, "user://crowd-qa.json")
 	_wallet_changed()
 	_ad_surface()
 	_layout()

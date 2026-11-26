@@ -17,8 +17,9 @@ static func play(r: RunSession, strategy: String = "priority") -> void:
 	for e: OrbitEnemy in r.director.enemies:
 		if e.health<=0: continue
 		var urgency := (500-e.radius)*0.015 + (3 if e.warning>0 else 0) + (2 if e.weak_left>0 else 0) + (1 if e.spec==WaveDirector.SNIPER else 0)
+		if e.spec in [WaveDirector.BOMBER,WaveDirector.SUPPORT,WaveDirector.SUMMONER]: urgency+=1.5
 		if e==r.station.target: urgency+=1.2
-		if e.spec.boss and e.guard!=null and e.guard.health>0: urgency-=10
+		if e.spec.boss and e.guarded(): urgency-=10
 		if urgency>best:
 			best=urgency
 			target=e

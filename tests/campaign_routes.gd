@@ -26,7 +26,51 @@ func drive(r: RunSession, strategy: String, max_seconds: float) -> Dictionary:
 		ticks+=1
 		peak=maxi(peak,r.field.hostile.size()+r.field.shots.size())
 		if r.state in [RunSession.State.WON,RunSession.State.LOST] or r.elapsed>=max_seconds: break
-	return {"active":snappedf(r.elapsed,.01),"wall_ticks":ticks,"drafts":decisions,"peak":peak,"kills":r.kills,"health":r.health,"bosses":r.boss_count,"elites":r.elite_count,"shots":r.field.discharges,"hits":r.field.impacts,"damage":r.damage_taken,"sectors":r.sector,"focused":r.focused_hits,"won":r.state==RunSession.State.WON}
+	return {"active":snappedf(r.elapsed,.01),"wall_ticks":ticks,"drafts":decisions,"peak":peak,"kills":r.kills,"health":r.health,"bosses":r.boss_count,"elites":r.elite_count,"shots":r.field.discharges,"hits":r.field.impacts,"damage":r.damage_taken,"sectors":r.sector,"focused":r.focused_hits,"melee_births":r.director.natural_melee,"ranged_births":r.director.natural_ranged,"won":r.state==RunSession.State.WON}
+
+func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
+	var replays: Array[Dictionary] = []
+	# Fund the precision loadout using the same unlocked Endless mode and settlement as the game.
+	var fund_attempts := 0
+	while profile.data.credits < 1700 and fund_attempts < 12:
+		var farm := RunSession.new(RULES)
+		farm.mode = MetaCatalog.MODES.endless
+		farm.permanent = profile.data.upgrades.duplicate()
+		farm.start(8800 + fund_attempts, false)
+		profile.register_run(farm.run_id)
+		drive(farm, "priority", 180)
+		if farm.state == RunSession.State.CHOOSING: farm.select(0)
+		if farm.active():
+			farm.pause()
+			farm.end_early()
+		profile.record(farm)
+		fund_attempts += 1
+	for id: String in ["tesla", "beam", "critical"]:
+		var slot := "modules" if id == "critical" else "weapons"
+		check(profile.gear_action(id, "buy", 0) == "saved", "earned mastery equipment " + id)
+		check(profile.gear_action(id, "equip", profile.data[slot].duplicate()) == "saved", "equipped mastery gear " + id)
+	check(profile.gear_action("pulse", "remove", profile.data.weapons.duplicate()) == "saved", "independent beam and arc loadout")
+	check(profile.gear_action("critical", "tune", 0) == "saved", "earned critical module tuning")
+	for n: int in range(1, Career.count() + 1):
+		if int(profile.data.stars.get(str(n), 0)) not in [1,2]: continue
+		var prior := int(profile.data.stars[str(n)])
+		var attempt := 0
+		while profile.data.stars[str(n)] < 3 and attempt < 16:
+			var battle := RunSession.new(RULES)
+			battle.course = Career.encounter(n)
+			battle.permanent = profile.data.upgrades.duplicate()
+			battle.weapons = profile.data.weapons.duplicate()
+			battle.modules = profile.data.modules.duplicate()
+			battle.tuning = profile.data.tuning.duplicate()
+			battle.start(910000 + n*17 + attempt, false)
+			profile.register_run(battle.run_id)
+			drive(battle, "priority", battle.course.deadline + 1)
+			var award := profile.record(battle)
+			check(award.get("first_credits", -1) == 0, "mastery replay cannot repeat first-clear bonus")
+			attempt += 1
+		replays.append({"level": n, "prior": prior, "best": profile.data.stars[str(n)], "attempts": attempt})
+		check(profile.data.stars[str(n)] == 3, "mastery route for level %d" % n)
+	return replays
 
 func exercise() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -97,8 +141,12 @@ func exercise() -> void:
 		var costs: Array[int]=[]
 		for tier: int in int(spec.cap): costs.append(Career.cost(id,tier))
 		price_table[id]={"costs":costs,"gate":spec.gate,"maximum":Career.effect_text(id,spec.cap)}
+	var mastery := prove_mastery(p)
+	var total_stars := 0
+	for star: int in p.data.stars.values(): total_stars += star
+	check(total_stars == Career.count()*3, "all 900 stars earned through actual battles")
 	var out:=FileAccess.open(OUT+"campaign-routes.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards},"  "))
+	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards,"mastery_replays":mastery,"total_stars":total_stars},"  "))
 	out.close()
-	print("CAMPAIGN ROUTES won=%d/%d checks=%d failed=%d first_upgrade=%d"%[accomplished,Career.count(),checks,failures,first_upgrade])
+	print("CAMPAIGN ROUTES won=%d/%d checks=%d failed=%d first_upgrade=%d stars=%d"%[accomplished,Career.count(),checks,failures,first_upgrade,total_stars])
 	quit(1 if failures else 0)

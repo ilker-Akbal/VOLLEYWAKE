@@ -9,3 +9,4 @@ duration = 120.0
 hostile_limit = 48
 shot_limit = 64
 effect_limit = 88
+enemy_limit = 30

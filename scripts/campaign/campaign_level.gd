@@ -4,6 +4,7 @@ extends RefCounted
 var number: int
 var world_index: int
 var slot: int
+var roster: Array
 var world: Dictionary
 var objective: String
 var crowd: int
@@ -22,6 +23,11 @@ func _init(n: int, spec: CampaignSpec) -> void:
 	slot = (n - 1) % spec.itinerary.size()
 	world_index = floori(float(n - 1) / spec.itinerary.size())
 	world = spec.worlds[world_index]
+	roster = world.deck
+	for intro: Dictionary in spec.introductions:
+		if n <= int(intro.last):
+			roster = intro.deck
+			break
 	var band: Dictionary = spec.bands.back()
 	for entry: Dictionary in spec.bands:
 		if n <= int(entry.last):

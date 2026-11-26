@@ -1,6 +1,8 @@
 class_name ArenaView
 extends Node2D
 
+const FLEET_ATLAS: Texture2D = preload("res://assets/art/enemy_fleet.svg")
+
 const PLAY_GRID: Texture2D = preload("res://assets/art/arena_grid.png")
 const COVER_GRID: Texture2D = preload("res://assets/art/cover_grid.png")
 const BOLTS: Texture2D = preload("res://assets/art/projectiles.png")
@@ -61,6 +63,8 @@ func _process(dt: float) -> void:
 func feedback(key: StringName, at: Vector2, amount: int) -> void:
 	if theme_row >= 0 and PremiumArt.EVENTS.has(key): fx.theme_event(theme_row,key,at,quality,detail)
 	match key:
+		&"melee_strike": fx.burst(at*0.7,Ink.RED,5,45,detail)
+		&"support",&"summon": fx.burst(at,Ink.TEAL,5,38,detail)
 		&"fire": fx.burst(at,Ink.TEAL,1,10,detail)
 		&"critical_hit",&"shield_contact": fx.burst(at,Ink.GOLD,5,48,detail)
 		&"destroy",&"reaction": fx.burst(at,Ink.VIOLET,7,54,detail)
@@ -139,7 +143,9 @@ func _draw() -> void:
 		if e.health<=0: continue
 		_enemy(e,station.target==e,station.manual)
 	var f := Engine.get_physics_interpolation_fraction()
-	for b: EnergyBolt in run.field.hostile: _bolt(b.previous.lerp(b.pos,f),b.velocity.angle(),b.kind,false,false,false)
+	for b: EnergyBolt in run.field.hostile:
+		if b.behavior=="shell": draw_arc(b.mark,b.radius,0,TAU,24,Color(Ink.RED,0.65),2,true)
+		_bolt(b.previous.lerp(b.pos,f),b.velocity.angle(),b.kind,false,false,false)
 	for b: EnergyBolt in run.field.shots: _bolt(b.previous.lerp(b.pos,f),b.velocity.angle(),b.kind,true,b.weapon in ["railgun","missiles"],b.weapon=="gatling")
 	if link_left>0:
 		draw_line(link_start,link_end,Color(Ink.VIOLET,minf(1,link_left*8)),5,true)
@@ -149,18 +155,27 @@ func _draw() -> void:
 func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 	var tint := Ink.GOLD if e.elite else Ink.energy_color(e.pattern_kind)
 	var radius := e.spec.hit_radius+17.0
-	if e.guard!=null and e.guard.health>0:
+	if e.guarded():
 		draw_dashed_line(e.pos,e.guard.pos,Color(Ink.VIOLET,0.72),3,13,true,true)
 	if e.warning>0:
 		var origin := e.pos.rotated(e.port)
-		draw_dashed_line(origin,origin.normalized()*73,Color(Ink.RED,0.65),3,11,true,true)
+		if e.spec == WaveDirector.ARTILLERY or (e.spec == WaveDirector.ARCHITECT and e.phase == 2 and not e.melee()):
+			draw_arc(e.ground_mark,78,0,TAU,24,Color(Ink.RED,0.62),3,true)
+		elif e.melee():
+			draw_arc(Vector2.ZERO,71,e.angle-0.23,e.angle+0.23,10,Ink.RED,5,true)
+		else:
+			draw_dashed_line(origin,origin.normalized()*73,Color(Ink.RED,0.65),3,11,true,true)
 		draw_arc(e.pos,radius+7,-PI/2,-PI/2+TAU*(1-e.warning/e.warning_length),32,Ink.RED,4,true)
 	if selected:
 		for i: int in 4:
 			var a := PI/4+i*PI/2
 			draw_arc(e.pos,radius+12,a,a+0.39,7,Ink.GOLD if manual else Ink.TEAL,3,true)
 	if e.elite or e.weak_left>0 or e.slow_left>0: draw_arc(e.pos,radius,0,TAU,30,Ink.AQUA if e.slow_left>0 else tint,2,true)
-	_ship(e.pos,(-e.pos).angle(),e.spec.kind,1.22 if e.elite else 1.0,e.flash)
+	var body := e.pos
+	if e.state==OrbitEnemy.State.ATTACK and e.melee():
+		body -= e.pos.normalized()*sin(PI*clampf(e.attack_left/0.23,0,1))*28
+	if e.buff>0: draw_arc(e.pos,radius+3,0,TAU,14,Ink.TEAL,2)
+	_ship(body,(-e.pos).angle(),e.spec.kind,1.22 if e.elite else 1.0,e.flash)
 	if e.health < e.max_health:
 		var p := e.pos-Vector2(23,-radius-4)
 		draw_line(p,p+Vector2(46,0),Ink.LINE,4)
@@ -172,11 +187,12 @@ func _reset_transform() -> void:
 func _ship(point: Vector2, angle: float, kind: int, size_factor: float, flash: float) -> void:
 	var origin := point + (Vector2.ZERO if cover else offset)
 	draw_set_transform(origin, angle, Vector2.ONE * size_factor)
-	var extent: float = [53.0, 57.0, 61.0, 92.0, 58.0, 59.0, 59.0, 96.0][kind]
+	var extent: float = [42.0,32.0,53.0,87.0,44.0,42.0,39.0,88.0,33.0,22.0,34.0,45.0,42.0,37.0][kind]
 	if flash > 0.0:
 		Ink.glow(self, Vector2.ZERO, extent * 1.4, Color(Ink.PAPER, flash * 6.0))
 	var tint := Color(1.0 + flash * 4.0, 1.0 + flash * 5.0, 1.0 + flash * 5.0)
-	draw_texture_rect(Ink.SHIPS[kind], Rect2(-Vector2.ONE * extent, Vector2.ONE * extent * 2.0), false, tint)
+	var cell := Rect2((kind%7)*96, floori(kind/7.0)*192+48, 96, 96)
+	draw_texture_rect_region(FLEET_ATLAS, Rect2(-Vector2.ONE*extent,Vector2.ONE*extent*2),cell,tint)
 	_reset_transform()
 
 func _stamp(slot: int, tint: Color = Color.WHITE) -> void:

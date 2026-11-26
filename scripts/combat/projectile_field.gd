@@ -7,6 +7,9 @@ signal link(start: Vector2, finish: Vector2)
 var hostile: Array[EnergyBolt] = []
 var shots: Array[EnergyBolt] = []
 var pool: Array[EnergyBolt] = []
+var sweep: Array[OrbitEnemy] = []
+var area_hits: Array[OrbitEnemy] = []
+var arcs: Array[OrbitEnemy] = []
 var balance: GameBalance
 var impacts := 0
 var discharges := 0
@@ -26,6 +29,15 @@ func incoming(origin: Vector2, kind: int, speed: float, damage: float) -> void:
 	b.kind = kind
 	hostile.append(b)
 
+func incoming_shell(origin: Vector2, mark: Vector2, damage: float) -> void:
+	if hostile.size() >= balance.hostile_limit: return
+	var b := _take(origin,origin.direction_to(mark)*178,damage,4.5)
+	b.kind = 3
+	b.behavior = "shell"
+	b.mark = mark
+	b.radius = 78
+	hostile.append(b)
+
 func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: float, crit: bool, target: OrbitEnemy, rank: int, powers: Dictionary) -> void:
 	if shots.size() >= balance.shot_limit: return
 	var speed := float(spec.speed)
@@ -35,6 +47,7 @@ func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: 
 	b.kind = int(spec.get("tile", 0))
 	b.crit = crit
 	b.target = target if b.behavior == "seek" else null
+	b.target_serial = target.id if b.target else -1
 	b.pierces = int(spec.pierce) + int(powers.get("fusion", 0))
 	b.bounces = int(powers.get("ricochet", 0))
 	b.chain_range = 78.0 * int(powers.get("chain", 0))
@@ -52,7 +65,8 @@ func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, 
 func chain(source: OrbitEnemy, director: WaveDirector, reach: float, power: float, focused: bool) -> void:
 	var next: OrbitEnemy
 	var nearest := reach * reach
-	for e: OrbitEnemy in director.enemies:
+	director.grid.around(source.pos,reach,arcs)
+	for e: OrbitEnemy in arcs:
 		var distance := e.pos.distance_squared_to(source.pos)
 		if e != source and e.health > 0 and distance < nearest:
 			nearest = distance
@@ -74,6 +88,11 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 			intercepts += 1
 			effect.emit(&"shield_contact", b.pos, b.kind)
 			stopped = true
+		elif b.behavior == "shell":
+			if (b.pos-b.mark).dot(b.velocity) >= 0:
+				if b.mark.length() <= b.radius+14: breach.emit(b.damage)
+				effect.emit(&"blast",b.mark,roundi(b.radius))
+				stopped = true
 		elif radius <= 48:
 			breach.emit(b.damage)
 			stopped = true
@@ -83,7 +102,7 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 	for i: int in range(shots.size() - 1, -1, -1):
 		var b := shots[i]
 		b.previous = b.pos
-		if b.target != null and b.target.health > 0:
+		if b.target != null and b.target.id == b.target_serial and b.target.health > 0:
 			var turn := rotate_toward(b.velocity.angle(), b.pos.angle_to_point(b.target.pos), dt * 5.7)
 			b.velocity = Vector2.from_angle(turn) * b.speed
 		var end := b.pos + b.velocity * dt
@@ -94,7 +113,8 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 			b.bounces -= 1
 			b.life += 0.8
 			end = b.pos + b.velocity * dt
-		for e: OrbitEnemy in director.enemies:
+		director.grid.around((b.pos+end)*0.5,72.0+b.pos.distance_to(end)*0.5,sweep)
+		for e: OrbitEnemy in sweep:
 			if e.health <= 0 or e.id in b.hit_ids: continue
 			var closest := Geometry2D.get_closest_point_to_segment(e.pos, b.pos, end)
 			if closest.distance_squared_to(e.pos) > pow(e.spec.hit_radius + 6.0, 2): continue
@@ -104,7 +124,8 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 			director.strike(e, b.damage, b.crit, focus, b.behavior == "line" or b.pierces > 0)
 			if b.behavior == "slow": e.slow_left = 2.0
 			if b.radius > 0:
-				for nearby: OrbitEnemy in director.enemies:
+				director.grid.around(e.pos,b.radius,area_hits)
+				for nearby: OrbitEnemy in area_hits:
 					if nearby != e and nearby.health > 0 and e.pos.distance_squared_to(nearby.pos) <= b.radius * b.radius:
 						director.strike(nearby, b.damage * 0.65, false, false)
 				effect.emit(&"blast", e.pos, roundi(b.radius))

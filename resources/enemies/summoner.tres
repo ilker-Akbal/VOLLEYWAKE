@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemySpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 12
+family = &"summoner"
+melee = false
+health = 24
+hit_radius = 26
+advance = 54
+reach = 317
+cooldown = 4.2
+warning = 1.04
+impact_damage = 4
+threat_priority = 62
+xp = 4
+summon_limit = 3

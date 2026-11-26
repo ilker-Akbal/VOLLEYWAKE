@@ -5,15 +5,19 @@
 [resource]
 script = ExtResource("1")
 kind = 0
-health = 13
-hit_radius = 33
-cooldown = 4.8
-warning = 1.1
+health = 14
+hit_radius = 25
+cooldown = 4.6
+warning = 0.95
 burst_count = 1
 burst_gap = 0.21
 energy = 0
 points = 90
 xp = 2
-advance = 18
+advance = 63
 orbit_speed = 0.09
-impact_damage = 5
+impact_damage = 6
+family = &"shooter"
+melee = false
+reach = 304
+threat_priority = 24

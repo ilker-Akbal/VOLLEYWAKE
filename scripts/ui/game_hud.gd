@@ -40,6 +40,13 @@ func _draw() -> void:
 			draw_rect(Rect2(92,y+16,890*foe.health/foe.max_health,6),Ink.GOLD)
 	var bottom := size.y-322
 	var guidance := tr("focus_on" if run.station.manual else "auto_on")
+	var target := run.station.target
+	if target != null and target.health>0 and target.id==run.station.target_serial and not run.tutorial_active:
+		var tracking := tr("foe_"+str(target.spec.family))
+		if target.elite: tracking = tr("foe_elite")+" "+tracking
+		if target.state==OrbitEnemy.State.WINDUP:
+			tracking += "  ·  "+tr("foe_windup")
+		line(tracking.to_upper(),Vector2(64,bottom-51),Ink.MONO,26,Ink.RED if target.warning>0 else Ink.MUTED)
 	if run.tutorial_active:
 		if run.level==0: guidance = tr("teach_aim" if run.elapsed>3 else "teach_auto")
 		else: guidance = tr("teach_credits")
