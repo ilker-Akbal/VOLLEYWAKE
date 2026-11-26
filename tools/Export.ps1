@@ -49,7 +49,14 @@ try {
         Invoke-ProjectPython (@("$PSScriptRoot/admob/config_gate.py") + $gate)
         if ($EnableLicenseCheckout) { $gate += '--license-checkout' }
         if ($LicenseRehearsal) { $gate += '--license-rehearsal' }
-        if ($variant -ne 'adfree') { Invoke-ProjectPython (@("$PSScriptRoot/admob/prepare.py") + $gate) }
+        if ($variant -ne 'adfree') {
+            $prepareArgs = @("$PSScriptRoot/admob/prepare.py") + $gate
+            if ($EnableLicenseCheckout) {
+                Invoke-ProjectPython -Modules @('cryptography') -PythonArgs $prepareArgs
+            } else {
+                Invoke-ProjectPython -PythonArgs $prepareArgs
+            }
+        }
         $jobs = switch ($variant) {
             'adfree' { ,@('Android','research-debug.apk','--export-debug') }
             'adtest' {
