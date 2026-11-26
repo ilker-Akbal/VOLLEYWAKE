@@ -1,5 +1,7 @@
 # VOLLEYWAKE 0.9.0 · Faz 9 teslim raporu
 
+0.9.0 teslimine ait arşiv kaydıdır. Basılı tutarak ateş edilen güncel sürümün ölçümleri, paketleri ve videosu [0.9.1 kontrol raporunda](PHASE_09_CONTROL_UPDATE.md) yer alır.
+
 **26 Kasım 2026.** VOLLEYWAKE çevrimdışı, tek parmakla yönetilen bir istasyon savunma oyunu olarak çalışıyor. On dünyadaki **300 seviyenin tamamı** normal savaş simülasyonuyla geçildi. Aynı kayıt 68 seviyeyi yeniden oynayarak **900/900 yıldız** elde etti. Windows paketi açıldı. Android APK’ları ve iki release AAB’den üretilen splitler 16 KiB sayfa boyutlu emülatörde kuruldu.
 
 | Teslim | Kapsam |

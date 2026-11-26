@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 0.9.0, Android versionCode 9, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. Arayüzün ilk dili İngilizce, ikinci dili Türkçedir.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 0.9.1, Android versionCode 10, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. Arayüzün ilk dili İngilizce, ikinci dili Türkçedir.
 
 ## Çalıştırma
 
@@ -20,13 +20,13 @@ powershell -ExecutionPolicy Bypass -File .\tools\Export.ps1
 powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 ```
 
-`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/phase-9` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. [Faz 9 raporu](docs/PHASE_09_REPORT.md)
+`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/phase-9/0.9.1` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. [Aktif kontrol ve doğrulama](docs/PHASE_09_CONTROL_UPDATE.md)
 
 ## Mimari
 
 - Typed GDScript ve GL Compatibility kullanın. Fizik 60 Hz, rastgele kararlar oturumun tohumlu RNG’sinden gelir. `RunSession` kariyer, Endless, Boss Rush, alıştırma ve sekiz görevin ortak simülasyonunu ve durum geçişlerini yönetir.
 - Dünya desteleri, rota, zorluk bantları, krediler ve 160 kalıcı kademe `resources/balance/campaign.tres` içindedir. `CampaignLevel` seviye ve yıldız hedeflerini, `Career` fiyatları, açılışları ve kazanılan krediyi çözer. Dünya haritasını 30 hücrelik sayfalar halinde tutun. [Kariyer tasarımı](docs/CAMPAIGN_DESIGN.md)
-- `StationController` otomatik ateşi, yön önceliğini, başlangıç ekipmanını ve geçici seçimleri yönetir. Parmak bırakıldığında otomatik hedefleme devralır. `WaveDirector` saldırı uyarılarını ve zayıf nokta pencerelerini, `ProjectileField` havuzları, süpürülmüş çarpışmaları ve durum etkilerini yürütür. Silah ve destek kataloğu `resources/balance/arsenal.tres` içindedir. [Savaş tasarımı](docs/COMBAT_REDESIGN.md)
+- `StationController` basılı tutuşla ateşi, yönlendirmeyi, başlangıç ekipmanını ve geçici seçimleri yönetir. Parmak bırakıldığında, odak kaybında ve menü geçişinde ateş kesilir. Destek dronu ve bıçaklar üç ortak yükü kullanır. Yükleri aktif silah isabetleri doldurur. `WaveDirector` saldırı uyarılarını ve zayıf nokta pencerelerini, `ProjectileField` havuzları, süpürülmüş çarpışmaları ve durum etkilerini yürütür. Silah ve destek kataloğu `resources/balance/arsenal.tres` içindedir. [Savaş tasarımı](docs/COMBAT_REDESIGN.md)
 - Yakın ve menzilli aile parametreleri `resources/enemies/` altındadır. Temas hasarını saldırı zamanlayıcısıyla, kalkan engelini yön ve dayanıklılıkla çözün. Izgara, yer ayırma, nesne havuzu ve doğum kimliklerini koruyun. Üretim sınırı 30, yalnız araştırma stresinde 150 düşmana çıkılır.
 - `OrbitInput` ilk işaretçiyi, merkez ölü bölgesini, dokunma/fare eşliğini ve odak kaybında iptali korur. Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800’dür. Mobil varsayılan 60 FPS, 120 seçimi için ölçülen yenileme en az 119 Hz olmalıdır. Görsel kalite seçeneklerini simülasyondan bağımsız tutun. Mermi atlası için `tools/bake_bolts.gd` kullanılır.
 - Görünen metinleri `resources/i18n/en.tres` ve `tr.tres` içine ekleyin. Görüntüler ve sesler savaş sinyallerini dinler. Haricî varlıkların kaynak ve lisanslarını kaydedin.

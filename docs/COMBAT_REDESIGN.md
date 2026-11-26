@@ -1,18 +1,18 @@
-# Otomatik savaş istasyonu
+# İstasyonun aktif ateş kontrolü
 
-**VOLLEYWAKE 0.9.0**’da oyuncu merkezdeki istasyonun ateş önceliğini ve teçhizatını yönetir. İlk Pulse Cannon düşman geldiğinde kendi mühimmatını üretir. Hedef vurulduğunda, yok edildiğinde, kalkanla temas olduğunda ve boss devrildiğinde oyun ayrı görsel ve ses olayları üretir. [Kesintisiz oyun kaydından tanıtım](../marketing/website/media/tr/trailer.mp4) · [Gerçek savaş görüntüsü](media/phase9/boss-en.png)
+**VOLLEYWAKE 0.9.1** sürümünde oyuncu, merkezdeki istasyonun ateşini doğrudan yönetir. Arenaya basılı tutmak ateşi başlatır. Parmak çekirdek çevresinde hareket ettiğinde namlu o yöne döner. Bırakınca namlu susar ve havadaki mermiler uçuşlarını tamamlar. Boş bir yöne de ateş edilebilir. [Türkçe oynanış videosu](../marketing/website/media/tr/trailer.mp4)
 
-## Parmak ve hedef seçimi
+## Nişan ve savunma
 
-Yakındaki canlı düşmanlar, korunan bosslar ve mevcut hedefin önceliği birlikte değerlendirilir. Otomatik tarama 0,32 saniyede, manuel tarama 0,18 saniyede yenilenir. Hedef ölümü, yeni hedef bulunması veya parmağın belirgin yön değiştirmesi erken seçim sağlar. Ateş yalnız uygun hedef menzildeyken gerçekleşir. Yönlendirilmiş ateş dar bir nişan açısında %24 hasar bonusu alır. Oyuncu gelen tehdide yönelerek 0,86 saniyelik bekleme süresi olan nokta savunmasını kullanabilir. Parmağı kaldırınca otomatik öncelik devralır. İlk işaretçi, merkez ölü bölgesi, odak kaybında iptal ve kısa devam tamponu giriş katmanında korunur. [İstasyon denetleyicisi](../scripts/combat/station_controller.gd)
+Nişan yardımı parmağın yönündeki 7,5 derecelik yarım konide hedef arar ve atışı en fazla 3,75 derece düzeltir. Işın yolunun kestiği ilk gemiye değer. Tesla öndeki hedefe bağlanıp yakındaki ikinci gemiye sıçrar. Füze yalnız fırlatıldığı anda nişandaki gemiye kilitlenir. Silah dronu basılı tutuş sırasında öndeki tehditler arasından kendi hedefini seçer. İsabet, imha ve kalkan temasının ayrı ses ve efektleri vardır. [İstasyon denetleyicisi](../scripts/combat/station_controller.gd)
 
 ## Silahlar
 
 | Silah | Temel hasar | Atış aralığı | Savaştaki kullanım |
 |---|---:|---:|---|
-| Pulse Cannon | 6 | 0,64 sn | Tek hedefe dengeli, ücretsiz başlangıç silahı |
+| Pulse Cannon | 6 | 0,53 sn | Tek hedefe dengeli, ücretsiz başlangıç silahı |
 | Gatling Cannon | 2,4 | 0,22 sn | Yaklaşan tehditlere sık isabet |
-| Railgun | 13 | 1,50 sn | Aynı hat üzerindeki zırhlı hedefleri deler |
+| Railgun | 13 | 1,42 sn | Aynı hat üzerindeki zırhlı hedefleri deler |
 | Homing Missiles | 9 | 1,15 sn | Hedefin hareketine göre uçuşta yön değiştirir |
 | Tesla Arc | 6 | 1,05 sn | Yakındaki ikinci hedefe anında sıçrar |
 | Plasma Launcher | 9 | 1,40 sn | Çarpışma merkezinin çevresindeki gruba hasar verir |
@@ -27,17 +27,17 @@ Hız, menzil, delme, kritik olasılığı, alan yarıçapı, davranış, fiyat v
 
 | Savunma / yardımcı | Etki | Saldırı desteği | Etki |
 |---|---|---|---|
-| Orbiting Shield | Açılı ve dayanıklılığı sınırlı döner kalkan | Combat Drone | Yörüngeden bağımsız ateş |
+| Orbiting Shield | Açılı ve dayanıklılığı sınırlı döner kalkan | Combat Drone | Yakındaki tek gemiye yük harcayan destek darbesi |
 | Energy Barrier | Bekleme süresi dolduğunda bir gövde darbesini emer | Damage Amplifier | Silah hasarını yükseltir |
 | Repair Module | Yedi saniye aralıkla gövde onarır | Fire Rate Booster | Atış aralığını kısaltır |
 | Cooling System | Isı dağılımını ve kalkan toparlanmasını iyileştirir | Critical Module | Kritik isabet olasılığını yükseltir |
 | Reward Collector | Kademe başına %4 kredi ekler | Orbital Blades | İç çembere yaklaşan düşmanlara periyodik hasar verir |
 
-İmhalar XP verir. Bir seçimde en fazla üç farklı seçenek görünür. Aynı turda üç silah ve üç destek kullanılabilir. Fusion mermilere delme, Echo artçı atış, Chain sıçrama, Split ek mermi, Ricochet sekme, Nova çevresel patlama, Overcharge döngüsel güçlü atış, Capacitor ilave kalkan parçası verir. Seçimler yeni oturumda sıfırlanır. Kalıcı teçhizat, ayarlar ve kredi kademeleri yeni başlangıç değerini belirler. [Yükseltmeler ve kalkan sınırları](UPGRADE_SYSTEM.md)
+Bıçaklar ve destek dronu üç ortak yük taşır. Her doğrudan silah isabeti bir yük doldurur. Kalkan, bariyer ve onarım oyuncu dokunmadan da çalışır. İmhalar XP verir. Bir seçimde en fazla üç farklı seçenek görünür. Aynı turda üç silah ve üç destek kullanılabilir. Fusion mermilere delme, Echo artçı atış, Chain sıçrama, Split ek mermi, Ricochet sekme, Nova çevresel patlama, Overcharge döngüsel güçlü atış, Capacitor ilave kalkan parçası verir. Seçimler yeni oturumda sıfırlanır. Kalıcı teçhizat, ayarlar ve kredi kademeleri yeni başlangıç değerini belirler. [Yükseltmeler ve kalkan sınırları](UPGRADE_SYSTEM.md)
 
 ## Düşman davranışları
 
-Kariyerin 300 gerçek galibiyet rotasındaki normal dalgalar **5.372 yakın dövüş ve 1.705 menzilli düşman** doğurdu. Yakın dövüş payı %75,9’du. İlk seviyede yalnız piyade vardır. Tek tek dünyalarda oran %71–79 arasında değişti. Ölçüm, ana dalga doğumlarını sayar. Dünya finalleri, elitler ve sonradan çağrılan refakatçiler ayrı olaylardır. [Seviye bazında doğum sayaçları](qa/phase9/campaign-routes.json) · [Dünya desteleri](../resources/balance/campaign.tres)
+0.9.1 kariyerinin 300 galibiyet rotasındaki normal dalgalar **5.221 yakın dövüş ve 1.651 menzilli düşman** doğurdu. Yakın dövüş payı %76,0’dı. İlk seviyede yalnız piyade vardır. Tek tek dünyalarda oran %71–80 arasında değişti. Ölçüm, ana dalga doğumlarını sayar. Dünya finalleri, elitler ve sonradan çağrılan refakatçiler ayrı olaylardır. [Seviye bazında doğum sayaçları](qa/phase9-control/campaign-routes.json) · [Dünya desteleri](../resources/balance/campaign.tres)
 
 | Aile | Oyuncunun gördüğü davranış | Karşılık |
 |---|---|---|
@@ -60,12 +60,10 @@ Yörünge kalkanı temas yönünü örtüyorsa bir dayanıklılık harcar, darbe
 
 Warden ve Architect dış mesafeden başlar. %66 ve %32 can eşiklerinde refakatçi çağırır, koruyan gemi açığa yerleşir. Açık zayıf nokta penceresi 1,65 saniyedir. İlk refakatçi yenildikten sonra komutan çekirdeğe yaklaşır ve temas saldırısına geçer. Son evre yakın ve uzak saldırılar arasında değişir. Saldırı biçimi uyarı başladığında sabitlenir. Refakatçi uyarı sırasında ölürse gösterilen uzak salvo tamamlanır, komutan temas darbesini ancak yaklaştıktan sonra hazırlayabilir. Architect bu evrede alan bombardımanı da yapabilir. Boss Rush’ta her beşinci komutan elit olur. İki öldürme arasındaki güç seçimi ve altı canlık onarım uzun merdivende risk yönetimini etkiler.
 
-Araştırma ve üretim aynı düşman simülasyonunu kullanır. Normal savaş üst sınırı aynı anda 30 aktif düşmandır. Bellek nesneleri yeniden kullanılır. Her doğumun yeni kimliği vardır, güdümlü mermi ve boss bağlantıları eski bir hedefin yerini alan düşmanı izleyemez. Gemiler aynı atlasın farklı hücrelerinden çizilir. Araştırma aracında sınır yalnız ölçüm amacıyla 30/60/100/150’ye çıkarılır. [Özgün gemi atlası](../assets/art/enemy_fleet.svg) · [Windows ve Android stres sonuçları](PHASE_09_REPORT.md)
+Araştırma ve üretim aynı düşman simülasyonunu kullanır. Normal savaş üst sınırı aynı anda 30 aktif düşmandır. Bellek nesneleri yeniden kullanılır. Her doğumun yeni kimliği vardır, güdümlü mermi ve boss bağlantıları eski bir hedefin yerini alan düşmanı izleyemez. Gemiler aynı atlasın farklı hücrelerinden çizilir. Araştırma aracında sınır yalnız ölçüm amacıyla 30/60/100/150’ye çıkarılır. [Özgün gemi atlası](../assets/art/enemy_fleet.svg) · [Windows ve Android stres sonuçları](PHASE_09_CONTROL_UPDATE.md)
 
 Kostüm hakları yerel profilden çözülür. Kostüm paleti ve sesleri normal ateş, kritik, imha, zincir, kalkan, boss zaferi ve karşılaşma tamamlamaya bağlanır. Yoğunluk ve arka plan ayrıntıları çizim kalitesine uyar. Fizik 60 Hz çalışır.
 
 ## Kanıt ve ölçüm sınırı
 
-Ana sahne kontrolleri ücretsiz atışı, hedef değiştirmeyi, ateşin devamını, on silahı, durum etkilerini, modülleri ve dört profilin kalkan açıklarını çalıştırır. Aynı pilot 300 karşılaşmayı geçti. Kademesiz 240. seviyede otomatik öncelikle 67 toplam hasar alan pilot, elle yönlendirmeyle 30 aldı. Aynı karşılaşmanın süresi 98,55 saniyeden 80,37 saniyeye düştü. İki pilot da güç seçimi yapar. Bu rakamlar insan becerisi ölçümü değildir. [Rota dökümü](qa/phase9/campaign-routes.json) · [Zorluk](DIFFICULTY_CURVE.md)
-
-Windows GL Compatibility’de üç kalite ve 30/60/120 FPS hedefinin dokuz kombinasyonu aynı savaş sonucunu verdi. 16 KiB Android emülatöründe olağan savaş Low, Standard ve High kalitede sırasıyla 60,01, 59,01 ve 59,73 FPS verdi. Standard stres testinde 30, 60, 100 ve 150 canlı düşmanda ortalamalar sırasıyla 53,6, 49,4, 50,8 ve 49,9 FPS idi. En yoğun koşuda fizik adımının p95 süresi 1,04 ms, çizilen kareler arasındaki p95 süre 30,82 ms oldu. Fiziksel telefonda ısınma ve dokunma hissi ile oyuncuların ilk dakikada saldırı uyarılarını nasıl okuduğu saha testine açık. [Ölçüm koşulları ve süreler](PHASE_09_REPORT.md)
+Ana sahnede basılı tutma, bırakma, mermi uçuşu, fare, ikinci parmak, merkez ölü bölgesi, menüler, odak kaybı, reklam ve ödeme dönüşleri sınanır. Kariyer pilotu gerçek dokunma ve sürükleme olayları gönderir. Azami ekipmanlı hareketsiz profiller için hasar, yenilgi, kredi ve yıldız ayrı kaydedilir. [0.9.1 kontrol ve performans raporu](PHASE_09_CONTROL_UPDATE.md)

@@ -1,0 +1,35 @@
+[
+  {
+    "active_seconds": 3600.01666666656,
+    "attempts": 72,
+    "bosses": 7,
+    "credits": 11518,
+    "deaths": 0,
+    "longest_run": 92.4833333333294,
+    "mode": "campaign",
+    "peak_projectiles": 11,
+    "ticks": 221361
+  },
+  {
+    "active_seconds": 3600.00000001823,
+    "attempts": 1,
+    "bosses": 64,
+    "credits": 15993,
+    "deaths": 0,
+    "longest_run": 3600.00000001823,
+    "mode": "endless",
+    "peak_projectiles": 60,
+    "ticks": 216720
+  },
+  {
+    "active_seconds": 3600.00000001515,
+    "attempts": 4,
+    "bosses": 499,
+    "credits": 19872,
+    "deaths": 3,
+    "longest_run": 3358.88333334849,
+    "mode": "boss_rush",
+    "peak_projectiles": 38,
+    "ticks": 217280
+  }
+]

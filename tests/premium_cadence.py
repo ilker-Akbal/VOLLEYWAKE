@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from android_qa import surface_intervals
 
 
-def sample_quality(shell, tap, menu, frame, package):
+def sample_quality(shell, tap, menu, frame, package, *, qualities=("low", "standard", "high"), combat_only=False):
     def home():
         shell("am", "force-stop", package)
         shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
@@ -131,23 +131,22 @@ def sample_quality(shell, tap, menu, frame, package):
         }
 
     rows = {}
-    for quality in ("low", "standard", "high"):
+    for quality in qualities:
         try:
             select(quality)
-            _, cx, play_y, scale = home()
-            screen(cx + 118 * scale, play_y + 435 * scale, lambda: located(96, 320))
-            store = presented()
-            screen(360, 335, lambda: located(295, 320))
-            screen(175, 490, lambda: not located(295, 320))
-            costume = presented()
+            sample = {}
+            if not combat_only:
+                _, cx, play_y, scale = home()
+                screen(cx + 118 * scale, play_y + 435 * scale, lambda: located(96, 320))
+                sample["crystal_store"] = presented()
+                screen(360, 335, lambda: located(295, 320))
+                screen(175, 490, lambda: not located(295, 320))
+                sample["active_inferno_hangar"] = presented()
             _, cx, play_y, _ = home()
-            tap(cx,play_y)
-            combat = presented(combat=True)
-            rows[quality] = {"crystal_store":store,"active_inferno_hangar":costume,"station_combat":combat}
-            print(
-                f"SurfaceFlinger {quality}: store {store}, active Inferno {costume}",
-                flush=True,
-            )
+            tap(cx, play_y)
+            sample["station_combat"] = presented(combat=True)
+            rows[quality] = sample
+            print(f"SurfaceFlinger {quality}: {sample}", flush=True)
         except (OSError, RuntimeError, ValueError) as failure:
             rows[quality] = {"status": str(failure)}
             print(f"SurfaceFlinger {quality}: {failure}", flush=True)

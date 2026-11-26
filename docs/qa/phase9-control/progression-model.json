@@ -1,0 +1,894 @@
+{
+  "source": "SYNTHETIC",
+  "seed_range": [
+    9000,
+    9063
+  ],
+  "mode_measurements": {
+    "campaign": {
+      "active": 150.449999999995,
+      "active_cpm": 152.342971086745,
+      "attempts": 3,
+      "bosses": 0,
+      "credits": 382,
+      "drafts": 11,
+      "elites": 0,
+      "id": "campaign",
+      "kills": 52,
+      "losses": 0,
+      "wall": 180.015248,
+      "wall_cpm": 127.322547698848
+    },
+    "endless": {
+      "active": 160.783333333353,
+      "active_cpm": 230.247745413053,
+      "attempts": 1,
+      "bosses": 2,
+      "credits": 617,
+      "drafts": 9,
+      "elites": 4,
+      "id": "endless",
+      "kills": 75,
+      "losses": 0,
+      "wall": 180.015248,
+      "wall_cpm": 205.649245890548
+    },
+    "boss_rush": {
+      "active": 138.616666666661,
+      "active_cpm": 304.725261512576,
+      "attempts": 2,
+      "bosses": 18,
+      "credits": 704,
+      "drafts": 18,
+      "elites": 8,
+      "id": "boss_rush",
+      "kills": 63,
+      "losses": 1,
+      "wall": 180.015248,
+      "wall_cpm": 234.646789476411
+    }
+  },
+  "costs": {
+    "core_health": {
+      "costs": [
+        110,
+        129,
+        147,
+        166,
+        185,
+        204,
+        226,
+        255,
+        291,
+        335,
+        385,
+        442,
+        507,
+        578,
+        657,
+        752,
+        873,
+        1019,
+        1191,
+        1389
+      ],
+      "gate": 0,
+      "maximum": "+60 HP"
+    },
+    "critical_power": {
+      "costs": [
+        170,
+        199,
+        228,
+        257,
+        286,
+        315,
+        349,
+        394,
+        450,
+        517,
+        595,
+        684,
+        783,
+        894,
+        1015,
+        1162,
+        1348,
+        1575,
+        1841,
+        2147,
+        2492,
+        2878,
+        3303,
+        3768,
+        4272,
+        4817,
+        5401,
+        6025,
+        6689,
+        7393
+      ],
+      "gate": 3,
+      "maximum": "+105.0%"
+    },
+    "crystal_gain": {
+      "costs": [
+        260,
+        304,
+        348,
+        393,
+        437,
+        481,
+        534,
+        603,
+        688,
+        791
+      ],
+      "gate": 5,
+      "maximum": "+30.0%"
+    },
+    "drone_power": {
+      "costs": [
+        125,
+        146,
+        168,
+        189,
+        210,
+        231,
+        257,
+        290,
+        331,
+        380,
+        438,
+        503,
+        576,
+        657,
+        747,
+        854,
+        992,
+        1158,
+        1354,
+        1578
+      ],
+      "gate": 8,
+      "maximum": "+70.0%"
+    },
+    "fire_rate": {
+      "costs": [
+        135,
+        158,
+        181,
+        204,
+        227,
+        250,
+        277,
+        313,
+        357,
+        411,
+        473,
+        543,
+        622,
+        710,
+        806,
+        923,
+        1071,
+        1251,
+        1462,
+        1705
+      ],
+      "gate": 0,
+      "maximum": "+32.0%"
+    },
+    "shield_array": {
+      "costs": [
+        220,
+        257,
+        295,
+        332,
+        370,
+        407,
+        451,
+        510,
+        583,
+        669
+      ],
+      "gate": 1,
+      "maximum": "+2.29°"
+    },
+    "shield_drive": {
+      "costs": [
+        190,
+        222,
+        255,
+        287,
+        319,
+        352,
+        390,
+        440,
+        503,
+        578,
+        665,
+        764,
+        876,
+        999,
+        1135,
+        1299,
+        1507,
+        1760,
+        2057,
+        2399
+      ],
+      "gate": 3,
+      "maximum": "+0.68 rad/s"
+    },
+    "weapon_damage": {
+      "costs": [
+        150,
+        176,
+        201,
+        227,
+        252,
+        278,
+        308,
+        348,
+        397,
+        456,
+        525,
+        603,
+        691,
+        789,
+        896,
+        1025,
+        1190,
+        1389,
+        1624,
+        1894,
+        2199,
+        2539,
+        2914,
+        3324,
+        3770,
+        4250,
+        4766,
+        5316,
+        5902,
+        6523
+      ],
+      "gate": 0,
+      "maximum": "+45.0%"
+    }
+  },
+  "total_cost": 176203,
+  "profiles": {
+    "novice": {
+      "long_term": {
+        "first_clear_stars": 595,
+        "mastery_attempts": 2224,
+        "mastery_extra_active_h": 42.39,
+        "mastery_extra_wall_h": 51.91,
+        "extra_farm_credits": 0,
+        "all_stars_and_ranks_active_h": 53.7,
+        "all_stars_and_ranks_wall_h": 65.36
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.67,
+        "wall_min": 0.81
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.11,
+          "wall_h": 0.14,
+          "retries": 0,
+          "credits": 1276,
+          "ranks": 8
+        },
+        "30": {
+          "active_h": 0.46,
+          "wall_h": 0.56,
+          "retries": 3,
+          "credits": 4871,
+          "ranks": 26
+        },
+        "50": {
+          "active_h": 0.93,
+          "wall_h": 1.14,
+          "retries": 7,
+          "credits": 9221,
+          "ranks": 43
+        },
+        "100": {
+          "active_h": 2.48,
+          "wall_h": 2.97,
+          "retries": 29,
+          "credits": 22339,
+          "ranks": 76
+        },
+        "200": {
+          "active_h": 6.42,
+          "wall_h": 7.66,
+          "retries": 105,
+          "credits": 53545,
+          "ranks": 118
+        },
+        "300": {
+          "active_h": 11.31,
+          "wall_h": 13.45,
+          "retries": 210,
+          "credits": 90322,
+          "ranks": 141
+        }
+      },
+      "side_h": 1.19,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 141,
+      "wall_10th_90th_h": [
+        12.94,
+        13.94
+      ],
+      "median_active_h": 11.305
+    },
+    "low_skill": {
+      "long_term": {
+        "first_clear_stars": 532,
+        "mastery_attempts": 4762,
+        "mastery_extra_active_h": 93.02,
+        "mastery_extra_wall_h": 113.29,
+        "extra_farm_credits": 0,
+        "all_stars_and_ranks_active_h": 105.94,
+        "all_stars_and_ranks_wall_h": 128.57
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.7,
+        "wall_min": 0.85
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.12,
+          "wall_h": 0.15,
+          "retries": 1,
+          "credits": 1249,
+          "ranks": 8
+        },
+        "30": {
+          "active_h": 0.53,
+          "wall_h": 0.65,
+          "retries": 8,
+          "credits": 5088,
+          "ranks": 27
+        },
+        "50": {
+          "active_h": 1.09,
+          "wall_h": 1.32,
+          "retries": 16,
+          "credits": 9795,
+          "ranks": 45
+        },
+        "100": {
+          "active_h": 2.63,
+          "wall_h": 3.14,
+          "retries": 32,
+          "credits": 22649,
+          "ranks": 77
+        },
+        "200": {
+          "active_h": 6.68,
+          "wall_h": 7.93,
+          "retries": 108,
+          "credits": 53670,
+          "ranks": 118
+        },
+        "300": {
+          "active_h": 12.92,
+          "wall_h": 15.28,
+          "retries": 274,
+          "credits": 96805,
+          "ranks": 143
+        }
+      },
+      "side_h": 1.26,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 143,
+      "wall_10th_90th_h": [
+        14.7,
+        15.93
+      ],
+      "median_active_h": 12.915
+    },
+    "average": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 38137,
+        "all_stars_and_ranks_active_h": 21.32,
+        "all_stars_and_ranks_wall_h": 25.59
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.12,
+          "wall_h": 0.15,
+          "retries": 3,
+          "credits": 1373,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.44,
+          "wall_h": 0.55,
+          "retries": 4,
+          "credits": 5051,
+          "ranks": 27
+        },
+        "50": {
+          "active_h": 0.87,
+          "wall_h": 1.07,
+          "retries": 5,
+          "credits": 9480,
+          "ranks": 44
+        },
+        "100": {
+          "active_h": 2.22,
+          "wall_h": 2.69,
+          "retries": 16,
+          "credits": 22621,
+          "ranks": 77
+        },
+        "200": {
+          "active_h": 5.21,
+          "wall_h": 6.28,
+          "retries": 40,
+          "credits": 50774,
+          "ranks": 115
+        },
+        "300": {
+          "active_h": 8.89,
+          "wall_h": 10.69,
+          "retries": 90,
+          "credits": 83256,
+          "ranks": 138
+        }
+      },
+      "side_h": 1.35,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 138,
+      "wall_10th_90th_h": [
+        10.47,
+        10.95
+      ],
+      "median_active_h": 8.885000000000002
+    },
+    "experienced": {
+      "long_term": {
+        "first_clear_stars": 808,
+        "mastery_attempts": 119,
+        "mastery_extra_active_h": 2.07,
+        "mastery_extra_wall_h": 2.58,
+        "extra_farm_credits": 96316,
+        "all_stars_and_ranks_active_h": 14.87,
+        "all_stars_and_ranks_wall_h": 17.62
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.5,
+        "wall_min": 0.65
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.08,
+          "wall_h": 0.11,
+          "retries": 0,
+          "credits": 1277,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.31,
+          "wall_h": 0.41,
+          "retries": 0,
+          "credits": 4479,
+          "ranks": 24
+        },
+        "50": {
+          "active_h": 0.63,
+          "wall_h": 0.8,
+          "retries": 1,
+          "credits": 8146,
+          "ranks": 39
+        },
+        "100": {
+          "active_h": 1.54,
+          "wall_h": 1.94,
+          "retries": 4,
+          "credits": 18489,
+          "ranks": 68
+        },
+        "200": {
+          "active_h": 3.58,
+          "wall_h": 4.46,
+          "retries": 12,
+          "credits": 40554,
+          "ranks": 104
+        },
+        "300": {
+          "active_h": 5.83,
+          "wall_h": 7.24,
+          "retries": 19,
+          "credits": 64285,
+          "ranks": 126
+        }
+      },
+      "side_h": 0.44,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 126,
+      "wall_10th_90th_h": [
+        7.14,
+        7.32
+      ],
+      "median_active_h": 5.825
+    },
+    "campaign_only": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 58869,
+        "all_stars_and_ranks_active_h": 25.68,
+        "all_stars_and_ranks_wall_h": 31.03
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.12,
+          "wall_h": 0.15,
+          "retries": 3,
+          "credits": 1332,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.38,
+          "wall_h": 0.49,
+          "retries": 4,
+          "credits": 4226,
+          "ranks": 23
+        },
+        "50": {
+          "active_h": 0.74,
+          "wall_h": 0.92,
+          "retries": 5,
+          "credits": 7514,
+          "ranks": 37
+        },
+        "100": {
+          "active_h": 1.87,
+          "wall_h": 2.28,
+          "retries": 16,
+          "credits": 17327,
+          "ranks": 65
+        },
+        "200": {
+          "active_h": 4.38,
+          "wall_h": 5.31,
+          "retries": 40,
+          "credits": 38195,
+          "ranks": 101
+        },
+        "300": {
+          "active_h": 7.53,
+          "wall_h": 9.09,
+          "retries": 90,
+          "credits": 62524,
+          "ranks": 125
+        }
+      },
+      "side_h": 0.0,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 125,
+      "wall_10th_90th_h": [
+        8.87,
+        9.35
+      ],
+      "median_active_h": 7.53
+    },
+    "endless_heavy": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 0,
+        "all_stars_and_ranks_active_h": 22.9,
+        "all_stars_and_ranks_wall_h": 27.27
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.13,
+          "wall_h": 0.17,
+          "retries": 3,
+          "credits": 1506,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.63,
+          "wall_h": 0.76,
+          "retries": 4,
+          "credits": 7649,
+          "ranks": 29
+        },
+        "50": {
+          "active_h": 1.3,
+          "wall_h": 1.55,
+          "retries": 5,
+          "credits": 15263,
+          "ranks": 49
+        },
+        "100": {
+          "active_h": 3.34,
+          "wall_h": 3.93,
+          "retries": 16,
+          "credits": 37584,
+          "ranks": 99
+        },
+        "200": {
+          "active_h": 7.85,
+          "wall_h": 9.19,
+          "retries": 40,
+          "credits": 85970,
+          "ranks": 139
+        },
+        "300": {
+          "active_h": 13.23,
+          "wall_h": 15.46,
+          "retries": 90,
+          "credits": 141030,
+          "ranks": 154
+        }
+      },
+      "side_h": 5.69,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 154,
+      "wall_10th_90th_h": [
+        15.24,
+        15.72
+      ],
+      "median_active_h": 13.225000000000001
+    },
+    "rush_heavy": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 0,
+        "all_stars_and_ranks_active_h": 22.9,
+        "all_stars_and_ranks_wall_h": 28.25
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.13,
+          "wall_h": 0.17,
+          "retries": 3,
+          "credits": 1506,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.63,
+          "wall_h": 0.77,
+          "retries": 4,
+          "credits": 7717,
+          "ranks": 29
+        },
+        "50": {
+          "active_h": 1.3,
+          "wall_h": 1.61,
+          "retries": 5,
+          "credits": 16733,
+          "ranks": 49
+        },
+        "100": {
+          "active_h": 3.34,
+          "wall_h": 4.15,
+          "retries": 16,
+          "credits": 43104,
+          "ranks": 99
+        },
+        "200": {
+          "active_h": 7.85,
+          "wall_h": 9.77,
+          "retries": 40,
+          "credits": 100409,
+          "ranks": 144
+        },
+        "300": {
+          "active_h": 13.23,
+          "wall_h": 16.44,
+          "retries": 90,
+          "credits": 165429,
+          "ranks": 158
+        }
+      },
+      "side_h": 5.69,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 158,
+      "wall_10th_90th_h": [
+        16.22,
+        16.7
+      ],
+      "median_active_h": 13.225000000000001
+    },
+    "non_payer": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 38137,
+        "all_stars_and_ranks_active_h": 21.32,
+        "all_stars_and_ranks_wall_h": 25.59
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.12,
+          "wall_h": 0.15,
+          "retries": 3,
+          "credits": 1373,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.44,
+          "wall_h": 0.55,
+          "retries": 4,
+          "credits": 5051,
+          "ranks": 27
+        },
+        "50": {
+          "active_h": 0.87,
+          "wall_h": 1.07,
+          "retries": 5,
+          "credits": 9480,
+          "ranks": 44
+        },
+        "100": {
+          "active_h": 2.22,
+          "wall_h": 2.69,
+          "retries": 16,
+          "credits": 22621,
+          "ranks": 77
+        },
+        "200": {
+          "active_h": 5.21,
+          "wall_h": 6.28,
+          "retries": 40,
+          "credits": 50774,
+          "ranks": 115
+        },
+        "300": {
+          "active_h": 8.89,
+          "wall_h": 10.69,
+          "retries": 90,
+          "credits": 83256,
+          "ranks": 138
+        }
+      },
+      "side_h": 1.35,
+      "ads": 0,
+      "extra_crystals": 0,
+      "alternative_credits": 0,
+      "rank_count": 138,
+      "wall_10th_90th_h": [
+        10.47,
+        10.95
+      ],
+      "median_active_h": 8.885000000000002
+    },
+    "optional_ads": {
+      "long_term": {
+        "first_clear_stars": 697,
+        "mastery_attempts": 503,
+        "mastery_extra_active_h": 9.67,
+        "mastery_extra_wall_h": 11.81,
+        "extra_farm_credits": 38137,
+        "all_stars_and_ranks_active_h": 21.32,
+        "all_stars_and_ranks_wall_h": 25.96
+      },
+      "first": {
+        "level": 1,
+        "active_min": 0.61,
+        "wall_min": 0.75
+      },
+      "milestones": {
+        "10": {
+          "active_h": 0.12,
+          "wall_h": 0.17,
+          "retries": 3,
+          "credits": 1373,
+          "ranks": 9
+        },
+        "30": {
+          "active_h": 0.44,
+          "wall_h": 0.58,
+          "retries": 4,
+          "credits": 5051,
+          "ranks": 27
+        },
+        "50": {
+          "active_h": 0.87,
+          "wall_h": 1.11,
+          "retries": 5,
+          "credits": 9480,
+          "ranks": 44
+        },
+        "100": {
+          "active_h": 2.22,
+          "wall_h": 2.79,
+          "retries": 16,
+          "credits": 22621,
+          "ranks": 77
+        },
+        "200": {
+          "active_h": 5.21,
+          "wall_h": 6.5,
+          "retries": 40,
+          "credits": 50774,
+          "ranks": 115
+        },
+        "300": {
+          "active_h": 8.89,
+          "wall_h": 11.06,
+          "retries": 90,
+          "credits": 83256,
+          "ranks": 138
+        }
+      },
+      "side_h": 1.35,
+      "ads": 60,
+      "extra_crystals": 240,
+      "alternative_credits": 1200,
+      "rank_count": 138,
+      "wall_10th_90th_h": [
+        10.83,
+        11.33
+      ],
+      "median_active_h": 8.885000000000002
+    }
+  }
+}

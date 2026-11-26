@@ -44,6 +44,10 @@ def exercise(
         NAME, PORT, ADB_PORT = "VolleyWake_8A_private_profiles", 5600, 5068
         SERIAL = f"127.0.0.1:{PORT + 1}"
         profiles = True
+    if baseline_apk and (not profiles or play_store):
+        raise ValueError("Use the paired baseline on the private research performance device")
+    if compare_crowds and not run_label:
+        run_label = "crowd-comparison"
     if run_label:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", run_label):
             raise ValueError("Use a short local evidence label")
@@ -547,6 +551,8 @@ def exercise(
 
                 output["completed"] = False
                 if compare_crowds:
+                    from premium_cadence import sample_quality
+
                     candidate = BUILD / "android/VOLLEYWAKE-research-debug.apk"
                     runs = []
                     output["crowd_comparison"] = runs
@@ -557,7 +563,13 @@ def exercise(
                         shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
                         menu()
                         stress = crowd_sample(PACKAGE)
-                        runs.append({"version": version, "sha256": digest, "stress": stress})
+                        quality = sample_quality(
+                            shell, tap, menu, frame, PACKAGE, qualities=("low",), combat_only=True,
+                        )
+                        low = quality["low"].get("station_combat", {})
+                        if low.get("windows", 0) < 2:
+                            raise RuntimeError("Missing active combat comparison after the stress sample")
+                        runs.append({"version": version, "sha256": digest, "stress": stress, "low_combat": low})
                         print(version, [round(row["fps"], 2) for row in stress["rows"]], flush=True)
                         record()
                     output["completed"] = True
@@ -623,8 +635,6 @@ def exercise(
                             "Requested SurfaceFlinger quality samples are incomplete"
                         )
                 if baseline_apk:
-                    if not profiles or play_store:
-                        raise ValueError("Use the paired baseline on the private research performance device")
                     baseline_hash = install_research(baseline_apk, "0.9.0")
                     from premium_cadence import sample_quality
 

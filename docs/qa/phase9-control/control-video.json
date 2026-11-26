@@ -1,0 +1,158 @@
+[
+  {
+    "active_frames": 245,
+    "aim_travel_rad": 10.1030419468682,
+    "language": "en",
+    "level": 91,
+    "samples": [
+      {
+        "bearing": -1.5707963267949,
+        "discharges": 0,
+        "frame": 0,
+        "held": false,
+        "salvos": 0
+      },
+      {
+        "bearing": -1.5707963267949,
+        "discharges": 0,
+        "frame": 36,
+        "held": false,
+        "salvos": 0
+      },
+      {
+        "bearing": 2.42303586006165,
+        "discharges": 2,
+        "frame": 37,
+        "held": true,
+        "salvos": 2
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 157,
+        "held": true,
+        "salvos": 29
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 158,
+        "held": false,
+        "salvos": 29
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 209,
+        "held": false,
+        "salvos": 29
+      },
+      {
+        "bearing": 2.88335657119751,
+        "discharges": 32,
+        "frame": 210,
+        "held": true,
+        "salvos": 32
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 334,
+        "held": false,
+        "salvos": 65
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 335,
+        "held": false,
+        "salvos": 65
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 359,
+        "held": false,
+        "salvos": 65
+      }
+    ]
+  },
+  {
+    "active_frames": 245,
+    "aim_travel_rad": 10.1030419468682,
+    "language": "tr",
+    "level": 91,
+    "samples": [
+      {
+        "bearing": -1.5707963267949,
+        "discharges": 0,
+        "frame": 0,
+        "held": false,
+        "salvos": 0
+      },
+      {
+        "bearing": -1.5707963267949,
+        "discharges": 0,
+        "frame": 36,
+        "held": false,
+        "salvos": 0
+      },
+      {
+        "bearing": 2.42303586006165,
+        "discharges": 2,
+        "frame": 37,
+        "held": true,
+        "salvos": 2
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 157,
+        "held": true,
+        "salvos": 29
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 158,
+        "held": false,
+        "salvos": 29
+      },
+      {
+        "bearing": -1.73567855358124,
+        "discharges": 29,
+        "frame": 209,
+        "held": false,
+        "salvos": 29
+      },
+      {
+        "bearing": 2.88335657119751,
+        "discharges": 32,
+        "frame": 210,
+        "held": true,
+        "salvos": 32
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 334,
+        "held": false,
+        "salvos": 65
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 335,
+        "held": false,
+        "salvos": 65
+      },
+      {
+        "bearing": -0.933133125305176,
+        "discharges": 65,
+        "frame": 359,
+        "held": false,
+        "salvos": 65
+      }
+    ]
+  }
+]

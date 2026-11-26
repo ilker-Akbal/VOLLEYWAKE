@@ -1,0 +1,123 @@
+[
+  {
+    "artifact": "VOLLEYWAKE-research-debug.apk",
+    "bytes": 59592210,
+    "sha256": "3943d8617a8ae624247e34dd208d2d5c3bdac9037d3b06277ebed9ea4a73834f",
+    "manifest_package": "package: name='com.gerigonder.arcade' versionCode='10' versionName='0.9.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "manifest_permissions": [
+      "android.permission.VIBRATE"
+    ],
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "sdk": false,
+    "ump": false,
+    "play_billing": false,
+    "billing_library_version": null,
+    "license_checkout": false,
+    "demo_unit": false,
+    "store_catalog_verified": true,
+    "all_loads_16k": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "artifact": "VOLLEYWAKE-monetization-test.apk",
+    "bytes": 73857855,
+    "sha256": "cce03feb1c89844eb3504a43f1fd8d6014c569c6d1609e869868effec1b4038f",
+    "manifest_package": "package: name='com.gerigonder.arcade' versionCode='10' versionName='0.9.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "manifest_permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.INTERNET",
+      "android.permission.VIBRATE",
+      "android.permission.WAKE_LOCK",
+      "com.android.vending.BILLING",
+      "com.gerigonder.arcade.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "sdk": true,
+    "ump": true,
+    "play_billing": true,
+    "billing_library_version": "9.1.0",
+    "license_checkout": false,
+    "demo_unit": true,
+    "store_catalog_verified": true,
+    "all_loads_16k": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "artifact": "VOLLEYWAKE-verification-release.apk",
+    "bytes": 61931377,
+    "sha256": "5b469268b74fc207c407a6be6aac9716d08fec901c079c043ccb1fa3f5f9a9e1",
+    "manifest_package": "package: name='com.gerigonder.arcade.verification' versionCode='10' versionName='0.9.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "manifest_permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.INTERNET",
+      "android.permission.VIBRATE",
+      "android.permission.WAKE_LOCK",
+      "com.android.vending.BILLING",
+      "com.gerigonder.arcade.verification.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "native_abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "sdk": true,
+    "ump": true,
+    "play_billing": true,
+    "billing_library_version": "9.1.0",
+    "license_checkout": false,
+    "demo_unit": true,
+    "store_catalog_verified": true,
+    "all_loads_16k": true,
+    "signature_v2_v3": true,
+    "zipalign_16k": true
+  },
+  {
+    "name": "VOLLEYWAKE-verification-release.aab",
+    "package": "com.gerigonder.arcade.verification",
+    "bytes": 61779147,
+    "sha256": "5852472c94aa0c1f0c0b057c56f39c9f1ce875870ae6deec4a47f59eb3fbd060",
+    "sdk_and_ump": true,
+    "billing_sdk": "9.1.0",
+    "checkout_enabled": false,
+    "debuggable": false,
+    "store_catalog_verified": true,
+    "validated": true,
+    "all_elf_16k": true,
+    "abi_download": {
+      "arm64-v8a": "35303744,35303744",
+      "x86_64": "36671530,36671530"
+    }
+  },
+  {
+    "name": "VOLLEYWAKE-production-local.aab",
+    "package": "com.gerigonder.arcade",
+    "bytes": 55731393,
+    "sha256": "5cdbd0e6e57631d7c68174ca54151f1119cb5ac666b187a7bf7d408eb48db6a1",
+    "sdk_and_ump": false,
+    "billing_sdk": "9.1.0",
+    "checkout_enabled": false,
+    "debuggable": false,
+    "store_catalog_verified": true,
+    "validated": true,
+    "all_elf_16k": true,
+    "abi_download": {
+      "arm64-v8a": "29502710,29502710",
+      "x86_64": "30870463,30870463"
+    }
+  }
+]

@@ -1,0 +1,395 @@
+{
+  "runtime": "Android Emulator",
+  "abi": "x86_64",
+  "api": 36,
+  "page_bytes": 16384,
+  "screen_px": [
+    720,
+    1280
+  ],
+  "density_dpi": 280,
+  "play_store_installed": true,
+  "real_purchases": 0,
+  "variants": [
+    {
+      "file": "VOLLEYWAKE-research-debug.apk",
+      "sha256": "3943d8617a8ae624247e34dd208d2d5c3bdac9037d3b06277ebed9ea4a73834f",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "sdk_billing_expected": false,
+      "billing_events": [],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 1488,
+        "WaitTime": 1493
+      },
+      "menu_total_pss_kib": 204977,
+      "offline_market_and_play": true,
+      "touch_reticle_spokes": {
+        "idle": [
+          0,
+          0
+        ],
+        "held": [
+          28,
+          0
+        ],
+        "dragged": [
+          0,
+          29
+        ],
+        "released": [
+          0,
+          0
+        ]
+      },
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 1,
+      "active_costume_by_quality": {
+        "low": {
+          "crystal_store": {
+            "n": 226,
+            "p50_ms": 16.706,
+            "p95_ms": 30.345,
+            "mean_fps": 54.68
+          },
+          "active_inferno_hangar": {
+            "n": 235,
+            "p50_ms": 16.693,
+            "p95_ms": 33.005,
+            "mean_fps": 56.16
+          },
+          "station_combat": {
+            "n": 242,
+            "windows": 4,
+            "p50_ms": 16.8,
+            "p95_ms": 32.83,
+            "mean_fps": 58.3
+          }
+        },
+        "standard": {
+          "crystal_store": {
+            "n": 249,
+            "p50_ms": 16.727,
+            "p95_ms": 18.082,
+            "mean_fps": 60.01
+          },
+          "active_inferno_hangar": {
+            "n": 241,
+            "p50_ms": 16.674,
+            "p95_ms": 18.639,
+            "mean_fps": 58.1
+          },
+          "station_combat": {
+            "n": 244,
+            "windows": 4,
+            "p50_ms": 16.72,
+            "p95_ms": 19.38,
+            "mean_fps": 59.47
+          }
+        },
+        "high": {
+          "crystal_store": {
+            "n": 239,
+            "p50_ms": 16.702,
+            "p95_ms": 23.36,
+            "mean_fps": 57.17
+          },
+          "active_inferno_hangar": {
+            "n": 247,
+            "p50_ms": 16.694,
+            "p95_ms": 18.477,
+            "mean_fps": 59.28
+          },
+          "station_combat": {
+            "n": 243,
+            "windows": 4,
+            "p50_ms": 16.69,
+            "p95_ms": 18.3,
+            "mean_fps": 59.78
+          }
+        }
+      },
+      "crowd_stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "active_salvos": 44,
+            "births": 41,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 44.5435933300056,
+            "frame_p50_ms": 20.614,
+            "frame_p95_ms": 34.301,
+            "frames": 267,
+            "minimum_roster": 30,
+            "peak_bolts": 4,
+            "physics_p95_ms": 0.993,
+            "physics_steps": 360,
+            "wall_seconds": 5.994128
+          },
+          {
+            "active_salvos": 44,
+            "births": 71,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 38.1871986504744,
+            "frame_p50_ms": 23.499,
+            "frame_p95_ms": 41.554,
+            "frames": 229,
+            "minimum_roster": 60,
+            "peak_bolts": 4,
+            "physics_p95_ms": 1.347,
+            "physics_steps": 360,
+            "wall_seconds": 5.996774
+          },
+          {
+            "active_salvos": 44,
+            "births": 109,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 41.8208149693858,
+            "frame_p50_ms": 22.562,
+            "frame_p95_ms": 38.801,
+            "frames": 251,
+            "minimum_roster": 100,
+            "peak_bolts": 3,
+            "physics_p95_ms": 1.718,
+            "physics_steps": 360,
+            "wall_seconds": 6.001796
+          },
+          {
+            "active_salvos": 44,
+            "births": 161,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 42.3234828608152,
+            "frame_p50_ms": 22.281,
+            "frame_p95_ms": 35.285,
+            "frames": 255,
+            "minimum_roster": 150,
+            "peak_bolts": 4,
+            "physics_p95_ms": 1.543,
+            "physics_steps": 360,
+            "wall_seconds": 6.025024
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      }
+    },
+    {
+      "file": "VOLLEYWAKE-monetization-test.apk",
+      "sha256": "cce03feb1c89844eb3504a43f1fd8d6014c569c6d1609e869868effec1b4038f",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 1630,
+        "WaitTime": 1632
+      },
+      "menu_total_pss_kib": 295074,
+      "offline_market_and_play": false,
+      "touch_reticle_spokes": {},
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.apk",
+      "sha256": "5b469268b74fc207c407a6be6aac9716d08fec901c079c043ccb1fa3f5f9a9e1",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 1,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "purchases code=-1 state=",
+        "connection code=3 state=unavailable",
+        "products code=-1 state=",
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 1234,
+        "WaitTime": 1279
+      },
+      "menu_total_pss_kib": 231497,
+      "offline_market_and_play": false,
+      "touch_reticle_spokes": {},
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.aab",
+      "sha256": "5852472c94aa0c1f0c0b057c56f39c9f1ce875870ae6deec4a47f59eb3fbd060",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 5,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 538,
+        "WaitTime": 542
+      },
+      "menu_total_pss_kib": 240987,
+      "offline_market_and_play": false,
+      "touch_reticle_spokes": {},
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    },
+    {
+      "file": "VOLLEYWAKE-production-local.aab",
+      "sha256": "5cdbd0e6e57631d7c68174ca54151f1119cb5ac666b187a7bf7d408eb48db6a1",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 5,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable",
+        "connection code=0 state=ready",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable",
+        "connection code=5 state=unavailable",
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 563,
+        "WaitTime": 567
+      },
+      "menu_total_pss_kib": 183769,
+      "offline_market_and_play": false,
+      "touch_reticle_spokes": {},
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    }
+  ],
+  "completed": true,
+  "billing_library_instrument": {
+    "billing_connection_code": 3,
+    "billing_owned_count": 0,
+    "billing_product_count": 0,
+    "billing_query_code": -1,
+    "billing_restore_code": -1
+  },
+  "quality_completed": true,
+  "paired_baseline": {
+    "version": "0.9.0",
+    "sha256": "785dac212bbbe0481d7b8f3460bbe6e30e65fb59ea1237c4798b9d49b8764f63",
+    "quality": {
+      "low": {
+        "crystal_store": {
+          "n": 250,
+          "p50_ms": 16.607,
+          "p95_ms": 18.305,
+          "mean_fps": 59.77
+        },
+        "active_inferno_hangar": {
+          "n": 249,
+          "p50_ms": 16.647,
+          "p95_ms": 18.116,
+          "mean_fps": 59.75
+        },
+        "station_combat": {
+          "n": 246,
+          "windows": 4,
+          "p50_ms": 16.76,
+          "p95_ms": 18.27,
+          "mean_fps": 59.99
+        }
+      },
+      "standard": {
+        "crystal_store": {
+          "n": 248,
+          "p50_ms": 16.683,
+          "p95_ms": 17.924,
+          "mean_fps": 59.97
+        },
+        "active_inferno_hangar": {
+          "n": 248,
+          "p50_ms": 16.603,
+          "p95_ms": 18.374,
+          "mean_fps": 59.54
+        },
+        "station_combat": {
+          "n": 247,
+          "windows": 4,
+          "p50_ms": 16.76,
+          "p95_ms": 18.43,
+          "mean_fps": 60.0
+        }
+      },
+      "high": {
+        "crystal_store": {
+          "n": 248,
+          "p50_ms": 16.675,
+          "p95_ms": 18.408,
+          "mean_fps": 59.77
+        },
+        "active_inferno_hangar": {
+          "n": 250,
+          "p50_ms": 16.701,
+          "p95_ms": 18.031,
+          "mean_fps": 60.0
+        },
+        "station_combat": {
+          "n": 243,
+          "windows": 4,
+          "p50_ms": 16.67,
+          "p95_ms": 21.34,
+          "mean_fps": 59.25
+        }
+      }
+    }
+  }
+}
