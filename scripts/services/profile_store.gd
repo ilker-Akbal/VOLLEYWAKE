@@ -126,6 +126,17 @@ func _normalize(raw: Dictionary) -> Dictionary:
 			var id: Variant = row.get("run")
 			if not id is String or id.length() != 32 or not id.is_valid_hex_number(): continue
 			out.ad_transactions[tx] = {"run":id, "amount":_count(row.get("amount"),MetaCatalog.RULES.future_bonus_cap), "time":_unix(row.get("time")), "paid":row.get("paid")==true, "failed":row.get("failed")==true}
+	if not out.receipt.is_empty() and raw.receipt.get("summary") is Dictionary:
+		var summary: Dictionary = raw.receipt.summary
+		var clean := {"achievements":[],"opened":[],"best":summary.get("best")==true,"unlocked":""}
+		for field: String in ["base","total","credits","first","first_credits","stars","new_stars"]:
+			clean[field] = _count(summary.get(field))
+		if summary.get("unlocked") in ["endless","boss_rush","career_mastery"]: clean.unlocked=summary.unlocked
+		for field: String in ["achievements","opened"]:
+			if summary.get(field) is Array:
+				for id: Variant in summary[field]:
+					if id is String and (id in out.achieved if field=="achievements" else id in out.owned): clean[field].append(id)
+		out.receipt.summary=clean
 	out.ad_clock = _unix(raw.get("ad_clock"))
 	out.interstitial_time = _unix(raw.get("interstitial_time"))
 	var last: Variant = raw.get("interstitial_last_run", "")
@@ -416,7 +427,14 @@ func record(run: RunSession) -> Dictionary:
 	data.receipt = receipt
 	var result := {"total": receipt.total, "base": quote.base, "first": first, "achievements": earned, "opened": opened, "best": new_best}
 	result.merge(career_reward)
+	data.receipt.summary=result.duplicate(true)
 	return result if _commit() else {}
+
+func settled_result(id: String) -> Dictionary:
+	if not _begin(): return {}
+	var summary: Dictionary = data.receipt.get("summary",{}).duplicate(true) if data.receipt.get("id")==id else {}
+	_unlock()
+	return summary
 
 func buy_rank(id: String, expected: int) -> String:
 	if not Career.RULES.upgrades.has(id) or not _begin(): return "save_error"

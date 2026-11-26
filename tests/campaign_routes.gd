@@ -91,8 +91,14 @@ func exercise() -> void:
 			row.mode="base_"+strategy
 			row.level=n
 			extra.append(row)
+	var price_table: Dictionary={}
+	for id: String in Career.RULES.upgrades:
+		var spec: Dictionary=Career.RULES.upgrades[id]
+		var costs: Array[int]=[]
+		for tier: int in int(spec.cap): costs.append(Career.cost(id,tier))
+		price_table[id]={"costs":costs,"gate":spec.gate,"maximum":Career.effect_text(id,spec.cap)}
 	var out:=FileAccess.open(OUT+"campaign-routes.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished},"  "))
+	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards},"  "))
 	out.close()
 	print("CAMPAIGN ROUTES won=%d/%d checks=%d failed=%d first_upgrade=%d"%[accomplished,Career.count(),checks,failures,first_upgrade])
 	quit(1 if failures else 0)

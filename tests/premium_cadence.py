@@ -58,7 +58,19 @@ def sample_quality(shell, tap, menu, frame, package):
                 return
         raise RuntimeError("Unable to reach the requested view for timing")
 
-    def presented():
+    def combat_visible():
+        image = frame()
+        # The uninterrupted teal hull bar is clipped/dimmed on draft and result overlays.
+        for y in range(image.height // 8, image.height * 3 // 10, 2):
+            run = 0
+            for x in range(image.width // 15, image.width * 3 // 5, 5):
+                red, green, blue = image.getpixel((x,y))
+                run = run + 1 if green > 180 and green-red > 58 and blue > 140 else 0
+                if run >= 30:
+                    return True
+        return False
+
+    def presented(combat=False):
         lines = shell("dumpsys", "SurfaceFlinger", "--list").splitlines()
         layer = next(
             (
@@ -80,9 +92,29 @@ def sample_quality(shell, tap, menu, frame, package):
         time.sleep(0.5)
         shell("dumpsys", "SurfaceFlinger", "--latency-clear", quoted)
         samples = []
-        for _ in range(4):
+        for _ in range(18 if combat else 4):
+            if combat:
+                if not combat_visible():
+                    tap(360,545)
+                    continue
+                shell("dumpsys","SurfaceFlinger","--latency-clear",quoted)
             time.sleep(1)
-            samples.append(shell("dumpsys", "SurfaceFlinger", "--latency", quoted))
+            values = shell("dumpsys","SurfaceFlinger","--latency",quoted)
+            if not combat or combat_visible():
+                samples.append(values)
+                if len(samples)==4:
+                    break
+        # Analyze separate combat windows independently so draft dwell between windows
+        # cannot masquerade as a compositor stall.
+        if combat:
+            groups = [surface_intervals(sample) for sample in samples]
+            groups = [g for g in groups if g]
+            if len(groups)<2:
+                return {"status":"Insufficient active battle windows"}
+            count = sum(g["n"] for g in groups)
+            return {"n":count,"windows":len(groups),"p50_ms":round(max(g["p50_ms"] for g in groups),2),
+                    "p95_ms":round(max(g["p95_ms"] for g in groups),2),
+                    "mean_fps":round(count/sum(g["n"]/g["mean_fps"] for g in groups),2)}
         intervals = surface_intervals("\n".join(samples))
         if not intervals:
             return {"status": "Compositor timestamps unavailable"}
@@ -103,7 +135,10 @@ def sample_quality(shell, tap, menu, frame, package):
             screen(360, 335, lambda: located(295, 320))
             screen(175, 490, lambda: not located(295, 320))
             costume = presented()
-            rows[quality] = {"crystal_store": store, "active_inferno_hangar": costume}
+            _, cx, play_y, _ = home()
+            tap(cx,play_y)
+            combat = presented(combat=True)
+            rows[quality] = {"crystal_store":store,"active_inferno_hangar":costume,"station_combat":combat}
             print(
                 f"SurfaceFlinger {quality}: store {store}, active Inferno {costume}",
                 flush=True,

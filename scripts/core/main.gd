@@ -384,7 +384,8 @@ func _record_result() -> Dictionary:
 	if ticket_failed:
 		ticket_failed = not profile.register_run(run.run_id)
 		if ticket_failed: return {}
-	return profile.record(run)
+	var result:=profile.record(run)
+	return profile.settled_result(run.run_id) if result.is_empty() else result
 
 func _trained() -> void:
 	playtest.tutorial_finish(true)

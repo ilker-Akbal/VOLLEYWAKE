@@ -55,9 +55,9 @@ func fresh_stars(run: RunSession) -> int:
 		"elite","boss","final": return 1 + int(clean) + int(quick)
 		_: return 1 + int(quick) + int(run.damage_taken == 0)
 
-func mastery_key() -> String:
+func mastery_text() -> String:
 	match objective:
-		"survive": return "stars_survive"
-		"hits","mixed": return "stars_hits"
-		"elite","boss","final": return "stars_boss"
-		_: return "stars_clear"
+		"survive": return TranslationServer.translate("stars_survive") % ceili(target/6.0)
+		"hits","mixed": return TranslationServer.translate("stars_hits") % (3+pressure)
+		"elite","boss","final": return TranslationServer.translate("stars_boss") % floori(deadline*0.76)
+		_: return TranslationServer.translate("stars_clear") % floori(deadline*0.76)

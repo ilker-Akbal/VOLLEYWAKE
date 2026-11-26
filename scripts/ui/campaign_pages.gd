@@ -73,6 +73,7 @@ func _map() -> void:
 		var marker := ("★".repeat(stars)+"·".repeat(3-stars)) if stars else (host.tr("locked_short") if locked else host.tr("next_short"))
 		UIKit.label(b,marker,Rect2(5,83,148,48),Ink.BODY,27,Ink.GOLD if stars else color,HORIZONTAL_ALIGNMENT_CENTER)
 		b.accessibility_name=host.tr("lvl")%n+" · "+marker
+	if map_level>0: label(Career.encounter(map_level).mastery_text(),54,1285,832,96,29,Ink.MUTED)
 	pager(1393,world,Career.RULES.worlds.size())
 
 func preview_level(n: int) -> void:
@@ -183,7 +184,7 @@ func result(view: GameOverlay) -> void:
 	var detail := host.tr("first_payout")%int(reward.get("first_credits",0)) if career else host.tr("battle_totals")%[run.kills,run.boss_count]
 	label(detail,55,492,830,72,36,Ink.MUTED)
 	var opened := str(reward.get("unlocked",""))
-	var hint := host.tr("unlocked_feature")%host.tr(opened) if opened else (host.tr(run.course.mastery_key()) if career else host.tr("mission_loadout_tip"))
+	var hint := host.tr("unlocked_feature")%host.tr(opened) if opened else (run.course.mastery_text() if career else host.tr("mission_loadout_tip"))
 	var toast := label(hint,55,575,832,116,44,Ink.GOLD if opened else Ink.PAPER,not opened.is_empty())
 	if opened and host.profile.data.effects:
 		var tween := toast.create_tween()

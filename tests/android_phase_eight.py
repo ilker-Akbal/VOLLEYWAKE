@@ -512,7 +512,7 @@ def exercise(
                         isinstance(measured.get(level, {}).get(view), dict)
                         and measured[level][view].get("n", 0) > 0
                         for level in ("low", "standard", "high")
-                        for view in ("crystal_store", "active_inferno_hangar")
+                        for view in ("crystal_store", "active_inferno_hangar", "station_combat")
                     )
                     output["quality_completed"] = quality_ok
                     if not quality_ok:

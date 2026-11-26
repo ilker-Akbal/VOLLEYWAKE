@@ -177,6 +177,7 @@ func finances() -> void:
 		check(int(grant.first_credits)>0 if attempt==0 else grant.first_credits==0,"one first-clear payout")
 		check(grant.new_stars==[1,2,0][attempt] and p.data.stars["1"]==[1,3,3][attempt],"persistent best stars")
 		check(p.record(r).is_empty(),"identical ticket rejected")
+		check(p.settled_result(r.run_id)==grant,"durable result can reopen without reminting")
 	var path:=folder.path_join("legacy.json")
 	p=ProfileStore.new(path)
 	var digest:="v3-google-token".sha256_text()

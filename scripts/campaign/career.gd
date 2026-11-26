@@ -58,7 +58,7 @@ static func settle(data: Dictionary, run: RunSession) -> Dictionary:
 	var stars := 0
 	var new_stars := 0
 	var opened := ""
-	if run.elapsed >= float(rules.min_seconds) and run.field.impacts + run.kills >= 2:
+	if (run.elapsed >= float(rules.min_seconds) or run.boss_count>0) and run.field.impacts + run.kills >= 2:
 		var rate := 1.0
 		if run.mode.family == &"endless":
 			rate = float(rules.endless_rate)

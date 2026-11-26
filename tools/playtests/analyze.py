@@ -58,6 +58,22 @@ def subset(sessions, version, mode):
     return result
 
 
+def station_summary(cohort, source, quality, version, mode):
+    runs = [r for s in cohort for r in s.runs.values()]
+    ended = [r.end for r in runs if r.end]
+    totals = {key: sum(value for row in ended if type(value := row.get(key)) in (int,float) and value >= 0)
+              for key in ("seconds","kills","shots","hits","criticals","manual_hits","interceptions","crystals")}
+    group = {"sessions":len(cohort),"attempts":len(runs),"wins":sum(r.outcome=="win" for r in runs),
+             "defeats":sum(r.outcome=="loss" for r in runs),"drafts":sum(len(r.offers) for r in runs),**totals}
+    data = {"analysis_version":3,"source":source,"quality":quality,"filters":{"version":version,"mode":mode},"groups":{"all":group}}
+    from html import escape
+    rows = "".join(f"<tr><th>{escape(k)}</th><td>{v:,.2f}</td></tr>" for k,v in group.items())
+    page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>VOLLEYWAKE · Station playtest</title>'
+            f'<h1>Station playtest</h1><p>{escape(version)} · {escape(mode)} · {escape(source)}</p>'
+            f'<table>{rows}</table></html>')
+    return data, page
+
+
 def analyze(root, output, source="human", config=None, version=None, mode=None):
     if not root.is_dir():
         raise ValueError("Girdi klasörü bulunamadı: " + str(root))
@@ -73,6 +89,7 @@ def analyze(root, output, source="human", config=None, version=None, mode=None):
         raise ValueError("Geçersiz oyun modu.")
     candidates = sorted((v,m) for v,m in pairs if (version is None or v==version) and (mode is None or m==mode))
     chosen = next((p for p in candidates if p==("0.6.0","classic")), None)
+    chosen = next((p for p in reversed(candidates) if p[1]=="campaign"), chosen)
     chosen = chosen or next((p for p in reversed(candidates) if p[1]=="classic"), None)
     chosen = chosen or (candidates[-1] if candidates else (version or "0.6.0", mode or "classic"))
     pairs.add(chosen)
@@ -94,7 +111,10 @@ def analyze(root, output, source="human", config=None, version=None, mode=None):
                 groups[label] = summarize([s for s in cohort if s.help==label],cfg,inference_source)
         report_data = {"analysis_version":2,"source":source,"quality":quality,"targets":cfg,"groups":groups,
                        "filters":{"version":v,"mode":m},"available":available,"hangar_by_version":spending}
-        page = render(report_data,ROOT/"assets/fonts")
+        if any(s.schema==3 for s in cohort):
+            report_data,page=station_summary(cohort,source,quality,v,m)
+        else:
+            page = render(report_data,ROOT/"assets/fonts")
         encoded = json.dumps(report_data,ensure_ascii=False,indent=2,allow_nan=False)
         atomic(folder/f"report-{v}-{m}.html",page)
         atomic(folder/f"summary-{v}-{m}.json",encoded)

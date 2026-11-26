@@ -49,7 +49,7 @@ func exercise() -> void:
 			var digest:=var_to_str([r.health,r.kills,r.rng.state,r.station.fired,r.field.impacts,r.criticals,r.station.weapons,r.field.shots.size(),r.sector,r.elapsed]).sha256_text()
 			if reference.is_empty(): reference=digest
 			failed=failed or reference!=digest or times.is_empty()
-			if not times.is_empty(): samples.append({"quality":quality,"cap":hz,"frames":times.size(),"p50_ms":times[floori(times.size()*0.5)],"p95_ms":times[floori(times.size()*0.95)],"digest":digest})
+			if not times.is_empty(): samples.append({"quality":quality,"cap":hz,"frames":times.size(),"state":r.state,"elapsed":r.elapsed,"observed_cap":Engine.max_fps,"p50_ms":times[floori(times.size()*0.5)],"p95_ms":times[floori(times.size()*0.95)],"digest":digest})
 	var f:=FileAccess.open("res://build/phase-9/qa/render-matrix.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"device":RenderingServer.get_video_adapter_name(),"window":str(root.size),"physics_steps":420,"rows":samples},"  "))
 	f.close()
