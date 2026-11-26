@@ -17,7 +17,7 @@ COPY = {
         "skip": "Skip to content",
         "genre": "Orbital arcade roguelite",
         "top": ["BUILD.", "DEFEND.", "DOMINATE."],
-        "lead": "Your station fires as swarms rush the core. Hold on a bomber before it detonates, or focus the sniper preparing a shot across the arena.",
+        "lead": "Hold to fire as the swarm rushes your core. Drag from a bomber to a distant sniper, then lift to stop shooting.",
         "watch": "Watch the trailer",
         "gallery": "See the screenshots",
         "film": "Gameplay trailer",
@@ -26,7 +26,7 @@ COPY = {
         "verbs": [
             [
                 "Target",
-                "Hold a finger toward a threat to focus your station’s fire. Lift to resume automatic targeting.",
+                "Hold inside the arena to fire. Drag around the core to turn the barrel. Lift to stop.",
             ],
             [
                 "Equip",
@@ -38,7 +38,7 @@ COPY = {
             ],
         ],
         "screens": "Inside the arena",
-        "gallerydesc": "A live battle, an upgrade choice and a boss encounter from the 0.9.0 station campaign. Select a frame to see the full game screen.",
+        "gallerydesc": "A live battle, an upgrade choice and a boss encounter from the 0.9.1 station campaign. Select a frame to see the full game screen.",
         "alts": [
             "The station firing on approaching ships in Neon Frontier",
             "Three in-battle upgrade choices after earning XP",
@@ -85,13 +85,13 @@ COPY = {
         "support": "Support",
         "privacy": "Privacy",
         "press": "Press materials",
-        "credit": "VOLLEYWAKE · 0.9.0 development build",
+        "credit": "VOLLEYWAKE · 0.9.1 development build",
         "helphead": "Player support",
         "helplead": "If you received an invited build, use the same contact channel to reach the person who supplied it. A public publisher address will be added before launch.",
         "help": [
             [
                 "Controls and progress",
-                "The station fires automatically. Hold or drag toward a ship to give it priority. Release to let the station choose its next target. Open Upgrades to spend Credits. The map lets you replay earlier levels for stars.",
+                "Hold inside the arena to fire. Drag around the core to aim at a different ship. Lift your finger to stop firing. Open Upgrades to spend Credits. The map lets you replay earlier levels for stars.",
             ],
             [
                 "Changing devices",
@@ -104,7 +104,7 @@ COPY = {
         ],
         "template": "Download issue template",
         "kit": "For press and creators",
-        "kittext": "Download the VOLLEYWAKE logo and the trailer captured from version 0.9.0 on Windows.",
+        "kittext": "Download the VOLLEYWAKE logo and the trailer captured from version 0.9.1 on Windows.",
         "qa": "Credit the footage as a development build. English and Turkish captures use the game’s own interface.",
         "templatebody": "Game version and build:\nLanguage / mode:\nDevice class (optional):\nSteps to reproduce:\nWhat I saw:\nWhat I expected:\n",
     },
@@ -113,7 +113,7 @@ COPY = {
         "skip": "İçeriğe geç",
         "genre": "Yörüngede arcade roguelite",
         "top": ["GELİŞTİR.", "SAVUN.", "HÜKMET."],
-        "lead": "Sürü çekirdeğe yaklaşırken istasyonun ateş açar. Patlamaya hazırlanan bombacıya dokun veya uzaktan nişan alan keskin nişancıya öncelik ver.",
+        "lead": "Sürü çekirdeğe yaklaşırken ateş etmek için basılı tut. Nişanı bombacıdan keskin nişancıya sürükle. Parmağını kaldırınca ateş kesilir.",
         "watch": "Fragmanı izle",
         "gallery": "Görüntülere bak",
         "film": "Oynanış fragmanı",
@@ -122,7 +122,7 @@ COPY = {
         "verbs": [
             [
                 "Hedef seç",
-                "Ateşi bir tehdide yöneltmek için ona doğru basılı tut. Otomatik hedeflemeye dönmek için parmağını kaldır.",
+                "Ateş etmek için arenaya basılı tut. Namluyu çevirmek için çekirdeğin etrafında sürükle. Ateşi durdurmak için bırak.",
             ],
             [
                 "Kuşan",
@@ -134,7 +134,7 @@ COPY = {
             ],
         ],
         "screens": "Arenanın içinden",
-        "gallerydesc": "0.9.0 kariyerinden bir savaş, bir güç seçimi ve bir boss karşılaşması. Oyun ekranını büyütmek için görsele dokun.",
+        "gallerydesc": "0.9.1 kariyerinden bir savaş, bir güç seçimi ve bir boss karşılaşması. Oyun ekranını büyütmek için görsele dokun.",
         "alts": [
             "Neon Sınırı’nda yaklaşan gemilere ateş eden istasyon",
             "XP kazanınca sunulan üç savaş içi güç seçeneği",
@@ -181,13 +181,13 @@ COPY = {
         "support": "Destek",
         "privacy": "Gizlilik",
         "press": "Basın materyalleri",
-        "credit": "VOLLEYWAKE · 0.9.0 geliştirme sürümü",
+        "credit": "VOLLEYWAKE · 0.9.1 geliştirme sürümü",
         "helphead": "Oyuncu desteği",
         "helplead": "Davetli bir sürüm aldıysan, paketi gönderen kişiye daveti aldığın kanaldan ulaşabilirsin. Yayıncının genel destek adresi lansmandan önce eklenecek.",
         "help": [
             [
                 "Kontroller ve ilerleme",
-                "İstasyon otomatik ateş eder. Öncelik vermek istediğin gemiye doğru basılı tut veya parmağını o yöne sürükle. Parmağını kaldırınca sıradaki hedefi istasyon seçer. Kredilerini Geliştirme ekranında harcayabilir, yıldız toplamak için haritadan eski seviyelere dönebilirsin.",
+                "Arenaya basılı tuttuğunda silahların ateş eder. Başka bir gemiye nişan almak için çekirdeğin etrafında sürükle. Parmağını kaldırdığında ateş kesilir. Kredilerini Geliştirme ekranında harcayabilir, yıldız toplamak için haritadan eski seviyelere dönebilirsin.",
             ],
             [
                 "Cihaz değiştirirken",
@@ -200,7 +200,7 @@ COPY = {
         ],
         "template": "Sorun bildirim şablonunu indir",
         "kit": "Basın ve içerik üreticileri",
-        "kittext": "VOLLEYWAKE logosunu ve 0.9.0 sürümünden Windows’ta çekilmiş oynanış fragmanını indirebilirsin.",
+        "kittext": "VOLLEYWAKE logosunu ve 0.9.1 sürümünden Windows’ta çekilmiş oynanış fragmanını indirebilirsin.",
         "qa": "Görüntüleri geliştirme sürümü olarak belirt. İngilizce ve Türkçe çekimlerde oyunun kendi arayüzü kullanılır.",
         "templatebody": "Oyun sürümü ve paket:\nDil / mod:\nCihaz sınıfı (isteğe bağlı):\nSorunu oluşturma adımları:\nGördüğüm sonuç:\nBeklediğim sonuç:\n",
     },

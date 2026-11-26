@@ -1,7 +1,7 @@
 param([switch] $ReplayAudit, [switch] $CrowdOnly)
 . (Join-Path $PSScriptRoot 'common.ps1')
 Invoke-ProjectImport
-$qa = Get-BuildDirectory 'phase-9/qa'
+$qa = Get-BuildDirectory 'phase-9/0.9.1/qa'
 $crowd = Join-Path $qa 'enemy-crowd.log'
 Invoke-Godot -EngineArgs @('--resolution','450x800','--rendering-method','gl_compatibility','--log-file',$crowd,'--script','res://tests/enemy_crowd.gd')
 if ((Select-String -LiteralPath $crowd -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $crowd -Pattern 'ENEMY CROWD cases=4 failed=0')) { throw "Crowd benchmark failed. See $crowd" }

@@ -158,7 +158,7 @@ func exercise() -> void:
 	var sniper := priority.spawn(WaveDirector.SNIPER,Vector2.RIGHT*365)
 	var st := StationController.new({},["pulse"],[],{},MetaCatalog.EQUIPMENT.sentinel)
 	st.tick(DT,priority,field,priority.rng)
-	check(st.target==near,"distance and threat in automatic priority")
+	check(near.health>0 and st.target==null and st.fired==0,"near threats advance without commanding idle weapons")
 	st.input(OrbitInput.Action.HOLD,sniper.pos)
 	st.tick(DT,priority,field,priority.rng)
 	check(st.target==sniper,"manual focus can select a distant sniper")

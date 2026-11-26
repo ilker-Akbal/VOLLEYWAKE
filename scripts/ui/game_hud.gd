@@ -39,7 +39,7 @@ func _draw() -> void:
 			draw_rect(Rect2(92,y+16,890,6),Ink.LINE)
 			draw_rect(Rect2(92,y+16,890*foe.health/foe.max_health,6),Ink.GOLD)
 	var bottom := size.y-322
-	var guidance := tr("focus_on" if run.station.manual else "auto_on")
+	var guidance := tr("firing_on" if run.station.firing else "hold_to_fire")
 	var target := run.station.target
 	if target != null and target.health>0 and target.id==run.station.target_serial and not run.tutorial_active:
 		var tracking := tr("foe_"+str(target.spec.family))
@@ -48,8 +48,13 @@ func _draw() -> void:
 			tracking += "  ·  "+tr("foe_windup")
 		line(tracking.to_upper(),Vector2(64,bottom-51),Ink.MONO,26,Ink.RED if target.warning>0 else Ink.MUTED)
 	if run.tutorial_active:
-		if run.level==0: guidance = tr("teach_aim" if run.elapsed>3 else "teach_auto")
+		if not run.aimed: guidance = tr("hold_to_fire")
+		elif not run.dragged: guidance = tr("teach_aim")
+		elif not run.released: guidance = tr("teach_lift")
+		elif run.level == 0: guidance = tr("teach_kills")
 		else: guidance = tr("teach_credits")
+	if career and run.course.objective == "survive":
+		line(tr("survive_volleys") % [mini(run.fire_marks, run.course.survival_volleys()),run.course.survival_volleys()],Vector2(64,397),Ink.MONO,24,Ink.MUTED)
 	line(guidance,Vector2(64,bottom),Ink.BODY,36,Ink.GOLD)
 	line(tr("armament").to_upper(),Vector2(64,bottom+77),Ink.MONO,25,Ink.MUTED)
 	var names := PackedStringArray()

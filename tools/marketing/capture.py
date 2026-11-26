@@ -18,7 +18,7 @@ def main():
         ),
     )
     args = parser.parse_args()
-    log = ROOT / "build/phase-9/qa/capture/engine.log"
+    log = ROOT / "build/phase-9/0.9.1/qa/capture/engine.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     if not (ROOT / ".godot/global_script_class_cache.cfg").is_file():
         subprocess.run(

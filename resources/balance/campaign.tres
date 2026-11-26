@@ -19,13 +19,13 @@ worlds = Array[Dictionary]([
 introductions = Array[Dictionary]([{"last":1,"deck":[8,8,8]},{"last":2,"deck":[8,8,1,8]},{"last":3,"deck":[8,1,8,2]},{"last":5,"deck":[8,1,9,2,8,9]},{"last":8,"deck":[8,1,8,0,2,9,8,0]},{"last":14,"deck":[8,1,9,0,2,8,10,4]},{"last":20,"deck":[6,8,1,4,9,10,8,0]},{"last":30,"deck":[8,6,9,11,2,1,10,4]}])
 itinerary = PackedStringArray("clear","hits","survive","mixed","elite","waves","hits","clear","survive","boss","mixed","waves","survive","hits","elite","clear","mixed","waves","hits","boss","survive","clear","mixed","waves","elite","hits","mixed","survive","waves","final")
 bands = Array[Dictionary]([
-{"last":10, "crowd":3, "quota":5, "groups":2, "hold":33, "speed":0.90, "budget":4, "pressure":0},
-{"last":30, "crowd":4, "quota":6, "groups":2, "hold":43, "speed":0.96, "budget":5, "pressure":1},
-{"last":60, "crowd":5, "quota":6, "groups":3, "hold":60, "speed":1.00, "budget":6, "pressure":2},
-{"last":120, "crowd":6, "quota":7, "groups":3, "hold":66, "speed":1.035, "budget":7, "pressure":3},
-{"last":180, "crowd":7, "quota":8, "groups":3, "hold":74, "speed":1.065, "budget":8, "pressure":4},
-{"last":240, "crowd":8, "quota":8, "groups":3, "hold":81, "speed":1.085, "budget":9, "pressure":5},
-{"last":300, "crowd":9, "quota":9, "groups":3, "hold":90, "speed":1.10, "budget":10, "pressure":6}
+{"last":10, "spacing":3.85, "crowd":3, "quota":5, "groups":2, "hold":33, "speed":0.90, "budget":4, "pressure":0},
+{"last":30, "spacing":3.75, "crowd":4, "quota":6, "groups":2, "hold":43, "speed":0.96, "budget":5, "pressure":1},
+{"last":60, "spacing":3.56, "crowd":5, "quota":6, "groups":3, "hold":60, "speed":1.00, "budget":6, "pressure":2},
+{"last":120, "spacing":3.46, "crowd":6, "quota":7, "groups":3, "hold":66, "speed":1.035, "budget":7, "pressure":3},
+{"last":180, "spacing":3.36, "crowd":7, "quota":8, "groups":3, "hold":74, "speed":1.065, "budget":8, "pressure":4},
+{"last":240, "spacing":3.26, "crowd":8, "quota":8, "groups":3, "hold":81, "speed":1.085, "budget":9, "pressure":5},
+{"last":300, "spacing":3.16, "crowd":9, "quota":9, "groups":3, "hold":90, "speed":1.10, "budget":10, "pressure":6}
 ])
 upgrades = {
 "core_health":{"cap":20,"base":110,"step":3.0,"gate":0},

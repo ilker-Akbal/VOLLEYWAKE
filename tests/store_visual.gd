@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MAIN := preload("res://scenes/game/main.tscn")
-const MEDIA := "res://build/phase-9/qa/store-visual/"
+const MEDIA := "res://build/phase-9/0.9.1/qa/store-visual/"
 var game: OrbitGame
 var view: SubViewport
 

@@ -8,7 +8,7 @@ func exercise() -> void:
 	root.add_child(game)
 	var probe := preload("res://scripts/qa/crowd_probe.gd").new()
 	game.add_child(probe)
-	probe.begin(game,"res://build/phase-9/qa/enemy-crowd-desktop.json")
+	probe.begin(game,"res://build/phase-9/0.9.1/qa/enemy-crowd-desktop.json")
 	var ok: bool = await probe.completed
 	print("ENEMY CROWD cases=4 failed=",int(not ok))
 	game.queue_free()

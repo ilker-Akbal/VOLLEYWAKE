@@ -126,15 +126,15 @@ func _run() -> void:
 	touch.pressed = true
 	touch.position = band
 	game._input(touch)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.manual,"ad touch cannot prioritize a threat")
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"ad touch cannot prioritize a threat")
 	touch.position = game.play_rect.get_center()+Vector2(100,0)
 	game._input(touch)
-	check(game.pointer.owner==0 and game.run.station.manual,"combat touch inside playfield prioritizes a threat")
+	check(game.pointer.owner==0 and game.run.station.firing,"combat touch inside playfield prioritizes a threat")
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
 	drag.position = band
 	game._input(drag)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.manual,"crossing into ad buffer cancels without release")
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"crossing into ad buffer cancels without release")
 	var aim := game.run.station.aim
 	game._banner_space(0)
 	check(game.arena.get_global_transform()==combat_transform and game.run.station.aim==aim,"fight matrix and aim stay fixed on ad collapse")

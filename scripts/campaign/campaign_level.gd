@@ -12,6 +12,7 @@ var groups: int
 var quota: int
 var target: int
 var deadline: float
+var spacing: float
 var pressure: int
 var speed: float
 var budget: int
@@ -37,6 +38,7 @@ func _init(n: int, spec: CampaignSpec) -> void:
 	crowd = int(band.crowd)
 	groups = int(band.groups)
 	quota = int(band.quota) + int(slot % 3 == 2)
+	spacing = float(band.spacing)
 	pressure = int(band.pressure)
 	speed = float(band.speed)
 	budget = int(band.budget)
@@ -44,11 +46,14 @@ func _init(n: int, spec: CampaignSpec) -> void:
 	draft_power = (slot + int(world.motif) * 3) % StationController.CATALOG.weapons.size()
 	match objective:
 		"survive": target = int(band.hold) + (slot % 4) * 2
-		"hits": target = 29 + pressure * 9 + slot % 3
+		"hits": target = 23 + pressure * 8 + slot % 3
 		"elite","boss","final": target = 1
 		"waves": target = groups
 		_: target = groups * quota
-	deadline = target + 1.0 if objective == "survive" else (78.0 if n <= 10 else minf(158.0, 105 + pressure * 10))
+	deadline = target + 8.0 if objective == "survive" else (83.0 if n <= 10 else minf(165.0, 109 + pressure * 10))
+
+func survival_volleys() -> int:
+	return ceili(target / 10.0)
 
 func survival_mastery_kills() -> int:
 	return ceili(target / 5.0)

@@ -9,7 +9,7 @@ from media_tools import ROOT
 from screenshots import verify as verify_screens
 
 MARKET = ROOT / "marketing"
-BUILD = ROOT / "build/phase-9"
+BUILD = ROOT / "build/phase-9/0.9.1"
 DIST = BUILD / "distribution"
 LANGS = ("en", "tr")
 ALLOWED = {
@@ -73,7 +73,7 @@ def write(kind, members):
 
 def current_media():
     manifest = json.loads((MARKET / "trailers/sources.json").read_text(encoding="utf8"))
-    if manifest["version"] != "0.9.0":
+    if manifest["version"] != "0.9.1":
         raise ValueError("Recreate the station trailer with tools/marketing/video.py.")
     verify_screens()
     trailers, gameplay, screens, posters = {}, {}, {}, {}

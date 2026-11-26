@@ -7,7 +7,8 @@ const LANGUAGES: Array[Translation] = [preload("res://resources/i18n/en.tres"), 
 @onready var ui: GameUI = $UI
 @onready var audio: GameAudio = $Audio
 var run := RunSession.new(RULES)
-var pointer := OrbitInput.new()
+var pointer: OrbitInput:
+	get: return run.pointer
 var ads := RewardedAdService.new()
 var billing := BillingService.new()
 var banner_pixels := 0
@@ -130,7 +131,7 @@ func _physics_process(delta: float) -> void:
 		audio.intensity = clampf(run.director.wave * 0.17 + minf(0.30, run.combo * 0.012), 0, 1) if run.state == RunSession.State.PLAYING else 0.0
 
 func _input(event: InputEvent) -> void:
-	if ad_overlay_active:
+	if ad_overlay_active or (initialized and (not app_focused or billing.presenting())):
 		get_viewport().set_input_as_handled()
 		return
 	if not initialized:
@@ -152,14 +153,10 @@ func _input(event: InputEvent) -> void:
 			run.handle(OrbitInput.Action.CANCEL,Vector2.ZERO)
 		get_viewport().set_input_as_handled()
 		return
-	if pointer.owner == OrbitInput.FREE and ui.pause_button.get_global_rect().has_point(pos):
-		return
-	var was_owned := pointer.owner != OrbitInput.FREE
-	var action := pointer.read(event)
-	if action != OrbitInput.Action.NONE:
-		run.handle(action, arena.get_global_transform_with_canvas().affine_inverse() * pos)
-		get_viewport().set_input_as_handled()
-	elif was_owned:
+	var local := arena.get_global_transform_with_canvas().affine_inverse() * pos
+	var hud_pos := ui.hud.get_global_transform_with_canvas().affine_inverse() * pos
+	var in_arena := hud_pos.y > 380 and hud_pos.y < ui.hud.size.y - 390 and not ui.pause_button.get_global_rect().has_point(pos)
+	if run.read_pointer(event, local, in_arena):
 		get_viewport().set_input_as_handled()
 
 func _command(key: StringName, value: Variant = null) -> void:
@@ -273,7 +270,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 			ui.overlay.abandoned=false
 			arena.set_cover(false)
 			if key==&"run_again": playtest.event("voluntary_retry")
-			var tutorial: bool = run.mode==Career.MODE and (not profile.data.station_trained or key==&"replay")
+			var tutorial: bool = run.mode==Career.MODE and (not profile.data.hold_trained or key==&"replay")
 			audio.set_world(run.course.world if run.mode==Career.MODE else Career.RULES.worlds[0])
 			run.start(fixed_seed if fixed_seed>=0 else seed_rng.randi(),tutorial)
 		&"pause": run.pause()
@@ -400,6 +397,7 @@ func _trained() -> void:
 	var newly_trained: bool = not "learned" in profile.data.achieved
 	profile.data.trained = true
 	profile.data.station_trained = true
+	profile.data.hold_trained = true
 	if profile.save() and newly_trained and "learned" in profile.data.achieved:
 		playtest.event("achievement", {"id": "learned"})
 	audio.play_event(&"upgrade")
@@ -420,7 +418,7 @@ func _state_changed() -> void:
 		ui.overlay.new_record = run.reward.get("best", false)
 		if not developer_preview and not playtest.enabled() and not run.reward.is_empty():
 			ads.surface(&"result",_ads_removed())
-			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.station_trained and not ui.overlay.abandoned)
+			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.hold_trained and run.field.impacts > 0 and not ui.overlay.abandoned)
 			ads.result(run.run_id)
 	playtest.state_changed()
 	ui.refresh()
@@ -449,7 +447,7 @@ func _ad_changed() -> void:
 func _ad_fullscreen(active: bool) -> void:
 	if ad_overlay_active == active: return
 	ad_overlay_active = active
-	pointer.reset()
+	run.cancel_fire()
 	if active:
 		previous_mute = AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0,true)
@@ -526,6 +524,7 @@ func _banner_space(pixels: int) -> void:
 	_layout()
 
 func _wallet_changed() -> void:
+	if billing.presenting(): run.cancel_fire()
 	ads.set_payment_open(billing.presenting())
 	if profile == null or developer_preview or playtest.enabled(): return
 	if not initialized: return

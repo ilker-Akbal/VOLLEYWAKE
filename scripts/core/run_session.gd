@@ -52,7 +52,14 @@ var settle := 0.0
 var reward: Dictionary = {}
 var end_reason: StringName
 var tutorial_active := false
+var pointer := OrbitInput.new()
 var aimed := false
+var dragged := false
+var released := false
+var tutorial_reported := false
+var press_angle := 0.0
+var fire_marks := 0
+var last_mark := -10.0
 var champion_stage := false
 
 func _init(rules: GameBalance) -> void:
@@ -101,6 +108,11 @@ func start(run_seed: int, tutorial: bool) -> void:
 	settle = 0
 	tutorial_active = tutorial
 	aimed = false
+	dragged = false
+	released = false
+	tutorial_reported = false
+	fire_marks = 0
+	last_mark = -10.0
 	champion_stage = false
 	choices.clear()
 	boss_kinds.clear()
@@ -122,13 +134,38 @@ func active() -> bool:
 
 func _change(next: State) -> void:
 	state = next
-	if station: station.input(OrbitInput.Action.CANCEL,Vector2.ZERO)
+	cancel_fire()
 	state_changed.emit()
 
+func cancel_fire() -> void:
+	pointer.reset()
+	if station: station.input(OrbitInput.Action.CANCEL, Vector2.ZERO)
+
+func read_pointer(event: InputEvent, local: Vector2, can_begin: bool = true) -> bool:
+	if not active(): return false
+	var owned := pointer.owner != OrbitInput.FREE
+	if not owned and (not can_begin or local.length_squared() <= StationController.DEAD_ZONE ** 2):
+		return false
+	var action := pointer.read(event)
+	if action == OrbitInput.Action.NONE: return owned
+	handle(action, local)
+	return true
+
 func handle(action: OrbitInput.Action, point: Vector2) -> void:
-	if active():
-		station.input(action,point)
-		aimed = aimed or station.manual
+	if not active(): return
+	if action == OrbitInput.Action.HOLD: press_angle = point.angle()
+	if action == OrbitInput.Action.MOVE and station.holding and point.length_squared() > StationController.DEAD_ZONE ** 2:
+		dragged = dragged or absf(angle_difference(press_angle, point.angle())) > 0.12
+	if action == OrbitInput.Action.RELEASE and station.holding:
+		released = true
+	station.input(action, point)
+	aimed = aimed or station.firing
+	_check_training()
+
+func _check_training() -> void:
+	if tutorial_active and not tutorial_reported and dragged and released and level > 0 and field.impacts > 0:
+		tutorial_reported = true
+		trained.emit()
 
 func pause() -> void:
 	if active() or state == State.CHOOSING:
@@ -163,8 +200,7 @@ func select(index: int) -> void:
 	station.install(key)
 	level += 1
 	power_picked.emit(key,station.rank(key))
-	if tutorial_active and level==1:
-		trained.emit()
+	_check_training()
 	choices.clear()
 	settle = 0.32
 	_change(State.PLAYING)
@@ -177,7 +213,7 @@ func _formation() -> void:
 		var roster: Array = course.roster.duplicate()
 		if course.objective == "mixed": roster.append(5 if course.number > 30 else 1)
 		if sector % 2 == 0: roster.reverse()
-		var spacing := 3.8 if course.number <= 10 else maxf(2.5,3.7-course.pressure*0.11)
+		var spacing := course.spacing
 		director.formation(roster,course.quota,course.crowd,course.pressure,spacing,course.speed,int(course.world.style)+sector+course.slot%3)
 		if course.objective=="survive" or (course.objective=="hits" and sector>=course.groups): director.quota = 1000000
 		if course.objective in ["elite","boss","final"] and sector == course.groups+1:
@@ -244,20 +280,25 @@ func tick(dt: float) -> void:
 	elapsed += dt
 	combo_left -= dt
 	if combo_left <= 0: combo = 0
+	var previous_hits := field.impacts
 	director.tick(dt)
+	if not active(): return
 	station.tick(dt,director,field,rng)
 	if station.repair_due:
 		health = mini(balance.health,health+station.repair_due)
 		station.repair_due = 0
 	field.step(dt,station,director)
+	if field.impacts > previous_hits and elapsed - last_mark >= 1.5:
+		fire_marks += 1
+		last_mark = elapsed
 	if not active(): return
 	if mode.family == &"campaign":
 		if course.objective == "waves" and director.completed() and sector == course.groups:
 			sector += 1
-		if objective_progress() >= course.target and (course.objective!="hits" or sector>=course.groups):
+		if field.impacts > 0 and objective_progress() >= course.target and (course.objective!="hits" or sector>=course.groups) and (course.objective!="survive" or fire_marks >= course.survival_volleys()):
 			_finish(true,&"objective")
 			return
-	elif mode.family in [&"classic",&"challenges"] and objective_progress() >= mode.target:
+	elif mode.family in [&"classic",&"challenges"] and field.impacts > 0 and objective_progress() >= mode.target:
 		_finish(true,&"objective")
 		return
 	if mode.family not in [&"endless",&"boss_rush"] and elapsed >= balance.duration:
@@ -270,7 +311,7 @@ func tick(dt: float) -> void:
 		if mode.family in [&"boss_rush",&"endless"]:
 			health = mini(balance.health,health + (6 if mode.family==&"boss_rush" else 4))
 			if mode.family==&"boss_rush": _offer()
-	if active() and xp >= threshold(): _offer()
+	if active() and field.impacts > 0 and xp >= threshold(): _offer()
 
 func _finish(won: bool, why: StringName) -> void:
 	if not active() and state != State.PAUSED: return
@@ -303,7 +344,7 @@ func _damage(raw: float) -> void:
 
 func _hit(e: OrbitEnemy, damage: float, crit: bool) -> void:
 	if not active(): return
-	if station.manual and station.target == e: focused_hits += 1
+	if station.firing and station.target == e: focused_hits += 1
 	if crit: criticals += 1
 	_feedback(&"critical_hit" if crit else &"hit", e.pos, roundi(damage))
 

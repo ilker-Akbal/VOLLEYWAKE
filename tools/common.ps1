@@ -23,7 +23,7 @@ function Get-BuildDirectory {
 }
 
 function Invoke-ProjectImport {
-    $importLog = Join-Path (Get-BuildDirectory 'phase-9/qa') 'import.log'
+    $importLog = Join-Path (Get-BuildDirectory 'phase-9/0.9.1/qa') 'import.log'
     Invoke-Godot -EngineArgs @('--headless', '--editor', '--import', '--log-file', $importLog)
     if (Select-String -LiteralPath $importLog -Pattern 'SCRIPT ERROR|^ERROR:') { throw "Import failed. See $importLog" }
 }

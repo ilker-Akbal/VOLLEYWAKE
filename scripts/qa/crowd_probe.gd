@@ -19,6 +19,8 @@ var frames: Array[float] = []
 var enabled_sample := false
 var minimum := 0
 var peak_projectiles := 0
+var sample_contact := InputEventScreenTouch.new()
+var sample_drag := InputEventScreenDrag.new()
 
 func begin(host: OrbitGame, destination: String) -> void:
 	game = host
@@ -65,6 +67,15 @@ func replenish() -> void:
 func _physics_process(dt: float) -> void:
 	if not enabled_sample: return
 	var start := Time.get_ticks_usec()
+	if ticks % 10 == 0:
+		var direction := Vector2.from_angle(ticks * 0.011) * 340
+		if game.run.pointer.owner == OrbitInput.FREE or ticks % 120 == 110:
+			sample_contact.position = game.arena.to_global(direction)
+			sample_contact.pressed = game.run.pointer.owner == OrbitInput.FREE
+			game._input(sample_contact)
+		else:
+			sample_drag.position = game.arena.to_global(direction)
+			game._input(sample_drag)
 	game.run.tick(dt)
 	replenish()
 	ticks += 1
@@ -89,7 +100,7 @@ func finish_case() -> void:
 	frames.sort()
 	if frames.is_empty(): frames.append(0.0)
 	rows.append({"enemies":COUNTS[index],"minimum_roster":minimum,"created_objects":game.run.director.allocations,
-		"births":serial,"peak_bolts":peak_projectiles,"physics_steps":cpu.size(),"frames":frames.size(),
+		"births":serial,"peak_bolts":peak_projectiles,"physics_steps":cpu.size(),"active_salvos":game.run.station.fired,"frames":frames.size(),
 		"wall_seconds":wall,"fps":frames.size()/maxf(0.001,wall),"physics_p95_ms":cpu[floori(cpu.size()*0.95)],
 		"frame_p50_ms":frames[floori(frames.size()*0.5)],"frame_p95_ms":frames[floori(frames.size()*0.95)]})
 	index += 1
@@ -105,5 +116,5 @@ func finish_case() -> void:
 		file.store_string(JSON.stringify(data,"  "))
 		file.close()
 	for row: Dictionary in rows:
-		ok = ok and row.minimum_roster==row.enemies and row.physics_steps==MEASURE and row.frames>1 and row.created_objects<=row.enemies
+		ok = ok and row.minimum_roster==row.enemies and row.physics_steps==MEASURE and row.active_salvos>0 and row.frames>1 and row.created_objects<=row.enemies
 	completed.emit(ok)

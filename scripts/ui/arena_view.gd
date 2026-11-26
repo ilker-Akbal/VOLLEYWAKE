@@ -124,6 +124,17 @@ func _draw() -> void:
 	var world: Dictionary = run.course.world if run.mode.family == &"campaign" else Career.RULES.worlds[(run.sector-1)%Career.RULES.worlds.size()]
 	_world(world,Vector2.ZERO,438)
 	var station := run.station
+	if station.firing:
+		var tip := station.aim * clampf(station.contact.length(), 142.0, 447.0)
+		draw_line(station.aim * 94, tip, Color(Ink.TEAL, 0.4), 2.0, true)
+		draw_arc(tip, 13, 0, TAU, 16, Ink.TEAL, 2, true)
+		draw_line(tip-station.aim*7, tip+station.aim*7, Ink.PAPER, 2)
+		if station.weapons.has("beam"):
+			var end := station.aim * (56 + float(StationController.CATALOG.weapons.beam.range))
+			if station.target and station.target.health > 0 and station.target.radius <= end.length() and absf(station.aim.angle_to(station.target.pos)) <= StationController.ASSIST_PULL:
+				end = station.target.pos
+			draw_line(station.aim * 58, end, Color(Ink.AQUA, 0.45), 7, true)
+			draw_line(station.aim * 58, end, Ink.PAPER, 2, true)
 	_turret(Vector2.ZERO,station.barrel,1.0)
 	if station.segments()>0 and station.shield_wait<=0:
 		for i: int in range(station.segments()):
@@ -141,7 +152,7 @@ func _draw() -> void:
 		Ink.diamond(self,drone,Vector2(13,18),Ink.TEAL)
 	for e: OrbitEnemy in run.director.enemies:
 		if e.health<=0: continue
-		_enemy(e,station.target==e,station.manual)
+		_enemy(e,station.target==e,station.firing)
 	var f := Engine.get_physics_interpolation_fraction()
 	for b: EnergyBolt in run.field.hostile:
 		if b.behavior=="shell": draw_arc(b.mark,b.radius,0,TAU,24,Color(Ink.RED,0.65),2,true)

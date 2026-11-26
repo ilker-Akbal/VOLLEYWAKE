@@ -1,6 +1,7 @@
 extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
+var pilot := PILOT.new()
 var game: OrbitGame
 var reference := ""
 var samples: Array[Dictionary]=[]
@@ -12,7 +13,7 @@ func _initialize() -> void: call_deferred("exercise")
 
 func _physics_process(delta: float) -> bool:
 	if ticking and fixed_steps<420:
-		PILOT.play(game.run)
+		pilot.play(game.run, "priority", game)
 		game.run.tick(delta)
 		fixed_steps+=1
 	return false
@@ -67,7 +68,7 @@ func exercise() -> void:
 				var expected := 1000.0/hz
 				failed = failed or absf(times[times.size()/2]-expected)>expected*0.18 or Engine.max_fps!=hz
 			if not times.is_empty(): samples.append({"interrupted_windows":restarts,"quality":quality,"cap":hz,"frames":times.size(),"state":r.state,"elapsed":r.elapsed,"observed_cap":Engine.max_fps,"p50_ms":times[floori(times.size()*0.5)],"p95_ms":times[floori(times.size()*0.95)],"digest":digest})
-	var f:=FileAccess.open("res://build/phase-9/qa/render-matrix.json",FileAccess.WRITE)
+	var f:=FileAccess.open("res://build/phase-9/0.9.1/qa/render-matrix.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"device":RenderingServer.get_video_adapter_name(),"window":str(root.size),"physics_steps":420,"rows":samples},"  "))
 	f.close()
 	game.queue_free()

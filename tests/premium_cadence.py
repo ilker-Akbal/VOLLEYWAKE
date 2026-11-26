@@ -95,11 +95,16 @@ def sample_quality(shell, tap, menu, frame, package):
         for _ in range(18 if combat else 4):
             if combat:
                 if not combat_visible():
+                    shell("input","motionevent","UP",510,725)
                     tap(360,545)
                     continue
+                # Real Android touch events keep the active weapons firing during each sampled window.
+                shell("input","motionevent","DOWN",510,725)
+                shell("input","motionevent","MOVE",370 + (len(samples) % 3)*55,820)
                 shell("dumpsys","SurfaceFlinger","--latency-clear",quoted)
             time.sleep(1)
             values = shell("dumpsys","SurfaceFlinger","--latency",quoted)
+            if combat: shell("input","motionevent","UP",510,725)
             if not combat or combat_visible():
                 samples.append(values)
                 if len(samples)==4:

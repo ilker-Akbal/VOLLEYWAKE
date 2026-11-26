@@ -11,8 +11,8 @@ from pathlib import Path
 from media_tools import ROOT, ensure
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-CAPTURE = ROOT / "build/phase-9/qa/capture"
-DELIVERY = ROOT / "build/phase-9/media"
+CAPTURE = ROOT / "build/phase-9/0.9.1/qa/capture"
+DELIVERY = ROOT / "build/phase-9/0.9.1/media"
 WEB = ROOT / "marketing/website/media"
 MUSIC = ROOT / "assets/audio/orbit.wav"
 DISPLAY = ROOT / "assets/fonts/BarlowCondensed-Bold.ttf"
@@ -227,7 +227,7 @@ def main():
     ]
     path = ROOT / "marketing/trailers/sources.json"
     path.write_text(
-        json.dumps({"version": "0.9.0", "takes": result}, indent=2) + "\n",
+        json.dumps({"version": "0.9.1", "takes": result}, indent=2) + "\n",
         encoding="utf-8",
     )
     for row in result:

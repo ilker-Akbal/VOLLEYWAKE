@@ -2,6 +2,7 @@ extends SceneTree
 
 const RULES := preload("res://resources/balance/arcade.tres")
 const PILOT := preload("res://tests/station_pilot.gd")
+var pilot := PILOT.new()
 const ADS := preload("res://tests/phase_five.gd")
 var checks := 0
 var failures := 0
@@ -27,25 +28,30 @@ func systems() -> void:
 	check(r.station.fired==0,"empty field conserves fire")
 	var left:=r.director.spawn(WaveDirector.HEAVY,Vector2(-300,0))
 	var right:=r.director.spawn(WaveDirector.HEAVY,Vector2(340,0))
-	r.station.tick(1.0/60,r.director,r.field,r.rng)
-	check(r.station.target==left and r.station.fired==1 and r.field.hostile.is_empty(),"starter fires its own ammunition")
+	for i: int in 240: r.station.tick(1.0/60,r.director,r.field,r.rng)
+	check(r.station.target == null and r.station.fired == 0, "idle weapons ignore visible enemies")
 	r.handle(OrbitInput.Action.HOLD,right.pos)
+	for i: int in 90: r.station.tick(1.0/60,r.director,r.field,r.rng)
+	check(r.station.target == right and r.station.fired >= 3 and r.station.firing, "held starter sustains directional fire")
+	r.handle(OrbitInput.Action.MOVE, left.pos)
 	r.station.tick(1.0/60,r.director,r.field,r.rng)
-	check(r.station.target==right and r.station.manual,"manual priority overrides nearest")
-	var before:=r.station.fired
-	r.handle(OrbitInput.Action.RELEASE,right.pos)
-	check(not r.station.manual and r.station.fired==before,"release changes targeting without firing")
-	right.health=0
-	r.station.tick(1.0/60,r.director,r.field,r.rng)
-	check(r.station.target==left,"immediate replacement of dead target")
-	before=r.station.scan_count
-	for i: int in 60: r.station.tick(1.0/60,r.director,r.field,r.rng)
-	check(r.station.scan_count-before<8,"cached target avoids per-frame scans")
+	check(r.station.target==left and is_equal_approx(r.station.barrel,left.pos.angle()), "drag changes barrel and aim immediately")
+	var before := r.station.fired
+	r.handle(OrbitInput.Action.RELEASE,left.pos)
+	for i: int in 90: r.station.tick(1.0/60,r.director,r.field,r.rng)
+	check(not r.station.firing and r.station.fired==before and r.station.target==null,"release stops every new salvo")
+	r.handle(OrbitInput.Action.MOVE, left.pos)
+	check(not r.station.firing, "orphan motion cannot rearm fire")
+	r.handle(OrbitInput.Action.HOLD,Vector2.UP*320)
+	before = r.station.scan_count
+	for i: int in 120: r.station.tick(1.0/60,r.director,r.field,r.rng)
+	check(r.station.target==null and r.field.shots.back().velocity.normalized().dot(Vector2.UP)>0.999, "empty lane fires ahead without pulling toward a lateral enemy")
+	check(r.station.scan_count-before<=18,"bounded target scanning including empty aim")
 	r.pause()
 	r.handle(OrbitInput.Action.HOLD,Vector2.UP*220)
 	var elapsed:=r.elapsed
 	r.tick(1)
-	check(r.elapsed==elapsed and not r.station.manual,"pause cancels gesture and simulation")
+	check(r.elapsed==elapsed and not r.station.firing,"pause cancels gesture and simulation")
 	r.resume()
 	var pointer:=OrbitInput.new()
 	var touch:=InputEventScreenTouch.new()
@@ -63,6 +69,9 @@ func systems() -> void:
 		var second:=r.director.spawn(WaveDirector.SHOOTER,Vector2(300,16))
 		victim.health=2000
 		second.health=2000
+		for i: int in 90: r.station.tick(1.0/60,r.director,r.field,r.rng)
+		check(r.field.discharges == 0, "idle never fires " + weapon)
+		r.handle(OrbitInput.Action.HOLD,victim.pos)
 		var peak:=0
 		for i: int in 150:
 			r.station.tick(1.0/60,r.director,r.field,r.rng)
@@ -83,6 +92,12 @@ func systems() -> void:
 				victim.pos=Vector2(260,160)
 				r.field.step(.1,r.station,r.director)
 				check(b.target==victim and initial.angle_to(b.velocity)>0.1,"missile steers after launch")
+		var fired_before := r.field.discharges
+		r.handle(OrbitInput.Action.RELEASE,victim.pos)
+		for i: int in 90:
+			r.station.tick(1.0/60,r.director,r.field,r.rng)
+			r.field.step(1.0/60,r.station,r.director)
+		check(r.field.discharges == fired_before, "every family stops on release " + weapon)
 	check(by_weapon.gatling>by_weapon.pulse*2,"gatling cadence")
 	for equipment: String in MetaCatalog.EQUIPMENT:
 		var s:=StationController.new({"shield_array":10,"shield_drive":20},["pulse"],["orbit_shield"],{"orbit_shield":3},MetaCatalog.EQUIPMENT[equipment])
@@ -96,13 +111,14 @@ func systems() -> void:
 		check(s.shield_hp==s.shield_durability(),"shield replenishes "+equipment)
 	for module: String in StationController.CATALOG.modules:
 		var s:=StationController.new({},["pulse"],[module],{},r.equipment)
+		r=fresh()
 		var e:=r.director.spawn(WaveDirector.HEAVY,Vector2.RIGHT*180)
 		s.tick(.1,r.director,r.field,r.rng)
 		match module:
 			"barrier": check(s.receive(10)==0 and s.receive(10)==10,"barrier recharge gate")
 			"repair": check(s.repair_due==2,"repair tick")
 			"blades": check(e.health<e.max_health,"blade inner orbit")
-			"drone": check(s.clocks.has("drone_gun"),"independent support gun")
+			"drone": check(s.passive_hits == 1 and r.field.discharges == 0,"limited drone pulse uses support charge")
 			"cooling":
 				s.heat=4.0
 				s.clocks.pulse=10.0
@@ -199,6 +215,100 @@ func finances() -> void:
 	p.save()
 	p=ProfileStore.new(path)
 	check(p.data.legacy.records.classic.score==54321 and p.data.credits==0 and p.data.commerce.entries.has(digest),"migration durable")
+	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	current.erase("hold_trained")
+	current.station_trained = true
+	current.cleared = 10
+	current.stars = {}
+	for n: int in range(1,11): current.stars[str(n)] = 2
+	current.credits = 192
+	ADS.write_fixture(path, JSON.stringify(current))
+	p = ProfileStore.new(path)
+	check(not p.data.hold_trained and p.data.station_trained and p.data.cleared==10 and p.data.credits==192 and p.data.stars["10"]==2 and p.paid_balance()==550 and p.owns("remove_ads"), "existing 0.9.0 career and commerce survive new control tutorial")
+
+func finger(game: OrbitGame, index: int, point: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.pressed = down
+	event.position = game.arena.to_global(point)
+	game._input(event)
+
+func motion(game: OrbitGame, index: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = game.arena.to_global(point)
+	game._input(event)
+
+func controls() -> void:
+	var game: OrbitGame = preload("res://scenes/game/main.tscn").instantiate()
+	game.profile = ProfileStore.new("")
+	root.add_child(game)
+	game.set_physics_process(false)
+	game._command(&"play")
+	var r := game.run
+	finger(game,1,Vector2.ZERO,true)
+	finger(game,2,Vector2(0,-770),true)
+	check(r.pointer.owner == OrbitInput.FREE and not r.station.firing,"centre and HUD cannot steal the first valid contact")
+	finger(game,3,Vector2.RIGHT*250,true)
+	finger(game,4,Vector2.LEFT*250,true)
+	motion(game,4,Vector2.UP*280)
+	finger(game,4,Vector2.UP*280,false)
+	check(r.station.firing and r.pointer.owner==3 and r.station.aim==Vector2.RIGHT,"second touch, drag and lift leave first finger in control")
+	motion(game,3,Vector2.ZERO)
+	for i: int in 15: r.tick(1.0/60)
+	check(not r.station.firing and r.station.fired==0,"dragging through the core safely suspends fire")
+	motion(game,3,Vector2.DOWN*260)
+	for i: int in 40: r.tick(1.0/60)
+	check(r.station.fired>=2 and r.station.aim==Vector2.DOWN,"owned drag out of dead zone fires on the new bearing")
+	var last_bolt: EnergyBolt = r.field.shots.back()
+	var position := last_bolt.pos
+	finger(game,3,Vector2.DOWN*260,false)
+	var previous := r.field.discharges
+	for i: int in 25: r.tick(1.0/60)
+	check(previous==r.field.discharges and position!=last_bolt.pos,"in-flight projectile continues beyond the release")
+	for interruption: String in ["pause","focus","choice","ad","billing"]:
+		finger(game,3,Vector2.LEFT*290,true)
+		r.tick(1.0/60)
+		match interruption:
+			"pause":
+				game._command(&"pause")
+				game._command(&"resume")
+			"focus":
+				game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+				game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+				game._command(&"resume")
+			"choice":
+				r._offer()
+				game._command(&"pick",0)
+			"ad":
+				game._ad_fullscreen(true)
+				finger(game,5,Vector2.UP*210,true)
+				game._ad_fullscreen(false)
+			"billing":
+				game.billing.flow_product = "crystals_100"
+				game.billing.changed.emit()
+				finger(game,5,Vector2.UP*210,true)
+				game.billing.flow_product = ""
+				game.billing.changed.emit()
+		previous = r.field.discharges
+		motion(game,3,Vector2.UP*290)
+		for i: int in 50: r.tick(1.0/60)
+		check(not r.station.firing and r.pointer.owner==OrbitInput.FREE and previous==r.field.discharges,interruption+" clears ownership until a new press")
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.position = game.arena.to_global(Vector2.RIGHT*290)
+	mouse.pressed = true
+	game._input(mouse)
+	var move := InputEventMouseMotion.new()
+	move.position = game.arena.to_global(Vector2.UP*200)
+	game._input(move)
+	check(r.station.firing and r.station.aim==Vector2.UP and r.pointer.owner==OrbitInput.MOUSE,"left mouse drag steers like touch")
+	mouse.pressed = false
+	game._input(mouse)
+	game._input(move)
+	check(not r.station.firing and r.pointer.owner==OrbitInput.FREE,"mouse lift stops and hover never fires")
+	game.queue_free()
+	await process_frame
 
 func interface() -> void:
 	var game: OrbitGame=preload("res://scenes/game/main.tscn").instantiate()
@@ -222,10 +332,10 @@ func interface() -> void:
 	game._command(&"play")
 	check(game.run.course.number==1 and game.run.tutorial_active,"direct battle enters new tutorial")
 	for i: int in 3800:
-		PILOT.play(game.run)
+		pilot.play(game.run, "priority", game)
 		game.run.tick(1.0/60)
 		if game.run.state==RunSession.State.WON: break
-	check(game.profile.data.station_trained and game.profile.data.cleared==1 and game.run.reward.credits>=80,"real first battle tutorial XP, draft and credit settlement")
+	check(game.profile.data.hold_trained and game.profile.data.station_trained and game.profile.data.cleared==1 and game.run.reward.credits>=80,"real first battle tutorial XP, draft and credit settlement")
 	game._command(&"guide_shield")
 	check(game.ui.overlay.shown==&"arsenal" and game.ui.overlay.career.selected=="orbit_shield","first result guides shield unlock")
 	var wallet := int(game.profile.data.credits)
@@ -253,6 +363,7 @@ func exercise() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	systems()
 	finances()
+	await controls()
 	await interface()
 	ADS.units(check,folder)
 	await ADS.interface(check,self)

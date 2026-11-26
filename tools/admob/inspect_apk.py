@@ -142,7 +142,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
         and result["all_loads_16k"]
     )
     assert result["min_sdk"] == 24 and result["target_sdk"] == 36
-    assert "versionName='0.9.0'" in badging and "versionCode='9'" in badging
+    assert "versionName='0.9.1'" in badging and "versionCode='10'" in badging
     assert "VOLLEYWAKE" in badging
     assert billing == bridge == is_demo
     assert ("com.android.vending.BILLING" in result["manifest_permissions"]) == is_demo

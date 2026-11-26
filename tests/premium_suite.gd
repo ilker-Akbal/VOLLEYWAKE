@@ -2,6 +2,7 @@ extends SceneTree
 
 const BALANCE := preload("res://resources/balance/arcade.tres")
 const PILOT := preload("res://tests/station_pilot.gd")
+var pilot := PILOT.new()
 const LEGACY := ["core_cyan","core_solar","core_violet","core_emerald","core_crimson","core_arctic","shield_arc","shield_brass","shield_facet","shield_lattice","shield_orbit","shield_polar","trail_line","trail_twin","trail_dots","trail_ribbon"]
 const TIERS := {"common":Vector2i(25,75),"rare":Vector2i(100,200),"epic":Vector2i(300,500),"legendary":Vector2i(750,1200),"mythic":Vector2i(1500,2500)}
 var checks := 0
@@ -19,7 +20,7 @@ func snapshot(core: String) -> String:
 	r.selected_looks.core=core
 	r.start(72,false)
 	for _i: int in range(2400):
-		PILOT.play(r)
+		pilot.play(r)
 		r.tick(1.0/60)
 	var state := [r.score,r.health,r.kills,r.criticals,r.field.impacts,r.reactions,r.elapsed,r.station.barrel,r.station.heat,r.rng.state,r.field.hostile.size(),r.field.shots.size(),r.station.weapons,r.station.modules,r.station.powers]
 	for bolt: EnergyBolt in r.field.hostile: state.append(bolt.pos)

@@ -12,7 +12,7 @@ func _initialize() -> void:
 		var profile:=ProfileStore.new("")
 		for n: int in range(1,61): profile.data.stars[str(n)]=2
 		profile.data.cleared=60
-		lanes.append({"id":id,"p":profile,"r":RunSession.new(RULES),"credits":0,"active":0.0,"delay":0.0,"attempts":0,"drafts":0,"losses":0})
+		lanes.append({"id":id,"pilot":PILOT.new(),"p":profile,"r":RunSession.new(RULES),"credits":0,"active":0.0,"delay":0.0,"attempts":0,"drafts":0,"losses":0})
 		start(lanes.back())
 	started=Time.get_ticks_usec()
 
@@ -49,13 +49,14 @@ func _physics_process(dt: float) -> bool:
 			bank(lane)
 			var row:=lane.duplicate()
 			row.erase("p")
+			row.erase("pilot")
 			row.erase("r")
 			row.erase("delay")
 			row.wall=seconds
 			row.active_cpm=60.0*float(row.credits)/float(row.active)
 			row.wall_cpm=60.0*float(row.credits)/seconds
 			result.append(row)
-		var file:=FileAccess.open("res://build/phase-9/qa/credit-clock.json",FileAccess.WRITE)
+		var file:=FileAccess.open("res://build/phase-9/0.9.1/qa/credit-clock.json",FileAccess.WRITE)
 		file.store_string(JSON.stringify(result,"  "))
 		file.close()
 		print("CREDIT CLOCK ",JSON.stringify(result))
@@ -66,10 +67,10 @@ func _physics_process(dt: float) -> bool:
 		if lane.delay>0:
 			lane.delay-=dt
 			if lane.delay<=0:
-				if r.state==RunSession.State.CHOOSING: PILOT.play(r)
+				if r.state==RunSession.State.CHOOSING: lane.pilot.play(r)
 				else: start(lane)
 			continue
-		PILOT.play(r)
+		lane.pilot.play(r)
 		r.tick(dt)
 		if r.state==RunSession.State.CHOOSING:
 			lane.drafts+=1

@@ -3,7 +3,7 @@ extends RefCounted
 
 const VERSION := 4
 const INITIAL := {
-	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false,
+	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false, "hold_trained": false,
 	"commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
 	"best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
 	"quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
@@ -311,7 +311,7 @@ func save() -> bool:
 	if not _begin():
 		data = previous.duplicate(true)
 		return false
-	for key: String in ["best","music","sfx","language","trained","station_trained","effects","shake","haptics","quality","frame_rate"]:
+	for key: String in ["best","music","sfx","language","trained","station_trained","hold_trained","effects","shake","haptics","quality","frame_rate"]:
 		if draft[key] != previous[key]:
 			data[key] = draft[key]
 	_award_achievements(data, true)
@@ -363,6 +363,10 @@ func record(run: RunSession) -> Dictionary:
 		_unlock()
 		return {}
 	data.pending.erase(run.run_id)
+	if run.field.impacts == 0:
+		var empty_result := {"total":0, "base":0, "first":0, "achievements":[], "opened":[], "best":false, "credits":0, "first_credits":0, "stars":0, "new_stars":0, "unlocked":""}
+		data.receipt = {"id":run.run_id, "base":0, "total":0, "bonus":"", "natural":false, "summary":empty_result.duplicate(true)}
+		return empty_result if _commit() else {}
 	var won := run.state == RunSession.State.WON
 	var id := String(run.mode.id)
 	var record_data: Dictionary = data.records.get(id, {})

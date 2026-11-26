@@ -14,7 +14,8 @@ func read(event: InputEvent) -> Action:
 		return Action.NONE
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.canceled and owner == touch.index:
+		if touch.canceled:
+			if owner != touch.index: return Action.NONE
 			reset()
 			return Action.CANCEL
 		return _button(touch.index, touch.pressed)

@@ -2,7 +2,7 @@ extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
 const RULES := preload("res://resources/balance/arcade.tres")
-const OUT := "res://build/phase-9/qa/"
+const OUT := "res://build/phase-9/0.9.1/qa/"
 var rows: Array[Dictionary]=[]
 var failures := 0
 var checks := 0
@@ -16,17 +16,18 @@ func check(ok: bool, what: String) -> void:
 		printerr("FAIL ",what)
 
 func drive(r: RunSession, strategy: String, max_seconds: float) -> Dictionary:
+	var pilot := PILOT.new()
 	var ticks := 0
 	var decisions := 0
 	var peak := 0
 	while ticks < ceili(max_seconds*65)+1200:
 		if r.state==RunSession.State.CHOOSING: decisions+=1
-		PILOT.play(r,strategy)
+		pilot.play(r,strategy)
 		r.tick(1.0/60)
 		ticks+=1
 		peak=maxi(peak,r.field.hostile.size()+r.field.shots.size())
 		if r.state in [RunSession.State.WON,RunSession.State.LOST] or r.elapsed>=max_seconds: break
-	return {"active":snappedf(r.elapsed,.01),"wall_ticks":ticks,"drafts":decisions,"peak":peak,"kills":r.kills,"health":r.health,"bosses":r.boss_count,"elites":r.elite_count,"shots":r.field.discharges,"hits":r.field.impacts,"damage":r.damage_taken,"sectors":r.sector,"focused":r.focused_hits,"melee_births":r.director.natural_melee,"ranged_births":r.director.natural_ranged,"won":r.state==RunSession.State.WON}
+	return {"presses":pilot.presses,"drags":pilot.drags,"releases":pilot.lifts,"target_switches":pilot.switches,"held_seconds":snappedf(r.station.active_seconds,.01),"active":snappedf(r.elapsed,.01),"wall_ticks":ticks,"drafts":decisions,"peak":peak,"kills":r.kills,"health":r.health,"bosses":r.boss_count,"elites":r.elite_count,"shots":r.field.discharges,"hits":r.field.impacts,"damage":r.damage_taken,"sectors":r.sector,"focused":r.focused_hits,"melee_births":r.director.natural_melee,"ranged_births":r.director.natural_ranged,"won":r.state==RunSession.State.WON}
 
 func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
 	var replays: Array[Dictionary] = []
@@ -64,13 +65,37 @@ func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
 			battle.tuning = profile.data.tuning.duplicate()
 			battle.start(910000 + n*17 + attempt, false)
 			profile.register_run(battle.run_id)
-			drive(battle, "priority", battle.course.deadline + 1)
+			drive(battle, "precision", battle.course.deadline + 1)
 			var award := profile.record(battle)
 			check(award.get("first_credits", -1) == 0, "mastery replay cannot repeat first-clear bonus")
 			attempt += 1
 		replays.append({"level": n, "prior": prior, "best": profile.data.stars[str(n)], "attempts": attempt})
 		check(profile.data.stars[str(n)] == 3, "mastery route for level %d" % n)
 	return replays
+
+func idle_loadouts() -> Array[Dictionary]:
+	var results: Array[Dictionary] = []
+	var max_ranks: Dictionary = {}
+	for id: String in Career.RULES.upgrades: max_ranks[id] = Career.RULES.upgrades[id].cap
+	for level: int in [1,3,30,123,240,298,300]:
+		for combination: Array in [["drone","blades","repair"],["drone","barrier","orbit_shield"],["blades","repair","orbit_shield"],["repair","barrier","orbit_shield"]]:
+			var r := RunSession.new(RULES)
+			r.course = Career.encounter(level)
+			r.permanent = max_ranks
+			r.weapons = ["drone_gun","beam","missiles"]
+			r.modules = combination
+			for id: String in r.weapons + r.modules: r.tuning[id] = 3
+			r.start(49100+level,false)
+			var bank := ProfileStore.new("")
+			bank.data.cleared = level-1
+			for n: int in range(1,level): bank.data.stars[str(n)] = 1
+			bank.register_run(r.run_id)
+			var row := drive(r, "idle", r.course.deadline+1)
+			var award := bank.record(r)
+			check(r.state == RunSession.State.LOST and r.station.fired==0 and r.station.passive_hits<=StationController.SUPPORT_CAPACITY and r.field.impacts==0, "maxed idle combat %d %s"%[level,combination])
+			check(not award.is_empty() and award.credits==0 and award.total==0 and award.stars==0 and bank.data.stars.size()==level-1 and bank.data.cleared==level-1, "idle reward remains zero")
+			results.append({"level":level,"modules":combination,"salvos":r.station.fired,"support_hits":r.station.passive_hits,"enemy_damage":r.damage_taken,"elapsed":row.active,"end":r.end_reason,"credits":award.get("credits",-1),"stars":award.get("stars",-1)})
+	return results
 
 func exercise() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -94,6 +119,7 @@ func exercise() -> void:
 		row.credits=award.get("credits",0)
 		row.stars=award.get("stars",0)
 		check(row.won,"career level %d [%s] %.1fs HP %d, kills %d, goal %d/%d" % [n,r.course.objective,r.elapsed,r.health,r.kills,r.objective_progress(),r.course.target])
+		check(row.presses > 0 and row.drags > 0 and row.releases > 0 and row.target_switches > 0, "touch input on level %d" % n)
 		if row.won: accomplished+=1
 		if award.get("first_credits",0)>0:
 			check(p.record(r).is_empty(),"one result payment %d"%n)
@@ -146,7 +172,7 @@ func exercise() -> void:
 	for star: int in p.data.stars.values(): total_stars += star
 	check(total_stars == Career.count()*3, "all 900 stars earned through actual battles")
 	var out:=FileAccess.open(OUT+"campaign-routes.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards,"mastery_replays":mastery,"total_stars":total_stars},"  "))
+	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards,"mastery_replays":mastery,"total_stars":total_stars,"maxed_idle":idle_loadouts()},"  "))
 	out.close()
 	print("CAMPAIGN ROUTES won=%d/%d checks=%d failed=%d first_upgrade=%d stars=%d"%[accomplished,Career.count(),checks,failures,first_upgrade,total_stars])
 	quit(1 if failures else 0)

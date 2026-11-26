@@ -47,7 +47,7 @@ func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: 
 	b.kind = int(spec.get("tile", 0))
 	b.crit = crit
 	b.target = target if b.behavior == "seek" else null
-	b.target_serial = target.id if b.target else -1
+	b.target_serial = target.id if target else -1
 	b.pierces = int(spec.pierce) + int(powers.get("fusion", 0))
 	b.bounces = int(powers.get("ricochet", 0))
 	b.chain_range = 78.0 * int(powers.get("chain", 0))
@@ -55,10 +55,26 @@ func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: 
 	shots.append(b)
 	discharges += 1
 
-func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float) -> void:
+func ray_target(origin: Vector2, direction: Vector2, reach: float, director: WaveDirector) -> OrbitEnemy:
+	var nearest := reach
+	var first: OrbitEnemy
+	for enemy: OrbitEnemy in director.enemies:
+		if enemy.health <= 0: continue
+		var offset := enemy.pos - origin
+		var radius := enemy.spec.hit_radius + 6.0
+		var depth := offset.dot(direction)
+		var lateral := absf(offset.cross(direction))
+		if depth < 0 or lateral > radius: continue
+		var entry := maxf(0, depth - sqrt(radius * radius - lateral * lateral))
+		if entry < nearest:
+			first = enemy
+			nearest = entry
+	return first
+
+func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float, draw_arc: bool = true) -> void:
 	discharges += 1
 	impacts += 1
-	link.emit(origin, e.pos)
+	if draw_arc: link.emit(origin, e.pos)
 	director.strike(e, power, crit, focus)
 	if reach > 0: chain(e, director, reach, power * 0.65, focus)
 
@@ -120,7 +136,7 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 			if closest.distance_squared_to(e.pos) > pow(e.spec.hit_radius + 6.0, 2): continue
 			b.hit_ids.append(e.id)
 			if b.hit_ids.size() == 1: impacts += 1
-			var focus := station.manual and station.target == e
+			var focus := b.target_serial == e.id
 			director.strike(e, b.damage, b.crit, focus, b.behavior == "line" or b.pierces > 0)
 			if b.behavior == "slow": e.slow_left = 2.0
 			if b.radius > 0:

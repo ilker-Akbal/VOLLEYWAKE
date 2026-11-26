@@ -83,7 +83,7 @@ def main():
                     assert all(
                         f"phone/{lang}/{i:02d}.png" in members for i in range(1, 7)
                     )
-                assert json.loads(z.read("capture-sources.json"))["version"] == "0.9.0"
+                assert json.loads(z.read("capture-sources.json"))["version"] == "0.9.1"
             if "Social-Videos" in target.name:
                 assert {n for n in members if n.endswith(".mp4")} == {
                     f"video/{kind}-{lang}.mp4"
@@ -120,7 +120,7 @@ def main():
         ), svg
     check = {
         "baseline_commit": "385a58750eab0f104c0653eab65cea05520141e3",
-        "game_version": "0.9.0",
+        "game_version": "0.9.1",
         "archives_verified": len(pack),
         "press_content_audit": True,
         "shipping_ignores_marketing_and_tools": True,

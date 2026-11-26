@@ -1,5 +1,6 @@
 extends SceneTree
 const PILOT:=preload("res://tests/station_pilot.gd")
+var pilot := PILOT.new()
 const RULES:=preload("res://resources/balance/arcade.tres")
 var failed := false
 
@@ -27,7 +28,7 @@ func exercise() -> void:
 			data.register_run(r.run_id)
 			var target:=3600.0-total
 			while r.elapsed<target and r.state not in [RunSession.State.WON,RunSession.State.LOST]:
-				PILOT.play(r)
+				pilot.play(r)
 				r.tick(1.0/60)
 				ticks+=1
 				peak=maxi(peak,r.field.shots.size()+r.field.hostile.size())
@@ -44,7 +45,7 @@ func exercise() -> void:
 			if failed: break
 		failed=failed or peak>RULES.hostile_limit+RULES.shot_limit or bosses==0
 		result.append({"mode":id,"active_seconds":total,"ticks":ticks,"attempts":attempts,"longest_run":longest,"bosses":bosses,"peak_projectiles":peak,"deaths":deaths,"credits":data.data.credits})
-	var f:=FileAccess.open("res://build/phase-9/qa/ladder-soak.json",FileAccess.WRITE)
+	var f:=FileAccess.open("res://build/phase-9/0.9.1/qa/ladder-soak.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(result,"  "))
 	f.close()
 	print("LADDER SOAK scenarios=3 failed=",int(failed))
