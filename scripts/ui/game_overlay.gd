@@ -242,6 +242,6 @@ func _result() -> void:
 	if run.reward.is_empty() and profile.last_error != OK: _button(&"leave_unsaved",1312+offset)
 
 func _about() -> void:
-	_heading("VOLLEYWAKE  ·  0.7.0", tr(&"about"))
+	_heading("VOLLEYWAKE  ·  0.8.0", tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 	_button(&"back",650,true)

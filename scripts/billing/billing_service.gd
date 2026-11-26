@@ -2,55 +2,97 @@ class_name BillingService
 extends Node
 
 signal changed
-const PRODUCTS: JSON = preload("res://resources/store/products.json")
-var provider: BillingProvider = BillingProvider.new()
-var verifier := PurchaseVerificationClient.new()
+const PRODUCTS: JSON = PurchaseLedger.PRODUCTS
+var provider: BillingProvider
+var profile: ProfileStore
 var products: Dictionary = {}
 var state := "Unavailable"
 var connected := false
 var active := false
-var verified_session := false
-var asking := false
 var flow_product := ""
-var flow_started := 0
+var sync_open := false
 var presentation_allowed: Callable
-var expiry_poll := 0.0
-var recovery_code := ""
-var queue: Array[Dictionary] = []
-var draining := false
+var retry_in := 0.0
+var retry_delay := 3.0
+var inflight: Dictionary = {}
+var flow_foreground := 0.0
 
-func setup(enabled: bool) -> void:
+func setup(store: ProfileStore, enabled: bool, fixture: BillingProvider = null) -> void:
 	set_process(false)
-	add_child(verifier)
-	if not enabled: return
-	if OS.get_name() != "Android" or not Engine.has_singleton("VolleyPlayBilling"): return
+	profile = store
+	if fixture != null:
+		var isolated := store.path.is_empty() or ProjectSettings.globalize_path(store.path).simplify_path().replace("\\","/").begins_with(OS.get_temp_dir().simplify_path().replace("\\","/") + "/")
+		if not isolated or not OS.has_feature("editor") or "--script" not in OS.get_cmdline_args(): return
+		provider = fixture
+	elif enabled:
+		var platform := OS.get_name()
+		var singleton := "VolleyPlayBilling" if platform == "Android" else "VolleyStoreKit"
+		if platform not in ["Android","iOS"] or not Engine.has_singleton(singleton): return
+		provider = NativeStoreProvider.new(Engine.get_singleton(singleton),platform.to_lower())
+	else: return
 	active = true
 	set_process(true)
-	verifier.configure()
-	provider = GooglePlayBillingProvider.new(Engine.get_singleton("VolleyPlayBilling"))
 	provider.event.connect(_event)
-	verifier.bearer = provider.read_session()
 	_status("Connecting")
 	provider.connect_store()
-	if not verifier.bearer.is_empty(): refresh()
 
-func _process(delta: float) -> void:
-	if not active: return
-	expiry_poll += delta
-	if expiry_poll < 1.0: return
-	expiry_poll = 0.0
-	if verifier.expired():
-		verified_session = false
-		verifier.clear_wallet()
-		changed.emit()
-	if not flow_product.is_empty() and Time.get_ticks_msec()-flow_started > 90000 and get_window().has_focus():
-		flow_product = ""
-		_status("Retry")
-		provider.restore()
+func presenting() -> bool:
+	return not flow_product.is_empty() or sync_open
 
 func _status(next: String) -> void:
 	state = next
 	changed.emit()
+
+func _retry() -> void:
+	if retry_in <= 0:
+		retry_in = retry_delay
+		retry_delay = minf(120.0,retry_delay * 2.0)
+
+func _process(delta: float) -> void:
+	if not get_window().has_focus(): return
+	if not flow_product.is_empty():
+		flow_foreground += delta
+		if flow_foreground > 120.0:
+			flow_product = ""
+			_status("Retry")
+			refresh()
+	for key: String in inflight.keys():
+		if Time.get_ticks_msec() - int(inflight[key].started) > 45000:
+			inflight.erase(key)
+			_retry()
+	if retry_in <= 0 or presenting(): return
+	retry_in -= delta
+	if retry_in <= 0: refresh()
+
+func refresh() -> void:
+	if not active: return
+	if connected:
+		provider.query(PRODUCTS.data.keys())
+		provider.restore(false)
+	else: provider.connect_store()
+
+func can_restore() -> bool:
+	return active and not presenting() and (not presentation_allowed.is_valid() or presentation_allowed.call())
+
+func restore() -> void:
+	if not can_restore(): return
+	if not connected:
+		refresh()
+		return
+	sync_open = provider.platform == "ios"
+	_status("Verifying")
+	provider.restore(true)
+	provider.query(PRODUCTS.data.keys())
+
+func can_pay(id: String) -> bool:
+	return can_restore() and connected and products.has(id) and provider.can_launch() and not profile.data.commerce.hold and not profile.owns(id)
+
+func purchase(id: String) -> void:
+	if not can_pay(id): return
+	flow_product = id
+	flow_foreground = 0.0
+	_status("Purchasing")
+	provider.launch(id,str(products[id].quote))
 
 func _event(kind: String, data: Dictionary) -> void:
 	match kind:
@@ -59,163 +101,82 @@ func _event(kind: String, data: Dictionary) -> void:
 			products.clear()
 			if connected:
 				_status("Loading products")
-				provider.query(PRODUCTS.data.keys())
-				provider.restore()
+				refresh()
 			else:
 				_status("Unavailable")
+				_retry()
 		"products":
 			products.clear()
 			if data.get("code") == 0:
 				for row: Dictionary in data.get("items", []):
 					if PRODUCTS.data.has(row.get("id")) and not str(row.get("price","")).is_empty() and int(row.get("price_micros",0)) > 0 and str(row.get("currency","")).length() == 3 and not str(row.get("quote","")).is_empty():
 						products[row.id] = row
+			if presenting(): return
 			_status("Ready" if not products.is_empty() else "Unavailable")
 		"flow":
-			if data.get("code") == 7:
-				flow_product = ""
-				_status("Retry")
-				provider.restore()
-				return
-			match data.get("state"):
-				"cancelled":
-					flow_product = ""
-					_status("Cancelled")
-				"failed", "unavailable":
-					flow_product = ""
-					_status("Failed")
+			if data.get("state") == "launched": return
+			flow_product = ""
+			_status("Cancelled" if data.get("state") == "cancelled" else "Failed")
+			if data.get("code") == 7: refresh()
 		"purchases":
-			var update: bool = data.get("source","update") == "update"
-			if data.get("code") != 0:
-				if not update and not flow_product.is_empty(): return
-				flow_product = ""
-				_status("Cancelled" if data.get("code") == 1 else "Failed")
-				return
-			for row: Dictionary in data.get("items", []):
-				if not PRODUCTS.data.has(row.get("product_id")): continue
-				if row.get("state") == "pending":
-					if update and flow_product == row.product_id: flow_product = ""
-					_status("Pending")
-				elif row.get("state") == "purchased":
-					if update and flow_product == row.product_id: flow_product = ""
-					if not queue.has(row): queue.append(row)
-					_status("Purchased")
-			_drain()
+			_purchases(data)
+		"final":
+			var digest := str(data.get("digest",""))
+			if not inflight.has(digest): return
+			var action := str(inflight[digest].action)
+			inflight.erase(digest)
+			if data.get("code") == 0 and profile.purchase_final(digest,"done"):
+				retry_delay = 3.0
+				_status("Consumed" if action == "consume" else "Acknowledged")
+			else:
+				_status("Retry")
+				_retry()
+		"sync_end":
+			sync_open = false
+			_status("Failed" if data.get("code") != 0 else state)
 
-func refresh() -> void:
-	if not active or verifier.bearer.is_empty(): return
-	var credential := verifier.bearer
-	var result := await verifier.post("wallet", {})
-	if credential != verifier.bearer: return
-	if result.has("wallet") and verifier.accept(result.wallet):
-		verified_session = true
-		verifier.account_id = str(verifier.wallet.owner)
-		changed.emit()
-		_drain()
-	elif result.get("error") == "unauthorized":
-		verified_session = false
-		verifier.bearer = ""
-		provider.save_session("")
-		verifier.clear_wallet()
-		_status("Unavailable")
-	else:
-		verified_session = false
-		changed.emit()
-
-func restore() -> void:
-	if not active: return
-	if connected:
-		provider.restore()
-		provider.query(PRODUCTS.data.keys())
-	else:
-		_status("Connecting")
-		provider.connect_store()
-	refresh()
-
-func identify(recovery: String, create: bool) -> void:
-	if asking or not verifier.configured or not OS.has_feature("billing_license"): return
-	asking = true
-	var args := {"device":verifier.device,"public":verifier.public_device}
-	if not create: args.recovery = recovery.strip_edges()
-	var result := await verifier.post("create" if create else "recover", args)
-	asking = false
-	if not result.has("session"):
-		_status("Failed")
+func _purchases(data: Dictionary) -> void:
+	var update: bool = data.get("source") == "update"
+	if data.get("code") != 0:
+		if update: flow_product = ""
+		if not presenting(): _status("Cancelled" if data.get("code") == 1 else "Retry")
+		_retry()
 		return
-	verified_session = false
-	verifier.clear_wallet()
-	verifier.bearer = str(result.session)
-	verifier.account_id = str(result.owner)
-	provider.save_session(verifier.bearer)
-	recovery_code = str(result.get("recovery",""))
-	await refresh()
-	if connected: provider.restore()
-
-func confirm_backup() -> void:
-	if asking or recovery_code.is_empty(): return
-	asking = true
-	var result := await verifier.post("confirm-backup", {"recovery":recovery_code})
-	asking = false
-	if result.has("wallet") and verifier.accept(result.wallet):
-		recovery_code = ""
-		changed.emit()
-	else: _status("Retry")
-
-func can_pay(id: String) -> bool:
-	return (not presentation_allowed.is_valid() or presentation_allowed.call()) and connected and products.has(id) and provider.can_launch() and OS.has_feature("billing_license") and verified_session and verifier.wallet.get("recoverable", false) and recovery_code.is_empty() and flow_product.is_empty() and not asking and not draining and not id in verifier.wallet.get("entitlements", [])
-
-func purchase(id: String) -> void:
-	if not can_pay(id): return
-	flow_product = id
-	flow_started = Time.get_ticks_msec()
-	var owner := verifier.account_id
-	var quote: Dictionary = products[id].duplicate()
-	_status("Purchasing")
-	var result := await verifier.post("checkout",{"product":id,"currency":quote.currency,"micros":int(quote.price_micros)})
-	if flow_product != id: return
-	if result.get("state") != "Authorized" or owner != verifier.account_id or not connected or (presentation_allowed.is_valid() and not presentation_allowed.call()) or not verifier.accept(result.get("wallet",{})):
-		flow_product = ""
-		_status("Failed")
-		return
-	provider.launch(id, owner, str(quote.quote))
-
-func _drain() -> void:
-	if draining or not verified_session or queue.is_empty(): return
-	draining = true
-	while not queue.is_empty():
-		var row: Dictionary = queue.pop_front()
-		if row.get("account_id") != verifier.account_id: continue
-		_status("Verifying")
-		var result := await verifier.post("verify", {"product":row.product_id,"token":row.token})
-		if result.has("wallet") and verifier.accept(result.wallet):
-			_status(str(result.state))
-		else:
+	var seen: Dictionary = {}
+	for row: Dictionary in data.get("items", []):
+		var id := str(row.get("product_id",""))
+		var digest := str(row.get("digest",""))
+		if update and flow_product == id: flow_product = ""
+		if not PRODUCTS.data.has(id): continue
+		seen[digest] = true
+		if row.get("state") == "pending":
+			_status("Pending")
+			continue
+		if not provider.can_launch() or row.get("verified") != true or row.get("state") not in ["purchased","revoked"]:
+			_status("Failed")
+			continue
+		if not PurchaseLedger.whole(row.get("quantity"),2147483647): continue
+		var revoked: bool = row.state == "revoked"
+		if not profile.record_purchase(provider.platform,id,digest,int(row.quantity),revoked):
 			_status("Retry")
-			# Play retains unfinished orders. Restore/resume re-queries them.
-	draining = false
+			_retry()
+			continue
+		var entry: Dictionary = profile.data.commerce.entries[digest]
+		if row.get("acknowledged") == true and entry.action == "acknowledge":
+			if not profile.purchase_final(digest,"done"): _retry()
+		elif entry.final != "done" and row.get("needs_finish",true) and not inflight.has(digest):
+			# A verified re-delivery can also follow a revoked or previously finished transaction.
+			inflight[digest] = {"action":entry.action, "started":Time.get_ticks_msec()}
+			provider.finalize(digest,entry.action)
+		_status("Revoked" if revoked else "Granted")
+	# Disappearance after a possibly successful consume/finish is informational.
+	# An empty or failed ownership response never removes a balance or permanent right.
+	if data.get("complete") == true and not update and provider.can_launch():
+		for key: String in profile.data.commerce.entries.keys():
+			var entry: Dictionary = profile.data.commerce.entries[key]
+			if entry.platform == provider.platform and entry.final == "pending" and entry.action in ["consume","finish"] and not seen.has(key) and not inflight.has(key):
+				profile.purchase_final(key,"unobserved")
 	changed.emit()
-
-func spend(id: String) -> void:
-	if not verified_session or asking or flow_product != "": return
-	asking = true
-	_status("Verifying")
-	var result := await verifier.post("spend", {"item":id,"expected_cost":MetaCatalog.price(id),"request":Crypto.new().generate_random_bytes(16).hex_encode()})
-	asking = false
-	if result.has("wallet") and verifier.accept(result.wallet): _status("Granted")
-	else: _status("Retry")
-
-func rotate_recovery(previous: String, replacement: String) -> void:
-	if asking or not verified_session: return
-	asking = true
-	var result := await verifier.post("rotate-recovery",{"recovery":previous,"replacement":replacement})
-	asking = false
-	if result.get("state") == "Rotated":
-		verified_session = false
-		verifier.clear_wallet()
-		verifier.bearer = ""
-		provider.save_session("")
-		await identify(replacement,false)
-	else: _status("Retry")
 
 func _exit_tree() -> void:
 	if active: provider.release()
-

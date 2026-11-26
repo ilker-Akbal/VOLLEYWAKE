@@ -1,17 +1,13 @@
 class_name BillingProvider
 extends RefCounted
 
-## Providers deliver store metadata and observations. The verifier owns all grants.
 signal event(kind: String, payload: Dictionary)
+var platform := ""
 
-func connect_store() -> void:
-	event.emit("connection", {"state":"unavailable", "code":-1})
-
+func connect_store() -> void: pass
 func query(_ids: Array) -> void: pass
-func restore() -> void: pass
+func restore(_user_requested: bool) -> void: pass
 func can_launch() -> bool: return false
-func launch(_product: String, _owner: String, _quote: String) -> void: pass
-func read_session() -> String: return ""
-func save_session(_value: String) -> bool: return false
+func launch(_product: String, _quote: String) -> void: pass
+func finalize(_digest: String, _action: String) -> void: pass
 func release() -> void: pass
-

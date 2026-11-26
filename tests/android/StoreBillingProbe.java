@@ -1,4 +1,4 @@
-package com.gerigonder.credentialtest;
+package com.gerigonder.billingtest;
 
 import android.content.Context;
 import android.os.Bundle;

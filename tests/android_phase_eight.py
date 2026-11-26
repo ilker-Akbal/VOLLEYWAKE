@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-8b"
+BUILD = ROOT / "build/phase-8c"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -138,7 +138,7 @@ def exercise(
             archive = (
                 BUILD
                 / "qa/bundles"
-                / ("verification.apks" if expect_billing else "production.apks")
+                / ("verification.apks" if suffix == "verification-release" else "production.apks")
             )
             with tempfile.TemporaryDirectory(dir=OUT) as tmp:
                 work = Path(tmp)
@@ -430,7 +430,6 @@ def exercise(
                     else [
                         ("research-debug", PACKAGE, False),
                         ("monetization-test", PACKAGE, True),
-                        ("license-rehearsal", PACKAGE, True),
                         ("verification-release", PACKAGE + ".verification", True),
                     ]
                 )
@@ -459,16 +458,10 @@ def exercise(
                         "am",
                         "instrument",
                         "-w",
-                        "com.gerigonder.credentialtest/.StoreKeyProbe",
+                        "com.gerigonder.billingtest/.Probe",
                     )
-                    if (
-                        "credential_checks=passed" not in result
-                        or "device_binding=P256 and retired wallet checkpoint verified" not in result
-                        or "INSTRUMENTATION_CODE: -1" not in result
-                    ):
-                        raise RuntimeError("Android Keystore instrumentation failed")
-                    output["device_proof_and_retired_wallet_checkpoint"] = True
-                    output["android_keystore_roundtrip_tamper_and_clear"] = True
+                    if "INSTRUMENTATION_CODE: -1" not in result:
+                        raise RuntimeError("Play Billing instrumentation failed")
                     output["billing_library_instrument"] = {
                         key: int(value)
                         for key, value in re.findall(
@@ -482,7 +475,7 @@ def exercise(
                 if bundle_splits:
                     for suffix, package, has_billing in (
                         ("verification-release", PACKAGE + ".verification", True),
-                        ("production-local", PACKAGE, False),
+                        ("production-local", PACKAGE, True),
                     ):
                         shell("am", "force-stop", package)
                         if b"Success" not in adb("-s", SERIAL, "uninstall", package):

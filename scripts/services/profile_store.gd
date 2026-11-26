@@ -1,9 +1,9 @@
 class_name ProfileStore
 extends RefCounted
 
-const VERSION := 2
+const VERSION := 3
 const INITIAL := {
-	"version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
+	"commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
 	"best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
 	"quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
@@ -16,10 +16,6 @@ var data: Dictionary = INITIAL.duplicate(true)
 var previous: Dictionary
 var last_error: Error = OK
 var lock_owner := ""
-var commercial_items: Array = []
-var commercial_balance := 0
-var commercial_online := false
-
 func _init(location: String = "user://profile.json") -> void:
 	path = location
 	if not path.is_empty():
@@ -33,25 +29,37 @@ func _read(source: String) -> Dictionary:
 	if not FileAccess.file_exists(source):
 		return {}
 	var file := FileAccess.open(source, FileAccess.READ)
-	if file == null or file.get_length() > 1048576:
+	if file == null or file.get_length() > 67108864:
 		return {}
 	var parser := JSON.new()
 	if parser.parse(file.get_as_text()) != OK or not parser.data is Dictionary:
 		return {}
 	var raw: Dictionary = parser.data
 	var v: Variant = raw.get("version")
-	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or (float(v) != 1.0 and float(v) != VERSION):
+	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or float(v) not in [1.0, 2.0, float(VERSION)]:
 		return {}
+	if int(v) == VERSION:
+		var encoded: Variant = raw.get("purchase_snapshot")
+		if not encoded is String or encoded.sha256_text() != raw.get("purchase_checksum"): return {}
+		var book: Variant = JSON.parse_string(encoded)
+		if not book is Dictionary or not PurchaseLedger.valid(book): return {}
+		raw.commerce = book
+	else:
+		raw.erase("commerce")
 	return raw
 
 func _latest() -> Dictionary:
-	var saved := _read(path)
-	if saved.is_empty():
-		saved = _read(path + ".bak")
-	for suffix: String in [".intent", ".new"]:
-		var staged := _read(path + suffix)
-		if not staged.is_empty() and _count(staged.get("revision")) > _count(saved.get("revision")):
-			saved = staged
+	var saved: Dictionary = {}
+	var existing := false
+	for suffix: String in ["", ".bak", ".intent", ".new"]:
+		existing = existing or FileAccess.file_exists(path + suffix)
+		var candidate := _read(path + suffix)
+		if not candidate.is_empty() and (saved.is_empty() or _count(candidate.get("revision")) > _count(saved.get("revision"))):
+			saved = candidate
+	if existing and saved.is_empty():
+		# A missing history must never silently make a previously delivered order new.
+		saved.commerce = PurchaseLedger.EMPTY.duplicate(true)
+		saved.commerce.hold = true
 	return _normalize(saved)
 
 func _normalize(raw: Dictionary) -> Dictionary:
@@ -72,6 +80,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 				elif key == "quality" and value in ["low","standard","high"]: out[key] = value
 				elif key == "frame_rate" and value in ["default","auto","30","60","120"]: out[key] = value
 	out.version = VERSION
+	out.commerce = raw.get("commerce", PurchaseLedger.EMPTY).duplicate(true)
 	for key: String in ["achieved", "boss_types", "owned"]:
 		if not raw.get(key) is Array: continue
 		for id: Variant in raw[key]:
@@ -81,7 +90,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 	if raw.get("selected") is Dictionary:
 		for slot: String in MetaCatalog.DEFAULTS:
 			var id: Variant = raw.selected.get(slot)
-			if id is String and (id in out.owned or id in commercial_items) and MetaCatalog.slot_of(id) == slot:
+			if id is String and (id in out.owned or PurchaseLedger.owns(out.commerce, id)) and MetaCatalog.slot_of(id) == slot:
 				out.selected[slot] = id
 	for key: String in ["records", "challenges"]:
 		if not raw.get(key) is Dictionary: continue
@@ -218,7 +227,11 @@ func _commit() -> bool:
 		# it forward even if the primary rename or the second write was interrupted.
 		var temp := path + ".new"
 		var intent := path + ".intent"
-		var payload := JSON.stringify(data)
+		var snapshot := data.duplicate()
+		snapshot.erase("commerce")
+		snapshot.purchase_snapshot = JSON.stringify(data.commerce)
+		snapshot.purchase_checksum = String(snapshot.purchase_snapshot).sha256_text()
+		var payload := JSON.stringify(snapshot)
 		var published := false
 		var generation := _count(_read(path).get("revision"))
 		for candidate: String in [intent, temp]:
@@ -243,6 +256,11 @@ func _commit() -> bool:
 		else:
 			data = _latest()
 			if published: last_error = OK  # The validated intent already committed the award.
+		# Mirror transactions and subsequent spending before reporting durable delivery.
+		if last_error == OK and not data.commerce.entries.is_empty():
+			var mirror := path + ".bak.new"
+			last_error = _write_snapshot(mirror, payload)
+			if last_error == OK: last_error = DirAccess.rename_absolute(mirror, path + ".bak")
 	previous = data.duplicate(true)
 	_unlock()
 	return last_error == OK
@@ -377,11 +395,12 @@ func buy(id: String) -> String:
 	if MetaCatalog.slot_of(id).is_empty(): error = "unknown_item"
 	elif owns(id): error = "owned_item"
 	elif cost <= 0 or not MetaCatalog.condition(id).is_empty(): error = "locked_item"
-	elif data.crystals < cost: error = "need_crystals"
+	elif not can_afford(id): error = "need_crystals"
 	if not error.is_empty():
 		_unlock()
 		return error
-	data.crystals -= cost
+	if int(data.crystals) >= cost: data.crystals -= cost
+	else: data.commerce.spent = int(data.commerce.spent) + cost
 	data.owned.append(id)
 	_add(data.stats, "purchases", 1)
 	_award_achievements(data, true)
@@ -460,30 +479,49 @@ func settle_ad(tx: String, verifier: RewardVerifier) -> int:
 	return amount if _commit() else 0
 
 func owns(id: String) -> bool:
-	return id in commercial_items or (id in data.owned and MetaCatalog.condition(id) != "starter_pack")
+	return PurchaseLedger.owns(data.commerce,id) or (id in data.owned and MetaCatalog.condition(id) != "starter_pack")
 
 func paid_balance() -> int:
-	return maxi(0, commercial_balance)
+	return PurchaseLedger.balance(data.commerce)
 
 func crystal_balance() -> int:
 	return int(data.crystals) + paid_balance()
 
 func can_afford(id: String) -> bool:
 	var cost := MetaCatalog.price(id)
-	return cost > 0 and (data.crystals >= cost or (commercial_online and paid_balance() >= cost))
+	return cost > 0 and (int(data.crystals) >= cost or (not data.commerce.hold and paid_balance() >= cost))
 
-func apply_wallet(wallet: Dictionary, online: bool) -> void:
-	commercial_online = online
-	commercial_balance = int(wallet.get("paid", 0))
-	var items: Array = wallet.get("items", [])
-	if items == commercial_items: return
-	commercial_items = items.duplicate()
-	if not path.is_empty():
-		data = _latest()
-		previous = data.duplicate(true)
-	else:
+func record_purchase(platform: String, id: String, digest: String, quantity: int, revoked: bool) -> bool:
+	if not _begin(): return false
+	var before: Dictionary = data.commerce.entries.get(digest, {}).duplicate(true)
+	if not PurchaseLedger.record(data.commerce,platform,id,digest,quantity,revoked):
+		_unlock()
+		return false
+	if revoked:
 		for slot: String in data.selected:
 			if not owns(data.selected[slot]): data.selected[slot] = MetaCatalog.DEFAULTS[slot]
+	if before == data.commerce.entries[digest] and _purchase_mirrored(digest):
+		_unlock()
+		return true
+	return _commit()
+
+func _purchase_mirrored(digest: String) -> bool:
+	if path.is_empty(): return true
+	for suffix: String in ["", ".bak"]:
+		if _read(path+suffix).get("commerce",{}).get("entries",{}).get(digest) != data.commerce.entries[digest]: return false
+	return true
+
+func purchase_final(digest: String, status: String) -> bool:
+	if status not in ["done", "unobserved"] or not _begin(): return false
+	var row: Dictionary = data.commerce.entries.get(digest, {})
+	if row.is_empty() or data.commerce.hold:
+		_unlock()
+		return false
+	if row.final == status or row.final == "done":
+		_unlock()
+		return true
+	row.final = status
+	return _commit()
 
 func observe_interstitial(run_id: String, now: int, ready: bool) -> bool:
 	if not _begin(): return false

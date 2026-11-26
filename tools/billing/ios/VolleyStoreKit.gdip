@@ -1,0 +1,13 @@
+[config]
+name="VolleyStoreKit"
+binary="VolleyStoreKit.xcframework"
+initialization="init_volley_store"
+deinitialization="deinit_volley_store"
+use_swift_runtime=true
+
+[dependencies]
+system=["StoreKit.framework","Foundation.framework","CryptoKit.framework"]
+linker_flags=["-ObjC"]
+
+[plist]
+VolleyStoreEnvironment:string="closed"

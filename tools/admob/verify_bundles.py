@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 from inspect_apk import check_store_assets, elf_segments
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-8b"
+BASE = ROOT / "build/phase-8c"
 CACHE = ROOT / "build/phase-6"
 SHA = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
 BT = "bundletool-all-1.18.3.jar"
@@ -86,8 +86,8 @@ def verify(file, jar, qa, sign, bt):
     )
     assert app.get(ANDROID + "debuggable", "false") == "false"
     assert (
-        root.get(ANDROID + "versionName") == "0.7.0"
-        and root.get(ANDROID + "versionCode") == "7"
+        root.get(ANDROID + "versionName") == "0.8.0"
+        and root.get(ANDROID + "versionCode") == "8"
     )
     assert (
         root.find("uses-sdk").get(ANDROID + "minSdkVersion") == "24"
@@ -100,15 +100,14 @@ def verify(file, jar, qa, sign, bt):
         assert (b"Lcom/google/android/ump/" in dex) == demo and (
             b"Lcom/google/android/libraries/ads/mobile/sdk/" in dex
         ) == demo
-        assert (b"Lcom/android/billingclient/api/BillingClient;" in dex) == demo
-        assert (b"Lcom/gerigonder/billing/PlayBillingBridge;" in dex) == demo
+        assert b"Lcom/android/billingclient/api/BillingClient;" in dex
+        assert b"Lcom/gerigonder/billing/PlayBillingBridge;" in dex
         assert ("ca-app-pub-3940256099942544/9214589741" in xml) == demo
         assert ("ca-app-pub-3940256099942544/1033173712" in xml) == demo
-        if demo:
-            checkout = app.find(
-                "meta-data[@" + ANDROID + "name='com.gerigonder.LICENSE_CHECKOUT']"
-            )
-            assert checkout is not None and checkout.get(ANDROID + "value") == "false"
+        checkout = app.find(
+            "meta-data[@" + ANDROID + "name='com.gerigonder.STORE_CHECKOUT']"
+        )
+        assert checkout is not None and checkout.get(ANDROID + "value") == "false"
         assert b"geri_ump_eea" not in dex and b"geri_ump_reset" not in dex
         assert ("ca-app-pub-3940256099942544~3347511713" in xml) == demo and (
             "ca-app-pub-3940256099942544/5224354917" in xml
@@ -136,8 +135,8 @@ def verify(file, jar, qa, sign, bt):
             for font in ("Barlow-OFL.txt", "BarlowRegular-OFL.txt", "SpaceMono-OFL.txt")
         )
     perms = sorted(e.get(ANDROID + "name") for e in root.findall("uses-permission"))
-    assert ("android.permission.INTERNET" in perms) == demo
-    assert ("com.android.vending.BILLING" in perms) == demo
+    assert "android.permission.INTERNET" in perms
+    assert "com.android.vending.BILLING" in perms
     assert not any("AD_ID" in p or "AD_SERVICES" in p for p in perms)
     assert (
         "jar verified"
@@ -161,7 +160,7 @@ def verify(file, jar, qa, sign, bt):
         "sdk_and_ump": demo,
         "debug_consent": False,
         "store_catalog_verified": True,
-        "billing_sdk": "9.1.0" if demo else None,
+        "billing_sdk": "9.1.0",
         "checkout_enabled": False,
         "debuggable": False,
         "all_elf_16k": True,

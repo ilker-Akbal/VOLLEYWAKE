@@ -15,7 +15,6 @@ var combat_band := 0
 var battle_layout_locked := false
 var play_rect := Rect2()
 var app_focused := true
-var identity_dialog: AcceptDialog
 var ad_overlay_active := false
 var previous_mute := false
 var profile: ProfileStore
@@ -72,7 +71,7 @@ func _ready() -> void:
 	ads.banner_space_changed.connect(_banner_space)
 	billing.presentation_allowed = func() -> bool: return app_focused and ui.overlay.shown == &"store" and not ad_overlay_active and ads.can_open_payment()
 	billing.changed.connect(_wallet_changed)
-	billing.setup(not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
+	billing.setup(profile, not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
 	ads.setup(regular_profile,developer_preview or playtest.enabled())
 	set_process(playtest.enabled())
 	resized.connect(_layout)
@@ -168,8 +167,6 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if ui.overlay.shown == &"store": billing.restore()
 		&"buy_product":
 			if ui.overlay.shown == &"store": billing.purchase(str(value))
-		&"store_identity":
-			if ui.overlay.shown == &"store": _identity()
 		&"preview_store_item":
 			if ui.overlay.shown == &"store" and str(value) in MetaCatalog.premium_ids():
 				ui.overlay.collection.open(&"hangar",profile)
@@ -198,9 +195,6 @@ func _command(key: StringName, value: Variant = null) -> void:
 			var was_owned: Array = profile.data.owned.duplicate()
 			var earned_before: Array = profile.data.achieved.duplicate()
 			if key == &"buy":
-				if profile.data.crystals < MetaCatalog.price(id) and not profile.owns(id) and profile.can_afford(id):
-					billing.spend(id)
-					return
 				var status := profile.buy(id)
 				ui.overlay.collection.notice = status
 				if status == "purchased":
@@ -441,7 +435,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			app_focused = true
 			_ad_surface()
-			if billing.active and not billing.asking: billing.restore()
+			if billing.active: billing.refresh()
 			playtest.focus(true)
 			_apply_settings()
 			audio.music.stream_paused = false
@@ -457,7 +451,7 @@ func _exit_tree() -> void:
 
 
 func _ads_removed() -> bool:
-	return "remove_ads" in billing.verifier.wallet.get("entitlements", [])
+	return profile != null and profile.owns("remove_ads")
 
 func _ad_surface() -> void:
 	if not initialized: return
@@ -476,67 +470,10 @@ func _banner_space(pixels: int) -> void:
 	_layout()
 
 func _wallet_changed() -> void:
-	ads.set_payment_open(not billing.flow_product.is_empty())
+	ads.set_payment_open(billing.presenting())
 	if profile == null or developer_preview or playtest.enabled(): return
-	profile.apply_wallet(billing.verifier.wallet,billing.verified_session)
 	if not initialized: return
 	_ad_surface()
 	if run.state == RunSession.State.MENU:
 		_apply_settings()
 		ui.refresh(false)
-	if not billing.recovery_code.is_empty() and not is_instance_valid(identity_dialog):
-		_identity()
-
-func _identity() -> void:
-	if not billing.verifier.configured or not OS.has_feature("billing_license") or is_instance_valid(identity_dialog): return
-	var dialog := ConfirmationDialog.new()
-	identity_dialog = dialog
-	dialog.title = tr(&"store_recover")
-	dialog.exclusive = true
-	dialog.unresizable = true
-	add_child(dialog)
-	var entry := LineEdit.new()
-	entry.secret = true
-	entry.placeholder_text = tr(&"store_code")
-	dialog.register_text_enter(entry)
-	if not billing.recovery_code.is_empty():
-		dialog.dialog_text = tr(&"store_save_code") + "\n\n" + billing.recovery_code
-		dialog.get_cancel_button().hide()
-		dialog.confirmed.connect(billing.confirm_backup)
-	else:
-		dialog.dialog_text = tr(&"store_identity_hint")
-		dialog.add_child(entry)
-		entry.position = Vector2(18,95)
-		entry.size = Vector2(415,52)
-		dialog.add_button(tr(&"store_create"),true,"create")
-		if billing.verified_session: dialog.add_button(tr(&"store_rotate"),true,"rotate")
-		dialog.custom_action.connect(func(action: StringName) -> void:
-			if action == &"create":
-				dialog.hide()
-				billing.identify("",true)
-			elif action == &"rotate" and not entry.text.is_empty():
-				var previous := entry.text
-				dialog.hide()
-				_rotate_dialog(previous))
-		dialog.confirmed.connect(func() -> void: billing.identify(entry.text,false))
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			identity_dialog = null
-			dialog.queue_free())
-	dialog.popup_centered(Vector2i(465,235))
-
-
-func _rotate_dialog(previous: String) -> void:
-	var replacement := Crypto.new().generate_random_bytes(32).hex_encode()
-	var dialog := ConfirmationDialog.new()
-	identity_dialog = dialog
-	dialog.title = tr(&"store_rotate")
-	dialog.dialog_text = tr(&"store_rotate_hint") + "\n\n" + replacement
-	dialog.exclusive = true
-	add_child(dialog)
-	dialog.confirmed.connect(func() -> void: billing.rotate_recovery(previous,replacement))
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			identity_dialog = null
-			dialog.queue_free())
-	dialog.popup_centered(Vector2i(520,260))

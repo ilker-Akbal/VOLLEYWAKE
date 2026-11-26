@@ -1,5 +1,6 @@
 """License gates, locked Android dependencies and release asset isolation."""
 
+import base64
 import configparser
 import importlib.util
 import io
@@ -51,7 +52,6 @@ class BillingExportTest(unittest.TestCase):
             any(
                 s.startswith(
                     (
-                        "com.android.billingclient:",
                         "com.google.android.ump:",
                         "com.google.android.libraries.ads.mobile.sdk:",
                     )
@@ -60,65 +60,37 @@ class BillingExportTest(unittest.TestCase):
             )
         )
 
-    def test_tester_attestation_and_public_service_required(self):
-        for confirmed, expected in (("", "confirmed"), ("1", "HTTPS")):
-            with (
-                self.subTest(confirmed=confirmed),
-                patch.dict(
-                    os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": confirmed}
-                ),
-                self.assertRaisesRegex(ValueError, expected),
-            ):
-                GATE.check_license_config(ROOT)
+        self.assertIn("com.android.billingclient:billing:9.1.0", closed)
 
-    def test_rejects_untrusted_origin_or_missing_key(self):
-        with (
-            tempfile.TemporaryDirectory() as d,
-            patch.dict(os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": "1"}),
-        ):
-            root = Path(d)
-            folder = root / "resources/store"
-            folder.mkdir(parents=True)
-            for origin in (
-                "http://shop.invalid",
-                "https://127.0.0.1",
-                "https://localhost",
-                "https://host.invalid",
-                "https://not-public",
-                "https://demo.example.org",
-                "https://someone@shop.invalid",
-                "https://www.google.com/a",
-                "https://www.google.com",
-            ):
-                with self.subTest(origin=origin):
-                    (folder / "service.cfg").write_text(
-                        "[verifier]\norigin=" + json.dumps(origin) + '\npublic_key=""\n'
-                    )
-                    with self.assertRaises(ValueError):
-                        GATE.check_license_config(root)
+    def test_checkout_gate_has_separate_tester_and_publisher_approval(self):
+        with patch.dict(os.environ, {}, clear=True):
+            for audience in ("license", "production"):
+                with self.subTest(audience=audience), self.assertRaisesRegex(ValueError, "confirmation"):
+                    GATE.checkout_key(audience)
+            os.environ["VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED"] = "1"
+            with self.assertRaisesRegex(ValueError, "public key"):
+                GATE.checkout_key("license")
+            with self.assertRaisesRegex(ValueError, "confirmation"):
+                GATE.checkout_key("production")
 
-    def test_valid_public_rsa_verifier(self):
+    def test_play_public_key_shape(self):
         from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.hazmat.primitives.asymmetric import rsa, ec
+        with patch.dict(os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": "1"}):
+            for key, valid in ((rsa.generate_private_key(public_exponent=65537,key_size=2048),True),
+                               (ec.generate_private_key(ec.SECP256R1()),False)):
+                data = key.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
+                os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"] = base64.b64encode(data).decode()
+                if valid:
+                    self.assertEqual(GATE.checkout_key("license"), os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"])
+                else:
+                    with self.assertRaises(ValueError):
+                        GATE.checkout_key("license")
 
-        key = rsa.generate_private_key(
-            public_exponent=65537, key_size=2048
-        ).public_key()
-        pem = key.public_bytes(
-            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
-        ).decode("ascii")
-        with (
-            tempfile.TemporaryDirectory() as d,
-            patch.dict(os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": "1"}),
-        ):
-            root = Path(d)
-            folder = root / "resources/store"
-            folder.mkdir(parents=True)
-            (folder / "service.cfg").write_text(
-                '[verifier]\nrealm="license"\norigin="https://store.android.com"\npublic_key='
-                + json.dumps(pem)
-            )
-            GATE.check_license_config(root)
+    def test_native_play_signature(self):
+        with tempfile.TemporaryDirectory() as dest:
+            subprocess.run(["javac","-d",dest,ROOT/"tools/billing/native/PlayReceipt.java",ROOT/"tests/android/PlayReceiptCheck.java"],check=True)
+            subprocess.run(["java","-cp",dest,"com.gerigonder.billing.PlayReceiptCheck"],check=True)
 
     def test_native_offer_uses_selected_price_currency_and_buy_option(self):
         with tempfile.TemporaryDirectory() as output:
@@ -148,7 +120,7 @@ class BillingExportTest(unittest.TestCase):
             include = preset["include_filter"]
             exclude = preset["exclude_filter"]
             self.assertIn("resources/store/products.json", include)
-            self.assertIn("resources/store/*.cfg", include)
+            self.assertNotIn("resources/store/*.cfg", include)
             for directory in ("backend", "tools", "tests", "marketing"):
                 self.assertIn(directory + "/", exclude)
             self.assertEqual(
@@ -164,9 +136,6 @@ class BillingExportTest(unittest.TestCase):
             archive.writestr(
                 path + "products.json",
                 (ROOT / "resources/store/products.json").read_bytes(),
-            )
-            archive.writestr(
-                path + "service.cfg", b'[verifier]\norigin=""\npublic_key=""\n'
             )
             INSPECT.check_store_assets(archive, "")
         with io.BytesIO() as data, zipfile.ZipFile(data, "w") as archive:

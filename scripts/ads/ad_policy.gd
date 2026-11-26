@@ -13,9 +13,9 @@ static func developer_ads() -> bool:
 	return OS.is_debug_build() and OS.has_feature("ad_test")
 
 static func native_build() -> bool:
-	# Commercial rollout has no publisher credentials in 0.7.0.
-	if OS.has_feature("production_ads"): return false
-	return OS.get_name() == "Android" and (developer_ads() or (not OS.is_debug_build() and OS.has_feature("release_verify")))
+	if OS.get_name() != "Android": return false
+	if OS.has_feature("production_ads"): return not OS.is_debug_build() and Engine.has_singleton("GeriConsent")
+	return developer_ads() or (not OS.is_debug_build() and OS.has_feature("release_verify"))
 
 static func research_build() -> bool:
 	return OS.has_feature("editor") or OS.has_feature("research")

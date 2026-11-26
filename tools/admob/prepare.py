@@ -12,7 +12,7 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-8b"
+BASE = ROOT / "build/phase-8c"
 CACHED_VENDOR = ROOT / "build/phase-6/vendor"
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
@@ -30,9 +30,7 @@ def digest(path):
     return sha.hexdigest()
 
 
-def prepare(variant="adtest", enable_live=False, license_checkout=False, license_rehearsal=False):
-    if enable_live:
-        raise ValueError("live advertising is disabled for this candidate")
+def prepare(variant="adtest", enable_live=False, license_checkout=False, license_rehearsal=False, production_checkout=False):
     settings = read_config()
     mode = validate(settings, variant, enable_live)
     if license_checkout and license_rehearsal:
@@ -41,14 +39,15 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         raise ValueError(
             "License checkout builds require the monetization test preset."
         )
-    if license_checkout:
+    if production_checkout and variant != "production":
+        raise ValueError("Production checkout needs the production preset")
+    public_key = ""
+    if license_checkout or production_checkout:
         import sys
-
         sys.path.insert(0, str(ROOT / "tools/billing"))
-        from export_gate import check_license_config
-
-        check_license_config(ROOT)
-    has_billing = variant in ("adtest", "verification")
+        from export_gate import checkout_key
+        public_key = checkout_key("license" if license_checkout else "production")
+    has_billing = variant in ("adtest", "verification", "production")
     flavor = "debug" if variant == "adtest" else "release"
     ids = settings.get("test" if mode == "demo-only" else "production", {})
     template = (
@@ -184,11 +183,18 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
                 meta.append(
                     f'<meta-data android:name="com.gerigonder.{name}" android:value="ca-app-pub-3940256099942544/{unit}"/>'
                 )
+        if mode == "disabled":
+            meta = []
+        elif mode == "publisher":
+            for name, field in (("BANNER_UNIT", "android_banner_unit"), ("INTERSTITIAL_UNIT", "android_interstitial_unit")):
+                meta.append(f'<meta-data android:name="com.gerigonder.{name}" android:value="{ids[field]}"/>')
         if has_billing:
             meta += [
                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyPlayBilling" android:value="com.gerigonder.billing.PlayBillingBridge"/>',
-                f'<meta-data android:name="com.gerigonder.LICENSE_CHECKOUT" android:value="{str(license_checkout).lower()}"/>',
+                f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(public_key)).lower()}"/>',
             ]
+            if public_key:
+                meta.append(f'<meta-data android:name="com.gerigonder.PLAY_PUBLIC_KEY" android:value="{public_key}"/>')
         for unused in (
             "AdView",
             "AdSize",
@@ -213,7 +219,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
         ]
         manifest = original("src/main/AndroidManifest.xml").replace(
             "</application>",
-            ("\n".join(meta) if mode != "disabled" else "") + "\n</application>",
+            "\n".join(meta) + "\n</application>",
         )
         manifest = manifest.replace(
             "<application\n",
@@ -226,7 +232,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
         if has_billing:
             backup_dir = app / "src/main/res/xml"
             backup_dir.mkdir(parents=True, exist_ok=True)
-            exclusion = "".join(f'<exclude domain="sharedpref" path="{name}.xml"/>' for name in ("volley_credential", "volley_wallet"))
+            exclusion = '<exclude domain="root" path="."/><exclude domain="file" path="."/>'
             write(
                 "src/main/res/xml/volley_backup_rules.xml",
                 "<full-backup-content>" + exclusion + "</full-backup-content>",
@@ -248,7 +254,8 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
     java_dir = app / f"src/{flavor}/java/com/gerigonder/privacy"
     source = Path(__file__).with_name("native")
     billing_dir = app / f"src/{flavor}/java/com/gerigonder/billing"
-    for filename in ("PlayBillingBridge.java", "SecureSessionStore.java", "OfferQuote.java"):
+    (billing_dir / "SecureSessionStore.java").unlink(missing_ok=True)
+    for filename in ("PlayBillingBridge.java", "PlayReceipt.java", "OfferQuote.java"):
         if has_billing:
             billing_dir.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
@@ -301,5 +308,6 @@ if __name__ == "__main__":
     parser.add_argument("--enable-live", action="store_true")
     parser.add_argument("--license-checkout", action="store_true")
     parser.add_argument("--license-rehearsal", action="store_true")
+    parser.add_argument("--production-checkout", action="store_true")
     options = parser.parse_args()
-    prepare(options.variant, options.enable_live, options.license_checkout, options.license_rehearsal)
+    prepare(options.variant, options.enable_live, options.license_checkout, options.license_rehearsal, options.production_checkout)

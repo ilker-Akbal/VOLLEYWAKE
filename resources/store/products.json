@@ -30,7 +30,7 @@
   },
   "starter_pack": {
     "kind": "permanent",
-    "crystals": 250,
+    "crystals": 0,
     "entitlement": "starter_pack",
     "items": [
       "core_starter",
@@ -38,4 +38,3 @@
     ]
   }
 }
-

@@ -1,6 +1,8 @@
 {
   "production": {
     "release_enabled": false,
+    "android_banner_unit": "",
+    "android_interstitial_unit": "",
     "android_app_id": "",
     "android_rewarded_unit": "",
     "ios_app_id": "",

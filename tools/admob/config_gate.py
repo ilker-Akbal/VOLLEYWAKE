@@ -36,7 +36,7 @@ def validate(settings, variant, enable_live=False):
             "Only the four official Google demo identifiers are permitted in ad-test."
         )
     production = settings.get("production", {})
-    for field in DEMO:
+    for field in (*DEMO, "android_banner_unit", "android_interstitial_unit"):
         value = production.get(field, "")
         separator = "~" if field.endswith("app_id") else "/"
         if value and (
@@ -58,7 +58,7 @@ def validate(settings, variant, enable_live=False):
             not enable_live
             or not app
             or not unit
-            or app.split("~")[0] != unit.split("/")[0]
+            or any(unit_id.split("/")[0] != app.split("~")[0] for unit_id in (unit, production.get("android_banner_unit",""), production.get("android_interstitial_unit","")))
         ):
             raise ValueError(
                 "Live production requires matching publisher IDs and explicit opt-in"

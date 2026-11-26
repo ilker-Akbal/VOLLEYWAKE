@@ -1,6 +1,0 @@
-[Unit]
-Description=Record a VOLLEYWAKE encrypted-backup failure
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/logger --priority daemon.err --tag volleywake-backup Encrypted ledger snapshot failed

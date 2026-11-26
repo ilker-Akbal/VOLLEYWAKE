@@ -124,7 +124,6 @@ func _hangar() -> void:
 		enabled = host.profile.can_afford(selected)
 		if enabled and int(store.crystals) < cost: label = host.tr(&"paid_cosmetic_price") % cost
 		if enabled: msg=host.tr(&"price_hint") % cost
-		elif paid >= cost: msg=host.tr(&"paid_balance_offline")
 		elif available >= cost: msg=host.tr(&"single_balance_hint")
 		else: msg=host.tr(&"short_by") % (cost-maxi(int(store.crystals),paid))
 	else:
