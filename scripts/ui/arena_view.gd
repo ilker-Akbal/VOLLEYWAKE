@@ -11,7 +11,13 @@ var quality := "standard"
 var cover_elapsed := 0.0
 var board := Sprite2D.new()
 var fx := ArenaFX.new()
-var look: Dictionary = MetaCatalog.DEFAULTS.duplicate()
+var theme_row := -1
+var trail_row := -1
+var look: Dictionary = MetaCatalog.DEFAULTS.duplicate():
+	set(value):
+		look = value
+		theme_row = MetaCatalog.theme(value.get("core","core_cyan"))
+		trail_row = MetaCatalog.trail_theme(value)
 var cover: bool = true
 var detail: bool = true
 var shake_enabled: bool = true
@@ -57,7 +63,7 @@ func set_cover(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	if not cover and (run == null or not run.active()):
-		if run == null or run.state not in [RunSession.State.WON, RunSession.State.LOST] or fx.active.is_empty():
+		if run == null or run.state not in [RunSession.State.WON, RunSession.State.LOST] or (fx.active.is_empty() and not fx.has_theme_effect()):
 			return
 	if cover and (quality == "low" or not detail):
 		cover_elapsed += delta
@@ -79,6 +85,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func feedback(key: StringName, at: Vector2, amount: int) -> void:
+	if theme_row >= 0 and PremiumArt.EVENTS.has(key):
+		fx.theme_event(theme_row,key,at,quality,detail)
 	match key:
 		&"catch", &"heavy_catch", &"prism_catch", &"pulse_catch", &"full":
 			catch_point = at
@@ -233,6 +241,9 @@ func _shield(angle: float, radius: float, half: float, active: bool, ammo: Array
 	var aim := Vector2.from_angle(angle)
 	draw_line(aim * (radius + 11.0), aim * (radius + 27.0), tint, 3.5, true)
 	CollectionArt.shield(self, Vector2.ZERO, radius, angle, half, look.shield, int(MetaCatalog.EQUIPMENT[look.equipment].silhouette), tint)
+	if theme_row >= 0:
+		PremiumArt.guard(self,Vector2.ZERO if cover else offset,radius,angle,half,theme_row,clock if detail else 0.0,quality)
+		_reset_transform()
 	var slot := 0
 	for energy: int in ammo:
 		var cost := costs[energy]
@@ -302,7 +313,9 @@ func _bolt(point: Vector2, angle: float, energy: int, friendly: bool, fused: boo
 	draw_set_transform(point + (Vector2.ZERO if cover else offset), angle, Vector2.ONE * (0.7 if shard else 1.0))
 	var group := 2 if fused else int(friendly)
 	var rich := detail and quality != "low"
-	if friendly and look.trail != "trail_line" and rich:
+	if friendly and trail_row >= 0:
+		PremiumArt.trail(self,trail_row,105.0 if fused else 67.0,quality if detail else "low",BOLTS)
+	elif friendly and look.trail != "trail_line" and rich:
 		var trail := 0
 		if look.trail == "trail_dots": trail = 1
 		elif look.trail == "trail_ribbon": trail = 2 + floori(clock * 4 / TAU * 8) % 8

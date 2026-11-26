@@ -1,39 +1,27 @@
-# Gizlilik politikası taslağı
+# VOLLEYWAKE gizlilik bildirimi
 
-26 Kasım 2026 tarihli bu taslak, Volleywake adı önerilen GeriGonder 0.6.0’ın yerel Android paketlerini kapsar. Yayıncı, uygulama yayımlanmadan önce buraya yasal adını, iletişim adresini ve yürürlük tarihini ekleyecektir. iOS için doğrulanması gereken konular son bölümde belirtilmiştir.
+26 Kasım 2026 tarihli 0.7.0 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
 
-## Cihazınızda kalan bilgiler
+## Oyun ve araştırma
 
-Oyunu hesap açmadan oynayabilirsiniz. Dil, ses, titreşim, görüntü ve kare hızı tercihleri, öğretici ilerlemesi, tur istatistikleri, rekorlar, başarılar, seçili kalkan, kozmetik koleksiyonu ve kristal bakiyesi uygulamanın özel depolama alanında tutulur. Kayıt yarıda kalırsa ilerlemenin kurtarılabilmesi için yerel yedek kullanılır. Oyunun sunucusu veya uzaktaki bir oyuncu profili bulunmuyor.
+Dört mod da çevrimdışı çalışır. Dil, ses, grafik tercihleri, öğretici, skorlar, başarılar, ekipman, kazanılan kristaller ve kayıt kurtarma kopyaları cihazda tutulur. Araştırma sürümünde reklam ve ödeme SDK’sı bulunmaz. Ayarlar’dan oyuncu testi başlatırsan ayrı bir profil ve yerel oturum dosyası oluşur. Dosyayı paylaşmak ayrıca senin kararındır.
 
-Ödüllü reklam teklifi sunan sürümler, teklif edilen kristali iki kez ödememek için cihazda makbuz tutar. Bu kayıtta rastgele işlem kodu, ilgili tur, kristal tutarı, zaman ve ödemenin durumu yer alır. Yeni bir ödül ayrıldığında 48 saatten eski makbuzlar temizlenir. Son turun sonucu yerel profilde tutulur.
+## Android reklamları
 
-## Kullandığınız Android sürümü
+Monetizasyon test sürümü resmî Google demo reklamları kullanır. Gerektiğinde Google User Messaging Platform gizlilik tercihini sorar. İlgili seçenek varsa Ayarlar’dan tercihi yeniden açabilirsin. İzin verildiğinde menü, Hangar, Market ve sonuçlarda alt banner gösterilebilir. Her üç uygun doğal tur bitişinde bir geçiş reklamı fırsatı doğar. Tam ekran reklamlar arasında en az iki dakika vardır. Ödüllü reklamı sen seçersin. Reklamları Kaldır ürünü banner ve geçiş reklamlarını kapsar. Sıklık kaydı tur referansını ve zamanını cihazda tutar. Araştırma sürümü reklamsızdır.
 
-Standart oyuncu testi kiti çevrimdışı çalışır. Kitin Android uygulaması ve mevcut reklamsız mağaza adayı, Google’ın reklam veya onay SDK’sını içermez. Mağaza adayında yerel oyuncu araştırması da kapalıdır. Canlı reklam şu anda kapalıdır.
+Google, SDK ayarlarına göre IP’den çıkarılan yaklaşık konum, cihaz veya uygulama kimlikleri, reklam etkileşimleri, tanı ve performans verileri işleyebilir. Test istekleri de Google’a ulaşır. Son beyan gönderilecek ikiliye, yaş grubuna ve bölgelere göre doğrulanacaktır. [Google reklam verisi beyanı](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure)
 
-Geliştiriciye yönelik ayrı reklam testi ve release doğrulama sürümleri Google’ın resmî deneme reklamlarını kullanır. Bu sürümler gelir üretmeden de Google ile iletişim kurabilir. Yayıncı ileride canlı reklam içeren bir sürüm yayımlarsa o sürümün sağlayıcılarını burada açıklayacak, mağaza beyanlarını güncelleyecek ve ilgili gizlilik tercihlerini sunacaktır.
+## Market ve kurtarma
 
-## İsteğe bağlı oyuncu araştırması
+Yerel fiyatı ve ödeme ekranını Android platform mağazası sağlar. Bu sürümde gerçek ödeme kapalıdır. Yapılandırılmış lisans testinde ticari cüzdan için rastgele hesap referansı, kurtarma sırrı ve cihaza bağlı oturum oluşturulur. Doğrulama servisine kurulum kimliğinin özeti, ürün kimliği ve Play işlem belirteci gider. Servis Google’dan sahipliği denetler, ücretli bakiyeyi, kalıcı hakları, kozmetik harcamalarını ve iadeleri kaydeder ve cüzdan özetini imzalar. Kart numarası, isim, telefon ve e-posta bu servise iletilmez.
 
-Araştırma kitinde Ayarlar’dan yerel test başlatabilirsiniz. Ayrı bir test profili ve oturum dosyası öğreticinin tamamlanması, seçimler, göreli süreler ve oyun sürümü gibi bilgileri kaydeder. Her oturumda yeni bir rastgele kod üretilir. Normal oyun sırasında bu kayıt başlamaz. Ayarlar’dan kaydı durdurabilirsiniz. Test yürütücüsüyle bir kopya paylaşmayı ayrıca seçmediğiniz sürece dosyalar cihazınızda kalır.
-
-Geliştirici reklam testi sürümünde isteğe bağlı başka bir yerel kayıt, reklam olaylarını ve sıralarını tutar. Kaydı kapattığınızda veya uygulamayı yeniden açtığınızda kayıt durur. Araştırma dosyası paylaşmadan önce yürütücü size dosyayı kimin alacağını, ne kadar süreyle saklayacağını ve kopyanın silinmesini nasıl isteyebileceğinizi açıklamalıdır.
-
-## Google reklamları ve gizlilik tercihleri
-
-Google SDK’larını içeren sürümlerde Google User Messaging Platform, uygulama açılışında geçerli gizlilik durumunu denetler ve gerektiğinde bir tercih ekranı sunar. İlgili seçenek görünüyorsa Ayarlar’dan tercihlerinizi yeniden açabilirsiniz. Kişiselleştirilmiş reklam onayı ile bir reklam isteği gönderilebilmesi ayrı değerlendirilir. Form veya reklam yüklenemediğinde temel oyuna erişebilirsiniz.
-
-Oyun, SDK’nın gizlilik denetiminden sonra ilk uygun tur sonucunda Google Mobile Ads’e reklam isteği gönderir. İzleyip izlemeyeceğinizi siz seçersiniz. Google, SDK’ya, ayarlara ve izinlere göre IP’den çıkarılan yaklaşık konum, reklam ve uygulama etkileşimleri, tanılama verileri ve tanımlayıcılar gibi bilgileri işleyebildiğini belirtir. Bunları reklam sunumu, ölçüm ve kötüye kullanımı önleme gibi amaçlarla kullanabilir. İncelenen Android paketinde reklam kimliği izni kaldırılmıştır. Test reklamları da Google ile veri alışverişi yapabilir. [Google’ın reklam verisi açıklaması](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure) · [Google Gizlilik Politikası](https://policies.google.com/privacy?hl=tr)
+Tamamlanmamış işlem belirteci şifreli tutulur, Google sonlandırmayı doğruladığında şifreli kopyası silinir. Aynı ödülün yeniden verilmesini önlemek için tek yönlü işlem özeti, tutar, alınan ürünler ve iadeler tutulur. Sunucuda oturum ve kurtarma sırlarının özetleri saklanır. Uygulama oturumu Android Keystore ile korur, imzalı cüzdanı çevrimdışı kullanım için önbelleğe alır. Ücretli harcama sunucu bağlantısı gerektirir. Kamuya açık ticari servis dağıtılmadı.
 
 ## Silme ve iletişim
 
-Android sistem ayarlarında bu uygulamayı seçip depolama alanını temizlemek cihazdaki ilerlemeyi, kazanılan kristallerle alınan öğeleri, uygulamadaki araştırma dosyalarını, saklanan onay tercihlerini ve yerel kurtarma kopyasını siler. Saklamak istediğiniz araştırma dosyasını önce dışarı alın. Bir araştırma yürütücüsüyle daha önce paylaştığınız kopyayı sildirmek için o çalışmanın iletişim kanalını kullanın. Google kendi hizmetlerindeki bilgiler için ayrı denetimler sunar. [Google gizlilik denetimleri](https://policies.google.com/privacy?hl=tr)
+Uygulama verisini temizlemek cihazdaki oyun kaydını, araştırma dosyalarını, cüzdan önbelleğini ve oturumu kaldırır. Sakladığın kurtarma kodu uygun ücretli hakları yeni kurulumda geri getirir. Kimliği doğrulanmış cüzdan erişimi silme işlemi tüm oturumları ve kurtarma sırrını geçersiz kılar. Geliştirme defterinde takma kimlikli ödeme ve iade kayıtları tutulur. Yayın öncesinde kesin saklama süreleri, ayrıca paylaşılan araştırma dosyalarının silinmesi, destek iletişimi ve yasal saklama yükümlülükleri belirlenecektir.
 
-Yayıncı, yayımdan önce yasal kimliğini, destek ve gizlilik başvuruları için takip ettiği adresi, uygulanabilir hakları ve başvuru yollarını, destek yazışmaları ile paylaşılmış araştırma kayıtlarının saklama sürelerini doldurmalıdır. Hedef yaş grubu, çocuklara ilişkin koşullar ve bölgeye göre gerekli hukuki dayanaklar veya aktarım koşulları da kesinleştirilmelidir. Bu taslakta bir yaş derecesi belirlenmemiştir.
+## iOS ve bu site
 
-## iOS ve bu web sitesi
-
-Henüz doğrulanmış bir iOS sürümü bulunmuyor. Bu politika iOS yayınına uygulanmadan önce SDK’lar, gizlilik manifesti, cihaz tanımlayıcıları, takip tercihleri, cihaz yedekleri ve silme davranışı imzalı arşivle ve cihaz üzerinde doğrulanacaktır.
-
-Yerel site önizlemesinde web analitiği, reklam pikseli veya çevrimiçi form bulunmuyor. Yayıncı, siteyi barındırmadan önce barındırma sağlayıcısını, tutulacak sunucu günlüklerini ve saklama süresini açıklayacaktır. Yayımlanan politikada geçerli oyun sürümü, yürürlük tarihi ve yayıncı iletişim bilgileri yer alacaktır.
+iOS gizlilik beyanları, StoreKit ve varsa takip tercihleri imzalı uygulama ve gerçek cihaz üzerinden doğrulanacaktır. Hedef yaş belirlenmedi. Yerel sitede reklam veya analitik izleyicisi bulunmaz. Önizleme materyalleri yerelden sunulur. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)

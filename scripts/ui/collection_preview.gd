@@ -1,9 +1,12 @@
 class_name CollectionPreview
 extends Control
 
-var looks: Dictionary
+var looks: Dictionary = MetaCatalog.DEFAULTS.duplicate()
 var animated := true
+var quality := "standard"
 var t := 0.0
+var repaint_left := 0.0
+var voice: AudioStreamPlayer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -11,7 +14,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	t = fmod(t + delta, 60.0)
-	queue_redraw()
+	repaint_left -= delta
+	if repaint_left <= 0.0:
+		repaint_left = 1.0/(15 if quality == "low" else (60 if quality == "high" else 30))
+		queue_redraw()
+
+func play_cue() -> void:
+	if MetaCatalog.theme(looks.core) < 0: return
+	if voice == null:
+		voice = AudioStreamPlayer.new()
+		voice.bus = &"Effects"
+		add_child(voice)
+	voice.stream = load("res://assets/audio/themes/%s_perfect_return.wav" % looks.core)
+	voice.play()
+
 
 func _draw() -> void:
 	var p := size * Vector2(0.5, 0.52)
@@ -28,8 +44,17 @@ func _draw() -> void:
 	draw_arc(p,128,aim-half,aim+half,42,Ink.LINE,14,true)
 	draw_arc(p,133,aim-half,aim+half,42,Ink.TEAL,4,true)
 	CollectionArt.shield(self,p,128,aim,half,looks.shield,eq.silhouette,Ink.TEAL)
+	var row := MetaCatalog.theme(looks.core)
+	if row >= 0:
+		PremiumArt.guard(self,p,128,aim,half,row,t,quality)
+		var part := fmod(t,6.0)/1.5
+		var phase := fmod(part,1.0)
+		if phase < 0.55:
+			PremiumArt.stamp(self,row,2+floori(part),p-Vector2(143,0),Vector2.ONE*(52+60*phase),1-phase/0.55)
 	var u := Vector2.from_angle(aim)
 	draw_set_transform(p+u*(162+fmod(t*46,110)),aim)
-	CollectionArt.trail(self,Vector2.ZERO,60,looks.trail,Ink.TEAL,t)
+	var trail_row := MetaCatalog.trail_theme(looks)
+	if trail_row >= 0: PremiumArt.trail(self,trail_row,85,quality)
+	else: CollectionArt.trail(self,Vector2.ZERO,60,looks.trail,Ink.TEAL,t)
 	draw_line(Vector2(-8,0),Vector2(5,0),Ink.PAPER,5,true)
 	draw_set_transform(Vector2.ZERO)

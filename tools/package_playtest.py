@@ -17,8 +17,8 @@ def digest(handle):
 
 def build(root, out):
     version = re.search(r'^config/version="([^"]+)"', (root/"project.godot").read_text(encoding="utf-8"), re.M)[1]
-    dist = root/"build/phase-6"
-    files = {"Windows/GeriGonder.exe":dist/"windows/GeriGonder.exe", "Android/GeriGonder-adfree-debug.apk":dist/"android/GeriGonder-adfree-debug.apk",
+    dist = root/"build/phase-8b"
+    files = {"Windows/VOLLEYWAKE.exe":dist/"windows/VOLLEYWAKE.exe", "Android/VOLLEYWAKE-research-debug.apk":dist/"android/VOLLEYWAKE-research-debug.apk",
              "Lisanslar/Godot.txt":out/"Godot-LICENSES.txt"}
     for name in ("KURULUM.txt", "KATILIMCI_BILGISI.txt", "GERI_BILDIRIM.txt"):
         files[name] = root/"docs/playtest"/name
@@ -27,7 +27,7 @@ def build(root, out):
     for font in (root/"assets/fonts").glob("*-OFL.txt"):
         files["Lisanslar/"+font.name] = font
     out.mkdir(parents=True, exist_ok=True)
-    destination = out/f"GeriGonder-{version}-oyuncu-testi.zip"
+    destination = out/f"VOLLEYWAKE-{version}-oyuncu-testi.zip"
     with tempfile.NamedTemporaryFile(dir=out, prefix="kit-", suffix=".tmp", delete=False) as tmp:
         staging = Path(tmp.name)
     try:

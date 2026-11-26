@@ -1,7 +1,7 @@
 extends SceneTree
 
 const P4 := preload("res://tests/phase_four.gd")
-const QA := "res://build/phase-6/qa/"
+const QA := "res://build/phase-8b/qa/"
 const GAP := 4.0 # Assumed wall time per result/replay, reported separately from combat.
 
 func _initialize() -> void:

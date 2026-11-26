@@ -1,0 +1,329 @@
+{
+  "date": "2026-11-26",
+  "build_name": "VOLLEYWAKE 0.7.0 / versionCode 7 Android monetization test",
+  "physical_phones": 0,
+  "human_sessions": 0,
+  "currency_revenue": 0,
+  "device": {
+    "kind": "Android Emulator Google APIs 16, API 36, x86_64, page size 16384",
+    "display_px": [
+      1080,
+      2400
+    ],
+    "density_dpi": 320,
+    "renderer": "Godot 4.7.2 GL Compatibility, host GPU emulation"
+  },
+  "method": "Automated real OS taps and an untouched, dedicated QA profile. SDK demo units. Three consecutive Android dumpsys meminfo TOTAL PSS samples in KiB per stage. WebView renderer processes outside app PID are excluded. Values are snapshots of one AVD, not forecasts for hardware.",
+  "delivery": {
+    "apk_sha256": "fd777fd53c883a95b5574effbe5d0d9a145f1b87251d995b59f9fb05a8d05a96",
+    "apk_bytes": 73695291,
+    "banner": {
+      "reserved_px": 234,
+      "creative_rect_px": [
+        0,
+        2214,
+        1080,
+        2352
+      ],
+      "online_launch_y": [
+        1887,
+        2019
+      ],
+      "offline_launch_y": [
+        1887,
+        2019
+      ],
+      "creative_dp": [
+        540,
+        69
+      ],
+      "nav_px": 48,
+      "buffer_px": 48,
+      "pixel_verified": true,
+      "online_offline_launch_translation_px": 0,
+      "offline_loaded": false
+    },
+    "memory": {
+      "online-menu-banner": {
+        "pss_kib": [
+          318846,
+          306662,
+          306422
+        ],
+        "median_kib": 306662
+      },
+      "settings-no-banner": {
+        "pss_kib": [
+          312894,
+          312506,
+          312522
+        ],
+        "median_kib": 312522
+      },
+      "offline-menu-no-banner": {
+        "pss_kib": [
+          314311,
+          312415,
+          312435
+        ],
+        "median_kib": 312435
+      },
+      "rewarded": {
+        "pss_kib": [
+          347963,
+          335557,
+          333923
+        ],
+        "median_kib": 335557
+      },
+      "after-rewarded": {
+        "pss_kib": [
+          344755,
+          337663,
+          337359
+        ],
+        "median_kib": 337663
+      },
+      "interstitial": {
+        "pss_kib": [
+          346330,
+          335381,
+          335173
+        ],
+        "median_kib": 335381
+      },
+      "after-interstitial": {
+        "pss_kib": [
+          341621,
+          336081,
+          335670
+        ],
+        "median_kib": 336081
+      }
+    },
+    "rewarded": {
+      "result": {
+        "eligible_count": 10,
+        "natural": true,
+        "base_crystals": 6,
+        "total_crystals": 6,
+        "balance": 66,
+        "wall_seconds": 20.8
+      },
+      "earned": 4,
+      "balance_after": 70,
+      "visible_s": 12.142,
+      "native_events": [
+        {
+          "elapsed_s": 83.676,
+          "event": "reward_offer_selected",
+          "value": 0
+        },
+        {
+          "elapsed_s": 83.787,
+          "event": "ad_shown",
+          "value": 0
+        },
+        {
+          "elapsed_s": 92.032,
+          "event": "reward_earned",
+          "value": 0
+        },
+        {
+          "elapsed_s": 92.044,
+          "event": "reward_committed",
+          "value": 4
+        },
+        {
+          "elapsed_s": 95.929,
+          "event": "ad_closed",
+          "value": 0
+        }
+      ]
+    },
+    "interstitial": {
+      "preload_and_show_results": [
+        {
+          "eligible_count": 11,
+          "natural": true,
+          "base_crystals": 6,
+          "total_crystals": 6,
+          "balance": 76,
+          "wall_seconds": 21.08
+        },
+        {
+          "eligible_count": 12,
+          "natural": true,
+          "base_crystals": 6,
+          "total_crystals": 6,
+          "balance": 82,
+          "wall_seconds": 22.45
+        }
+      ],
+      "reward_close_to_interstitial_shown_s": 141.68,
+      "visible_s": 9.42,
+      "wallet_before_after_close": [
+        82,
+        82
+      ],
+      "native_events": [
+        {
+          "elapsed_s": 162.79,
+          "event": "interstitial_preload",
+          "value": 12
+        },
+        {
+          "elapsed_s": 164.485,
+          "event": "interstitial_ready",
+          "value": 12
+        },
+        {
+          "elapsed_s": 237.216,
+          "event": "interstitial_reserved",
+          "value": 12
+        },
+        {
+          "elapsed_s": 237.609,
+          "event": "interstitial_shown",
+          "value": 12
+        },
+        {
+          "elapsed_s": 247.034,
+          "event": "interstitial_closed",
+          "value": 12
+        }
+      ]
+    },
+    "screenshots": {
+      "banner_online": "banner-menu.webp",
+      "banner_offline": "banner-offline.webp",
+      "interstitial": "interstitial-test.webp",
+      "rewarded": "rewarded-test.webp"
+    },
+    "developer_combat_test": {
+      "default": false,
+      "explicit_settings_opt_in": true,
+      "touch_down_up_px": [
+        540,
+        775
+      ],
+      "creative_rect_px": [
+        0,
+        2214,
+        1080,
+        2352
+      ],
+      "energy_caught": 2,
+      "visual_score": 24,
+      "pss": {
+        "pss_kib": [
+          350769,
+          338274,
+          337913
+        ],
+        "median_kib": 338274
+      },
+      "screenshot": "banner-combat-opt-in.webp"
+    }
+  },
+  "earlier_adtest_observations": {
+    "d449_regression_cycle": {
+      "apk_sha256": "d4499d4713be05da6ff8e149a6375f79ba1fa9dfc2373c394b40e19f7fef4bc3",
+      "genuine_natural_results": [
+        {
+          "n": 1,
+          "base": 6,
+          "balance": 8
+        },
+        {
+          "n": 2,
+          "base": 6,
+          "balance": 14
+        },
+        {
+          "n": 3,
+          "base": 6,
+          "balance": 20
+        },
+        {
+          "n": 4,
+          "base": 6,
+          "balance": 26
+        },
+        {
+          "n": 5,
+          "base": 6,
+          "balance": 32
+        },
+        {
+          "n": 6,
+          "base": 6,
+          "balance": 38
+        }
+      ],
+      "no_fill_natural": 3,
+      "first_filled_interstitial": 6,
+      "ordinary_ad_balance_before_after": [
+        38,
+        38
+      ],
+      "optional_reward_balance_before_after": [
+        44,
+        48
+      ],
+      "voluntary_offer_image": "reward-offer-example.webp"
+    },
+    "long_display_and_menu_motion": {
+      "apk_sha256": "83a1b33795e17f12c1311eadcb463a72d1b9d37d69e6e9d0fb4885fc575b8b9c",
+      "menu_launch_online_y": [
+        1890,
+        2022
+      ],
+      "menu_launch_offline_y": [
+        2007,
+        2139
+      ],
+      "menu_translation_px": 117,
+      "interstitial_natural": 9,
+      "interstitial_open_s": 179.18,
+      "ordinary_ad_balance_before_after": [
+        60,
+        60
+      ],
+      "memory": {
+        "interstitial": {
+          "pss_kib": [
+            353977,
+            333583,
+            333175
+          ],
+          "median_kib": 333583
+        },
+        "after-interstitial": {
+          "pss_kib": [
+            353051,
+            336087,
+            335551
+          ],
+          "median_kib": 336087
+        }
+      },
+      "matched_menu_images": [
+        "banner-menu-measured.webp",
+        "banner-offline-measured.webp"
+      ]
+    }
+  },
+  "sdk_free_research_comparison": {
+    "cold_menu_pss_kib": [
+      210553,
+      197293,
+      191828
+    ],
+    "median_kib": 197293
+  },
+  "limits": [
+    "One virtual device. No physical UX, iOS native ad, live ID, paid checkout or impression revenue.",
+    "An SDK error on match three was not retried over later input. Offline banner load failure was separately reproduced by removing networking on this emulator."
+  ]
+}

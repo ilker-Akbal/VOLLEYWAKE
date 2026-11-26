@@ -1,0 +1,9 @@
+**
+!backend/
+!backend/*.py
+!backend/requirements.lock
+!resources/
+!resources/store/
+!resources/store/products.json
+!resources/balance/
+!resources/balance/economy.tres

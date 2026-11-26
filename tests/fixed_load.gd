@@ -1,7 +1,7 @@
 extends "res://tests/phase_four_visual.gd"
 
 # Deterministic render ceiling. Every submitted frame has 48 + 64 bolts and 88 effects.
-func showcase() -> void:
+func setup_fixed() -> void:
 	game=MAIN.instantiate()
 	game.profile=ProfileStore.new("")
 	game.developer_preview=true
@@ -28,6 +28,9 @@ func showcase() -> void:
 	for i: int in range(88):
 		var axis:=Vector2.from_angle(i*2.399963)
 		game.arena.fx._emit(axis*(60+i*3),axis*85,Ink.AQUA,1.0,32 if i%11==0 else 4,i%11==0)
+
+func showcase() -> void:
+	setup_fixed()
 	var intervals: Array[float]=[]
 	var draws: Array[float]=[]
 	var engine_time: Array[float]=[]

@@ -13,6 +13,7 @@ func open(which: StringName, profile: ProfileStore) -> void:
 	notice = ""
 	if which == &"hangar":
 		selected = profile.data.selected[slot]
+		page = maxi(0,_ids().find(selected))/6
 	elif which == &"challenges":
 		mode_id = "heavy_rain"
 	elif which == &"modes":
@@ -42,20 +43,43 @@ func button(id: String, label: String, rect: Rect2, action: Callable, primary: b
 func _refresh() -> void:
 	host.render(host.shown,false)
 
+func _ids() -> Array:
+	return MetaCatalog.EQUIPMENT.keys() if slot == "equipment" else MetaCatalog.RULES.cosmetics.keys().filter(func(id: String) -> bool: return MetaCatalog.slot_of(id) == slot)
+
+func preview_item(id: String) -> void:
+	var item_slot := MetaCatalog.slot_of(id)
+	if item_slot.is_empty(): return
+	slot = item_slot
+	selected = id
+	page = maxi(0,_ids().find(id))/6
+	notice = ""
+	if host != null and host.shown == &"hangar": _refresh()
+
+func _look_page(index: int) -> void:
+	var ids := _ids()
+	page = clampi(index,0,ceili(ids.size()/6.0)-1)
+	_select(ids[page*6])
+
 func _tab(id: String) -> void:
 	slot = id
 	selected = host.profile.data.selected[slot]
+	page = maxi(0,_ids().find(selected))/6
 	notice = ""
 	_refresh()
 
 func _select(id: String) -> void:
 	selected = id
+	page = maxi(0,_ids().find(id))/6
 	notice = ""
 	_refresh()
 
 func _hangar() -> void:
 	var store := host.profile.data
-	text("%s   %d" % [host.tr(&"crystals"),store.crystals],Rect2(50,164,832,66),40,Ink.GOLD,true)
+	var available := host.profile.crystal_balance()
+	var paid := host.profile.paid_balance()
+	var wallet := "%s   %d" % [host.tr(&"crystals"),available]
+	if paid > 0: wallet = host.tr(&"wallet_split") % [store.crystals,paid]
+	text(wallet,Rect2(50,164,832,66),40,Ink.GOLD,true)
 	var tabs := ["equipment","core","shield","trail"]
 	for i: int in range(tabs.size()):
 		var tab: String = tabs[i]
@@ -64,18 +88,28 @@ func _hangar() -> void:
 	preview.looks = store.selected.duplicate()
 	preview.looks[slot] = selected
 	preview.animated = store.effects
+	preview.quality = store.quality
 	UIKit.place(preview,host.card,Rect2(48,378,848,330))
 	text(host.tr(selected),Rect2(48,721,848,65),54,Ink.PAPER,true)
 	var detail := String(host.tr(selected+"_desc")) if slot=="equipment" else String(host.tr("look_"+slot))
 	if slot == "equipment":
 		var eq: EquipmentSpec = MetaCatalog.EQUIPMENT[selected]
 		detail += "  " + (host.tr(&"equip_stats") % [eq.capacity,roundi(rad_to_deg(OrbitGame.RULES.shield_half_angle*eq.arc_scale*2)),OrbitGame.RULES.recovery*eq.recovery_scale])
-	text(detail,Rect2(48,789,848,113),31,Ink.MUTED)
-	var ids: Array = MetaCatalog.EQUIPMENT.keys() if slot=="equipment" else MetaCatalog.RULES.cosmetics.keys().filter(func(id: String) -> bool: return MetaCatalog.slot_of(id)==slot)
-	for i: int in range(ids.size()):
+	var ids := _ids()
+	var pages := ceili(ids.size()/6.0)
+	if MetaCatalog.theme(preview.looks.core) >= 0:
+		button("HearCue",host.tr(&"preview_sound"),Rect2(685,382,208,112),preview.play_cue,false,31)
+	if pages > 1:
+		button("PrevLook","‹",Rect2(48,790,148,112),_look_page.bind(page-1),false,44).disabled=page<=0
+		text("%s    %d / %d" % [host.tr("tier_"+MetaCatalog.rarity(selected)),page+1,pages],Rect2(216,797,512,100),38,Ink.MUTED)
+		button("NextLook","›",Rect2(748,790,148,112),_look_page.bind(page+1),false,44).disabled=page>=pages-1
+	else:
+		if slot != "equipment": detail = host.tr("tier_"+MetaCatalog.rarity(selected)) + "   ·   " + detail
+		text(detail,Rect2(48,789,848,113),31,Ink.MUTED)
+	for i: int in range(page*6,mini(page*6+6,ids.size())):
 		var id: String = ids[i]
-		button("Item_"+id,host.tr(id),Rect2(48+(i%3)*286,924+floori(i/3.0)*118,276,110),_select.bind(id),id==selected,32)
-	var owned: bool = selected in store.owned
+		button("Item_"+id,host.tr(id),Rect2(48+(i%3)*286,924+floori((i%6)/3.0)*118,276,110),_select.bind(id),id==selected,32)
+	var owned := host.profile.owns(selected)
 	var equipped: bool = store.selected[slot] == selected
 	var condition := MetaCatalog.condition(selected)
 	var cost := MetaCatalog.price(selected)
@@ -87,12 +121,16 @@ func _hangar() -> void:
 		enabled = not equipped
 	elif cost > 0:
 		label = host.tr(&"buy_for") % cost
-		enabled = store.crystals >= cost
-		msg = host.tr(&"price_hint") % cost if enabled else host.tr(&"short_by") % (cost-int(store.crystals))
+		enabled = host.profile.can_afford(selected)
+		if enabled and int(store.crystals) < cost: label = host.tr(&"paid_cosmetic_price") % cost
+		if enabled: msg=host.tr(&"price_hint") % cost
+		elif paid >= cost: msg=host.tr(&"paid_balance_offline")
+		elif available >= cost: msg=host.tr(&"single_balance_hint")
+		else: msg=host.tr(&"short_by") % (cost-maxi(int(store.crystals),paid))
 	else:
 		label = host.tr(&"locked_item")
 		enabled = false
-		msg = host.tr("a_"+condition+"_desc")
+		msg = host.tr(&"starter_unlock_hint") if condition == "starter_pack" else host.tr("a_"+condition+"_desc")
 	if not notice.is_empty(): msg = host.tr(notice)
 	text(msg,Rect2(48,1180,848,105),35,Ink.GOLD)
 	var action := button("Apply",label,Rect2(48,1324,848,130),host.send.bind(&"equip_item" if owned else &"buy",selected),enabled)

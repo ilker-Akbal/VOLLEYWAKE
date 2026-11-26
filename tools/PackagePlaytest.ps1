@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
-$folder = Get-BuildDirectory 'phase-6/distribution'
+$folder = Get-BuildDirectory 'phase-8b/distribution'
 $licenseFile = Join-Path $folder 'Godot-LICENSES.txt'
 Invoke-Godot -EngineArgs @('--headless','--script','res://tools/write_licenses.gd','--',$licenseFile)
 if (-not (Select-String -LiteralPath $licenseFile -Pattern 'Permission is hereby granted')) { throw 'Godot license data missing.' }

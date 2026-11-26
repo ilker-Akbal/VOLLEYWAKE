@@ -1,6 +1,7 @@
 param([ValidateSet('all', 'unit', 'smoke', 'full', 'soak')] [string] $Suite = 'all', [switch] $Visual)
 . (Join-Path $PSScriptRoot 'common.ps1')
-$qa = Get-BuildDirectory 'phase-6/qa'
+. (Join-Path $PSScriptRoot 'python.ps1')
+$qa = Get-BuildDirectory 'phase-8b/qa'
 Invoke-ProjectImport
 $log = Join-Path $qa "test-$Suite.log"
 if ($Suite -eq 'soak') {
@@ -23,10 +24,17 @@ if ($Suite -eq 'all') {
     if ((Select-String -LiteralPath $routesLog -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $routesLog -Pattern '^MODE ROUTES routes=18 failed=0$')) { throw "Route test failed. See $routesLog" }
     $economyLog = Join-Path $qa 'economy-sim.log'
     Invoke-Godot -EngineArgs @('--headless','--log-file',$economyLog,'--script','res://tests/economy_sim.gd')
-    if ((Select-String -LiteralPath $economyLog -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $economyLog -Pattern '^ECONOMY source=SENTETIK scenarios=6 checkpoints=30')) { throw "Economy simulation failed. See $economyLog" }
+    if ((Select-String -LiteralPath $economyLog -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $economyLog -Pattern '^ECONOMY source=SENTETIK scenarios=6 checkpoints=36')) { throw "Economy simulation failed. See $economyLog" }
     $adEconomy = Join-Path $qa 'ad-economy.log'
     Invoke-Godot -EngineArgs @('--headless','--quit-after','10','--log-file',$adEconomy,'--script','res://tests/ad_economy.gd')
     if ((Select-String -LiteralPath $adEconomy -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $adEconomy -Pattern '^AD ECONOMY scenarios=7 passed=true$')) { throw "Ad economy comparison failed. See $adEconomy" }
+    foreach ($entry in @('phase_eight_ads','premium_suite')) {
+        $extraLog = Join-Path $qa ($entry + '.log')
+        Invoke-Godot -EngineArgs @('--headless','--log-file',$extraLog,'--script',("res://tests/" + $entry + '.gd'))
+        if ((Select-String -LiteralPath $extraLog -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $extraLog -Pattern 'failed=0')) { throw "Test failed. See $extraLog" }
+    }
+    Invoke-ProjectPython -Modules @('cryptography') -PythonArgs @((Join-Path $ProjectRoot 'tests/store_integration.py'),'--godot',$EnginePath)
+    Invoke-ProjectPython -Modules @('PIL','fontTools') -PythonArgs @('-m','unittest','discover','-s',(Join-Path $ProjectRoot 'tools/marketing'),'-p','test_*.py')
 }
 if ($Visual) {
     $viewLog = Join-Path $qa 'render.log'

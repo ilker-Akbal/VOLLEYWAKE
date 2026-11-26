@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#0a1827"/><circle cx="128" cy="128" r="91" fill="#0d2b39" stroke="#2e5361" stroke-width="3"/><path d="M59 164a78 78 0 0 1 93-109" fill="none" stroke="#89ffe4" stroke-width="15" stroke-linecap="square"/><path d="m128 73 44 35-1 40-43 34-44-34v-40Z" fill="#79f1d2"/><path d="m128 73 4 54-48-19Z" fill="#dcfff1"/><path d="m132 127 40-19-1 40-43 34Z" fill="#21a9af"/><path d="m84 108 48 19-4 55-44-34Z" fill="#40c7bb"/><path d="m172 65 10-8 9 11-10 8Zm17 18 11-7 7 12-11 7Z" fill="#ffcf7a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="4 4 92 92" role="img"><title>VOLLEYWAKE · symbol</title>
+<defs>
+  <clipPath id="icon-square"><rect width="100" height="100"/></clipPath>
+  <radialGradient id="well" cx="65%" cy="36%" r="88%">
+    <stop stop-color="#234a50"/><stop offset=".52" stop-color="#122832"/>
+    <stop offset="1" stop-color="#0b1420"/>
+  </radialGradient>
+  <radialGradient id="foil" cx="72%" cy="29%" r="90%">
+    <stop stop-color="#51433d"/><stop offset=".46" stop-color="#222c37"/>
+    <stop offset="1" stop-color="#0b1620"/>
+  </radialGradient>
+  <radialGradient id="pulse" cx="70%" cy="36%" r="88%">
+    <stop stop-color="#2d5250"/><stop offset=".5" stop-color="#14313b"/>
+    <stop offset="1" stop-color="#0b1827"/>
+  </radialGradient>
+  <linearGradient id="mint" x1=".12" y1="0" x2=".84" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#b3ffea"/><stop offset=".42" stop-color="#5aead2"/>
+    <stop offset="1" stop-color="#26988f"/>
+  </linearGradient>
+  <linearGradient id="fire" x1="0" y1=".9" x2="1" y2=".1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#e89d54"/><stop offset=".56" stop-color="#ffd077"/><stop offset="1" stop-color="#fff3bd"/>
+  </linearGradient>
+  <radialGradient id="field" cx="77%" cy="45%" r="78%">
+    <stop stop-color="#25454b"/><stop offset=".46" stop-color="#122b35"/><stop offset=".88" stop-color="#0b1823"/><stop offset="1" stop-color="#0b1420"/>
+  </radialGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#84ebcc" stop-opacity=".22"/><stop offset=".48" stop-color="#48bcb1" stop-opacity=".10"/><stop offset="1" stop-color="#359fa4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<path d="M 84.110 68.908 A 39 39 0 0 1 13.840 64.610 L 24.539 64.700 A 29.4 29.4 0 0 0 73.480 67.693 Z" fill="#55e8d0"/><path d="M 12.158 59.435 A 39 39 0 0 1 54.753 11.291 L 51.026 20.618 A 29.4 29.4 0 0 0 20.962 54.599 Z" fill="#55e8d0"/><path d="M 11.380 55.428 A 39 39 0 0 1 52.041 11.053 L 51.973 12.352 A 37.7 37.7 0 0 0 12.667 55.247 Z" fill="#d1fff3"/><path d="M 72.264 69.354 A 29.5 29.5 0 0 1 42.863 78.624 L 43.814 76.795 A 27.5 27.5 0 0 0 70.436 68.401 Z" fill="#299f9b"/><path d="M33 54 48 41 63 48 49 65Z" fill="#55e8d0"/><path d="M33 54 48 41 49 54Z" fill="#d1fff3"/><path d="M49 54 63 48 49 65 40 60Z" fill="#299f9b"/><path d="M55 42 67 25 63 23 89 12 79 39 76 33 61 47Z" fill="#ffd071"/><path d="M65 28 89 12 67 25 63 23Z" fill="#fff0bc"/></svg>

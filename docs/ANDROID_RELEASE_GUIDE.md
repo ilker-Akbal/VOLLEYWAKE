@@ -1,17 +1,17 @@
-# Android 0.6.0 derleme ve paket doğrulaması
+# Android 0.7.0 derleme ve paket doğrulaması
 
-API 24 alt sınır, compile/target SDK 36, versionCode 6, ARM64 ve x86_64. Ana kimlik com.gerigonder.arcade. Google Play, 31 Ağustos 2026’dan beri telefonlar için yeni uygulama ve güncellemelerde en az API 36 ister. Bu kontrol 26 Kasım 2026 tarihlidir. Gönderim tarihinde yeniden bakın. [Play hedef API gereksinimi](https://support.google.com/googleplay/android-developer/answer/11926878)
+API 24 alt sınır, compile/target SDK 36, versionCode 7, ARM64 ve x86_64. Ana kimlik com.gerigonder.arcade. Google Play, 31 Ağustos 2026’dan beri telefonlar için yeni uygulama ve güncellemelerde en az API 36 ister. Bu kontrol 26 Kasım 2026 tarihlidir. Gönderim tarihinde yeniden bakın. [Play hedef API gereksinimi](https://support.google.com/googleplay/android-developer/answer/11926878)
 
 | Hedef | Derleme ve kimlik | Kullanım |
 | --- | --- | --- |
 | AdFree | Debug APK, ana kimlik, SDK’sız | Çevrimdışı oyuncu testi, yerel araştırma seçeneği |
-| AdTest | Debug APK, ana kimlik, resmî Google demo, debug AAR | UMP test coğrafyası, isteğe bağlı geliştirici günlüğü |
-| Verification | Release APK ve AAB, .verification, resmî demo, release AAR | Release çalışma yolunu ayrı paket olarak kontrol |
+| MonetizationTest | Debug APK, ana kimlik, resmî üç Google demo reklamı, UMP, Google Play Billing 9.1.0 | UMP ve mağaza sorguları, ödeme kapalı |
+| Verification | Release APK ve AAB, .verification, resmî demo, UMP ve Billing 9.1.0 | Release çalışma yolunu ayrı paket olarak kontrol |
 | Production | Release AAB, ana kimlik, varsayılan SDK’sız | Yerel ABI ve mağaza paketleme provası |
 
 ## Yeniden üretme
 
-Godot 4.7.2, eşleşen Windows ve Android şablonları, JDK 17, Python 3.10+, SDK platform 36, Build-Tools 36.0.0 ve NDK 28.2.13676358 gerekir. SDK dizini için `-AndroidSdkRoot` kullanılabilir. Proje Gradle 8.14.3, AGP 8.13.2 ve SHA-256 ile doğrulanan Poing v5.1.0 arşivini kullanır. Debug/release sınıf yollarında GMA Next-Gen 1.4.0 ve UMP 4.0.0 sürümleri kilitlenir. Varyantların Java, AAR, manifest ve Gradle çıktı dizinleri ayrıdır. [Godot Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
+Godot 4.7.2, eşleşen Windows ve Android şablonları, JDK 17, Python 3.10+, SDK platform 36, Build-Tools 36.0.0 ve NDK 28.2.13676358 gerekir. SDK dizini için `-AndroidSdkRoot` kullanılabilir. Proje Gradle 8.14.3, AGP 8.13.2 ve SHA-256 ile doğrulanan Poing v5.1.0 arşivini kullanır. Debug/release sınıf yollarında GMA Next-Gen 1.4.0, UMP 4.0.0 ve Google Play Billing 9.1.0 sürümleri kilitlenir. Varyantların Java, AAR, manifest ve Gradle çıktı dizinleri ayrıdır. [Godot Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
 
 ```powershell
 .\tools\Export.ps1 -Target Both
@@ -25,10 +25,12 @@ Bundletool 1.18.3 resmî dağıtımı SHA-256 ile sabitlenir. Araç her AAB içi
 
 ```powershell
 $jar = 'build/phase-6/vendor/bundletool-all-1.18.3.jar'
-java -jar $jar install-apks --apks=build/phase-6/qa/bundles/verification.apks --device-id=emulator-5580
+java -jar $jar install-apks --apks=build/phase-8a/qa/bundles/verification.apks --device-id=emulator-5580
 ```
 
-Komutta kendinize ait boş test emülatörünü seçin. Tek APK’nın dosya boyutu, AAB arşivi ve Play’in sıkıştırılmış cihaz indirmesi farklı ölçümlerdir. Türkçe, 320 dpi, API 36 için hesaplanan iki ABI değeri performans raporundadır. [Paket ölçümleri](PERFORMANCE_REPORT.md)
+Komutta kendinize ait boş test emülatörünü seçin. Tek APK’nın dosya boyutu, AAB arşivi ve Play’in sıkıştırılmış cihaz indirmesi farklı ölçümlerdir. Türkçe, 320 dpi, API 36 için hesaplanan iki ABI değeri güncel çıktıdaki `build/phase-8a/qa/bundles/verification.json` ve `production.json` içindedir. [Faz 8A teslim raporu](PHASE_08A_REPORT.md)
+
+Normal monetizasyon APK’sında ve doğrulama AAB’sinde ödeme penceresi kapalıdır. Lisans test sürümü, ana uygulamanın ürünleri için ayrı derleme gerektirir. Araştırma paketini açarken ve oyuncu kiti üretirken SDK içermeyen araştırma APK’sı kullanılır. [Billing kurulumu](BILLING_SETUP.md)
 
 ## Yayıncının güvenli imzalama yolu
 

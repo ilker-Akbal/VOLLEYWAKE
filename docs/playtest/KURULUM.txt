@@ -1,10 +1,10 @@
-GeriGonder 0.6.0  |  Oyuncu testi
+VOLLEYWAKE 0.7.0  |  Oyuncu testi
 
 Windows
-ZIP dosyasını bir klasöre çıkarın. Windows klasöründeki GeriGonder.exe dosyasını açın. Oyun fareyle oynanabilir. Ana düğme Klasik turu başlatır. Hangar’dan görünüm veya kalkan profili seçebilir, Oyun modları ve Mücadeleler düğmeleriyle diğer kurallara geçebilirsiniz.
+ZIP dosyasını bir klasöre çıkarın. Windows klasöründeki VOLLEYWAKE.exe dosyasını açın. Oyun fareyle oynanabilir. Ana düğme Klasik turu başlatır. Hangar’dan görünüm veya kalkan profili seçebilir, Oyun modları ve Mücadeleler düğmeleriyle diğer kurallara geçebilirsiniz.
 
 Android
-Android/GeriGonder-adfree-debug.apk dosyasını test telefonuna kopyalayıp açın. Android kurulum için onay isterse ekrandaki adımları izleyin. Bu paket aynı imzayı kullanan önceki test sürümünü güncelleyebilir. Farklı imza nedeniyle kurulum reddedilirse mevcut oyunu kaldırmadan önce yerel kayıtlarınızı koruyun ve test yürütücüsüne danışın.
+Android/VOLLEYWAKE-research-debug.apk dosyasını test telefonuna kopyalayıp açın. Android kurulum için onay isterse ekrandaki adımları izleyin. Bu paket aynı imzayı kullanan önceki test sürümünü güncelleyebilir. Farklı imza nedeniyle kurulum reddedilirse mevcut oyunu kaldırmadan önce yerel kayıtlarınızı koruyun ve test yürütücüsüne danışın.
 
 Oyunu açmak
 Ana menüden tura başlayın. Yerel ölçüme katılmak isteğe bağlıdır. Dil seçimi Ayarlar / Settings ekranındadır.
@@ -27,7 +27,7 @@ Windows bilgisayarda Android Platform-Tools (ADB) ve Python 3.10 veya üstü ger
 
   powershell -ExecutionPolicy Bypass -File .\Araclar\AndroidQA.ps1
   $hedef = Read-Host 'Listeden hedef seri numarasi'
-  .\Araclar\AndroidQA.ps1 -Serial $hedef -Apk .\Android\GeriGonder-adfree-debug.apk -Install -Launch
+  .\Araclar\AndroidQA.ps1 -Serial $hedef -Apk .\Android\VOLLEYWAKE-research-debug.apk -Install -Launch
   .\Araclar\AndroidQA.ps1 -Serial $hedef -ListSessions
   $onayli = Read-Host 'Katilimcinin onayladigi tam CSV dosya adi'
   .\Araclar\AndroidQA.ps1 -Serial $hedef -ApprovedSession $onayli -Source Human -Assistance Unknown -DataDir .\playtest-data

@@ -1,4 +1,18 @@
-# Mağaza gizlilik beyanı çalışma matrisi
+# VOLLEYWAKE 0.7.0 · Mağaza gizlilik matrisi
+
+| Derleme veya veri | Aktarım ve amaç | Saklama ve silme |
+| --- | --- | --- |
+| SDK’sız araştırma | Oyun profili, tercihler, kazanılan kristaller ve isteğe bağlı araştırma oturumları cihazda kalır. | Uygulama verisini temizlemek yerel kopyaları kaldırır. Paylaşılmış çalışma dosyaları için çalışmayı yürüten kişi muhataptır. |
+| Google demo reklam + UMP | UMP izin tercihi ve GMA test istekleri Google ile iletişim kurabilir. Alt banner, geçiş ve ödüllü reklam için cihaz/uygulama kimlikleri, IP’den yaklaşık konum, etkileşim ve tanı kategorilerini son binary’de doğrulayın. | Sıklık ve rewarded işlem kaydı yereldir. Kullanılabiliyorsa Ayarlar’dan gizlilik tercihi açılır. Sağlayıcı saklaması Google politikasına bağlıdır. |
+| Play Billing | Fiyat, ürün kataloğu, satın alma geçmişi ve güvenli ödeme ekranı platforma aittir. Test APK’sında fiyat ancak platform döndürürse görünür. | Cihazda doğrulanmış hakların imzalı önbelleği ve Keystore ile korunan oturum bulunur. Cihaz verisi silindiğinde yerel kopyalar kaldırılır. |
+| Ticari doğrulayıcı | Lisans testinde takma hesap referansı, cihaz özeti, ürün ve satın alma belirteci Google Android Publisher API ile doğrulanır. Cüzdan, harcama, iade ve haklar sunucu defterindedir. | Tamamlanana kadar şifreli belirteç, sonra tek yönlü işlem özeti. Erişim silme tüm oturum ve kurtarma bilgisini kaldırır. Yasal mali kayıt süresi ve halka açık silme kanalı yayıncı kararıdır. |
+| iOS | Ortak katalog ve sağlayıcı sözleşmesi hazırdır. Apple veri türleri, satın alma geçmişi, bağlantılı kimlik ve izleme gerçek Archive ve servis üzerinden doğrulanmalıdır. | StoreKit 2, App Store Server bildirimleri ve silme/restorasyon davranışı macOS, Xcode ve cihaz testi bekler. |
+
+Ticari sürümün Play beyanında reklamlar ve uygulama içi alımlar yer alır. Hedef yaş seçilmedi. Çocukları kapsayan bir hedef belirlenirse hedef kitle beyanı, Families uyumlu sağlayıcılar, çocuklara yönelik reklam yapılandırması ve platformun ebeveyn satın alma denetimleri yayın öncesinde doğrulanmalıdır. Araştırma kitinin veri davranışı ticari binary için yanıt olarak kullanılamaz. [Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [Play hedef kitle](https://support.google.com/googleplay/android-developer/answer/9285070) · [Apple mağaza gizlilik beyanı](https://developer.apple.com/app-store/app-privacy-details/) · [Doğrulama ve silme](PURCHASE_BACKEND.md)
+
+## Önceki sürüm kaydı
+
+Aşağıdaki tablo ve alanlar Faz 5–7 sırasında incelenen 0.5.0 ve 0.6.0 ikililerine aittir.
 
 26 Kasım 2026. Aşağıdaki yanıtlar 0.6.0 kaynakları ile Faz 6 manifest ve çalışma bulgularına dayanır. Yerel Android mağaza adayı SDK’sızdır. Google demo SDK’sı ayrı ad-test ve release doğrulama paketlerindedir. İmzalı bir iOS arşivi hazırlanmamıştır. Yayıncı, mağazaya göndereceği tam dosyayı, sürüm karmasını ve etkin yapılandırmayı bu kayıtla eşleştirecektir. [Proje veri envanteri](PRIVACY_DATA_INVENTORY.md) · [Paket kanıtları](media/phase6/verification.json)
 

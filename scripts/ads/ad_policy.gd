@@ -13,12 +13,16 @@ static func developer_ads() -> bool:
 	return OS.is_debug_build() and OS.has_feature("ad_test")
 
 static func native_build() -> bool:
-	return OS.get_name() == "Android" and (developer_ads() or (not OS.is_debug_build() and (OS.has_feature("release_verify") or OS.has_feature("production_ads"))))
+	# Commercial rollout has no publisher credentials in 0.7.0.
+	if OS.has_feature("production_ads"): return false
+	return OS.get_name() == "Android" and (developer_ads() or (not OS.is_debug_build() and OS.has_feature("release_verify")))
 
 static func research_build() -> bool:
 	return OS.has_feature("editor") or OS.has_feature("research")
 
 func eligible(data: Dictionary, run_id: String, now: int) -> bool:
+	var last_interstitial := int(data.get("interstitial_time",0))
+	if last_interstitial > 0 and now < last_interstitial + gap_seconds: return false
 	var r: Dictionary = data.receipt
 	if data.runs < 2 or r.get("id") != run_id or not r.get("natural", false) or int(r.get("base",0)) < 1:
 		return false

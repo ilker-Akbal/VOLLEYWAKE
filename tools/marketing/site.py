@@ -29,21 +29,21 @@ COPY = {
             ("Return", "Lift your finger to fire the energy you stored."),
         ],
         "screens": "Inside the arena",
-        "gallerydesc": "Follow a catch, a counterattack and a power combination, then step into the Hangar.",
+        "gallerydesc": "Follow a catch and a counterattack, then browse the Store and preview Void Singularity in the Hangar.",
         "alts": [
             "A timed shield catch in Classic",
             "A perfect return striking its target",
             "The equipped Split, Chain, Fusion and Echo powers in Endless",
             "The Warden in Boss Rush",
-            "Solar Forge core preview in the Hangar",
-            "Boss Rush selected from the mode menu",
+            "The 0.7.0 Store with crystals and a one-time starter pack",
+            "Void Singularity costume in the 0.7.0 Hangar",
         ],
         "close": "Close image",
         "status": "Platform status",
         "platforms": [
             (
                 "Android",
-                "Local 0.6.0 test builds are available to invited testers. The public Play listing is in preparation.",
+                "Local 0.7.0 test builds are available to invited testers. The public Play listing is in preparation.",
             ),
             (
                 "iOS",
@@ -58,11 +58,15 @@ COPY = {
             ],
             [
                 "What can I unlock?",
-                "Play earns crystals for the Hangar. Four shield profiles and sixteen cosmetics change your loadout and appearance. Eight powers have two ranks each.",
+                "Battle earns crystals for the Hangar. Browse four shield profiles, the original sixteen cosmetics and twelve new themed costumes. Preview each costume before spending crystals.",
             ],
             [
                 "Are there ads?",
-                "The Android developer verification build offers an optional rewarded Google test ad after eligible results. Live ads are off. The core game has no forced ads.",
+                "The Android monetization build tests bottom banners and an interstitial opportunity every third eligible finish, at least two minutes from another fullscreen ad. Rewarded ads are optional. Remove Ads covers banners and interstitials. The research edition is ad-free.",
+            ],
+            [
+                "What can I purchase?",
+                "The Store lists six crystal packs, a one-time starter pack and permanent ad removal. Local prices come from your platform store. Live purchases are disabled in these builds. All four modes are free to play.",
             ],
             [
                 "Which phones have been tested?",
@@ -71,14 +75,14 @@ COPY = {
         ],
         "support": "Support",
         "privacy": "Privacy",
-        "press": "Download press kit",
-        "credit": "Volleywake is a proposed title for GeriGonder 0.6.0.",
+        "press": "Press materials",
+        "credit": "VOLLEYWAKE · 0.7.0 development build",
         "helphead": "Player support",
         "helplead": "If you received an invited build, use the same contact channel to reach the person who supplied it. A public publisher address will be added before launch.",
         "help": [
             [
                 "Controls and progress",
-                "Hold near an incoming shot, drag to aim, and lift your finger to return it. Open the Hangar from the main menu. Your progress stays on the device.",
+                "Hold near an incoming shot, drag to aim, and lift your finger to return it. Open the Hangar from the main menu. Your earned progress stays on the device. A recovery code restores a verified purchase wallet on another device.",
             ],
             [
                 "Report a problem",
@@ -91,7 +95,7 @@ COPY = {
         ],
         "template": "Download issue template",
         "kit": "For press and creators",
-        "kittext": "Download the logo, game facts, screenshots and captured gameplay with media usage notes. The kit documents the provisional title, platform tests and publisher details still to be confirmed.",
+        "kittext": "Download the Catch Shield logo and the captured gameplay trailer. The footage documents the 0.6.0 arena. Final brand and publisher approvals are pending.",
         "qa": "This is a development build. No human player sessions or revenue have been recorded. Captures use a seeded pilot in the actual game.",
         "templatebody": "Game version and build:\nLanguage / mode:\nDevice class (optional):\nSteps to reproduce:\nWhat I saw:\nWhat I expected:\n",
     },
@@ -112,21 +116,21 @@ COPY = {
             ("Geri gönder", "Parmağını kaldırıp biriktirdiğin enerjiyi ateşle."),
         ],
         "screens": "Arenanın içinden",
-        "gallerydesc": "Yakalamayı, karşı atışı ve birleşen güçleri gör. Ardından Hangar’a göz at.",
+        "gallerydesc": "Yakalama ve karşı atışı gör. Ardından Market’e gir ve Hangar’da Boşluk Tekilliği kostümünü incele.",
         "alts": [
             "Klasik modda doğru anda yakalanan atış",
             "Hedefe isabet eden kusursuz karşılık",
             "Sonsuz modda Bölünme, Zincir, Füzyon ve Yankı güçleri",
             "Boss Serisi’nde Muhafız",
-            "Hangar’da güneş çekirdeği önizlemesi",
-            "Mod menüsünde Boss Serisi seçimi",
+            "0.7.0 Market’te kristal paketleri ve tek seferlik başlangıç paketi",
+            "0.7.0 Hangar’da Boşluk Tekilliği kostümü",
         ],
         "close": "Görüntüyü kapat",
         "status": "Platform durumu",
         "platforms": [
             (
                 "Android",
-                "Davetli testçiler için yerel 0.6.0 paketleri hazır. Herkese açık Play sayfası hazırlanıyor.",
+                "Davetli testçiler için yerel 0.7.0 paketleri hazır. Herkese açık Play sayfası hazırlanıyor.",
             ),
             (
                 "iOS",
@@ -141,11 +145,15 @@ COPY = {
             ],
             [
                 "Nelerin kilidini açabilirim?",
-                "Oynayarak Hangar için kristal kazanırsın. Dört kalkan profili ve 16 kozmetik, ekipman ve görünüm seçenekleri sunar. Sekiz gücün her biri iki kademelidir.",
+                "Oynayarak Hangar için kristal kazanırsın. Dört kalkan profili, önceki 16 kozmetik ve 12 yeni temalı kostüm var. Kristal harcamadan her kostümü önizleyebilirsin.",
             ],
             [
                 "Oyunda reklam var mı?",
-                "Android geliştirici doğrulama sürümü, uygun tur sonuçlarında isteğe bağlı ödüllü Google test reklamı sunar. Canlı reklam kapalıdır. Temel oyunda zorunlu reklam yoktur.",
+                "Android monetizasyon sürümü alt banner’ları ve her üç uygun tur bitişinde bir geçiş reklamı fırsatını test eder. Tam ekran reklamlar arasında en az iki dakika vardır. Ödüllü reklam isteğe bağlıdır. Reklamları Kaldır, banner ve geçiş reklamlarını kapsar. Araştırma sürümü reklamsızdır.",
+            ],
+            [
+                "Market’te neler var?",
+                "Altı kristal paketi, tek seferlik başlangıç paketi ve kalıcı reklam kaldırma ürünü var. Yerel fiyatı platform mağazası sağlar. Bu sürümlerde gerçek ödeme kapalıdır. Dört mod da ücretsizdir.",
             ],
             [
                 "Hangi telefonlarda denendi?",
@@ -154,8 +162,8 @@ COPY = {
         ],
         "support": "Destek",
         "privacy": "Gizlilik",
-        "press": "Basın kitini indir",
-        "credit": "Volleywake, GeriGonder 0.6.0 için önerilen addır.",
+        "press": "Basın materyalleri",
+        "credit": "VOLLEYWAKE · 0.7.0 geliştirme sürümü",
         "helphead": "Oyuncu desteği",
         "helplead": "Davetli bir sürüm aldıysan, paketi gönderen kişiye daveti aldığın kanaldan ulaşabilirsin. Yayıncının genel destek adresi lansmandan önce eklenecek.",
         "help": [
@@ -174,7 +182,7 @@ COPY = {
         ],
         "template": "Sorun bildirim şablonunu indir",
         "kit": "Basın ve içerik üreticileri",
-        "kittext": "Logo, oyun bilgileri, ekran görüntüleri, gerçek oynanış videoları ve kullanım koşulları aynı kitte. Geçici marka adı, platform testleri ve yayıncıdan beklenen bilgiler de yer alır.",
+        "kittext": "Yakalama Kalkanı logosunu ve gerçek oynanış fragmanını indirebilirsin. Görüntüler 0.6.0 arenasından alınmıştır. Nihai marka ve yayıncı onayı bekleniyor.",
         "qa": "Bu bir geliştirme sürümüdür. Gerçek oyuncu oturumu ve gelir sıfırdır. Çekimler gerçek oyunda aynı tohumla çalışan bir pilot kullanır.",
         "templatebody": "Oyun sürümü ve paket:\nDil / mod:\nCihaz sınıfı (isteğe bağlı):\nSorunu oluşturma adımları:\nGördüğüm sonuç:\nBeklediğim sonuç:\n",
     },
@@ -228,9 +236,9 @@ def page(lang, kind):
         current = ' aria-current="page"' if language == lang else ""
         return f'<a lang="{language}" hreflang="{language}"{current} href="{url(loc(language, kind))}">{language.upper()}</a>'
 
-    brand = f'<a class="brand" href="{home()}" aria-label="Volleywake"><img src="{url(SITE / "media/logo.svg")}" width="205" height="40" alt="Volleywake"></a>'
+    brand = f'<a class="brand" href="{home()}" aria-label="VOLLEYWAKE"><img src="{url(SITE / "media/logo.svg")}" width="205" height="40" alt="VOLLEYWAKE"></a>'
     header = f'<a class="skip" href="#main">{c["skip"]}</a><header class="top"><div class="wrap">{brand}<nav aria-label="Menu"><a href="{home("#trailer")}">{c["nav"][0]}</a><a href="{home("#gallery")}">{c["nav"][1]}</a><a class="optional" href="{url(loc(lang, "support"))}">{c["support"]}</a><span class="languages">{alt("en")}{alt("tr")}</span></nav></div></header>'
-    foot = f'<footer class="footer"><div class="wrap"><p>{c["credit"]}</p><nav><a href="{url(loc(lang, "support"))}">{c["support"]}</a><a href="{url(loc(lang, "privacy"))}">{c["privacy"]}</a><a download href="{url(SITE / "press/GeriGonder-PressKit.zip")}">{c["press"]}</a></nav></div></footer>'
+    foot = f'<footer class="footer"><div class="wrap"><p>{c["credit"]}</p><nav><a href="{url(loc(lang, "support"))}">{c["support"]}</a><a href="{url(loc(lang, "privacy"))}">{c["privacy"]}</a><a href="{url(loc(lang, "support"))}#press">{c["press"]}</a></nav></div></footer>'
     if kind == "":
         cards = "".join(
             f'<a href="{url(SITE / "media" / lang / f"{i:02}.webp")}"><img loading="lazy" width="630" height="1120" src="{url(SITE / "media" / lang / f"{i:02}.webp")}" alt="{escape(label)}"></a>'
@@ -246,20 +254,20 @@ def page(lang, kind):
         questions = "".join(
             f"<details><summary>{a}</summary><p>{b}</p></details>" for a, b in c["faq"]
         )
-        title = "Volleywake · " + c["genre"]
+        title = "VOLLEYWAKE · " + c["genre"]
         content = f'''<main id="main"><section class="hero {lang}"><div class="wrap"><p class="eyebrow">{c["genre"]}</p><h1>{c["top"][0]}<span>{c["top"][1]}</span></h1><p class="intro">{c["lead"]}</p><div class="actions"><a class="cta" data-play href="#trailer"><i aria-hidden="true" class="play"></i>{c["watch"]}</a><a class="minor" href="#gallery">{c["gallery"]}</a></div></div></section>
 <section class="story" id="trailer"><div class="wrap story-grid"><div class="cinema"><video controls playsinline preload="none" width="720" height="1280" aria-label="{c["film"]}" poster="{url(SITE / "media" / lang / "poster.webp")}"><source src="{url(SITE / "media" / lang / "trailer.mp4")}" type="video/mp4"><a href="{url(SITE / "media" / lang / "trailer.mp4")}">{c["film"]}</a></video></div><div class="story-copy"><p class="eyebrow">{c["film"]}</p><h2>{c["play"]}</h2><p>{c["about"]}</p><ul class="mechanics">{mechanics}</ul></div></div></section>
 <section class="gallery" id="gallery"><div class="wrap"><div class="section-head"><h2>{c["screens"]}</h2><p>{c["gallerydesc"]}</p></div><div class="shots">{cards}</div></div></section>
 <section class="release"><div class="wrap release-grid"><h2>{c["status"]}</h2><div class="status">{platforms}</div></div></section>
 <section class="faq"><div class="wrap"><h2>{c["questions"]}</h2><div>{questions}</div></div></section></main><dialog class="lightbox" aria-label="{c["screens"]}"><div class="bar"><button type="button">{c["close"]}</button></div><img alt=""></dialog>'''
     elif kind == "privacy":
-        title = c["privacy"] + " · Volleywake"
+        title = c["privacy"] + " · VOLLEYWAKE"
         text = (MARKET / "store" / f"policy-{lang}.md").read_text(encoding="utf8")
         content = f'<main class="support" id="main"><div class="wrap"><article>{markdown(text)}</article></div></main>'
     else:
-        title = c["helphead"] + " · Volleywake"
+        title = c["helphead"] + " · VOLLEYWAKE"
         blocks = "".join(f"<h2>{a}</h2><p>{b}</p>" for a, b in c["help"])
-        content = f'<main class="support" id="main"><div class="wrap"><article><p class="eyebrow">Volleywake</p><h1>{c["helphead"]}</h1><p>{c["helplead"]}</p>{blocks}<a download href="feedback.txt">{c["template"]}</a><h2>{c["kit"]}</h2><p>{c["kittext"]} {c["qa"]}</p><a class="cta" download href="{url(SITE / "press/GeriGonder-PressKit.zip")}">{c["press"]}</a></article></div></main>'
+        content = f'<main class="support" id="main"><div class="wrap"><article><p class="eyebrow">VOLLEYWAKE</p><h1>{c["helphead"]}</h1><p>{c["helplead"]}</p>{blocks}<a download href="feedback.txt">{c["template"]}</a><h2 id="press">{c["kit"]}</h2><p>{c["kittext"]} {c["qa"]}</p><a class="cta" download href="{url(SITE / "media/logo.svg")}">Logo (SVG)</a> <a class="cta" download href="{url(SITE / "media" / lang / "trailer.mp4")}">{c["film"]} (MP4)</a></article></div></main>'
     path.parent.mkdir(parents=True, exist_ok=True)
     if kind == "support":
         (path.parent / "feedback.txt").write_text(c["templatebody"], encoding="utf8")
@@ -267,6 +275,12 @@ def page(lang, kind):
         f'<!doctype html>\n<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(c["lead"])}"><meta name="theme-color" content="#0b1822"><title>{title}</title><link rel="icon" href="{url(SITE / "media/symbol.svg")}"><link rel="stylesheet" href="{url(SITE / "site.css")}"><script defer src="{url(SITE / "site.js")}"></script></head><body>{header}{content}{foot}</body></html>\n',
         encoding="utf8",
     )
+
+
+def store_screens(lang):
+    for index, name in [(5, "store"), (6, "hangar-void")]:
+        img_to_webp(ROOT / "docs/media/phase8a" / f"{name}-{lang}.png",
+                    SITE / "media" / lang / f"{index:02}.webp", 630)
 
 
 def build():
@@ -297,6 +311,7 @@ def build():
             media / lang / "poster.webp",
             720,
         )
+        store_screens(lang)
         for kind in ("", "support", "privacy"):
             page(lang, kind)
 

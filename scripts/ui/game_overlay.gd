@@ -6,6 +6,9 @@ var run: RunSession
 var profile: ProfileStore
 var ads: RewardedAdService
 var collection := CollectionMenu.new()
+var store := StorePage.new()
+var billing: BillingService
+var combat_ads := false
 var card: Panel
 var shown: StringName
 var motion: Tween
@@ -31,11 +34,14 @@ func render(which: StringName, animate: bool = true) -> void:
 	if not visible:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if which == &"store":
+		store.render(self)
+		return
 	var dim := ColorRect.new()
 	dim.color = Color(0.012, 0.031, 0.056, 0.85)
 	UIKit.place(dim, self, Rect2(-4000, -4000, 9080, size.y + 8000))
-	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"display_options": 720.0, &"choose": 1044.0, &"result": 1334.0}.get(which, 1650.0)
-	if which == &"settings" and _ad_settings(): height = 1900.0
+	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 720.0, &"choose": 1044.0, &"result": 1334.0}.get(which, 1650.0)
+	if which == &"settings" and run.state == RunSession.State.MENU: height = 2060.0 if _ad_settings() else 1750.0
 	if which == &"result" and run.reward.is_empty() and profile.last_error != OK: height += 140
 	if which == &"result" and _ad_result(): height += 150.0
 	card = Panel.new()
@@ -44,6 +50,7 @@ func render(which: StringName, animate: bool = true) -> void:
 	UIKit.place(card, self, Rect2(68, (size.y - height) * 0.5, 944, height))
 	UIKit.line(card, Rect2(56, 0, 110, 5), Ink.TEAL)
 	match which:
+		&"about": _about()
 		&"pause": _pause()
 		&"settings": _settings()
 		&"display_options": _display_options()
@@ -102,7 +109,7 @@ func _ad_result() -> bool:
 	return ads != null and not ads.candidate.is_empty() and ads.candidate == run.run_id
 
 func _settings() -> void:
-	_heading("GERIGONDER", tr(&"settings"))
+	_heading("VOLLEYWAKE", tr(&"settings"))
 	_volume(&"music", 218)
 	_volume(&"sfx", 356)
 	var y := 505
@@ -129,8 +136,13 @@ func _settings() -> void:
 			if ads.options_required:
 				_button(&"ad_privacy",y_back)
 				y_back += 130
+		if AdPolicy.developer_ads() and not test_active:
+			var battle := _button(&"combat_ads", y_back)
+			battle.text = tr(&"combat_ads") + "  ·  " + tr(&"on" if combat_ads else &"off")
+			y_back += 130
 		_button(&"display_options",y_back)
-		_button(&"back", y_back+130, true)
+		_button(&"about", y_back+130)
+		_button(&"back", y_back+260, true)
 	else:
 		_button(&"display_options",1040)
 		_button(&"back", 1170, true)
@@ -228,3 +240,8 @@ func _result() -> void:
 	_button(&"run_again", 1054+offset, true)
 	_button(&"menu", 1183+offset)
 	if run.reward.is_empty() and profile.last_error != OK: _button(&"leave_unsaved",1312+offset)
+
+func _about() -> void:
+	_heading("VOLLEYWAKE  ·  0.7.0", tr(&"about"))
+	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
+	_button(&"back",650,true)
