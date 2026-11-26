@@ -62,7 +62,6 @@ func _event(kind: String, data: Dictionary) -> void:
 				provider.query(PRODUCTS.data.keys())
 				provider.restore()
 			else:
-				flow_product = ""
 				_status("Unavailable")
 		"products":
 			products.clear()
@@ -74,6 +73,7 @@ func _event(kind: String, data: Dictionary) -> void:
 		"flow":
 			if data.get("code") == 7:
 				flow_product = ""
+				_status("Retry")
 				provider.restore()
 				return
 			match data.get("state"):
@@ -84,17 +84,19 @@ func _event(kind: String, data: Dictionary) -> void:
 					flow_product = ""
 					_status("Failed")
 		"purchases":
+			var update: bool = data.get("source","update") == "update"
 			if data.get("code") != 0:
+				if not update and not flow_product.is_empty(): return
 				flow_product = ""
 				_status("Cancelled" if data.get("code") == 1 else "Failed")
 				return
 			for row: Dictionary in data.get("items", []):
 				if not PRODUCTS.data.has(row.get("product_id")): continue
 				if row.get("state") == "pending":
-					flow_product = ""
+					if update and flow_product == row.product_id: flow_product = ""
 					_status("Pending")
 				elif row.get("state") == "purchased":
-					flow_product = ""
+					if update and flow_product == row.product_id: flow_product = ""
 					if not queue.has(row): queue.append(row)
 					_status("Purchased")
 			_drain()

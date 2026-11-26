@@ -101,6 +101,7 @@ func post(route: String, body: Dictionary) -> Dictionary:
 		return {"error":"network"}
 	var answer: Array = await req.request_completed
 	req.queue_free()
+	if route not in ["create","recover"] and token != bearer: return {"error":"session_changed"}
 	if answer[0] != HTTPRequest.RESULT_SUCCESS: return {"error":"network"}
 	var data: Variant = JSON.parse_string((answer[3] as PackedByteArray).get_string_from_utf8())
 	if not data is Dictionary: return {"error":"invalid_response"}

@@ -73,7 +73,7 @@ final class SecureSessionStore {
         }
     }
 
-    static long validUntil;
+    private static volatile long validUntil;
     static boolean walletCurrent() { return SystemClock.elapsedRealtime() < validUntil; }
     private static final String PROOF = "volley_request_proof_v1";
     private static final String PREFIX = "volley_wallet_checkpoint_";

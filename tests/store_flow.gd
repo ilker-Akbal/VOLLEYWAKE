@@ -60,6 +60,10 @@ func _run() -> void:
 	mock.billing_event.emit("products",JSON.stringify({"code":0,"items":[{"id":"crystals_100","price":"R$ 4,99","currency":"BRL","price_micros":4990000,"quote":"brl-499"},{"id":"unknown","price":"£1"}],"unfetched":["starter_pack"]}))
 	check(billing.products.size()==1 and billing.products.crystals_100.price=="R$ 4,99","only real product metadata display passed through")
 	check(not billing.can_pay("crystals_100"),"QA metadata cannot activate checkout")
+	billing.flow_product = "crystals_100"
+	mock.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":-1,"items":[]}))
+	check(billing.flow_product == "crystals_100","restore failure cannot release an active checkout screen")
+	billing.flow_product = ""
 	billing.purchase("crystals_100")
 	check(mock.launches==0,"production gate survives provider capability")
 	mock.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[{"product_id":"crystals_100","state":"pending"}]}))
