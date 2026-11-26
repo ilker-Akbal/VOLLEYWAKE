@@ -141,7 +141,9 @@ def run(revision):
             findings.extend({"oid": oid.decode(), "rule": k} for k in sorted(set(hits)))
     finally:
         reader.stdin.close()
-        reader.wait()
+        reader.stdout.close()
+        if reader.wait():
+            raise RuntimeError("git cat-file failed during the object audit")
     return {
         "revision": revision,
         "commits": len(commits),

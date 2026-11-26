@@ -1,0 +1,14 @@
+{
+  "verification-release": {
+    "verified_JarFile": true,
+    "self_signed": true,
+    "timestamped": false,
+    "streaming_manifest_warning": true
+  },
+  "production-local": {
+    "verified_JarFile": true,
+    "self_signed": true,
+    "timestamped": false,
+    "streaming_manifest_warning": true
+  }
+}

@@ -12,6 +12,8 @@ Hedef [özel VOLLEYWAKE deposu](https://github.com/ilker-Akbal/VOLLEYWAKE). İlk
 
 Barlow, Barlow Condensed ve Space Mono fontlarının SIL OFL bildirimleri kaynakta ve paketlerde yer alır. Poing Studios lisansı üretim aracına dahildir. Oyunun şekilleri, yeni kostüm atlası ve sesler proje kaynaklarından üretilir. Google reklam/Billing kitaplıkları yetkili bağımlılık depolarından derleme sırasında çözülür. Android SDK, Google kütüphane arşivleri, dağıtım dosyaları, imzalama anahtarları ve oyuncu dosyaları GitHub’a eklenmedi. Özel kaynak aktarımı halka açık medya dağıtım izni vermez. [Medya kaynakları ve haklar](../marketing/presskit/CREDITS.md) · [Poing lisansı](../tools/admob/Poing-LICENSE.txt)
 
+Geliştirme dalı **phase-8a-monetization** aynı özel depoya gönderildi. Açık inceleme [PR #1](https://github.com/ilker-Akbal/VOLLEYWAKE/pull/1) üzerinden yürür. Main Faz 7’de kaldı. Kaynak ve dokümantasyon tesliminin `b56cf4efceff51eaede3173af52726b02595ec75` commit’i uzak ref ile karşılaştırıldı. PR’ın Commits sekmesi sonraki denetim kaydıyla birlikte güncel dal başını gösterir.
+
 ## Oyun ve Market
 
 - Görünen ad VOLLEYWAKE, çalışma ikonu Yakalama Kalkanı. Windows’ta 0.6.0 ve 0.7.0 Godot projeleri aynı kullanıcı dizinini ve `user://profile.json` yolunu döndürdü. Android ana kimliği `com.gerigonder.arcade`, versionCode 7. Nihai marka hukuki incelemesi ve görsel onay açık. [Kayıt yolu ölçümü](media/phase8a/profile-path.json)
@@ -22,7 +24,7 @@ Barlow, Barlow Condensed ve Space Mono fontlarının SIL OFL bildirimleri kaynak
 
 ## Kabul ve performans
 
-709 temel Godot kontrolü, 18 mod rotası ve ayrı süreçte kayıt çakışması testi geçti. Premium paketin 154 kontrolü siluetleri, 52 özgün sesi, atlasları, kalite sınırlarını ve eş tohumda savaş kurallarını denetledi. Yerel Python ve GDScript testleri tekrar bildirim, bekleyen/iptal ödeme, bağlantı kaybı, süreç yeniden başlatma, tüketme/onay yeniden denemesi, hatalı ürün/paket/sahip, iade, negatif ücretli bakiye, cihazlar arası sahiplik ve tek kullanımlık başlangıç paketini sınadı. 20 reklam yerleşim kontrolü, 32 Store/ödeme ve giriş kontrolü, eski 43 dahil 73 Python testi ve 8 pazarlama aracı testi geçti. Gerçek Godot istemcisi geçici HTTP doğrulayıcısını kullandı ve Python’un RSA imzasını denetledi. Üretilen test belirteçleri yalnız geçici veritabanındaydı.
+709 temel Godot kontrolü, 18 mod rotası ve ayrı süreçte kayıt çakışması testi geçti. Premium paketin 154 kontrolü siluetleri, 52 özgün sesi, atlasları, kalite sınırlarını ve eş tohumda savaş kurallarını denetledi. Üretilmiş klasörleri içermeyen ayrı bir checkout üzerinden temiz Godot importu, ana sahne ve tüm test komutu yeniden çalıştırıldı. Yerel Python ve GDScript testleri tekrar bildirim, bekleyen/iptal ödeme, bağlantı kaybı, süreç yeniden başlatma, tüketme/onay yeniden denemesi, hatalı ürün/paket/sahip, iade, negatif ücretli bakiye, cihazlar arası sahiplik ve tek kullanımlık başlangıç paketini sınadı. 20 reklam yerleşim kontrolü, 32 Store/ödeme ve giriş kontrolü, eski 43 dahil 73 Python testi ve 8 pazarlama aracı testi geçti. Gerçek Godot istemcisi geçici HTTP doğrulayıcısını kullandı ve Python’un RSA imzasını denetledi. Üretilen test belirteçleri yalnız geçici veritabanındaydı.
 
 Masaüstü testinde RTX 3050 Laptop GPU ve OpenGL Compatibility kullanıldı. 450 × 800 stres sahnesinde 48 düşman mermisi, 64 dönüş mermisi ve 88 parçacık ile premium düşük/standart/yüksek ve karma yükler yaklaşık 120 FPS verdi. p95 kare süresi 8,395–8,414 ms, p95 çizim çağrısı 158 oldu. 1080 × 1920 alt görünümde animasyonlu Market paketi için kalite başına 120 kare ölçüldü. Emülatör ve fiziksel telefon sonuçları ayrı değerlendirilmelidir. [Premium stres ölçümü](media/phase8a/premium-performance.json) · [Market ölçümü](media/phase8a/store-desktop.json)
 
@@ -39,6 +41,8 @@ Dosyalar proje kökündeki `build/phase-8a/` altında bulunur. AAB’ler yerel d
 | Release doğrulama AAB | `VOLLEYWAKE-verification-release.aab` | 61639749 | `4dd65d5882b3f75c3bae50306313b9369b96d9af44c5eceade7ad1b62938e323` |
 | SDK’sız yerel production AAB | `VOLLEYWAKE-production-local.aab` | 54778006 | `097a178799619e52bf8a3f954bd4dff8690e4b9ef3678b5b9719907d8c25a418` |
 | Oyuncu test kiti | `VOLLEYWAKE-0.7.0-oyuncu-testi.zip` | 99352795 | `3293c14d5c40704b370a39eb5e2cf8a698c1b4ae38d83b89c543657c95b2d7b6` |
+
+JDK 17 jarsigner, her iki AAB için JarFile imzasını doğruladı. İmzalar yerel ve kendinden imzalıdır, güvenilir zaman damgası taşımaz. JDK, MANIFEST.MF başta yer almadığı için JarInputStream akış okuyucusunda aynı imzaların görülmediğini de bildirdi. Bundletool iki arşivi doğruladı ve bunlardan üretilen splitler kuruldu. Halka açık Play dağıtımı için yayıncının kendi upload/App Signing süreci gerekir. [İmza denetimi](media/phase8a/aab-signatures.json)
 
 ## Android’de gözlenen davranış
 
