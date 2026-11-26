@@ -14,6 +14,8 @@ var logbook := AdUXLog.new()
 var native_test := false
 var options_required := false
 var privacy_open := false
+var consent_pending := false
+var payment_open := false
 var permitted := false
 var initialized := false
 var initializing := false
@@ -78,8 +80,16 @@ func natural_result(run_id: String, elapsed: float, family: StringName, trained:
 func confirm_banner_space(bottom_pixels: int) -> void:
 	if placements != null: placements.confirm_space(bottom_pixels)
 
+func can_open_payment() -> bool:
+	return not visible_ad and not consent_pending and not privacy_open and (placements == null or placements.inter != CommercialPlacements.Inter.SHOWING)
+
+func set_payment_open(value: bool) -> void:
+	if payment_open == value: return
+	payment_open = value
+	_access()
+
 func _access() -> void:
-	if placements != null: placements.access(permitted,initialized,suspended)
+	if placements != null: placements.access(permitted,initialized,suspended or payment_open)
 
 func _maybe_initialize() -> void:
 	if initialized or initializing or suspended or not permitted or not provider.allowed(): return
@@ -99,14 +109,15 @@ func _state(value: State) -> void:
 	changed.emit()
 
 func refresh_consent() -> void:
-	if not native_test or suspended: return
+	if not native_test or suspended or payment_open: return
+	consent_pending = true
 	permitted = false
 	_access()
 	_state(State.CONSENT_REQUIRED)
 	provider.refresh_consent()
 
 func privacy() -> void:
-	if not options_required or visible_ad or suspended or privacy_open or (placements != null and placements.inter == CommercialPlacements.Inter.SHOWING): return
+	if payment_open or consent_pending or not options_required or visible_ad or suspended or privacy_open or (placements != null and placements.inter == CommercialPlacements.Inter.SHOWING): return
 	_cancel_load()
 	permitted = false
 	privacy_open = true
@@ -118,6 +129,7 @@ func privacy() -> void:
 
 func _consent(ok: bool, options: bool, code: int) -> void:
 	trace_event("consent_can_request", int(ok and provider.allowed()))
+	consent_pending = false
 	options_required = options
 	if privacy_open:
 		privacy_open = false
@@ -187,7 +199,7 @@ func _load_failed(id: int, code: int) -> void:
 	_state(State.FAILED)
 
 func ready_for(run_id: String) -> bool:
-	return state == State.READY and candidate == run_id and not suspended and permitted and provider.allowed() and (placements == null or placements.inter != CommercialPlacements.Inter.SHOWING) and RULES.eligible(profile.data,run_id,now())
+	return not payment_open and state == State.READY and candidate == run_id and not suspended and permitted and provider.allowed() and (placements == null or placements.inter != CommercialPlacements.Inter.SHOWING) and RULES.eligible(profile.data,run_id,now())
 
 func select(run_id: String) -> bool:
 	if not ready_for(run_id): return false

@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from backend.ledger import COSMETICS, PRODUCTS, Ledger, digest
 from backend.play import PACKAGE, GooglePlay, Receipt, StoreError
-from backend.server import ThreadingHTTPServer, handler
+from mock_http import ThreadingHTTPServer, handler
 
 
 class TestPlay:
@@ -60,6 +60,7 @@ class Commerce(unittest.TestCase):
         self.device = digest("test-installation")
         self.identity = self.ledger.session(self.device)
         self.owner = self.identity["owner"]
+        self.ledger.confirm_backup(self.owner, self.identity["recovery"])
 
     def record(
         self, name="crystals_100", state="PURCHASED", owner=None, package=PACKAGE
@@ -208,6 +209,8 @@ class Commerce(unittest.TestCase):
         self.assertEqual(["core_starter", "trail_starter"], wallet["items"])
 
     def test_wallet_stays_unready_until_backup_is_confirmed_or_recovered(self):
+        self.identity = self.ledger.session(self.device)
+        self.owner = self.identity["owner"]
         self.assertFalse(self.wallet()["recoverable"])
         with self.assertRaises(StoreError):
             self.ledger.confirm_backup(self.owner, secrets.token_urlsafe(32))

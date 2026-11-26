@@ -1,156 +1,202 @@
-"""Local verifier and settlement worker. Run python -m backend.server --help."""
+"""Single-host commerce service. All secrets are read from the selected realm's directory."""
 
 import argparse
 import json
+import logging
 import os
+import re
+import tempfile
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from .api import Application, event, readiness
 from .ledger import Ledger
-from .play import PACKAGE, GooglePlay, StoreError
+from .play import GooglePlay, StoreError
+
+REALMS = ("mock", "license", "production")
 
 
-class Offline:
+class ClosedPlatform:
+    def __init__(self, realm):
+        self.realm = realm
+
     def lookup(self, _token):
         raise StoreError("platform_unavailable", 503)
 
     def voids(self, _start, _end):
-        raise StoreError("platform_unavailable", 503)
+        if self.realm != "mock":
+            raise StoreError("production_checkout_disabled", 503)
+        return ()
 
     def finalize(self, *_args):
         raise StoreError("platform_unavailable", 503)
 
 
-def initialize(target):
-    target.mkdir(parents=True, exist_ok=True)
-    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
-    # Exclusive creation avoids silently severing trust or orphaning the outbox.
-    with (target / "verifier.private").open("xb") as out:
-        out.write(
+def initialize(target, realm="mock", principal=""):
+    if realm not in REALMS:
+        raise ValueError("unknown realm")
+    if realm == "license" and not re.fullmatch(
+        r"[a-z0-9.-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com", principal
+    ):
+        raise ValueError("license service account email required")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        raise ValueError("new secret directory required")
+    with tempfile.TemporaryDirectory(dir=target.parent) as work:
+        stage = Path(work) / "keys"
+        stage.mkdir(mode=0o700)
+        key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+        (stage / "verifier.private").write_bytes(
             key.private_bytes(
                 serialization.Encoding.PEM,
                 serialization.PrivateFormat.PKCS8,
                 serialization.NoEncryption(),
             )
         )
-    with (target / "outbox.key").open("xb") as out:
-        out.write(Fernet.generate_key())
-    (target / "verifier-public.pem").write_bytes(
-        key.public_key().public_bytes(
-            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        (stage / "verifier-public.pem").write_bytes(
+            key.public_key().public_bytes(
+                serialization.Encoding.PEM,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
         )
+        (stage / "outbox.key").write_bytes(Fernet.generate_key())
+        (stage / "identity.json").write_text(
+            json.dumps({"realm": realm, "principal": principal}), encoding="utf8"
+        )
+        for path in stage.iterdir():
+            path.chmod(0o600)
+        stage.rename(target)
+
+
+def load(data, secrets, realm, *, adopt_legacy=False, offline=False, create=False):
+    if realm not in REALMS:
+        raise ValueError("unknown realm")
+    identity = json.loads((secrets / "identity.json").read_bytes())
+    if identity["realm"] != realm:
+        raise ValueError("wrong secret realm")
+    if not create and not (data / "ledger.sqlite3").is_file():
+        raise ValueError("ledger missing; provision or restore explicitly")
+    signing = serialization.load_pem_private_key(
+        (secrets / "verifier.private").read_bytes(), password=None
     )
-    for f in ("verifier.private", "outbox.key"):
-        os.chmod(target / f, 0o600)
+    public = signing.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    if (
+        public != (secrets / "verifier-public.pem").read_bytes()
+        or signing.key_size < 2048
+    ):
+        raise ValueError("signing identity mismatch")
+    platform = ClosedPlatform(realm)
+    if realm == "license" and not offline:
+        platform = GooglePlay(realm, secrets / "publisher.json", identity["principal"])
+    data.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return Ledger(
+        data / "ledger.sqlite3",
+        (secrets / "outbox.key").read_bytes(),
+        signing,
+        platform,
+        realm=realm,
+        adopt_legacy=adopt_legacy,
+    )
 
 
-def handler(ledger):
-    class API(BaseHTTPRequestHandler):
-        server_version = "Volleywake"
-
-        def log_message(self, *args):
-            pass  # Never collect purchase tokens, recovery codes, URLs or client addresses.
-
-        def do_POST(self):
-            try:
-                raw = self.headers.get("Content-Length", "")
-                if not raw.isdecimal() or not 1 <= int(raw) <= 20000:
-                    raise StoreError("invalid_length", 413)
-                if self.headers.get_content_type() != "application/json":
-                    raise StoreError("json_required", 415)
-                body = json.loads(self.rfile.read(int(raw)))
-                if not isinstance(body, dict):
-                    raise StoreError("invalid_json")
-                if self.path == "/v1/create":
-                    result = ledger.session(body.get("device"))
-                elif self.path == "/v1/recover":
-                    if not body.get("recovery"):
-                        raise StoreError("invalid_recovery", 403)
-                    result = ledger.session(body.get("device"), body["recovery"])
-                else:
-                    header = self.headers.get("Authorization", "")
-                    if not header.startswith("Bearer ") or len(header) > 160:
-                        raise StoreError("unauthorized", 401)
-                    owner, device = ledger.authenticate(header[7:])
-                    state = "Ready"
-                    if self.path == "/v1/verify":
-                        state = ledger.verify(
-                            owner, body.get("product"), body.get("token")
-                        )
-                    elif self.path == "/v1/confirm-backup":
-                        ledger.confirm_backup(owner, body.get("recovery"))
-                    elif self.path == "/v1/spend":
-                        state = ledger.spend(
-                            owner, body.get("item"), body.get("request")
-                        )
-                    elif self.path == "/v1/delete-access":
-                        if body.get("confirm") != owner:
-                            raise StoreError("confirmation_required")
-                        ledger.erase_access(owner)
-                        self.reply(200, {"state": "Deleted"})
-                        return
-                    elif self.path != "/v1/wallet":
-                        raise StoreError("unknown_route", 404)
-                    result = {"state": state, "wallet": ledger.snapshot(owner, device)}
-                self.reply(200, result)
-            except StoreError as exc:
-                self.reply(exc.status, {"error": exc.state})
-            except (ValueError, UnicodeError, TypeError):
-                self.reply(400, {"error": "invalid_request"})
-            except Exception:  # noqa: BLE001 - HTTP responses must not reveal provider details.
-                self.reply(503, {"error": "temporarily_unavailable"})
-
-        def reply(self, status, data):
-            payload = json.dumps(data, separators=(",", ":")).encode()
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-    return API
+def reconcile(ledger):
+    ledger.reconcile()
+    readiness(ledger)
+    event("worker_ok", realm=ledger.realm)
 
 
 def main():
+    os.umask(0o077)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "serve", "reconcile", "worker"])
-    parser.add_argument("--data", type=Path, default=Path("build/phase-8a/verifier"))
     parser.add_argument(
-        "--platform", choices=["offline", "play-license"], default="offline"
+        "command",
+        choices=(
+            "init",
+            "serve",
+            "worker",
+            "reconcile",
+            "check",
+            "adopt-legacy",
+            "provision",
+        ),
     )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path(os.getenv("COMMERCE_ROOT", "build/phase-8b/service")),
+    )
+    parser.add_argument(
+        "--secrets",
+        type=Path,
+        default=Path(os.getenv("COMMERCE_SECRETS", "build/phase-8b/keys")),
+    )
+    parser.add_argument(
+        "--realm", choices=REALMS, default=os.getenv("COMMERCE_REALM", "mock")
+    )
+    parser.add_argument("--principal", default="")
+    parser.add_argument("--host", choices=("127.0.0.1", "0.0.0.0"), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    keys, data = args.secrets / args.realm, args.root / args.realm
     if args.command == "init":
-        initialize(args.data)
+        initialize(keys, args.realm, args.principal)
         return
-    signing = serialization.load_pem_private_key(
-        (args.data / "verifier.private").read_bytes(), password=None
-    )
-    platform = GooglePlay() if args.platform == "play-license" else Offline()
-    ledger = Ledger(
-        args.data / "ledger.sqlite3",
-        (args.data / "outbox.key").read_bytes(),
-        signing,
-        platform,
-        PACKAGE,
+    ledger = load(
+        data,
+        keys,
+        args.realm,
+        adopt_legacy=args.command == "adopt-legacy",
+        create=args.command == "provision",
+        offline=args.command == "provision",
     )
     if args.command == "serve":
-        ThreadingHTTPServer(("127.0.0.1", args.port), handler(ledger)).serve_forever()
+        import uvicorn
+
+        # Only trust Caddy's explicitly assigned private address (or localhost in standalone mode).
+        proxy = os.getenv("COMMERCE_PROXY", "127.0.0.1")
+        import ipaddress
+
+        ipaddress.ip_address(proxy)
+        uvicorn.run(
+            Application(ledger),
+            host=args.host,
+            port=args.port,
+            lifespan="off",
+            ws="none",
+            http="h11",
+            access_log=False,
+            log_config=None,
+            server_header=False,
+            forwarded_allow_ips=proxy,
+            limit_concurrency=32,
+            backlog=64,
+            timeout_keep_alive=3,
+            h11_max_incomplete_event_size=12288,
+            timeout_graceful_shutdown=30,
+        )
     elif args.command == "worker":
         while True:
             try:
-                ledger.reconcile()
-            except StoreError as exc:
-                print(exc.state, flush=True)
+                reconcile(ledger)
+            except Exception as exc:  # noqa: BLE001 - preserve worker restart/alert boundary.
+                event(
+                    "worker_alert",
+                    reason=exc.state
+                    if isinstance(exc, StoreError)
+                    else "worker_failure",
+                )
             time.sleep(60)
-    else:
-        ledger.reconcile()
+    elif args.command == "reconcile":
+        reconcile(ledger)
+    elif args.command == "check":
+        readiness(ledger)
 
 
 if __name__ == "__main__":

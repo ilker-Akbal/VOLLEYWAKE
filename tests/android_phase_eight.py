@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-8a"
+BUILD = ROOT / "build/phase-8b"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -430,6 +430,7 @@ def exercise(
                     else [
                         ("research-debug", PACKAGE, False),
                         ("monetization-test", PACKAGE, True),
+                        ("license-rehearsal", PACKAGE, True),
                         ("verification-release", PACKAGE + ".verification", True),
                     ]
                 )
@@ -462,9 +463,11 @@ def exercise(
                     )
                     if (
                         "credential_checks=passed" not in result
+                        or "device_binding=P256 and retired wallet checkpoint verified" not in result
                         or "INSTRUMENTATION_CODE: -1" not in result
                     ):
                         raise RuntimeError("Android Keystore instrumentation failed")
+                    output["device_proof_and_retired_wallet_checkpoint"] = True
                     output["android_keystore_roundtrip_tamper_and_clear"] = True
                     output["billing_library_instrument"] = {
                         key: int(value)

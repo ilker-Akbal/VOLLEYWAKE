@@ -69,3 +69,5 @@ def check_license_config(root):
     public = serialization.load_pem_public_key(key.encode("ascii"))
     if not isinstance(public, RSAPublicKey) or public.key_size < 2048:
         raise ValueError("An RSA verification key of at least 2048 bits is required.")
+    if config.get("verifier", "realm", fallback="") != '"license"':
+        raise ValueError("Pinned license realm required.")

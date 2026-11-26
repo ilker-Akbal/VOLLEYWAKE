@@ -72,6 +72,14 @@ public final class PlayBillingBridge extends GodotPlugin {
         return SecureSessionStore.read(getActivity());
     }
 
+    @UsedByGodot public String getStorePublicKey() { return SecureSessionStore.publicProofKey(); }
+    @UsedByGodot public String signStoreRequest(String message) { return SecureSessionStore.sign(message); }
+    @UsedByGodot public boolean saveStoreWallet(String envelope, int seconds) {
+        return SecureSessionStore.saveWallet(getActivity(), envelope, seconds);
+    }
+    @UsedByGodot public boolean storeWalletCurrent() { return SecureSessionStore.walletCurrent(); }
+    @UsedByGodot public String readStoreWallet() { return SecureSessionStore.readWallet(getActivity()); }
+
     @UsedByGodot public boolean canLaunch() {
         Activity activity = getActivity();
         if (activity == null) return false;
@@ -182,11 +190,11 @@ public final class PlayBillingBridge extends GodotPlugin {
                         if (result.getResponseCode() == OK) {
                             for (ProductDetails product : response.getProductDetailsList()) {
                                 ProductDetails.OneTimePurchaseOfferDetails offer = buyOffer(product);
-                                if (offer == null) { missing.put(product.getProductId()); continue; }
+                                if (offer == null || offer.getPriceAmountMicros() <= 0 || !offer.getPriceCurrencyCode().matches("[A-Z]{3}") || offer.getFormattedPrice().isEmpty()) { missing.put(product.getProductId()); continue; }
                                 displayedOffers.put(product.getProductId(), priceKey(offer));
                                 found.put(object("id", product.getProductId(), "title", product.getName(),
                                         "description", product.getDescription(), "price", offer.getFormattedPrice(),
-                                        "currency", offer.getPriceCurrencyCode(), "price_micros", offer.getPriceAmountMicros()));
+                                        "quote", priceKey(offer), "currency", offer.getPriceCurrencyCode(), "price_micros", offer.getPriceAmountMicros()));
                             }
                             for (UnfetchedProduct item : response.getUnfetchedProductList()) missing.put(item.getProductId());
                         } else {
@@ -197,7 +205,7 @@ public final class PlayBillingBridge extends GodotPlugin {
         });
     }
 
-    @UsedByGodot public void launchPurchase(String id, String accountId) {
+    @UsedByGodot public void launchPurchase(String id, String accountId, String displayedQuote) {
         main.post(() -> {
             BillingClient active = client;
             Activity activity = getActivity();
@@ -219,7 +227,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                 ProductDetails product = found.size() == 1 ? found.get(0) : null;
                 ProductDetails.OneTimePurchaseOfferDetails offer = product == null ? null : buyOffer(product);
                 if (result.getResponseCode() != OK || offer == null || !id.equals(product.getProductId())
-                        || !expected.equals(priceKey(offer)) || activity.isFinishing() || activity.isDestroyed()) {
+                        || !expected.equals(displayedQuote) || !expected.equals(priceKey(offer)) || activity.isFinishing() || activity.isDestroyed()) {
                     purchasing = false;
                     state("flow", "failed", result.getResponseCode() == OK ? ERROR : result.getResponseCode()); return;
                 }

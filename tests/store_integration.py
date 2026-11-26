@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from backend.ledger import Ledger, digest
 from backend.play import PACKAGE, Receipt, StoreError
-from backend.server import handler
+from mock_http import handler
 
 
 class FixturePlatform:
@@ -49,6 +49,10 @@ def main():
         device = digest("isolated Godot client")
         identity = ledger.session(device)
         ledger.confirm_backup(identity["owner"], identity["recovery"])
+        initial = ledger.snapshot(identity["owner"], device)
+        ledger.clock = lambda: __import__("time").time() - 4 * 86400
+        expired = ledger.snapshot(identity["owner"], device)
+        ledger.clock = __import__("time").time
         token = secrets.token_hex(30)
         platform.receipts[token] = Receipt(
             PACKAGE, "starter_pack", identity["owner"], "PURCHASED"
@@ -65,7 +69,8 @@ def main():
                     "session": identity["session"],
                     "account": identity["owner"],
                     "reference": token,
-                    "initial": ledger.snapshot(identity["owner"], device),
+                    "initial": initial,
+                    "expired": expired,
                     "public": key.public_key()
                     .public_bytes(
                         serialization.Encoding.PEM,

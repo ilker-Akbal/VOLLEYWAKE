@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 from inspect_apk import check_store_assets, elf_segments
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-8a"
+BASE = ROOT / "build/phase-8b"
 CACHE = ROOT / "build/phase-6"
 SHA = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
 BT = "bundletool-all-1.18.3.jar"

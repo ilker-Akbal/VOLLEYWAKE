@@ -12,7 +12,7 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-8a"
+BASE = ROOT / "build/phase-8b"
 CACHED_VENDOR = ROOT / "build/phase-6/vendor"
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
@@ -30,10 +30,14 @@ def digest(path):
     return sha.hexdigest()
 
 
-def prepare(variant="adtest", enable_live=False, license_checkout=False):
+def prepare(variant="adtest", enable_live=False, license_checkout=False, license_rehearsal=False):
+    if enable_live:
+        raise ValueError("live advertising is disabled for this candidate")
     settings = read_config()
     mode = validate(settings, variant, enable_live)
-    if license_checkout and variant != "adtest":
+    if license_checkout and license_rehearsal:
+        raise ValueError("rehearsal cannot open checkout")
+    if (license_checkout or license_rehearsal) and variant != "adtest":
         raise ValueError(
             "License checkout builds require the monetization test preset."
         )
@@ -72,7 +76,7 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False):
         finally:
             staging.unlink(missing_ok=True)
     android = ROOT / "android"
-    variant_root = android / ("license_test" if license_checkout else variant)
+    variant_root = android / ("license_test" if license_checkout or license_rehearsal else variant)
     app = variant_root / "build"
     app.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(template) as z:
@@ -214,7 +218,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
         if has_billing:
             backup_dir = app / "src/main/res/xml"
             backup_dir.mkdir(parents=True, exist_ok=True)
-            exclusion = '<exclude domain="sharedpref" path="volley_credential.xml"/>'
+            exclusion = "".join(f'<exclude domain="sharedpref" path="{name}.xml"/>' for name in ("volley_credential", "volley_wallet"))
             write(
                 "src/main/res/xml/volley_backup_rules.xml",
                 "<full-backup-content>" + exclusion + "</full-backup-content>",
@@ -288,5 +292,6 @@ if __name__ == "__main__":
     )
     parser.add_argument("--enable-live", action="store_true")
     parser.add_argument("--license-checkout", action="store_true")
+    parser.add_argument("--license-rehearsal", action="store_true")
     options = parser.parse_args()
-    prepare(options.variant, options.enable_live, options.license_checkout)
+    prepare(options.variant, options.enable_live, options.license_checkout, options.license_rehearsal)

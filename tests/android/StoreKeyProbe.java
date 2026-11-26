@@ -43,9 +43,33 @@ public final class StoreKeyProbe extends Instrumentation {
             if (!Boolean.TRUE.equals(save.invoke(null, context, "")) || !prefs.getAll().isEmpty())
                 throw new AssertionError("Clear");
             StoreBillingProbe.measure(context, result);
+            Method pub = store.getDeclaredMethod("publicProofKey");
+            Method sign = store.getDeclaredMethod("sign", String.class);
+            Method wallet = store.getDeclaredMethod("saveWallet", Context.class, String.class, long.class);
+            Method readWallet = store.getDeclaredMethod("readWallet", Context.class);
+            for (Method method : new Method[]{pub, sign, wallet, readWallet}) method.setAccessible(true);
+            byte[] der = android.util.Base64.decode((String)pub.invoke(null), android.util.Base64.NO_WRAP);
+            java.security.PublicKey pk = java.security.KeyFactory.getInstance("EC").generatePublic(
+                    new java.security.spec.X509EncodedKeySpec(der));
+            String challenge = "VOLLEYWAKE/1\nmock\nwallet\n" + sample;
+            java.security.Signature verifier = java.security.Signature.getInstance("SHA256withECDSA");
+            verifier.initVerify(pk);
+            verifier.update(challenge.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (!verifier.verify(android.util.Base64.decode((String)sign.invoke(null,challenge),android.util.Base64.NO_WRAP)))
+                throw new AssertionError("Device proof");
+            if (!Boolean.TRUE.equals(wallet.invoke(null,context,"first",3600L))) throw new AssertionError("Save wallet");
+            SharedPreferences cache = context.getSharedPreferences("volley_wallet", Context.MODE_PRIVATE);
+            java.util.Map<String,?> firstCheckpoint = cache.getAll();
+            if (!Boolean.TRUE.equals(wallet.invoke(null,context,"second",3600L)) || !"second".equals(readWallet.invoke(null,context)))
+                throw new AssertionError("Current checkpoint");
+            SharedPreferences.Editor older = cache.edit().clear();
+            for (java.util.Map.Entry<String,?> field : firstCheckpoint.entrySet()) older.putString(field.getKey(), (String)field.getValue());
+            if (!older.commit() || !"".equals(readWallet.invoke(null,context))) throw new AssertionError("Superseded checkpoint");
+            wallet.invoke(null,context,"",0L);
+            result.putString("device_binding","P256 and retired wallet checkpoint verified");
             result.putString("credential_checks", "passed");
             code = Activity.RESULT_OK;
-        } catch (ReflectiveOperationException | InterruptedException | RuntimeException | AssertionError error) {
+        } catch (java.security.GeneralSecurityException | ReflectiveOperationException | InterruptedException | RuntimeException | AssertionError error) {
             result.putString("credential_checks", "failed_" + error.getClass().getSimpleName());
         }
         finish(code, result);

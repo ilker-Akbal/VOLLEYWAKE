@@ -76,7 +76,7 @@ class BillingExportTest(unittest.TestCase):
             folder = root / "resources/store"
             folder.mkdir(parents=True)
             (folder / "service.cfg").write_text(
-                '[verifier]\norigin="https://store.android.com"\npublic_key='
+                '[verifier]\nrealm="license"\norigin="https://store.android.com"\npublic_key='
                 + json.dumps(pem)
             )
             GATE.check_license_config(root)

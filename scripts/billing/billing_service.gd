@@ -12,15 +12,20 @@ var active := false
 var verified_session := false
 var asking := false
 var flow_product := ""
+var flow_started := 0
+var presentation_allowed: Callable
+var expiry_poll := 0.0
 var recovery_code := ""
 var queue: Array[Dictionary] = []
 var draining := false
 
 func setup(enabled: bool) -> void:
+	set_process(false)
 	add_child(verifier)
 	if not enabled: return
 	if OS.get_name() != "Android" or not Engine.has_singleton("VolleyPlayBilling"): return
 	active = true
+	set_process(true)
 	verifier.configure()
 	provider = GooglePlayBillingProvider.new(Engine.get_singleton("VolleyPlayBilling"))
 	provider.event.connect(_event)
@@ -28,6 +33,20 @@ func setup(enabled: bool) -> void:
 	_status("Connecting")
 	provider.connect_store()
 	if not verifier.bearer.is_empty(): refresh()
+
+func _process(delta: float) -> void:
+	if not active: return
+	expiry_poll += delta
+	if expiry_poll < 1.0: return
+	expiry_poll = 0.0
+	if verifier.expired():
+		verified_session = false
+		verifier.clear_wallet()
+		changed.emit()
+	if not flow_product.is_empty() and Time.get_ticks_msec()-flow_started > 90000 and get_window().has_focus():
+		flow_product = ""
+		_status("Retry")
+		provider.restore()
 
 func _status(next: String) -> void:
 	state = next
@@ -49,7 +68,7 @@ func _event(kind: String, data: Dictionary) -> void:
 			products.clear()
 			if data.get("code") == 0:
 				for row: Dictionary in data.get("items", []):
-					if PRODUCTS.data.has(row.get("id")) and not str(row.get("price","")).is_empty():
+					if PRODUCTS.data.has(row.get("id")) and not str(row.get("price","")).is_empty() and int(row.get("price_micros",0)) > 0 and str(row.get("currency","")).length() == 3 and not str(row.get("quote","")).is_empty():
 						products[row.id] = row
 			_status("Ready" if not products.is_empty() else "Unavailable")
 		"flow":
@@ -94,6 +113,7 @@ func refresh() -> void:
 		verified_session = false
 		verifier.bearer = ""
 		provider.save_session("")
+		verifier.clear_wallet()
 		_status("Unavailable")
 	else:
 		verified_session = false
@@ -112,7 +132,7 @@ func restore() -> void:
 func identify(recovery: String, create: bool) -> void:
 	if asking or not verifier.configured or not OS.has_feature("billing_license"): return
 	asking = true
-	var args := {"device":verifier.device}
+	var args := {"device":verifier.device,"public":verifier.public_device}
 	if not create: args.recovery = recovery.strip_edges()
 	var result := await verifier.post("create" if create else "recover", args)
 	asking = false
@@ -120,6 +140,7 @@ func identify(recovery: String, create: bool) -> void:
 		_status("Failed")
 		return
 	verified_session = false
+	verifier.clear_wallet()
 	verifier.bearer = str(result.session)
 	verifier.account_id = str(result.owner)
 	provider.save_session(verifier.bearer)
@@ -138,13 +159,22 @@ func confirm_backup() -> void:
 	else: _status("Retry")
 
 func can_pay(id: String) -> bool:
-	return connected and products.has(id) and provider.can_launch() and OS.has_feature("billing_license") and verified_session and verifier.wallet.get("recoverable", false) and recovery_code.is_empty() and flow_product.is_empty() and not asking and not draining and not id in verifier.wallet.get("entitlements", [])
+	return (not presentation_allowed.is_valid() or presentation_allowed.call()) and connected and products.has(id) and provider.can_launch() and OS.has_feature("billing_license") and verified_session and verifier.wallet.get("recoverable", false) and recovery_code.is_empty() and flow_product.is_empty() and not asking and not draining and not id in verifier.wallet.get("entitlements", [])
 
 func purchase(id: String) -> void:
 	if not can_pay(id): return
 	flow_product = id
+	flow_started = Time.get_ticks_msec()
+	var owner := verifier.account_id
+	var quote: Dictionary = products[id].duplicate()
 	_status("Purchasing")
-	provider.launch(id, verifier.account_id)
+	var result := await verifier.post("checkout",{"product":id,"currency":quote.currency,"micros":int(quote.price_micros)})
+	if flow_product != id: return
+	if result.get("state") != "Authorized" or owner != verifier.account_id or not connected or (presentation_allowed.is_valid() and not presentation_allowed.call()) or not verifier.accept(result.get("wallet",{})):
+		flow_product = ""
+		_status("Failed")
+		return
+	provider.launch(id, owner, str(quote.quote))
 
 func _drain() -> void:
 	if draining or not verified_session or queue.is_empty(): return
@@ -166,9 +196,22 @@ func spend(id: String) -> void:
 	if not verified_session or asking or flow_product != "": return
 	asking = true
 	_status("Verifying")
-	var result := await verifier.post("spend", {"item":id,"request":Crypto.new().generate_random_bytes(16).hex_encode()})
+	var result := await verifier.post("spend", {"item":id,"expected_cost":MetaCatalog.price(id),"request":Crypto.new().generate_random_bytes(16).hex_encode()})
 	asking = false
 	if result.has("wallet") and verifier.accept(result.wallet): _status("Granted")
+	else: _status("Retry")
+
+func rotate_recovery(previous: String, replacement: String) -> void:
+	if asking or not verified_session: return
+	asking = true
+	var result := await verifier.post("rotate-recovery",{"recovery":previous,"replacement":replacement})
+	asking = false
+	if result.get("state") == "Rotated":
+		verified_session = false
+		verifier.clear_wallet()
+		verifier.bearer = ""
+		provider.save_session("")
+		await identify(replacement,false)
 	else: _status("Retry")
 
 func _exit_tree() -> void:

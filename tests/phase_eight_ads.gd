@@ -118,6 +118,16 @@ func _run() -> void:
 	ads.surface(&"result",true)
 	finish(p,units)
 	check(p.data.interstitial_count == 9 and fake.shows.size() == 1,"remove_ads suspends automatic frequency")
+	ads.set_payment_open(true)
+	ads.surface(&"menu",false)
+	check(not units.banner_requested and not ads.ready_for("test"),"checkout excludes banner and rewarded screens")
+	ads.options_required = true
+	ads.privacy()
+	check(not ads.privacy_open,"checkout excludes privacy screen")
+	ads.set_payment_open(false)
+	ads.privacy_open = true
+	check(not ads.can_open_payment(),"privacy owns fullscreen")
+	ads.privacy_open = false
 	ads.suspend(true)
 	ads.surface(&"menu",false)
 	var tries := fake.banners.size()

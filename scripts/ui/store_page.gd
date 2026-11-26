@@ -157,7 +157,7 @@ func _details() -> void:
 	var buy := UIKit.button(body,value,Rect2(0,799,952,142),host.send.bind(&"buy_product",detail),true,49)
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
-	text(body,host.tr(&"store_checkout"),Rect2(12,968,927,155),35,Ink.MUTED,Ink.BODY,true)
+	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,968,927,155),35,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1140
 
 func _purchases() -> void:

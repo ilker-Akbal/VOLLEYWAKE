@@ -9,7 +9,7 @@ class FakeBridge extends RefCounted:
 	func queryProducts(ids: String) -> void: queried = JSON.parse_string(ids)
 	func restorePurchases() -> void: restores += 1
 	func canLaunch() -> bool: return true
-	func launchPurchase(_id: String, _account: String) -> void: launches += 1
+	func launchPurchase(_id: String, _account: String, _quote: String) -> void: launches += 1
 	func releaseStore() -> void: pass
 
 var checks := 0
@@ -57,7 +57,7 @@ func _run() -> void:
 	billing.provider.event.connect(billing._event)
 	billing.provider.connect_store()
 	check(mock.queried.size()==8 and mock.restores==1,"queries and restore on connection")
-	mock.billing_event.emit("products",JSON.stringify({"code":0,"items":[{"id":"crystals_100","price":"R$ 4,99","currency":"BRL"},{"id":"unknown","price":"£1"}],"unfetched":["starter_pack"]}))
+	mock.billing_event.emit("products",JSON.stringify({"code":0,"items":[{"id":"crystals_100","price":"R$ 4,99","currency":"BRL","price_micros":4990000,"quote":"brl-499"},{"id":"unknown","price":"£1"}],"unfetched":["starter_pack"]}))
 	check(billing.products.size()==1 and billing.products.crystals_100.price=="R$ 4,99","only real product metadata display passed through")
 	check(not billing.can_pay("crystals_100"),"QA metadata cannot activate checkout")
 	billing.purchase("crystals_100")
@@ -75,6 +75,10 @@ func _run() -> void:
 	client.account_id = fixture.account
 	client.bearer = fixture.session
 	check(client.key.load_from_string(fixture.public,true)==OK,"Python public key accepted in Godot")
+	check(not client.accept(fixture.expired,false),"expired signed wallet cannot revive rights")
+	client.realm = "license"
+	check(not client.accept(fixture.initial,false),"different realm cannot import a signed wallet")
+	client.realm = "mock"
 	check(client.accept(fixture.initial,false),"Godot verifies server-signed RSA snapshot")
 	var modified: Dictionary = fixture.initial.duplicate(true)
 	modified.payload = str(modified.payload).replace('"paid":0','"paid":500')

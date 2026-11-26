@@ -14,6 +14,7 @@ from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 
+from . import schema, security
 from .catalog import COSMETICS, PRODUCTS
 from .play import PACKAGE, StoreError
 
@@ -46,29 +47,40 @@ def digest(value):
 
 class Ledger:
     def __init__(
-        self, database, encryption_key, signing_key, platform, package=PACKAGE
+        self,
+        database,
+        encryption_key,
+        signing_key,
+        platform,
+        package=PACKAGE,
+        *,
+        realm="mock",
+        adopt_legacy=False,
+        clock=time.time,
     ):
         self.database = str(database)
         self.seal = Fernet(encryption_key)
         self.signing = signing_key
         self.platform = platform
         self.package = package
-        with self.transaction() as db:
-            db.executescript(SCHEMA)
-            if "backed_up" not in {
-                r[1] for r in db.execute("PRAGMA table_info(owners)")
-            }:
-                db.execute(
-                    "ALTER TABLE owners ADD COLUMN backed_up INTEGER NOT NULL DEFAULT 0"
-                )
+        self.realm, self.clock = realm, clock
+        if (
+            realm not in {"mock", "license", "production"}
+            or getattr(platform, "realm", "mock") != realm
+        ):
+            raise ValueError("platform realm mismatch")
+        schema.migrate(self, SCHEMA, encryption_key, adopt_legacy)
+
+    def now(self):
+        return int(self.clock())
 
     @contextmanager
-    def transaction(self):
-        db = sqlite3.connect(self.database, timeout=15, isolation_level=None)
+    def transaction(self, write=True):
+        db = sqlite3.connect(self.database, timeout=4, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
             db.execute("PRAGMA foreign_keys=ON")
-            db.execute("BEGIN IMMEDIATE")
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
             db.commit()
         except BaseException:
@@ -77,11 +89,15 @@ class Ledger:
         finally:
             db.close()
 
-    def session(self, device, recovery=None):
+    def session(self, device, recovery=None, public=""):
         if not isinstance(device, str) or not ID64.fullmatch(device):
             raise StoreError("invalid_device")
+        if public or self.realm != "mock":
+            security.device_key(public, device)
         token = secrets.token_urlsafe(32)
         with self.transaction() as db:
+            if db.execute("SELECT 1 FROM meta WHERE name='restore_hold'").fetchone():
+                raise StoreError("restore_review_required", 503)
             if recovery is None:
                 owner = secrets.token_hex(32)
                 recovery = secrets.token_urlsafe(32)
@@ -104,9 +120,17 @@ class Ledger:
                     "UPDATE owners SET backed_up=1,revision=revision+1 WHERE id=? AND backed_up=0",
                     (owner,),
                 )
+                db.execute("DELETE FROM sessions WHERE owner=?", (owner,))
                 response = {}
             db.execute(
-                "INSERT INTO sessions VALUES(?,?,?)", (digest(token), owner, device)
+                "INSERT INTO sessions(secret,owner,device,expires,public) VALUES(?,?,?,?,?)",
+                (
+                    digest(token),
+                    owner,
+                    device,
+                    self.now() + security.SESSION_SECONDS,
+                    public,
+                ),
             )
         return dict(response, session=token, owner=owner)
 
@@ -114,6 +138,7 @@ class Ledger:
         if not isinstance(recovery, str) or not 40 <= len(recovery) <= 100:
             raise StoreError("invalid_recovery", 403)
         with self.transaction() as db:
+            self.guard(db, owner)
             row = db.execute(
                 "SELECT recovery FROM owners WHERE id=? AND deleted=0", (owner,)
             ).fetchone()
@@ -124,17 +149,104 @@ class Ledger:
                 (owner,),
             )
 
-    def authenticate(self, bearer):
-        with self.transaction() as db:
+    def authenticate(self, bearer, *, route="", raw=b"", headers=None):
+        with self.transaction(write=False) as db:
             row = db.execute(
-                "SELECT owner,device FROM sessions WHERE secret=?", (digest(bearer),)
+                "SELECT * FROM sessions WHERE secret=? AND expires>?",
+                (digest(bearer), self.now()),
             ).fetchone()
             if not row:
                 raise StoreError("unauthorized", 401)
-            return row["owner"], row["device"]
+        if row["public"] or self.realm != "mock":
+            key = security.device_key(row["public"], row["device"])
+            nonce = security.verify_proof(
+                key, self.realm, route, bearer, raw, headers or {}, self.now()
+            )
+            self.remember_proof(row["device"], nonce)
+        return row["owner"], row["device"]
+
+    def remember_proof(self, device, nonce):
+        with self.transaction() as db:
+            db.execute("DELETE FROM proofs WHERE expires<?", (self.now(),))
+            if not db.execute(
+                "INSERT OR IGNORE INTO proofs VALUES(?,?,?)",
+                (device, nonce, self.now() + 185),
+            ).rowcount:
+                raise StoreError("device_proof_reused", 401)
+
+    def guard(self, db, owner, commercial=False):
+        if db.execute("SELECT 1 FROM meta WHERE name='restore_hold'").fetchone():
+            raise StoreError("restore_review_required", 503)
+        current = security.active_session.get()
+        if (
+            current
+            and not db.execute(
+                "SELECT 1 FROM sessions WHERE secret=? AND owner=? AND expires>?",
+                (current, owner, self.now()),
+            ).fetchone()
+        ):
+            raise StoreError("unauthorized", 401)
+        row = db.execute(
+            "SELECT backed_up FROM owners WHERE id=? AND deleted=0", (owner,)
+        ).fetchone()
+        if not row:
+            raise StoreError("unauthorized", 401)
+        if commercial:
+            if self.realm == "production":
+                raise StoreError("production_checkout_disabled", 403)
+            if not row[0]:
+                raise StoreError("backup_confirmation_required", 409)
+            if not self.fresh(db):
+                raise StoreError("reconciliation_required", 503)
+
+    def fresh(self, db):
+        if db.execute("SELECT 1 FROM meta WHERE name='restore_hold'").fetchone():
+            return False
+        last = db.execute(
+            "SELECT milliseconds FROM cursors WHERE name='voids'"
+        ).fetchone()
+        if not last:
+            return self.realm == "mock"
+        return 0 <= self.now() - last[0] // 1000 <= security.WORKER_SECONDS
+
+    def checkout(self, owner, product):
+        if product not in PRODUCTS:
+            raise StoreError("invalid_product", 422)
+        with self.transaction(write=False) as db:
+            self.guard(db, owner, True)
+            if (
+                PRODUCTS[product]["kind"] == "permanent"
+                and db.execute(
+                    "SELECT 1 FROM purchases WHERE owner=? AND product=? AND state!='Revoked'",
+                    (owner, product),
+                ).fetchone()
+            ):
+                raise StoreError("already_owned", 409)
+        return "Authorized"
+
+    def rotate(self, owner, old, new):
+        if (
+            not isinstance(new, str)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{43,86}", new)
+            or new == old
+        ):
+            raise StoreError("invalid_replacement")
+        with self.transaction() as db:
+            self.guard(db, owner)
+            if not db.execute(
+                "UPDATE owners SET recovery=?,backed_up=0,revision=revision+1 WHERE id=? AND recovery=?",
+                (digest(new), owner, digest(old)),
+            ).rowcount:
+                raise StoreError("invalid_recovery", 403)
+            db.execute("DELETE FROM sessions WHERE owner=?", (owner,))
+
+    def logout(self, bearer):
+        with self.transaction() as db:
+            db.execute("DELETE FROM sessions WHERE secret=?", (digest(bearer),))
 
     def snapshot(self, owner, device):
-        with self.transaction() as db:
+        with self.transaction(write=False) as db:
+            self.guard(db, owner)
             user = db.execute(
                 "SELECT * FROM owners WHERE id=? AND deleted=0", (owner,)
             ).fetchone()
@@ -156,8 +268,19 @@ class Ledger:
             }
             for product in entitlements:
                 items.update(PRODUCTS[product].get("items", []))
+            issued = self.now()
+            latest = db.execute(
+                "SELECT milliseconds FROM cursors WHERE name='voids'"
+            ).fetchone()
+            expires = (
+                min(issued, latest[0] // 1000 if latest else issued)
+                + security.WALLET_SECONDS
+            )
             data = {
                 "package": self.package,
+                "realm": self.realm,
+                "issued": issued,
+                "expires": expires,
                 "owner": owner,
                 "device": device,
                 "revision": user["revision"],
@@ -184,6 +307,7 @@ class Ledger:
         # A response lost after consumption can be retried even after the platform
         # stops serving the token. Prior rows already have an authenticated owner.
         with self.transaction() as db:
+            self.guard(db, owner, True)
             known = db.execute(
                 "SELECT * FROM purchases WHERE token=?", (key,)
             ).fetchone()
@@ -194,6 +318,8 @@ class Ledger:
                     return known["state"]
         receipt = self.platform.lookup(token) if not known else None
         if receipt is not None:
+            if receipt.realm != self.realm:
+                raise StoreError("receipt_realm_mismatch", 403)
             if (receipt.package, receipt.product, receipt.owner) != (
                 self.package,
                 product,
@@ -207,12 +333,15 @@ class Ledger:
             if receipt.state != "PURCHASED":
                 raise StoreError("verification_failed", 422)
         with self.transaction() as db:
+            self.guard(db, owner, True)
             if db.execute("SELECT 1 FROM voids WHERE token=?", (key,)).fetchone():
                 return "Revoked"
             row = db.execute("SELECT * FROM purchases WHERE token=?", (key,)).fetchone()
             if row and (row["owner"] != owner or row["product"] != product):
                 raise StoreError("ownership_mismatch", 403)
             if not row:
+                if receipt.finalized:
+                    raise StoreError("settled_receipt_needs_reconciliation", 409)
                 spec = PRODUCTS[product]
                 prior = db.execute(
                     "SELECT 1 FROM purchases WHERE owner=? AND product=? AND state!='Revoked'",
@@ -222,7 +351,7 @@ class Ledger:
                     0 if spec["kind"] == "permanent" and prior else spec["crystals"]
                 )
                 db.execute(
-                    "INSERT INTO purchases VALUES(?,?,?,?,?,?,?)",
+                    "INSERT INTO purchases(token,owner,product,credit,state,sealed,created) VALUES(?,?,?,?,?,?,?)",
                     (
                         key,
                         owner,
@@ -230,7 +359,7 @@ class Ledger:
                         credit,
                         "Granted",
                         self.seal.encrypt(token.encode()),
-                        int(time.time()),
+                        self.now(),
                     ),
                 )
                 db.execute(
@@ -242,14 +371,23 @@ class Ledger:
     def settle(self, key):
         with self.transaction() as db:
             row = db.execute("SELECT * FROM purchases WHERE token=?", (key,)).fetchone()
-        if row["state"] != "Granted":
-            return row["state"]
+            if row["state"] != "Granted" or row["lease_until"] > self.now():
+                return row["state"]
+            deadline = self.now() + 120
+            db.execute(
+                "UPDATE purchases SET lease_until=? WHERE token=?", (deadline, key)
+            )
         consume = PRODUCTS[row["product"]]["kind"] == "consumable"
         try:
             self.platform.finalize(
                 self.seal.decrypt(row["sealed"]).decode(), row["product"], consume
             )
         except StoreError:
+            with self.transaction() as db:
+                db.execute(
+                    "UPDATE purchases SET lease_until=? WHERE token=? AND lease_until=?",
+                    (self.now(), key, deadline),
+                )
             return "Granted"  # Durable outbox. Recheck platform finalization on retry.
         with self.transaction() as db:
             state = "Consumed" if consume else "Acknowledged"
@@ -261,13 +399,14 @@ class Ledger:
                 "SELECT state FROM purchases WHERE token=?", (key,)
             ).fetchone()[0]
 
-    def spend(self, owner, item, request):
+    def spend(self, owner, item, request, expected_cost=None):
         spec = COSMETICS.get(item, {}) if isinstance(item, str) else {}
         if not isinstance(request, str) or not re.fullmatch("[a-f0-9]{32}", request):
             raise StoreError("invalid_request")
         if not spec or spec.get("unlock") or spec["cost"] <= 0:
             raise StoreError("item_unavailable", 422)
         with self.transaction() as db:
+            self.guard(db, owner, True)
             prior = db.execute(
                 "SELECT item FROM spend_requests WHERE owner=? AND request=?",
                 (owner, request),
@@ -282,6 +421,10 @@ class Ledger:
                 "SELECT 1 FROM spends WHERE owner=? AND item=?", (owner, item)
             ).fetchone():
                 return "Granted"
+            if expected_cost != spec["cost"] and not (
+                expected_cost is None and self.realm == "mock"
+            ):
+                raise StoreError("price_changed", 409)
             debit = db.execute(
                 "UPDATE owners SET balance=balance-?,revision=revision+1 WHERE id=? AND deleted=0 AND balance>=?",
                 (spec["cost"], owner, spec["cost"]),
@@ -325,19 +468,20 @@ class Ledger:
             )
 
     def reconcile(self, now_ms=None):
-        end = now_ms or int(time.time() * 1000)
+        end = now_ms or int(self.clock() * 1000)
         with self.transaction() as db:
+            db.execute("DELETE FROM sessions WHERE expires<=?", (self.now(),))
+            held = db.execute("SELECT 1 FROM meta WHERE name='restore_hold'").fetchone()
             waiting = [
                 r[0]
                 for r in db.execute(
-                    "SELECT token FROM purchases WHERE state='Granted' ORDER BY created"
+                    "SELECT token FROM purchases WHERE state='Granted' AND lease_until<=? ORDER BY lease_until,created LIMIT 100",
+                    (self.now(),),
                 )
             ]
             last = db.execute(
                 "SELECT milliseconds FROM cursors WHERE name='voids'"
             ).fetchone()
-        for key in waiting:
-            self.settle(key)
         window = 28 * 86400 * 1000
         if last and end - last[0] >= window:
             raise StoreError("void_history_gap_needs_operator_reconciliation", 503)
@@ -350,8 +494,17 @@ class Ledger:
                 (end,),
             )
 
+        if not held:
+            for key in waiting:
+                self.settle(key)
+
     def erase_access(self, owner):
         with self.transaction() as db:
+            self.guard(db, owner)
+            if db.execute(
+                "SELECT 1 FROM purchases WHERE owner=? AND state='Granted'", (owner,)
+            ).fetchone():
+                raise StoreError("settlement_pending", 409)
             db.execute("DELETE FROM sessions WHERE owner=?", (owner,))
             db.execute(
                 "UPDATE owners SET recovery=NULL,deleted=1,revision=revision+1 WHERE id=?",

@@ -1,7 +1,7 @@
 param([ValidateSet('all', 'unit', 'smoke', 'full', 'soak')] [string] $Suite = 'all', [switch] $Visual)
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
-$qa = Get-BuildDirectory 'phase-8a/qa'
+$qa = Get-BuildDirectory 'phase-8b/qa'
 Invoke-ProjectImport
 $log = Join-Path $qa "test-$Suite.log"
 if ($Suite -eq 'soak') {
