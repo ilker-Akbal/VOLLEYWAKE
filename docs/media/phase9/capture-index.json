@@ -33,7 +33,7 @@
   },
   {
     "cleared": 0,
-    "elapsed": 5.13333333333332,
+    "elapsed": 5.76666666666665,
     "file": "draft-en.png",
     "level": 1,
     "page": "choose",
@@ -41,7 +41,7 @@
   },
   {
     "cleared": 0,
-    "elapsed": 5.13333333333332,
+    "elapsed": 5.76666666666665,
     "file": "draft-tr.png",
     "level": 1,
     "page": "choose",
@@ -49,7 +49,7 @@
   },
   {
     "cleared": 0,
-    "elapsed": 11.4833333333335,
+    "elapsed": 9.00000000000003,
     "file": "world-01-en.png",
     "level": 1,
     "page": "",
@@ -57,7 +57,7 @@
   },
   {
     "cleared": 0,
-    "elapsed": 11.4833333333335,
+    "elapsed": 9.00000000000003,
     "file": "world-01-tr.png",
     "level": 1,
     "page": "",
@@ -65,7 +65,7 @@
   },
   {
     "cleared": 1,
-    "elapsed": 31.9166666666661,
+    "elapsed": 33.0499999999994,
     "file": "upgrades-en.png",
     "level": 1,
     "page": "upgrades",
@@ -73,7 +73,7 @@
   },
   {
     "cleared": 1,
-    "elapsed": 31.9166666666661,
+    "elapsed": 33.0499999999994,
     "file": "upgrades-tr.png",
     "level": 1,
     "page": "upgrades",
@@ -81,7 +81,7 @@
   },
   {
     "cleared": 1,
-    "elapsed": 31.9166666666661,
+    "elapsed": 33.0499999999994,
     "file": "arsenal-en.png",
     "level": 1,
     "page": "arsenal",
@@ -89,7 +89,7 @@
   },
   {
     "cleared": 1,
-    "elapsed": 31.9166666666661,
+    "elapsed": 33.0499999999994,
     "file": "arsenal-tr.png",
     "level": 1,
     "page": "arsenal",
@@ -97,7 +97,7 @@
   },
   {
     "cleared": 10,
-    "elapsed": 43.5666666666655,
+    "elapsed": 41.7166666666656,
     "file": "unlock-10-en.png",
     "level": 10,
     "page": "result",
@@ -105,7 +105,7 @@
   },
   {
     "cleared": 10,
-    "elapsed": 43.5666666666655,
+    "elapsed": 41.7166666666656,
     "file": "unlock-10-tr.png",
     "level": 10,
     "page": "result",
@@ -113,7 +113,7 @@
   },
   {
     "cleared": 10,
-    "elapsed": 43.5666666666655,
+    "elapsed": 41.7166666666656,
     "file": "map-progress-en.png",
     "level": 10,
     "page": "map",
@@ -121,15 +121,47 @@
   },
   {
     "cleared": 10,
-    "elapsed": 43.5666666666655,
+    "elapsed": 41.7166666666656,
     "file": "map-progress-tr.png",
     "level": 10,
     "page": "map",
     "seed": 49210
   },
   {
+    "cleared": 19,
+    "elapsed": 38.8499999999991,
+    "file": "melee-contact-en.png",
+    "level": 20,
+    "page": "",
+    "seed": 49220
+  },
+  {
+    "cleared": 19,
+    "elapsed": 38.8499999999991,
+    "file": "melee-contact-tr.png",
+    "level": 20,
+    "page": "",
+    "seed": 49220
+  },
+  {
+    "cleared": 24,
+    "elapsed": 39.599999999999,
+    "file": "artillery-en.png",
+    "level": 25,
+    "page": "",
+    "seed": 49225
+  },
+  {
+    "cleared": 24,
+    "elapsed": 39.599999999999,
+    "file": "artillery-tr.png",
+    "level": 25,
+    "page": "",
+    "seed": 49225
+  },
+  {
     "cleared": 29,
-    "elapsed": 42.1999999999989,
+    "elapsed": 39.0333333333324,
     "file": "boss-en.png",
     "level": 30,
     "page": "",
@@ -137,7 +169,7 @@
   },
   {
     "cleared": 29,
-    "elapsed": 42.1999999999989,
+    "elapsed": 39.0333333333324,
     "file": "boss-tr.png",
     "level": 30,
     "page": "",
@@ -145,7 +177,7 @@
   },
   {
     "cleared": 30,
-    "elapsed": 49.5833333333318,
+    "elapsed": 46.7666666666653,
     "file": "unlock-30-en.png",
     "level": 30,
     "page": "result",
@@ -153,7 +185,7 @@
   },
   {
     "cleared": 30,
-    "elapsed": 49.5833333333318,
+    "elapsed": 46.7666666666653,
     "file": "unlock-30-tr.png",
     "level": 30,
     "page": "result",
@@ -161,7 +193,7 @@
   },
   {
     "cleared": 90,
-    "elapsed": 10.2333333333334,
+    "elapsed": 9.25000000000004,
     "file": "world-04-en.png",
     "level": 91,
     "page": "",
@@ -169,7 +201,7 @@
   },
   {
     "cleared": 90,
-    "elapsed": 10.2333333333334,
+    "elapsed": 9.25000000000004,
     "file": "world-04-tr.png",
     "level": 91,
     "page": "",
@@ -177,7 +209,7 @@
   },
   {
     "cleared": 180,
-    "elapsed": 9.70000000000006,
+    "elapsed": 10.7166666666668,
     "file": "world-07-en.png",
     "level": 181,
     "page": "",
@@ -185,7 +217,7 @@
   },
   {
     "cleared": 180,
-    "elapsed": 9.70000000000006,
+    "elapsed": 10.7166666666668,
     "file": "world-07-tr.png",
     "level": 181,
     "page": "",
@@ -193,7 +225,7 @@
   },
   {
     "cleared": 270,
-    "elapsed": 9.00000000000003,
+    "elapsed": 9.51666666666672,
     "file": "world-10-en.png",
     "level": 271,
     "page": "",
@@ -201,7 +233,7 @@
   },
   {
     "cleared": 270,
-    "elapsed": 9.00000000000003,
+    "elapsed": 9.51666666666672,
     "file": "world-10-tr.png",
     "level": 271,
     "page": "",

@@ -24,7 +24,7 @@ Build an orbital station and defend its core across 300 offline campaign levels.
 ```text
 BUILD. DEFEND. DOMINATE.
 
-Ships approach your station from every side. Your free Pulse Cannon opens fire as soon as a target is in range. Focus a sniper before it fires or leave it to the station while you decide which weapon to add.
+Runners and swarms rush your core, bombers wind up at close range, and artillery marks the ground from afar. Your free Pulse Cannon opens fire as soon as a target is in range. Focus a sniper before it fires or leave it to the station while you decide which weapon to add.
 
 Fight through 300 levels across ten worlds. An encounter might ask you to hold the core until time runs out, clear a formation or defeat a boss. Replay a level to earn up to three stars. Clear level 10 for Endless and level 30 for Boss Rush. Eight missions and Arcade Practice give you other places to test a build.
 

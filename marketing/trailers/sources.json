@@ -5,7 +5,7 @@
       "language": "en",
       "capture": "frames/en/%04d.jpg",
       "capture_frames": 360,
-      "frame_sequence_sha256": "cbe65122c8a6ed51fc49dca13c855fbf20c85754477a5e272d1d6a21d5026afe",
+      "frame_sequence_sha256": "44ca7c2af0d12403a0be024ff3b2c019d250a34da4d890c63f959184a52dde2f",
       "clean_gameplay": {
         "frames": 360,
         "size": [
@@ -15,7 +15,7 @@
         "fps": 30,
         "duration_seconds": 12.0,
         "audio": null,
-        "sha256": "3c0378075c2d3b91f3f42ecc35266d29dd2da7822c42e9d3c565c56b68043a6b"
+        "sha256": "de5cf325771c73cf7006792f3a0fa49e41e6eb81683feb5c83fd755538a86ec6"
       },
       "trailer": {
         "frames": 414,
@@ -26,7 +26,7 @@
         "fps": 30,
         "duration_seconds": 13.8,
         "audio": "AAC",
-        "sha256": "40577a1044c12152d10b83fa20146c8dc0fbf761e1d295387b0cdf66e898e4b4"
+        "sha256": "a8c3532241e3828673288c0fbb878ac08813f03a19c6fd6db81ca32839a66558"
       },
       "title_frames": 54,
       "music": "assets/audio/orbit.wav"
@@ -35,7 +35,7 @@
       "language": "tr",
       "capture": "frames/tr/%04d.jpg",
       "capture_frames": 360,
-      "frame_sequence_sha256": "785c05c97f24ee4bfb9437a5e5b24ffd164ac8bbd5f35e7f72c1fb1bf16338a1",
+      "frame_sequence_sha256": "a40d4aa50f64fb8c53b4d2c1655f568a140e2015467367cb740fb515a83854c2",
       "clean_gameplay": {
         "frames": 360,
         "size": [
@@ -45,7 +45,7 @@
         "fps": 30,
         "duration_seconds": 12.0,
         "audio": null,
-        "sha256": "4a7efd351db968b0220c9e9748020921990b525a493f56f371d5908f3dba7c9b"
+        "sha256": "1c934e0f041881cb15efb670b340892925f3d45f8bf28ce3bef67e7a38706589"
       },
       "trailer": {
         "frames": 414,
@@ -56,7 +56,7 @@
         "fps": 30,
         "duration_seconds": 13.8,
         "audio": "AAC",
-        "sha256": "889ddba94121a9ccafdb3b4c0f49c32402ff4b2bfaf66ef38b0554f628609e90"
+        "sha256": "fdd59be63cea77a60d67d2ee9eb2f2fb790aef5997546beabaf16d23af731c97"
       },
       "title_frames": 54,
       "music": "assets/audio/orbit.wav"

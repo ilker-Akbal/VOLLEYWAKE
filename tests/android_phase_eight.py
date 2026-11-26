@@ -29,6 +29,7 @@ def exercise(
     play_store=False,
     profiles=False,
     profiles_only=False,
+    run_label="",
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
@@ -40,6 +41,10 @@ def exercise(
         NAME, PORT, ADB_PORT = "VolleyWake_8A_private_profiles", 5600, 5068
         SERIAL = f"127.0.0.1:{PORT + 1}"
         profiles = True
+    if run_label:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", run_label):
+            raise ValueError("Use a short local evidence label")
+        OUT = OUT.with_name(OUT.name + "-" + run_label)
     page_size = "4096" if play_store else "16384"
     OUT.mkdir(parents=True, exist_ok=True)
     env = dict(
@@ -597,6 +602,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Run only the release research APK quality comparison on a fresh 16 KiB emulator",
     )
+    parser.add_argument("--run-label", default="", help="Keep evidence from different builds in separate directories")
     args = parser.parse_args()
     exercise(
         args.sdk.resolve(),
@@ -605,4 +611,5 @@ if __name__ == "__main__":
         play_store=args.play_store,
         profiles=args.profiles,
         profiles_only=args.profiles_only,
+        run_label=args.run_label,
     )

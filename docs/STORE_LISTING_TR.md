@@ -24,7 +24,7 @@ Yörünge istasyonunu geliştir, çekirdeğini 300 seviyelik kariyerde savun.
 ```text
 GELİŞTİR. SAVUN. HÜKMET.
 
-Gemiler her yönden istasyonuna yaklaşıyor. Ücretsiz başlangıç silahın Darbe Topu menziline bir gemi girince ateş açar. Keskin nişancıya öncelik vermek için ona doğru basılı tut. Parmağını kaldırdığında sıradaki hedefi istasyon seçer.
+Koşucular ve sürüler çekirdeğe atılır, bombacılar yakın mesafede patlamaya hazırlanır. Uzaktaki topçunun işaretlediği alanı da takip et. Ücretsiz başlangıç silahın Darbe Topu menziline bir gemi girince ateş açar. Keskin nişancıya öncelik vermek için ona doğru basılı tut. Parmağını kaldırdığında sıradaki hedefi istasyon seçer.
 
 On dünyada 300 kariyer seviyesi var. Bir görevde süre dolana kadar çekirdeği savunur, diğerinde bir filoyu temizler ya da bir boss’u yenersin. Daha önce geçtiğin seviyelere dönüp üç yıldıza ulaşabilirsin. 10. seviyede Sonsuz, 30. seviyede Boss Serisi açılır. Sekiz görev ve Arcade Antrenmanı farklı donanımları denemene imkân tanır.
 

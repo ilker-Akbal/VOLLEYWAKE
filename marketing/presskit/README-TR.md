@@ -10,6 +10,8 @@ Başlangıç silahı Darbe Topu menzile giren gemiye ateş açar. Top zırhlı b
 
 İmha edilen düşmanlar XP verir. Savaş içindeki seçimlerde yeni silah eklemek, var olan bir silahı geliştirmek veya bir destek eklentisi edinmek mümkündür. Raylı top aynı hattaki gemileri deler. Savaş dronu bağımsız bir hedefe ateş açabilir. İsteğe bağlı kalkanın parçaları çekirdeğin çevresinde dönerek kapladıkları yaydan gelen atışları engeller.
 
+Kalkanın bir parçası temas ettiğinde yakın dövüş saldırısını kesip düşmanı geri itebilir. Yörünge bıçakları kalabalığa hasar verir. Uzaktaki destek gemileri yaralıları onarabilir.
+
 ## Kariyer
 
 On dünyanın her birinde 30 seviye bulunur. Görevler belirli bir süre çekirdeği korumaktan bir elit düşmanı veya boss’u yenmeye kadar değişir. Bir seviyeyi tamamlamak sıradakini açar. Önceki seviyeler üç yıldıza ulaşmak için yeniden oynanabilir. Savaşta kazanılan krediler kalıcı istasyon yükseltmeleri ve ekipman için harcanır. Kristaller kozmetik görünümler için kullanılır.

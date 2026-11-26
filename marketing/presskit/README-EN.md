@@ -10,6 +10,8 @@ The Pulse Cannon starts firing as soon as a ship is in range. Its current target
 
 Defeated enemies grant XP. Each power choice can add a weapon, strengthen one already firing, or introduce support equipment. A Railgun punches through a line of ships. A Combat Drone can attack an independent target. An optional shield rotates around the core and intercepts fire along the arcs its segments cover. These combinations change across runs.
 
+A shield segment can interrupt a melee strike and push its attacker back. Orbital Blades deal damage to the crowd. Distant support ships can heal it.
+
 ## The campaign
 
 Ten worlds contain 30 levels each. Objectives range from surviving a timed assault to defeating an elite or a boss. Every cleared level opens the next, and earlier encounters can be replayed for up to three stars. Credits earned in battle pay for permanent station upgrades and equipment. Crystals buy cosmetic appearances.

@@ -36,6 +36,7 @@ func capture() -> void:
 		var pictured:=false
 		var boss_shot:=false
 		for tick: int in range(11600):
+			if r.state==RunSession.State.PAUSED: r.resume()
 			if n==1 and r.state==RunSession.State.CHOOSING and r.level==0:
 				await both("draft")
 			if not pictured and n in [1,91,181,271] and r.active() and r.elapsed>9 and not r.field.shots.is_empty():
@@ -123,6 +124,7 @@ func film(lang: String) -> void:
 	var r:=game.run
 	# Enter the commander encounter via normal campaign combat.
 	for t: int in 9000:
+		if r.state==RunSession.State.PAUSED: r.resume()
 		PILOT.play(r)
 		r.tick(1.0/60)
 		if r.champion_stage or r.state in [RunSession.State.LOST,RunSession.State.WON]: break
@@ -132,6 +134,7 @@ func film(lang: String) -> void:
 		return
 	for i: int in 360:
 		for t: int in 2:
+			if r.state==RunSession.State.PAUSED: r.resume()
 			PILOT.play(r)
 			r.tick(1.0/60)
 		game.ui.hud.queue_redraw()
