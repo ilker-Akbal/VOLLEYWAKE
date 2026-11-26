@@ -1,0 +1,92 @@
+{
+  "30": {
+    "frames": 60,
+    "size": [
+      1080.0,
+      1920.0
+    ],
+    "end_tick": 470,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 375
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 375
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 389
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 390
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      }
+    ]
+  },
+  "60": {
+    "frames": 120,
+    "size": [
+      1080.0,
+      1920.0
+    ],
+    "end_tick": 470,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 375
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 375
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 389
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 390
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      }
+    ]
+  }
+}

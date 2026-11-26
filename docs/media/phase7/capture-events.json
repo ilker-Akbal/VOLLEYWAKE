@@ -1,0 +1,2644 @@
+{
+  "en/their-ammo": {
+    "seed": 72.0,
+    "mode": "classic",
+    "start_tick": 5209.0,
+    "end_tick": 5689,
+    "picks": [
+      {
+        "power": "chain",
+        "tick": 371
+      },
+      {
+        "power": "chain",
+        "tick": 1047
+      },
+      {
+        "power": "nova",
+        "tick": 1856
+      },
+      {
+        "power": "overcharge",
+        "tick": 2973
+      }
+    ],
+    "first_event_seconds": 0.65,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5248
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5248
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5260
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5273
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5287
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5290
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 5290
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 5290
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5367
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5367
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5473
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 5474
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5487
+      },
+      {
+        "amount": 4,
+        "event": "destroy",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 5583
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 5583
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 5584
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5599
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 5599
+      },
+      {
+        "amount": 2,
+        "event": "destroy",
+        "tick": 5599
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5677
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5677
+      }
+    ],
+    "counts": {
+      "catch": 6,
+      "perfect_catch": 4,
+      "fire": 3,
+      "perfect_return": 3,
+      "hit": 6,
+      "destroy": 4,
+      "reaction": 1,
+      "heavy_catch": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "en/perfect-catch": {
+    "seed": 97.0,
+    "mode": "classic",
+    "start_tick": 3715.0,
+    "end_tick": 4195,
+    "picks": [
+      {
+        "power": "fusion",
+        "tick": 268
+      },
+      {
+        "power": "overcharge",
+        "tick": 709
+      },
+      {
+        "power": "chain",
+        "tick": 1572
+      },
+      {
+        "power": "nova",
+        "tick": 2895
+      }
+    ],
+    "first_event_seconds": 0.95,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 3772
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 3772
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 3797
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 3798
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 3811
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "jump",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 3895
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 3895
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 3908
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 3920
+      },
+      {
+        "amount": 4,
+        "event": "catch",
+        "tick": 4013
+      },
+      {
+        "amount": 5,
+        "event": "catch",
+        "tick": 4026
+      },
+      {
+        "amount": 6,
+        "event": "catch",
+        "tick": 4038
+      },
+      {
+        "amount": 6,
+        "event": "fusion_fire",
+        "tick": 4039
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4054
+      },
+      {
+        "amount": 12,
+        "event": "hit",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "jump",
+        "tick": 4054
+      },
+      {
+        "amount": 6,
+        "event": "hit",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 4054
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4136
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4136
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 4137
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4151
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4151
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 4151
+      }
+    ],
+    "counts": {
+      "catch": 9,
+      "perfect_catch": 3,
+      "fire": 2,
+      "perfect_return": 3,
+      "hit": 6,
+      "jump": 2,
+      "fusion_fire": 1,
+      "destroy": 3,
+      "reaction": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "en/perfect-return": {
+    "seed": 34.0,
+    "mode": "classic",
+    "start_tick": 5011.0,
+    "end_tick": 5491,
+    "picks": [
+      {
+        "power": "ricochet",
+        "tick": 264
+      },
+      {
+        "power": "overcharge",
+        "tick": 709
+      },
+      {
+        "power": "ricochet",
+        "tick": 1653
+      },
+      {
+        "power": "echo",
+        "tick": 2708
+      }
+    ],
+    "first_event_seconds": 0.417,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5036
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5036
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5048
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5061
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5062
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5075
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5080
+      },
+      {
+        "amount": 2,
+        "event": "prism_catch",
+        "tick": 5160
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 5160
+      },
+      {
+        "amount": 4,
+        "event": "prism_catch",
+        "tick": 5182
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5197
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5197
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5197
+      },
+      {
+        "amount": 5,
+        "event": "destroy",
+        "tick": 5197
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5202
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 5275
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 5288
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 5288
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 5288
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 5288
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5293
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5367
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5367
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5379
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5392
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5393
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5407
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5411
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5486
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5486
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 5487
+      }
+    ],
+    "counts": {
+      "catch": 8,
+      "perfect_catch": 5,
+      "fire": 4,
+      "perfect_return": 3,
+      "hit": 10,
+      "destroy": 4,
+      "echo_fire": 4,
+      "prism_catch": 2,
+      "reaction": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "en/chain-reaction": {
+    "seed": 72.0,
+    "mode": "endless",
+    "start_tick": 9965.0,
+    "end_tick": 10445,
+    "picks": [
+      {
+        "power": "chain",
+        "tick": 371
+      },
+      {
+        "power": "split",
+        "tick": 1047
+      },
+      {
+        "power": "chain",
+        "tick": 1825
+      },
+      {
+        "power": "split",
+        "tick": 2599
+      },
+      {
+        "power": "ricochet",
+        "tick": 3347
+      },
+      {
+        "power": "ricochet",
+        "tick": 4018
+      },
+      {
+        "power": "echo",
+        "tick": 5188
+      },
+      {
+        "power": "capacitor",
+        "tick": 6436
+      },
+      {
+        "power": "overcharge",
+        "tick": 7484
+      },
+      {
+        "power": "echo",
+        "tick": 8507
+      },
+      {
+        "power": "overcharge",
+        "tick": 9454
+      },
+      {
+        "power": "fusion",
+        "tick": 10364
+      }
+    ],
+    "first_event_seconds": 0.183,
+    "events": [
+      {
+        "amount": 3,
+        "event": "pulse_catch",
+        "tick": 9976
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 9990
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 9992
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 9992
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 9992
+      },
+      {
+        "amount": 3,
+        "event": "hit",
+        "tick": 9996
+      },
+      {
+        "amount": 6,
+        "event": "destroy",
+        "tick": 9996
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 9996
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10044
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 10044
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 10044
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 10073
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 10073
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10077
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10088
+      },
+      {
+        "amount": 4,
+        "event": "destroy",
+        "tick": 10088
+      },
+      {
+        "amount": 7,
+        "event": "boss_entry",
+        "tick": 10127
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 10131
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10142
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10142
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10143
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10155
+      },
+      {
+        "amount": 2,
+        "event": "prism_catch",
+        "tick": 10243
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 10243
+      },
+      {
+        "amount": 4,
+        "event": "prism_catch",
+        "tick": 10264
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10277
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10281
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10293
+      },
+      {
+        "amount": 2,
+        "event": "pulse_catch",
+        "tick": 10363
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 10363
+      },
+      {
+        "amount": 4,
+        "event": "pulse_catch",
+        "tick": 10430
+      },
+      {
+        "amount": 4,
+        "event": "fusion_fire",
+        "tick": 10432
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10444
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 10444
+      },
+      {
+        "amount": 6,
+        "event": "hit",
+        "tick": 10444
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10444
+      }
+    ],
+    "counts": {
+      "pulse_catch": 3,
+      "echo_fire": 4,
+      "perfect_return": 3,
+      "hit": 11,
+      "split": 6,
+      "destroy": 3,
+      "reaction": 1,
+      "catch": 1,
+      "perfect_catch": 3,
+      "boss_entry": 1,
+      "fire": 1,
+      "prism_catch": 2,
+      "fusion_fire": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "en/power-combo": {
+    "seed": 77.0,
+    "mode": "endless",
+    "start_tick": 4513.0,
+    "end_tick": 4993,
+    "picks": [
+      {
+        "power": "split",
+        "tick": 503
+      },
+      {
+        "power": "chain",
+        "tick": 1249
+      },
+      {
+        "power": "fusion",
+        "tick": 1931
+      },
+      {
+        "power": "split",
+        "tick": 2825
+      },
+      {
+        "power": "chain",
+        "tick": 3418
+      },
+      {
+        "power": "echo",
+        "tick": 4293
+      }
+    ],
+    "first_event_seconds": 0.983,
+    "events": [
+      {
+        "amount": 4,
+        "event": "pulse_catch",
+        "tick": 4572
+      },
+      {
+        "amount": 4,
+        "event": "fusion_fire",
+        "tick": 4574
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4588
+      },
+      {
+        "amount": 8,
+        "event": "hit",
+        "tick": 4588
+      },
+      {
+        "amount": 6,
+        "event": "destroy",
+        "tick": 4588
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4588
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4592
+      },
+      {
+        "amount": 3,
+        "event": "hit",
+        "tick": 4608
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 4608
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 4608
+      },
+      {
+        "amount": 3,
+        "event": "boss_entry",
+        "tick": 4627
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4742
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4742
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 4756
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4757
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4768
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4775
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 4787
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 4862
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 4862
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4863
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4876
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 4876
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4876
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4881
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4895
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4957
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4957
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 4971
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4972
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4983
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4990
+      }
+    ],
+    "counts": {
+      "pulse_catch": 1,
+      "fusion_fire": 1,
+      "perfect_return": 4,
+      "hit": 9,
+      "destroy": 2,
+      "split": 6,
+      "echo_fire": 4,
+      "reaction": 1,
+      "boss_entry": 1,
+      "catch": 4,
+      "perfect_catch": 3,
+      "fire": 3,
+      "heavy_catch": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "en/boss-counter": {
+    "seed": 72.0,
+    "mode": "boss_rush",
+    "start_tick": 350.0,
+    "end_tick": 830,
+    "picks": [
+      {
+        "power": "overcharge",
+        "tick": 1
+      }
+    ],
+    "first_event_seconds": 0.417,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 375
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 375
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 389
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 390
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 495
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 495
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 496
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 509
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 509
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 590
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 590
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 604
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 605
+      },
+      {
+        "amount": 2,
+        "event": "boss_phase",
+        "tick": 616
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 763
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 763
+      },
+      {
+        "amount": 4,
+        "event": "heavy_catch",
+        "tick": 777
+      },
+      {
+        "amount": 4,
+        "event": "fire",
+        "tick": 778
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 791
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 791
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 791
+      }
+    ],
+    "counts": {
+      "catch": 4,
+      "perfect_catch": 4,
+      "fire": 4,
+      "perfect_return": 4,
+      "hit": 7,
+      "heavy_catch": 3,
+      "boss_phase": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/their-ammo": {
+    "seed": 72.0,
+    "mode": "classic",
+    "start_tick": 5209.0,
+    "end_tick": 5689,
+    "picks": [
+      {
+        "power": "chain",
+        "tick": 371
+      },
+      {
+        "power": "chain",
+        "tick": 1047
+      },
+      {
+        "power": "nova",
+        "tick": 1856
+      },
+      {
+        "power": "overcharge",
+        "tick": 2973
+      }
+    ],
+    "first_event_seconds": 0.65,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5248
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5248
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5260
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5273
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5287
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5287
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5290
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 5290
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 5290
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5367
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5367
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5473
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 5474
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5487
+      },
+      {
+        "amount": 4,
+        "event": "destroy",
+        "tick": 5487
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 5583
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 5583
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 5584
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5599
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 5599
+      },
+      {
+        "amount": 2,
+        "event": "destroy",
+        "tick": 5599
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5677
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5677
+      }
+    ],
+    "counts": {
+      "catch": 6,
+      "perfect_catch": 4,
+      "fire": 3,
+      "perfect_return": 3,
+      "hit": 6,
+      "destroy": 4,
+      "reaction": 1,
+      "heavy_catch": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/perfect-catch": {
+    "seed": 97.0,
+    "mode": "classic",
+    "start_tick": 3715.0,
+    "end_tick": 4195,
+    "picks": [
+      {
+        "power": "fusion",
+        "tick": 268
+      },
+      {
+        "power": "overcharge",
+        "tick": 709
+      },
+      {
+        "power": "chain",
+        "tick": 1572
+      },
+      {
+        "power": "nova",
+        "tick": 2895
+      }
+    ],
+    "first_event_seconds": 0.95,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 3772
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 3772
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 3797
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 3798
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 3811
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "jump",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 3811
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 3895
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 3895
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 3908
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 3920
+      },
+      {
+        "amount": 4,
+        "event": "catch",
+        "tick": 4013
+      },
+      {
+        "amount": 5,
+        "event": "catch",
+        "tick": 4026
+      },
+      {
+        "amount": 6,
+        "event": "catch",
+        "tick": 4038
+      },
+      {
+        "amount": 6,
+        "event": "fusion_fire",
+        "tick": 4039
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4054
+      },
+      {
+        "amount": 12,
+        "event": "hit",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "jump",
+        "tick": 4054
+      },
+      {
+        "amount": 6,
+        "event": "hit",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 4054
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 4054
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4136
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4136
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 4137
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4151
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4151
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 4151
+      }
+    ],
+    "counts": {
+      "catch": 9,
+      "perfect_catch": 3,
+      "fire": 2,
+      "perfect_return": 3,
+      "hit": 6,
+      "jump": 2,
+      "fusion_fire": 1,
+      "destroy": 3,
+      "reaction": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/perfect-return": {
+    "seed": 34.0,
+    "mode": "classic",
+    "start_tick": 5011.0,
+    "end_tick": 5491,
+    "picks": [
+      {
+        "power": "ricochet",
+        "tick": 264
+      },
+      {
+        "power": "overcharge",
+        "tick": 709
+      },
+      {
+        "power": "ricochet",
+        "tick": 1653
+      },
+      {
+        "power": "echo",
+        "tick": 2708
+      }
+    ],
+    "first_event_seconds": 0.417,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5036
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5036
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5048
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5061
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5062
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5075
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5075
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5080
+      },
+      {
+        "amount": 2,
+        "event": "prism_catch",
+        "tick": 5160
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 5160
+      },
+      {
+        "amount": 4,
+        "event": "prism_catch",
+        "tick": 5182
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5197
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5197
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5197
+      },
+      {
+        "amount": 5,
+        "event": "destroy",
+        "tick": 5197
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5202
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5274
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 5275
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 5288
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 5288
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 5288
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 5288
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5293
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5367
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5367
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 5379
+      },
+      {
+        "amount": 3,
+        "event": "catch",
+        "tick": 5392
+      },
+      {
+        "amount": 3,
+        "event": "fire",
+        "tick": 5393
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 5407
+      },
+      {
+        "amount": 1,
+        "event": "destroy",
+        "tick": 5407
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 5411
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 5486
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 5486
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 5487
+      }
+    ],
+    "counts": {
+      "catch": 8,
+      "perfect_catch": 5,
+      "fire": 4,
+      "perfect_return": 3,
+      "hit": 10,
+      "destroy": 4,
+      "echo_fire": 4,
+      "prism_catch": 2,
+      "reaction": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/chain-reaction": {
+    "seed": 72.0,
+    "mode": "endless",
+    "start_tick": 9965.0,
+    "end_tick": 10445,
+    "picks": [
+      {
+        "power": "chain",
+        "tick": 371
+      },
+      {
+        "power": "split",
+        "tick": 1047
+      },
+      {
+        "power": "chain",
+        "tick": 1825
+      },
+      {
+        "power": "split",
+        "tick": 2599
+      },
+      {
+        "power": "ricochet",
+        "tick": 3347
+      },
+      {
+        "power": "ricochet",
+        "tick": 4018
+      },
+      {
+        "power": "echo",
+        "tick": 5188
+      },
+      {
+        "power": "capacitor",
+        "tick": 6436
+      },
+      {
+        "power": "overcharge",
+        "tick": 7484
+      },
+      {
+        "power": "echo",
+        "tick": 8507
+      },
+      {
+        "power": "overcharge",
+        "tick": 9454
+      },
+      {
+        "power": "fusion",
+        "tick": 10364
+      }
+    ],
+    "first_event_seconds": 0.183,
+    "events": [
+      {
+        "amount": 3,
+        "event": "pulse_catch",
+        "tick": 9976
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 9990
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 9992
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 9992
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 9992
+      },
+      {
+        "amount": 3,
+        "event": "hit",
+        "tick": 9996
+      },
+      {
+        "amount": 6,
+        "event": "destroy",
+        "tick": 9996
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 9996
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10044
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 10044
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 10044
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 10073
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 10073
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10077
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10088
+      },
+      {
+        "amount": 4,
+        "event": "destroy",
+        "tick": 10088
+      },
+      {
+        "amount": 7,
+        "event": "boss_entry",
+        "tick": 10127
+      },
+      {
+        "amount": 1,
+        "event": "fire",
+        "tick": 10131
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10142
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10142
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10143
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10155
+      },
+      {
+        "amount": 2,
+        "event": "prism_catch",
+        "tick": 10243
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 10243
+      },
+      {
+        "amount": 4,
+        "event": "prism_catch",
+        "tick": 10264
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 10277
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10277
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10281
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 10293
+      },
+      {
+        "amount": 2,
+        "event": "pulse_catch",
+        "tick": 10363
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 10363
+      },
+      {
+        "amount": 4,
+        "event": "pulse_catch",
+        "tick": 10430
+      },
+      {
+        "amount": 4,
+        "event": "fusion_fire",
+        "tick": 10432
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 10444
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 10444
+      },
+      {
+        "amount": 6,
+        "event": "hit",
+        "tick": 10444
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 10444
+      }
+    ],
+    "counts": {
+      "pulse_catch": 3,
+      "echo_fire": 4,
+      "perfect_return": 3,
+      "hit": 11,
+      "split": 6,
+      "destroy": 3,
+      "reaction": 1,
+      "catch": 1,
+      "perfect_catch": 3,
+      "boss_entry": 1,
+      "fire": 1,
+      "prism_catch": 2,
+      "fusion_fire": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/power-combo": {
+    "seed": 77.0,
+    "mode": "endless",
+    "start_tick": 4513.0,
+    "end_tick": 4993,
+    "picks": [
+      {
+        "power": "split",
+        "tick": 503
+      },
+      {
+        "power": "chain",
+        "tick": 1249
+      },
+      {
+        "power": "fusion",
+        "tick": 1931
+      },
+      {
+        "power": "split",
+        "tick": 2825
+      },
+      {
+        "power": "chain",
+        "tick": 3418
+      },
+      {
+        "power": "echo",
+        "tick": 4293
+      }
+    ],
+    "first_event_seconds": 0.983,
+    "events": [
+      {
+        "amount": 4,
+        "event": "pulse_catch",
+        "tick": 4572
+      },
+      {
+        "amount": 4,
+        "event": "fusion_fire",
+        "tick": 4574
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4588
+      },
+      {
+        "amount": 8,
+        "event": "hit",
+        "tick": 4588
+      },
+      {
+        "amount": 6,
+        "event": "destroy",
+        "tick": 4588
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4588
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4592
+      },
+      {
+        "amount": 3,
+        "event": "hit",
+        "tick": 4608
+      },
+      {
+        "amount": 0,
+        "event": "destroy",
+        "tick": 4608
+      },
+      {
+        "amount": 2,
+        "event": "reaction",
+        "tick": 4608
+      },
+      {
+        "amount": 3,
+        "event": "boss_entry",
+        "tick": 4627
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4742
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4742
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 4756
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4757
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4768
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4768
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4775
+      },
+      {
+        "amount": 1,
+        "event": "hit",
+        "tick": 4787
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 4862
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 4862
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4863
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4876
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 4876
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4876
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4881
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4895
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 4957
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 4957
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 4971
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 4972
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 4983
+      },
+      {
+        "amount": 2,
+        "event": "split",
+        "tick": 4983
+      },
+      {
+        "amount": 1,
+        "event": "echo_fire",
+        "tick": 4990
+      }
+    ],
+    "counts": {
+      "pulse_catch": 1,
+      "fusion_fire": 1,
+      "perfect_return": 4,
+      "hit": 9,
+      "destroy": 2,
+      "split": 6,
+      "echo_fire": 4,
+      "reaction": 1,
+      "boss_entry": 1,
+      "catch": 4,
+      "perfect_catch": 3,
+      "fire": 3,
+      "heavy_catch": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  },
+  "tr/boss-counter": {
+    "seed": 72.0,
+    "mode": "boss_rush",
+    "start_tick": 350.0,
+    "end_tick": 830,
+    "picks": [
+      {
+        "power": "overcharge",
+        "tick": 1
+      }
+    ],
+    "first_event_seconds": 0.417,
+    "events": [
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 375
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 375
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 389
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 390
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 401
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 495
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 495
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 496
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 509
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 509
+      },
+      {
+        "amount": 1,
+        "event": "catch",
+        "tick": 590
+      },
+      {
+        "amount": 1,
+        "event": "perfect_catch",
+        "tick": 590
+      },
+      {
+        "amount": 2,
+        "event": "catch",
+        "tick": 604
+      },
+      {
+        "amount": 2,
+        "event": "fire",
+        "tick": 605
+      },
+      {
+        "amount": 2,
+        "event": "boss_phase",
+        "tick": 616
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "hit",
+        "tick": 616
+      },
+      {
+        "amount": 2,
+        "event": "heavy_catch",
+        "tick": 763
+      },
+      {
+        "amount": 2,
+        "event": "perfect_catch",
+        "tick": 763
+      },
+      {
+        "amount": 4,
+        "event": "heavy_catch",
+        "tick": 777
+      },
+      {
+        "amount": 4,
+        "event": "fire",
+        "tick": 778
+      },
+      {
+        "amount": 1,
+        "event": "perfect_return",
+        "tick": 791
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 791
+      },
+      {
+        "amount": 5,
+        "event": "hit",
+        "tick": 791
+      }
+    ],
+    "counts": {
+      "catch": 4,
+      "perfect_catch": 4,
+      "fire": 4,
+      "perfect_return": 4,
+      "hit": 7,
+      "heavy_catch": 3,
+      "boss_phase": 1
+    },
+    "profile_storage": "memory",
+    "size": [
+      1080.0,
+      1920.0
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemySpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 6
+health = 5
+hit_radius = 38
+cooldown = 1.68
+warning = 0.88
+burst_count = 1
+burst_gap = 0.2
+energy = 3
+threat_cost = 3
+speed_scale = 1
+points = 185
+xp = 3

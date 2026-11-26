@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"classic"
+family = &"classic"
+duration = 120
+formation = 0
+objective = &"bosses"
+target = 1
+mastery_seconds = 0
+capacity_limit = 0
+pattern = &""
+first_reward = 0
+crystal_cap = 26

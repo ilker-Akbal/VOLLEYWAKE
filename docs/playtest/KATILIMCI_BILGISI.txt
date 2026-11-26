@@ -1,0 +1,9 @@
+GeriGonder  |  Katılımcı bilgisi
+
+Bu testte oyuna ilk kez başlayan birinin kontrolleri nasıl kullandığını, bir turun nasıl bittiğini ve sonrasında ne yapmayı seçtiğini anlamak istiyoruz. Oyunu kendi temponuzda deneyebilirsiniz. Süre, başarı veya tekrar oynama şartı yoktur.
+
+Yerel testi açma kararı size aittir. Normal oyun sırasında anonim test günlüğü kapalıdır. Yerel testi açarsanız oyun, bu oturuma ait olayları cihazda bir CSV dosyasına kaydeder. Kayıt, öğretici ve tur başlangıçlarını, yakalama ve isabet sürelerini, sonuçları, güç teklif ve seçimlerini, oyun içi sayaçları, arka plana geçişi ve oyun çalışırken ölçülen kare aralıklarını içerir. GeriGonder 0.4.0 ayrıca oyun sürümünü, oynadığınız modu ve mücadeleyi, seçilen kalkanı ve görünümleri, kazanılan ve harcanan kristalleri, açılan içerikleri ve başarıları kaydeder. Test sırasında biriken kristaller ve açılan görünümler yalnızca o test oturumunda kullanılır. Bir turda kullanılan oyun tohumu karşılaşmayı yeniden üretmek içindir. Her kayıt için yeni bir rastgele anahtar üretilir ve aynı dosyanın kopyalarını ayıklamakta kullanılır.
+
+Test günlüğü isim, hesap, iletişim bilgisi, cihaz tanımlayıcısı, mutlak tarih, ses veya görüntü içermez. Uygulama dosyayı otomatik olarak göndermez. Yürütücü, yardım verilip verilmediğini dosyayı gruplarken işaretleyebilir. Aynı kişiyi farklı günlerde eşleştiren bir kod kullanılmaz.
+
+Kaydı Ayarlar → Yerel testi bitir ve kaydet üzerinden kapatabilirsiniz. Katılımı istediğiniz anda bırakabilir, dosyayı cihazda tutabilir veya silebilirsiniz. Kaydı cihazdan almak ve incelemek ayrıca sizin tercihinizdir. Yalnızca onayladığınız oturum dosyasını verin. Paylaştıysanız, yürütücüden elindeki ilgili kopyayı dosya adıyla silmesini isteyebilirsiniz. Yanıt vermeden veya dosya paylaşmadan da oyunu oynayabilirsiniz.

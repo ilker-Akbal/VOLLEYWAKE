@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"prism_storm"
+family = &"challenges"
+duration = 54
+formation = 2
+objective = &"prism"
+target = 5
+mastery_seconds = 26
+capacity_limit = 0
+pattern = &"prism"
+first_reward = 8
+crystal_cap = 12

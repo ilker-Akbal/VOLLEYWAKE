@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"precision_trial"
+family = &"challenges"
+duration = 52
+formation = 1
+objective = &"perfect_returns"
+target = 3
+mastery_seconds = 25
+capacity_limit = 0
+pattern = &"precision"
+first_reward = 8
+crystal_cap = 12

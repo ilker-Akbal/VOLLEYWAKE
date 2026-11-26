@@ -1,0 +1,22 @@
+{
+  "baseline_commit": "bf37443",
+  "game_version": "0.6.0",
+  "preserved_artifacts": 13,
+  "phase6": [
+    "build/phase-6/windows/GeriGonder.exe",
+    "build/phase-6/android/GeriGonder-adfree-debug.apk",
+    "build/phase-6/android/GeriGonder-adtest-debug.apk",
+    "build/phase-6/android/GeriGonder-verification-release.apk",
+    "build/phase-6/android/GeriGonder-production-local.aab",
+    "build/phase-6/android/GeriGonder-verification-release.aab",
+    "build/phase-6/distribution/GeriGonder-0.6.0-oyuncu-testi.zip"
+  ],
+  "archives_verified": 5,
+  "press_content_audit": true,
+  "shipping_ignores_marketing_and_tools": true,
+  "active_ad_seller_file": false,
+  "human_sessions": 0,
+  "revenue": 0,
+  "physical_android_test": false,
+  "ios_device_capture": false
+}

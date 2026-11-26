@@ -1,0 +1,72 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "renderer": "gl_compatibility",
+  "samples": [
+    {
+      "frames": 300,
+      "label": "hangar_open_preview_close",
+      "max_ms": 10.742,
+      "mean_fps": 120.006000300015,
+      "object_delta": -128.0,
+      "p50_ms": 8.334,
+      "p95_draws": 208,
+      "p95_ms": 8.353,
+      "peak_bolts": 4,
+      "peak_fx": 0,
+      "static_byte_delta": -1617586.0
+    },
+    {
+      "frames": 300,
+      "label": "boss_rush_warden",
+      "max_ms": 8.872,
+      "mean_fps": 120.00465618066,
+      "object_delta": -98.0,
+      "p50_ms": 8.334,
+      "p95_draws": 163,
+      "p95_ms": 8.356,
+      "peak_bolts": 2,
+      "peak_fx": 25,
+      "static_byte_delta": -3337666.0
+    },
+    {
+      "frames": 300,
+      "label": "boss_rush_architect",
+      "max_ms": 8.844,
+      "mean_fps": 120.004512169658,
+      "object_delta": -33.0,
+      "p50_ms": 8.333,
+      "p95_draws": 205,
+      "p95_ms": 8.348,
+      "peak_bolts": 7,
+      "peak_fx": 52,
+      "static_byte_delta": -339370.0
+    },
+    {
+      "frames": 300,
+      "label": "endless_advanced",
+      "max_ms": 8.66,
+      "mean_fps": 120.004944203701,
+      "object_delta": -958.0,
+      "p50_ms": 8.333,
+      "p95_draws": 217,
+      "p95_ms": 8.351,
+      "peak_bolts": 8,
+      "peak_fx": 58,
+      "static_byte_delta": -8366666.0
+    },
+    {
+      "frames": 300,
+      "label": "capacity14_112_bolts_cosmetics",
+      "max_ms": 13.924,
+      "mean_fps": 84.7237680387492,
+      "object_delta": -244.0,
+      "p50_ms": 11.729,
+      "p95_draws": 1144,
+      "p95_ms": 12.619,
+      "peak_bolts": 112,
+      "peak_fx": 88,
+      "static_byte_delta": -3406790.0
+    }
+  ],
+  "viewport": "(450, 800)"
+}

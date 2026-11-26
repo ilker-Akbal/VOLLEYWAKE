@@ -1,0 +1,110 @@
+class_name GameAudio
+extends Node
+
+const SOUNDS := {
+	&"perfect_catch": preload("res://assets/audio/perfect_catch.wav"),
+	&"perfect_return": preload("res://assets/audio/perfect_return.wav"),
+	&"reaction": preload("res://assets/audio/reaction.wav"),
+	&"heavy_catch": preload("res://assets/audio/heavy_catch.wav"),
+	&"prism_catch": preload("res://assets/audio/prism_catch.wav"),
+	&"pulse_catch": preload("res://assets/audio/pulse_catch.wav"),
+	&"prism_fire": preload("res://assets/audio/prism_fire.wav"),
+	&"pulse_fire": preload("res://assets/audio/pulse_fire.wav"),
+	&"warning": preload("res://assets/audio/warning.wav"),
+	&"boss_entry": preload("res://assets/audio/boss_entry.wav"),
+	&"boss_phase": preload("res://assets/audio/boss_phase.wav"),
+	&"nova": preload("res://assets/audio/nova.wav"),
+	&"catch": preload("res://assets/audio/catch.wav"), &"full": preload("res://assets/audio/full.wav"),
+	&"fire": preload("res://assets/audio/fire.wav"), &"hit": preload("res://assets/audio/hit.wav"),
+	&"destroy": preload("res://assets/audio/destroy.wav"), &"hurt": preload("res://assets/audio/hurt.wav"),
+	&"upgrade": preload("res://assets/audio/upgrade.wav"), &"combo": preload("res://assets/audio/combo.wav"),
+	&"victory": preload("res://assets/audio/victory.wav"), &"menu": preload("res://assets/audio/menu.wav"),
+	&"wave": preload("res://assets/audio/wave.wav")
+}
+const TRACK: AudioStreamWAV = preload("res://assets/audio/orbit.wav")
+const DRIVE: AudioStreamWAV = preload("res://assets/audio/orbit_drive.wav")
+var layers := AudioStreamSynchronized.new()
+var intensity := 0.0
+var drive_gain := 0.0
+var warning_duck := 0.0
+var music := AudioStreamPlayer.new()
+var voices: Array[AudioStreamPlayer] = []
+var priorities: Array[int] = []
+var last_played: Dictionary[StringName, int] = {}
+var sfx_gain: float = 0.8
+var music_gain: float = 0.55
+var audible: bool = false
+
+func _ready() -> void:
+	layers.stream_count = 2
+	var tracks: Array[AudioStreamWAV] = [TRACK, DRIVE]
+	for i: int in range(tracks.size()):
+		var loop := tracks[i].duplicate() as AudioStreamWAV
+		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
+		layers.set_sync_stream(i, loop)
+	layers.set_sync_stream_volume(1, -72.0)
+	music.stream = layers
+	music.bus = &"Music"
+	add_child(music)
+	for i: int in range(8):
+		var voice := AudioStreamPlayer.new()
+		voice.bus = &"Effects"
+		voices.append(voice)
+		priorities.append(0)
+		add_child(voice)
+	set_gains(music_gain, sfx_gain)
+	audible = DisplayServer.get_name() != "headless"
+	if audible:
+		music.play()
+
+func _process(delta: float) -> void:
+	if not audible or music.stream_paused:
+		return
+	warning_duck = maxf(0, warning_duck - delta)
+	var target := intensity * (0.15 if warning_duck > 0 else 0.66)
+	drive_gain = move_toward(drive_gain, target, delta * (3.5 if warning_duck > 0 else 0.9))
+	layers.set_sync_stream_volume(1, linear_to_db(maxf(0.00025, drive_gain)))
+
+func _exit_tree() -> void:
+	music.stop()
+	music.stream = null
+	for voice: AudioStreamPlayer in voices:
+		voice.stop()
+		voice.stream = null
+
+func set_gains(track: float, sounds: float) -> void:
+	music_gain = track
+	sfx_gain = sounds
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), linear_to_db(maxf(0.0001, track * 0.64)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effects"), linear_to_db(maxf(0.0001, sounds * 0.47)))
+
+func play_event(event: StringName, amount: int = 0) -> void:
+	var key := &"fire" if event == &"fusion_fire" else event
+	if not audible or sfx_gain <= 0.0 or not SOUNDS.has(key):
+		return
+	if key == &"warning":
+		warning_duck = 0.28
+	var now := Time.get_ticks_msec()
+	if now - last_played.get(key, -1000) < (80 if key == &"hit" else 42):
+		return
+	var priority := 3 if key in [&"victory", &"hurt", &"upgrade", &"full", &"warning", &"reaction", &"perfect_catch", &"perfect_return", &"boss_entry", &"boss_phase"] else (1 if key == &"hit" else 2)
+	var slot := -1
+	for i: int in range(voices.size()):
+		if not voices[i].playing:
+			slot = i
+			break
+		if priorities[i] < priority and (slot < 0 or priorities[i] < priorities[slot]):
+			slot = i
+	if slot < 0:
+		return
+	last_played[key] = now
+	priorities[slot] = priority
+	var voice := voices[slot]
+	voice.stream = SOUNDS[key]
+	voice.pitch_scale = 0.94 + minf(0.38, amount * 0.048) if key == &"catch" else (0.78 if event == &"fusion_fire" else 1.0)
+	if key == &"combo":
+		voice.pitch_scale = 1.0 + mini(5, floori(amount / 5.0)) * 0.06
+	elif key == &"warning" and amount == WaveDirector.SNIPER.kind:
+		voice.pitch_scale = 1.38
+	voice.play()

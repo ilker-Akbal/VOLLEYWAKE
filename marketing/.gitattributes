@@ -1,0 +1,3 @@
+# Preserve the upstream font notices verbatim.
+brand/licenses/*-OFL.txt -whitespace
+website/fonts/*-OFL.txt -whitespace

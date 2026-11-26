@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1284" height="2778" viewBox="0 0 1284 2778">
+  <title>Screenshot template · iPhone / Face ID / large · 1284 × 2778</title>
+  <desc>Production guide with an empty frame for real Apple device footage. No game screenshot is embedded.</desc>
+  <rect width="1284" height="2778" fill="#0b1420"/>
+  <g id="editorial-caption" fill="#f5f2e8" font-family="Arial, Helvetica, sans-serif">
+    <text x="71" y="169" font-size="30" letter-spacing="3" fill="#55e8d0">CAPTURE LAYOUT</text>
+    <text id="headline" x="71" y="347" font-size="94" font-weight="700">Catch their attacks.</text>
+  </g>
+  <g id="capture-slot">
+    <desc>Replace this rectangle with a native full-frame image at the same x, y, width and height. Keep preserveAspectRatio="xMidYMid meet".</desc>
+    <rect id="replace-with-native-image" x="147" y="500" width="989" height="2139" fill="#14262c"/>
+  </g>
+  <g id="production-guides" font-family="Arial, Helvetica, sans-serif">
+    <rect x="147" y="500" width="989" height="2139" fill="none" stroke="#427170" stroke-width="3" stroke-dasharray="12 14"/>
+    <path d="M 147 500 L 1136 2639 M 1136 500 L 147 2639" stroke="#26444c" stroke-width="3"/>
+    <rect x="164" y="1479" width="955" height="180" fill="#14262c"/>
+    <g>
+      <text x="192" y="1552" font-size="44" font-weight="700" fill="#f5f2e8">Physical device capture required</text>
+      <text x="192" y="1614" font-size="30" fill="#a1bbbe">iPhone / Face ID / large · 1284 × 2778</text>
+    </g>
+    <text x="71" y="2711" font-size="30" fill="#ffd071">LAYOUT GUIDE · DO NOT SUBMIT</text>
+  </g>
+</svg>

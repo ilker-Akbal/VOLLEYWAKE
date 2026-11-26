@@ -1,0 +1,180 @@
+[
+  {
+    "boss": 7,
+    "captures": 1,
+    "events": {
+      "catch": 1,
+      "perfect_catch": 1
+    },
+    "file": "perfect-72.png",
+    "hud": true,
+    "perfect_catches": 1,
+    "perfect_returns": 0,
+    "powers": {},
+    "projectiles": 0,
+    "reactions": 0,
+    "seconds": 1.95,
+    "seed": 72,
+    "wave": 1
+  },
+  {
+    "boss": 7,
+    "captures": 6,
+    "events": {
+      "catch": 4,
+      "combo": 1,
+      "full": 1,
+      "fusion_fire": 1,
+      "perfect_catch": 1,
+      "prism_catch": 2
+    },
+    "file": "large-72.png",
+    "hud": true,
+    "perfect_catches": 1,
+    "perfect_returns": 0,
+    "powers": {
+      "fusion": 1,
+      "overcharge": 1,
+      "ricochet": 1,
+      "split": 1
+    },
+    "projectiles": 3,
+    "reactions": 0,
+    "seconds": 76.083333333333,
+    "seed": 72,
+    "wave": 4
+  },
+  {
+    "boss": 7,
+    "captures": 6,
+    "events": {
+      "catch": 4,
+      "combo": 1,
+      "destroy": 2,
+      "full": 1,
+      "fusion_fire": 1,
+      "hit": 2,
+      "jump": 1,
+      "multi_hit": 1,
+      "perfect_catch": 1,
+      "perfect_return": 1,
+      "prism_catch": 2,
+      "reaction": 1,
+      "return_hit": 1
+    },
+    "file": "chain-72.png",
+    "hud": true,
+    "perfect_catches": 1,
+    "perfect_returns": 1,
+    "powers": {
+      "chain": 2,
+      "fusion": 1,
+      "ricochet": 1
+    },
+    "projectiles": 3,
+    "reactions": 1,
+    "seconds": 76.2256666666663,
+    "seed": 72,
+    "wave": 4
+  },
+  {
+    "boss": 7,
+    "captures": 6,
+    "events": {
+      "catch": 4,
+      "combo": 1,
+      "destroy": 1,
+      "echo_fire": 1,
+      "full": 1,
+      "fusion_fire": 1,
+      "hit": 1,
+      "perfect_catch": 1,
+      "perfect_return": 1,
+      "prism_catch": 2,
+      "return_hit": 1,
+      "split": 1
+    },
+    "file": "synergy-72.png",
+    "hud": true,
+    "perfect_catches": 1,
+    "perfect_returns": 1,
+    "powers": {
+      "echo": 1,
+      "fusion": 1,
+      "ricochet": 1,
+      "split": 1
+    },
+    "projectiles": 6,
+    "reactions": 0,
+    "seconds": 76.2256666666663,
+    "seed": 72,
+    "wave": 4
+  },
+  {
+    "boss": 7,
+    "captures": 6,
+    "events": {
+      "boss_entry": 1,
+      "boss_phase": 2,
+      "bounce": 17,
+      "combo": 1,
+      "echo_fire": 3,
+      "fire": 1,
+      "heavy_catch": 2,
+      "hit": 8,
+      "nova": 2,
+      "perfect_catch": 3,
+      "perfect_return": 3,
+      "prism_catch": 2,
+      "prism_fire": 1,
+      "pulse_catch": 2,
+      "pulse_fire": 1,
+      "pulse_impact": 2,
+      "return_hit": 3,
+      "split": 6,
+      "warning": 4
+    },
+    "file": "boss-72.png",
+    "hud": true,
+    "perfect_catches": 3,
+    "perfect_returns": 3,
+    "powers": {
+      "echo": 1,
+      "nova": 1,
+      "ricochet": 1,
+      "split": 1
+    },
+    "projectiles": 1,
+    "reactions": 0,
+    "seconds": 108.352083333333,
+    "seed": 72,
+    "wave": 5
+  },
+  {
+    "boss": 7,
+    "captures": 6,
+    "events": {
+      "catch": 4,
+      "combo": 1,
+      "full": 1,
+      "perfect_catch": 1,
+      "prism_catch": 2,
+      "prism_fire": 1
+    },
+    "file": "dense-72.png",
+    "hud": true,
+    "perfect_catches": 1,
+    "perfect_returns": 0,
+    "powers": {
+      "chain": 1,
+      "echo": 1,
+      "ricochet": 1,
+      "split": 1
+    },
+    "projectiles": 11,
+    "reactions": 0,
+    "seconds": 76.083333333333,
+    "seed": 72,
+    "wave": 4
+  }
+]

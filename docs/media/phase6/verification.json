@@ -1,0 +1,826 @@
+{
+  "version": "0.6.0",
+  "versionCode": 6,
+  "baseline": "84c2788",
+  "phase5_sha256_preserved": {
+    "build\\phase-5\\windows\\GeriGonder.exe": "bad13d365a7139a2a1cebf193190236b0dc7706f33ffcef331dc7db8ec1ec71d",
+    "build\\phase-5\\android\\GeriGonder-adfree-debug.apk": "d2899957125f6bb06a010a436127c731188e1b68427262b8deb3ba7e4b477eb1",
+    "build\\phase-5\\android\\GeriGonder-adtest-debug.apk": "095e0df8ce1c140484c2a35ce09cf87b8af22dc270ce146fa22201f85c571523",
+    "build\\phase-5\\distribution\\GeriGonder-0.5.0-oyuncu-testi.zip": "05d036721f6a58bcddbf22b9223e3800ed8d30868e0e7bf2461425132529e360",
+    "docs\\media\\phase5\\android-demo.webp": "147281d2dafa4e66e17c5a78de303fcbbab22f45fda907405b3098da04a19c30",
+    "docs\\media\\phase5\\verification.json": "f41a17fd241399b5e4d7d5cea74effc3e871160f4f8f81ec4245315d02ccce54"
+  },
+  "files": {
+    "build/phase-6/windows/GeriGonder.exe": {
+      "bytes": 110832832,
+      "sha256": "941f01e36e68abd4351182f1d88b7cc380342c30707c4278e19196365e869793"
+    },
+    "build/phase-6/android/GeriGonder-adfree-debug.apk": {
+      "bytes": 58610103,
+      "sha256": "3baaae710e6eb9d1bbe0c3b420f451997ead8f92662046a5932fe2d8dc7d535e"
+    },
+    "build/phase-6/android/GeriGonder-adtest-debug.apk": {
+      "bytes": 72121495,
+      "sha256": "ec3c9a0b748a1edb527d118ff0f6a0290c242080eb5581947be93c28f0c06456"
+    },
+    "build/phase-6/android/GeriGonder-verification-release.apk": {
+      "bytes": 60399399,
+      "sha256": "7fa7bfd93e9938c8b127e66876821b40d27f18e4ea4e291116bd42c59dfe680d"
+    },
+    "build/phase-6/android/GeriGonder-production-local.aab": {
+      "bytes": 53901431,
+      "sha256": "1399c42ac19d32267a76bc988646fb6cfd63e1da286c4644d92bd424a013b4b6"
+    },
+    "build/phase-6/android/GeriGonder-verification-release.aab": {
+      "bytes": 60233311,
+      "sha256": "93c2683f43282966e378606f44d2c6f30e9eb57f6b0f3066806653a53763416f"
+    },
+    "build/phase-6/distribution/GeriGonder-0.6.0-oyuncu-testi.zip": {
+      "bytes": 97689986,
+      "sha256": "ef5912b323011e5e18751a1b84ace50c3c74c5f803c47ccb82c4d14a54e05342"
+    }
+  },
+  "bundles": {
+    "production": {
+      "name": "GeriGonder-production-local.aab",
+      "package": "com.gerigonder.arcade",
+      "bytes": 53901431,
+      "sha256": "1399c42ac19d32267a76bc988646fb6cfd63e1da286c4644d92bd424a013b4b6",
+      "permissions": [
+        "android.permission.VIBRATE"
+      ],
+      "sdk_and_ump": false,
+      "debug_consent": false,
+      "debuggable": false,
+      "all_elf_16k": true,
+      "validated": true,
+      "compressed_entries": {
+        "android/container": 201530,
+        "other game data": 199299,
+        "fonts": 180835,
+        "art": 826788,
+        "audio": 317288,
+        "shaders": 309,
+        "DEX": 1782660,
+        "native arm64-v8a/libc++_shared.so": 454850,
+        "native arm64-v8a/libgodot_android.so": 24023949,
+        "native x86_64/libc++_shared.so": 462409,
+        "native x86_64/libgodot_android.so": 25373224
+      },
+      "abi_download": {
+        "arm64-v8a": "27810413,27810413",
+        "x86_64": "29178163,29178163"
+      }
+    },
+    "verification": {
+      "name": "GeriGonder-verification-release.aab",
+      "package": "com.gerigonder.arcade.verification",
+      "bytes": 60233311,
+      "sha256": "93c2683f43282966e378606f44d2c6f30e9eb57f6b0f3066806653a53763416f",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.gerigonder.arcade.verification.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "sdk_and_ump": true,
+      "debug_consent": false,
+      "debuggable": false,
+      "all_elf_16k": true,
+      "validated": true,
+      "compressed_entries": {
+        "android/container": 681010,
+        "other game data": 199300,
+        "fonts": 180835,
+        "art": 826788,
+        "audio": 317288,
+        "shaders": 309,
+        "DEX": 7537085,
+        "native arm64-v8a/libc++_shared.so": 454850,
+        "native arm64-v8a/libgodot_android.so": 24023949,
+        "native x86_64/libc++_shared.so": 462409,
+        "native x86_64/libgodot_android.so": 25373224
+      },
+      "abi_download": {
+        "arm64-v8a": "33789220,33789220",
+        "x86_64": "35156987,35156987"
+      }
+    }
+  },
+  "release_runtime": {
+    "page_size": 16384,
+    "production": {
+      "splits": [
+        "assetPackInstallTime-master.apk",
+        "base-master_2.apk",
+        "base-tr.apk",
+        "base-x86_64.apk",
+        "base-xhdpi.apk"
+      ],
+      "package": "com.gerigonder.arcade",
+      "start_ms": 629,
+      "debuggable": false,
+      "pid_after_home_sleep": true,
+      "script_errors": false,
+      "game_crash": false,
+      "installed": true,
+      "network_enabled": false
+    },
+    "verification": {
+      "splits": [
+        "assetPackInstallTime-master.apk",
+        "base-master_2.apk",
+        "base-tr.apk",
+        "base-x86_64.apk",
+        "base-xhdpi.apk"
+      ],
+      "package": "com.gerigonder.arcade.verification",
+      "start_ms": 855,
+      "debuggable": false,
+      "pid_after_home_sleep": true,
+      "script_errors": false,
+      "game_crash": false,
+      "installed": true,
+      "network_enabled": true
+    }
+  },
+  "native_16k": {
+    "page_size": 16384,
+    "api": "36",
+    "abi": "x86_64",
+    "form": {
+      "initial_action": "do not consent",
+      "native_status": [
+        "3 options=REQUIRED canRequest=true error=0"
+      ],
+      "can_request_event": [
+        "consent_can_request"
+      ],
+      "changed_choice": "consent"
+    },
+    "stages": {
+      "adfree_offline_menu": {
+        "pss_kib": 192241,
+        "device_webview_sandbox_processes": 0
+      },
+      "adtest_offline_menu": {
+        "pss_kib": 272381,
+        "device_webview_sandbox_processes": 1
+      },
+      "ump_menu": {
+        "pss_kib": 318187,
+        "device_webview_sandbox_processes": 1
+      },
+      "eligible_result": {
+        "pss_kib": 340320,
+        "device_webview_sandbox_processes": 1
+      },
+      "ready_offer_discarded": {
+        "pss_kib": 326812,
+        "device_webview_sandbox_processes": 1
+      },
+      "fullscreen": {
+        "pss_kib": 339681,
+        "device_webview_sandbox_processes": 1
+      },
+      "after_close": {
+        "pss_kib": 332730,
+        "device_webview_sandbox_processes": 1
+      },
+      "released": {
+        "pss_kib": 327762,
+        "device_webview_sandbox_processes": 1
+      },
+      "background": {
+        "pss_kib": 326950,
+        "device_webview_sandbox_processes": 1
+      },
+      "foreground": {
+        "pss_kib": 327476,
+        "device_webview_sandbox_processes": 1
+      }
+    },
+    "adfree_startup": {
+      "am_total_ms": [
+        927,
+        1469,
+        686
+      ],
+      "menu_pss_kib": [
+        204059,
+        203260,
+        204319
+      ],
+      "menu_median_kib": 204059
+    },
+    "calibration_y": -68,
+    "tutorial": true,
+    "adfree_play": {
+      "wallet": 22,
+      "runs": 3,
+      "combat_pss_kib": 192254,
+      "surface": {
+        "opening": {
+          "n": 126,
+          "p95_ms": 34.41,
+          "mean_fps": 40.41
+        },
+        "later": {
+          "n": 126,
+          "p95_ms": 22.08,
+          "mean_fps": 57.68
+        }
+      }
+    },
+    "background_cycles": 4,
+    "offline_ump": [
+      "11-26 02:37:28.462 11680 11680 I GeriUMP : status=2 options=REQUIRED canRequest=false error=3"
+    ],
+    "adtest_battle": {
+      "pss_kib": 301831,
+      "surface": {
+        "opening": {
+          "n": 126,
+          "p95_ms": 67.91,
+          "mean_fps": 24.31
+        },
+        "later": {
+          "n": 126,
+          "p95_ms": 37.53,
+          "mean_fps": 32.6
+        }
+      }
+    },
+    "offer_ready": true,
+    "declined": true,
+    "native_early_close_before_earned": false,
+    "closed": true,
+    "events": [
+      "consent_can_request",
+      "consent_can_request",
+      "sdk_initialized",
+      "ad_load_started",
+      "reward_offer_available",
+      "ad_load_started",
+      "reward_offer_available",
+      "reward_offer_selected",
+      "ad_shown",
+      "reward_earned",
+      "reward_committed",
+      "ad_closed"
+    ],
+    "bonus": 4,
+    "replay": true,
+    "cached_consent_offline": [
+      "3 options=REQUIRED canRequest=true error=3"
+    ],
+    "reward_persisted": true,
+    "game_crash_lines": [],
+    "sdk_diagnostics": [
+      "E/AndroidRuntime(12270): FATAL EXCEPTION: UiAutomation",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST sdk_initialized 0",
+      "GERI_ADTEST ad_load_started 0",
+      "GERI_ADTEST reward_offer_available 0",
+      "GERI_ADTEST ad_load_started 0",
+      "GERI_ADTEST reward_offer_available 0",
+      "GERI_ADTEST reward_offer_selected 0",
+      "GERI_ADTEST ad_shown 0",
+      "GERI_ADTEST reward_earned 0",
+      "GERI_ADTEST reward_committed 4",
+      "GERI_ADTEST ad_closed 0",
+      "GERI_ADTEST replay_after_ad 0",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST consent_error 3"
+    ]
+  },
+  "native_4k": {
+    "page_size": 4096,
+    "api": "36",
+    "abi": "x86_64",
+    "form": {
+      "initial_action": "do not consent",
+      "native_status": [
+        "3 options=REQUIRED canRequest=true error=0"
+      ],
+      "can_request_event": [
+        "consent_can_request"
+      ],
+      "changed_choice": "consent"
+    },
+    "stages": {
+      "adfree_offline_menu": {
+        "pss_kib": 186072,
+        "device_webview_sandbox_processes": 0
+      },
+      "adtest_offline_menu": {
+        "pss_kib": 258876,
+        "device_webview_sandbox_processes": 1
+      },
+      "ump_menu": {
+        "pss_kib": 249667,
+        "device_webview_sandbox_processes": 2
+      }
+    },
+    "adfree_startup": {
+      "am_total_ms": [
+        1076,
+        1333,
+        1184
+      ],
+      "menu_pss_kib": [
+        201985,
+        202445,
+        202104
+      ],
+      "menu_median_kib": 202104
+    },
+    "calibration_y": -68,
+    "migration": "0.4.0 -> 0.5.0 -> 0.6.0",
+    "adfree_play": {
+      "wallet": 12,
+      "runs": 2,
+      "combat_pss_kib": 184112,
+      "surface": {
+        "opening": {
+          "n": 125,
+          "p95_ms": 49.65,
+          "mean_fps": 29.06
+        },
+        "later": {
+          "n": 126,
+          "p95_ms": 50.61,
+          "mean_fps": 28.97
+        }
+      }
+    },
+    "background_cycles": 4,
+    "offline_ump": [
+      "11-26 02:47:49.350  5012  5012 I GeriUMP : status=0 options=UNKNOWN canRequest=false error=3"
+    ],
+    "game_crash_lines": [],
+    "sdk_diagnostics": [
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST consent_can_request 1"
+    ]
+  },
+  "native_callbacks_pss": {
+    "page_size": 4096,
+    "stages": [
+      {
+        "pss_kib": 240733,
+        "device_webview_sandbox_processes": 1,
+        "event": "consent_can_request",
+        "observed_s": 0.078,
+        "read_started_s": 0.078,
+        "read_finished_s": 0.328
+      },
+      {
+        "pss_kib": 240248,
+        "device_webview_sandbox_processes": 1,
+        "event": "consent_can_request",
+        "observed_s": 0.078,
+        "read_started_s": 0.078,
+        "read_finished_s": 0.422
+      },
+      {
+        "pss_kib": 240196,
+        "device_webview_sandbox_processes": 1,
+        "event": "consent_can_request",
+        "observed_s": 0.094,
+        "read_started_s": 0.094,
+        "read_finished_s": 0.375
+      },
+      {
+        "pss_kib": 266179,
+        "device_webview_sandbox_processes": 1,
+        "event": "sdk_initialized",
+        "observed_s": 21.875,
+        "read_started_s": 21.875,
+        "read_finished_s": 22.344
+      },
+      {
+        "pss_kib": 266179,
+        "device_webview_sandbox_processes": 1,
+        "event": "ad_load_started",
+        "observed_s": 21.922,
+        "read_started_s": 21.922,
+        "read_finished_s": 22.438
+      },
+      {
+        "pss_kib": 285817,
+        "device_webview_sandbox_processes": 1,
+        "event": "reward_offer_available",
+        "observed_s": 25.907,
+        "read_started_s": 25.907,
+        "read_finished_s": 26.172
+      },
+      {
+        "pss_kib": 282173,
+        "device_webview_sandbox_processes": 1,
+        "event": "reward_offer_selected",
+        "observed_s": 26.672,
+        "read_started_s": 26.672,
+        "read_finished_s": 27.094
+      },
+      {
+        "pss_kib": 288518,
+        "device_webview_sandbox_processes": 1,
+        "event": "ad_shown",
+        "observed_s": 26.813,
+        "read_started_s": 26.813,
+        "read_finished_s": 27.313
+      },
+      {
+        "pss_kib": 278925,
+        "device_webview_sandbox_processes": 1,
+        "event": "reward_earned",
+        "observed_s": 35.86,
+        "read_started_s": 35.86,
+        "read_finished_s": 36.36
+      },
+      {
+        "pss_kib": 278921,
+        "device_webview_sandbox_processes": 1,
+        "event": "reward_committed",
+        "observed_s": 35.875,
+        "read_started_s": 35.875,
+        "read_finished_s": 36.188
+      },
+      {
+        "pss_kib": 277697,
+        "device_webview_sandbox_processes": 1,
+        "event": "ad_closed",
+        "observed_s": 36.938,
+        "read_started_s": 36.938,
+        "read_finished_s": 37.219
+      },
+      {
+        "pss_kib": 277737,
+        "device_webview_sandbox_processes": 1,
+        "event": "ad_object_released",
+        "observed_s": 36.953,
+        "read_started_s": 36.953,
+        "read_finished_s": 37.282
+      }
+    ],
+    "cold_menu": {
+      "am_total_ms": [
+        1495,
+        2073,
+        1673
+      ],
+      "menu_pss_kib": [
+        232799,
+        251434,
+        250325
+      ],
+      "menu_median_kib": 250325
+    },
+    "menu_before_eligibility": [
+      "consent_can_request",
+      "consent_can_request",
+      "consent_can_request"
+    ],
+    "native_early_control": null,
+    "early_closed_before_earned": false,
+    "network_lost_during_fullscreen": true,
+    "events": [
+      "consent_can_request",
+      "consent_can_request",
+      "consent_can_request",
+      "sdk_initialized",
+      "ad_load_started",
+      "reward_offer_available",
+      "reward_offer_selected",
+      "ad_shown",
+      "reward_earned",
+      "reward_committed",
+      "ad_closed",
+      "ad_object_released"
+    ],
+    "wallet_before": 18,
+    "wallet_after": 22,
+    "app_crash": false
+  },
+  "final_debug_upgrade_16k": {
+    "page_size": 16384,
+    "trained": true,
+    "runs": 5,
+    "wallet": 38,
+    "paid": 1,
+    "version": "0.6.0"
+  },
+  "screen_os": [
+    {
+      "resolution": [
+        720,
+        1280
+      ],
+      "dpi": 320,
+      "nav": "threebutton",
+      "cutout": "",
+      "menu_hit": [
+        612,
+        91
+      ],
+      "settings_changed_fraction": 0.846875,
+      "wm_size": "Physical size: 1080x2400\r\nOverride size: 720x1280",
+      "wm_density": "Physical density: 320",
+      "alive": true
+    },
+    {
+      "resolution": [
+        720,
+        1440
+      ],
+      "dpi": 320,
+      "nav": "gestural",
+      "cutout": "corner",
+      "menu_hit": [
+        612,
+        149
+      ],
+      "settings_changed_fraction": 0.828125,
+      "wm_size": "Physical size: 1080x2400\r\nOverride size: 720x1440",
+      "wm_density": "Physical density: 320",
+      "alive": true
+    },
+    {
+      "resolution": [
+        1080,
+        2340
+      ],
+      "dpi": 440,
+      "nav": "gestural",
+      "cutout": "tall",
+      "menu_hit": [
+        918,
+        237
+      ],
+      "settings_changed_fraction": 0.7791666666666667,
+      "wm_size": "Physical size: 1080x2400\r\nOverride size: 1080x2340",
+      "wm_density": "Physical density: 320\r\nOverride density: 440",
+      "alive": true
+    },
+    {
+      "resolution": [
+        1080,
+        2400
+      ],
+      "dpi": 420,
+      "nav": "threebutton",
+      "cutout": "hole",
+      "menu_hit": [
+        918,
+        286
+      ],
+      "settings_changed_fraction": 0.753125,
+      "wm_size": "Physical size: 1080x2400",
+      "wm_density": "Physical density: 320\r\nOverride density: 420",
+      "alive": true
+    },
+    {
+      "resolution": [
+        1440,
+        3360
+      ],
+      "dpi": 560,
+      "nav": "gestural",
+      "cutout": "hole",
+      "menu_hit": [
+        1224,
+        462
+      ],
+      "settings_changed_fraction": 0.746875,
+      "wm_size": "Physical size: 1080x2400\r\nOverride size: 1440x3360",
+      "wm_density": "Physical density: 320\r\nOverride density: 560",
+      "alive": true
+    },
+    {
+      "resolution": [
+        1600,
+        2560
+      ],
+      "dpi": 240,
+      "nav": "threebutton",
+      "cutout": "",
+      "menu_hit": [
+        1328,
+        86
+      ],
+      "settings_changed_fraction": 0.75,
+      "wm_size": "Physical size: 1080x2400\r\nOverride size: 1600x2560",
+      "wm_density": "Physical density: 320\r\nOverride density: 240",
+      "alive": true
+    }
+  ],
+  "layout_pages": 126,
+  "layout_min_dp": 47.9999618530273,
+  "layout_all_pass": true,
+  "checks": 681,
+  "python": 43,
+  "routes": 18,
+  "endless": {
+    "bosses": 42,
+    "catches": 2196,
+    "enemies": 4,
+    "equipment": "sentinel",
+    "goal": 42,
+    "health": 6,
+    "hostile": 3,
+    "mode": "endless",
+    "passed": true,
+    "rank": 16,
+    "returned": 11,
+    "score": 1364189,
+    "seconds": 3600.01,
+    "seed": 72,
+    "sim_usec": 3892607,
+    "ticks": 220964,
+    "wave": 215
+  },
+  "human_sessions": 0,
+  "revenue": 0,
+  "physical_android_devices": 0,
+  "release_demo_offer": {
+    "package": "com.gerigonder.arcade.verification",
+    "debuggable": false,
+    "optional_demo_offer": true,
+    "declined_to_menu": true,
+    "impressions": 0
+  },
+  "release_display": {
+    "persisted_label_pixels": true,
+    "initial_surface": {
+      "n": 126,
+      "p95_ms": 30.6,
+      "mean_fps": 56.44
+    },
+    "selected_surface": {
+      "n": 126,
+      "p95_ms": 35.18,
+      "mean_fps": 29.99
+    }
+  },
+  "native_release_sections": {
+    "base/lib/arm64-v8a/libgodot_android.so": {
+      "symtab": false,
+      "dynsym": true,
+      "debug_info": false
+    },
+    "base/lib/x86_64/libgodot_android.so": {
+      "symtab": false,
+      "dynsym": true,
+      "debug_info": false
+    }
+  },
+  "release_battles_16k": {
+    "classic": {
+      "surface": [
+        {
+          "n": 126,
+          "p95_ms": 33.83,
+          "mean_fps": 49.04
+        },
+        {
+          "n": 126,
+          "p95_ms": 34.35,
+          "mean_fps": 41.51
+        },
+        {
+          "n": 125,
+          "p95_ms": 35.22,
+          "mean_fps": 40.5
+        }
+      ],
+      "pss_kib": 168876
+    },
+    "prism_storm": {
+      "surface": [
+        {
+          "n": 126,
+          "p95_ms": 34.86,
+          "mean_fps": 39.38
+        },
+        {
+          "n": 126,
+          "p95_ms": 35.23,
+          "mean_fps": 39.59
+        },
+        {
+          "n": 126,
+          "p95_ms": 35.06,
+          "mean_fps": 40.41
+        }
+      ],
+      "pss_kib": 166923
+    }
+  },
+  "android_pacing_4k": {
+    "api": 36,
+    "page_bytes": 4096,
+    "build": "isolated ad-free debug",
+    "mode": "Classic",
+    "quality": "standard",
+    "order": "A/B/A",
+    "engine_mode_columns": [
+      "refresh_Hz",
+      "vsync_enum",
+      "max_fps"
+    ],
+    "surface": "SurfaceFlinger SurfaceView actual present intervals",
+    "observations": [
+      {
+        "kind": "cap",
+        "seed": 72,
+        "engine_mode": [
+          "60.0000038146973 1 60"
+        ],
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 34.3,
+            "mean_fps": 42.25
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.24,
+            "mean_fps": 45.78
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.01,
+            "mean_fps": 44.71
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.61,
+            "mean_fps": 42.95
+          }
+        ]
+      },
+      {
+        "kind": "vsync",
+        "seed": 72,
+        "engine_mode": [
+          "60.0000038146973 1 0"
+        ],
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 34.48,
+            "mean_fps": 39.4
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.44,
+            "mean_fps": 37.03
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.73,
+            "mean_fps": 37.22
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.6,
+            "mean_fps": 39.99
+          }
+        ]
+      },
+      {
+        "kind": "cap",
+        "seed": 72,
+        "engine_mode": [
+          "60.0000038146973 1 60"
+        ],
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 34.48,
+            "mean_fps": 42.0
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.68,
+            "mean_fps": 41.5
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.92,
+            "mean_fps": 39.15
+          },
+          {
+            "n": 126,
+            "p95_ms": 34.82,
+            "mean_fps": 38.75
+          }
+        ]
+      }
+    ]
+  }
+}

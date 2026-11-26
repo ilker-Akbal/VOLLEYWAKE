@@ -1,0 +1,99 @@
+{
+  "their-ammo": {
+    "mode": "classic",
+    "seed": 72,
+    "start": 5209,
+    "still": 5249,
+    "seconds": 8,
+    "bank": 2,
+    "powers": [
+      "ricochet",
+      "nova"
+    ]
+  },
+  "perfect-catch": {
+    "mode": "classic",
+    "seed": 97,
+    "start": 3715,
+    "still": 3775,
+    "seconds": 8,
+    "bank": 1,
+    "powers": [
+      "split",
+      "overcharge"
+    ],
+    "looks": [
+      "core_solar"
+    ]
+  },
+  "perfect-return": {
+    "mode": "classic",
+    "seed": 34,
+    "start": 5011,
+    "still": 5081,
+    "seconds": 8,
+    "bank": 1,
+    "powers": [
+      "echo",
+      "ricochet"
+    ],
+    "looks": [
+      "trail_ribbon"
+    ]
+  },
+  "chain-reaction": {
+    "mode": "endless",
+    "seed": 72,
+    "start": 9965,
+    "still": 10046,
+    "seconds": 8,
+    "bank": 2,
+    "powers": [
+      "chain",
+      "split",
+      "ricochet"
+    ],
+    "looks": [
+      "core_violet"
+    ]
+  },
+  "power-combo": {
+    "mode": "endless",
+    "seed": 77,
+    "start": 4513,
+    "still": 4593,
+    "seconds": 8,
+    "bank": 4,
+    "powers": [
+      "fusion",
+      "echo",
+      "split",
+      "chain"
+    ],
+    "looks": [
+      "core_solar",
+      "trail_ribbon"
+    ]
+  },
+  "boss-counter": {
+    "mode": "boss_rush",
+    "seed": 72,
+    "start": 350,
+    "still": 497,
+    "seconds": 8,
+    "bank": 1,
+    "powers": [
+      "ricochet",
+      "echo"
+    ],
+    "looks": [
+      "shield_lattice"
+    ]
+  },
+  "hangar": {
+    "menu": "hangar"
+  },
+  "modes": {
+    "menu": "modes"
+  }
+}

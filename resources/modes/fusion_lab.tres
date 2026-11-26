@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusion_lab"
+family = &"challenges"
+duration = 65
+formation = 2
+objective = &"fused_hits"
+target = 2
+mastery_seconds = 35
+capacity_limit = 0
+pattern = &"fusion"
+first_reward = 8
+crystal_cap = 12

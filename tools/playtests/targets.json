@@ -1,0 +1,13 @@
+{
+  "min_sessions": 20,
+  "unassisted_completion": 0.90,
+  "first_catch_seconds": 5,
+  "first_hit_seconds": 15,
+  "first_run_completion": 0.75,
+  "second_run": 0.60,
+  "third_run": 0.40,
+  "wave_abandon": 0.30,
+  "missed_salvos": 0.40,
+  "rare_power": 0.15,
+  "overflow_damage": 0.35
+}

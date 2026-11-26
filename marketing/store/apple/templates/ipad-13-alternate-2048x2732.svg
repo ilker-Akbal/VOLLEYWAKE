@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2732" viewBox="0 0 2048 2732">
+  <title>Screenshot template · iPad / 13 inch · 2048 × 2732</title>
+  <desc>Production guide with an empty frame for real Apple device footage. No game screenshot is embedded.</desc>
+  <rect width="2048" height="2732" fill="#0b1420"/>
+  <g id="editorial-caption" fill="#f5f2e8" font-family="Arial, Helvetica, sans-serif">
+    <text x="113" y="167" font-size="47" letter-spacing="4" fill="#55e8d0">CAPTURE LAYOUT</text>
+    <text id="headline" x="113" y="342" font-size="150" font-weight="700">Catch their attacks.</text>
+  </g>
+  <g id="capture-slot">
+    <desc>Replace this rectangle with a native full-frame image at the same x, y, width and height. Keep preserveAspectRatio="xMidYMid meet".</desc>
+    <rect id="replace-with-native-image" x="235" y="492" width="1577" height="2104" fill="#14262c"/>
+  </g>
+  <g id="production-guides" font-family="Arial, Helvetica, sans-serif">
+    <rect x="235" y="492" width="1577" height="2104" fill="none" stroke="#427170" stroke-width="4" stroke-dasharray="12 14"/>
+    <path d="M 235 492 L 1812 2596 M 1812 492 L 235 2596" stroke="#26444c" stroke-width="4"/>
+    <rect x="262" y="1403" width="1523" height="282" fill="#14262c"/>
+    <g>
+      <text x="307" y="1517" font-size="70" font-weight="700" fill="#f5f2e8">Physical device capture required</text>
+      <text x="307" y="1614" font-size="47" fill="#a1bbbe">iPad / 13 inch · 2048 × 2732</text>
+    </g>
+    <text x="113" y="2666" font-size="47" fill="#ffd071">LAYOUT GUIDE · DO NOT SUBMIT</text>
+  </g>
+</svg>

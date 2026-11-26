@@ -1,0 +1,35 @@
+class_name CollectionPreview
+extends Control
+
+var looks: Dictionary
+var animated := true
+var t := 0.0
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_process(animated)
+
+func _process(delta: float) -> void:
+	t = fmod(t + delta, 60.0)
+	queue_redraw()
+
+func _draw() -> void:
+	var p := size * Vector2(0.5, 0.52)
+	var eq: EquipmentSpec = MetaCatalog.EQUIPMENT[looks.equipment]
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#0b1c29"))
+	for i: int in range(3):
+		draw_arc(p, 70+i*46, -PI, PI, 80, Color("#234351"), 1, true)
+	for i: int in range(24):
+		var ray := Vector2.from_angle(TAU*i/24)
+		draw_line(p+ray*147,p+ray*(154 if i%3==0 else 150),Ink.LINE,2,true)
+	CollectionArt.core(self,p,74,looks.core,t,false)
+	var aim := -0.65+sin(t*0.6)*0.16
+	var half := 0.83*eq.arc_scale
+	draw_arc(p,128,aim-half,aim+half,42,Ink.LINE,14,true)
+	draw_arc(p,133,aim-half,aim+half,42,Ink.TEAL,4,true)
+	CollectionArt.shield(self,p,128,aim,half,looks.shield,eq.silhouette,Ink.TEAL)
+	var u := Vector2.from_angle(aim)
+	draw_set_transform(p+u*(162+fmod(t*46,110)),aim)
+	CollectionArt.trail(self,Vector2.ZERO,60,looks.trail,Ink.TEAL,t)
+	draw_line(Vector2(-8,0),Vector2(5,0),Ink.PAPER,5,true)
+	draw_set_transform(Vector2.ZERO)

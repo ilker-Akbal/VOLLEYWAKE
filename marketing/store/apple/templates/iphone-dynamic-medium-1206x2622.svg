@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1206" height="2622" viewBox="0 0 1206 2622">
+  <title>Screenshot template · iPhone / Dynamic Island / medium · 1206 × 2622</title>
+  <desc>Production guide with an empty frame for real Apple device footage. No game screenshot is embedded.</desc>
+  <rect width="1206" height="2622" fill="#0b1420"/>
+  <g id="editorial-caption" fill="#f5f2e8" font-family="Arial, Helvetica, sans-serif">
+    <text x="66" y="160" font-size="28" letter-spacing="2" fill="#55e8d0">CAPTURE LAYOUT</text>
+    <text id="headline" x="66" y="328" font-size="88" font-weight="700">Catch their attacks.</text>
+  </g>
+  <g id="capture-slot">
+    <desc>Replace this rectangle with a native full-frame image at the same x, y, width and height. Keep preserveAspectRatio="xMidYMid meet".</desc>
+    <rect id="replace-with-native-image" x="138" y="472" width="929" height="2019" fill="#14262c"/>
+  </g>
+  <g id="production-guides" font-family="Arial, Helvetica, sans-serif">
+    <rect x="138" y="472" width="929" height="2019" fill="none" stroke="#427170" stroke-width="2" stroke-dasharray="12 14"/>
+    <path d="M 138 472 L 1067 2491 M 1067 472 L 138 2491" stroke="#26444c" stroke-width="2"/>
+    <rect x="154" y="1397" width="897" height="168" fill="#14262c"/>
+    <g>
+      <text x="180" y="1465" font-size="41" font-weight="700" fill="#f5f2e8">Physical device capture required</text>
+      <text x="180" y="1523" font-size="28" fill="#a1bbbe">iPhone / Dynamic Island / medium · 1206 × 2622</text>
+    </g>
+    <text x="66" y="2559" font-size="28" fill="#ffd071">LAYOUT GUIDE · DO NOT SUBMIT</text>
+  </g>
+</svg>

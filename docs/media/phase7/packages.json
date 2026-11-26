@@ -1,0 +1,32 @@
+[
+  {
+    "name": "GeriGonder-PressKit.zip",
+    "bytes": 39760608,
+    "sha256": "ba71402a3740c675e23e44070b88679c23f2df6c9587697c7d5172ee1a77123e",
+    "members": 47
+  },
+  {
+    "name": "GeriGonder-GooglePlay-Assets.zip",
+    "bytes": 138462242,
+    "sha256": "2ed3a32c00124f15320feb5f84f40bd8e86370333ac6039b7e514298827bc6a4",
+    "members": 77
+  },
+  {
+    "name": "GeriGonder-Social-Videos.zip",
+    "bytes": 39303712,
+    "sha256": "d94d25e6d80460a672f27f8a9f1fddd65c339d70659c26d575f14fbbb3d23bba",
+    "members": 34
+  },
+  {
+    "name": "GeriGonder-Brand-Concepts.zip",
+    "bytes": 21849316,
+    "sha256": "de86d7b7f0552e271aa6ac3548b6c3bba973560cfe0aefb2660b7d9a16b59e3f",
+    "members": 127
+  },
+  {
+    "name": "GeriGonder-Website.zip",
+    "bytes": 43443274,
+    "sha256": "1910e072366780367d2e0a83ab6a4f4329f673ab47310a4061a62587077701c9",
+    "members": 37
+  }
+]

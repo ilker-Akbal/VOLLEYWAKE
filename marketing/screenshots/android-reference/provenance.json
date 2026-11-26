@@ -1,0 +1,91 @@
+{
+  "package": "com.gerigonder.arcade",
+  "version": "0.6.0",
+  "apk_sha256": "3baaae710e6eb9d1bbe0c3b420f451997ead8f92662046a5932fe2d8dc7d535e",
+  "installed_apk_sha256_matched": true,
+  "android_api": 36,
+  "abi": "x86_64",
+  "page_bytes": 16384,
+  "runtime": "Android Emulator, private API 36 Google APIs image, read-only",
+  "method": "ADB touchscreen input, native screencap -p, adb pull, RGB PNG without cropping or overlays",
+  "profiles": "ephemeral emulator, no personal data, fresh random run seeds",
+  "captures": [
+    {
+      "file": "phone-hangar.png",
+      "size_px": [
+        1080,
+        2400
+      ],
+      "density_dpi": 320,
+      "locale": "en",
+      "action": "Open hangar from the main menu.",
+      "sha256": "05e86e8566fe0e6a506b575dc219f21e27e7833b828a4634d469c585d05119be"
+    },
+    {
+      "file": "phone-modes.png",
+      "size_px": [
+        1080,
+        2400
+      ],
+      "density_dpi": 320,
+      "locale": "en",
+      "action": "Open modes from the main menu.",
+      "sha256": "bff3c64d9c2175317f4f96eaac2bd6acf6b6d23b076edb8b706273a10b4cf7e2"
+    },
+    {
+      "file": "phone-catch.png",
+      "size_px": [
+        1080,
+        2400
+      ],
+      "density_dpi": 320,
+      "locale": "en",
+      "action": "Hold the shield toward the tutorial drone to store incoming energy.",
+      "sha256": "be904d1bb96b1ad57f2e326605106418698c1a5679613eed886f7243e3d629db"
+    },
+    {
+      "file": "phone-classic.png",
+      "size_px": [
+        1080,
+        2400
+      ],
+      "density_dpi": 320,
+      "locale": "en",
+      "action": "Enter a normal Classic run through the menu and capture its opening wave.",
+      "sha256": "6b1d902d71d987e8b803b4752985ebc61501a0580c99e33d25d9187f1bdb8520"
+    },
+    {
+      "file": "tablet-hangar.png",
+      "size_px": [
+        1600,
+        2560
+      ],
+      "density_dpi": 240,
+      "locale": "en",
+      "action": "Open hangar from the main menu.",
+      "sha256": "82b4b82e8719b61539ab3b245ce383c2933cb41b11ec152fd3ed8e0ec167ebdc"
+    },
+    {
+      "file": "tablet-modes.png",
+      "size_px": [
+        1600,
+        2560
+      ],
+      "density_dpi": 240,
+      "locale": "en",
+      "action": "Open modes from the main menu.",
+      "sha256": "9371b82aac41127bdf27a4eade282115b2f1868f1ef19fc36445823b4e0bf1a9"
+    },
+    {
+      "file": "tablet-classic.png",
+      "size_px": [
+        1600,
+        2560
+      ],
+      "density_dpi": 240,
+      "locale": "en",
+      "action": "Enter a normal Classic run through the menu and capture its opening wave.",
+      "sha256": "3511e4791d40bf8cf32997340a8ad9f162d784d4d0ef127806714ae68f848a0a"
+    }
+  ]
+}

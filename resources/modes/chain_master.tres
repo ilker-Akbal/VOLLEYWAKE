@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chain_master"
+family = &"challenges"
+duration = 58
+formation = 2
+objective = &"chains"
+target = 1
+mastery_seconds = 30
+capacity_limit = 0
+pattern = &"pair"
+first_reward = 8
+crystal_cap = 12

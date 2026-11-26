@@ -1,0 +1,107 @@
+{
+  "local_links": 131,
+  "contexts": [
+    {
+      "language": "en",
+      "viewport": [
+        320,
+        720
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "en",
+      "viewport": [
+        390,
+        844
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "en",
+      "viewport": [
+        768,
+        1024
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "en",
+      "viewport": [
+        1440,
+        900
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "tr",
+      "viewport": [
+        320,
+        720
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "tr",
+      "viewport": [
+        390,
+        844
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "tr",
+      "viewport": [
+        768,
+        1024
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    },
+    {
+      "language": "tr",
+      "viewport": [
+        1440,
+        900
+      ],
+      "offline": true,
+      "video_playing": true,
+      "gallery_keyboard": true,
+      "no_horizontal_overflow": true
+    }
+  ],
+  "comparison": {
+    "icons": [
+      32,
+      48,
+      64,
+      128,
+      192
+    ],
+    "videos_played": 6,
+    "posters": 6,
+    "name": "ARC REPRISE",
+    "offline": true
+  },
+  "third_party_requests": 0
+}

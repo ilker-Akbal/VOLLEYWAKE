@@ -1,0 +1,518 @@
+{
+  "social": 24,
+  "trailers": 4,
+  "web": 2,
+  "play_preview_copies": 2,
+  "files": [
+    {
+      "file": "social/en/their-ammo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.02,
+      "peak_dbfs": -6.97,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "37b3c5dd8dec212f45fdb2e665b9290843e13b7fed9ba1ed6e47d05bf5526039"
+    },
+    {
+      "file": "social/en/perfect-catch.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.31,
+      "peak_dbfs": -6.45,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "f31c2692baa8615799c3c14c2f09e01205f693a71b633e90ba862fde5d582092"
+    },
+    {
+      "file": "social/en/perfect-return.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.73,
+      "peak_dbfs": -6.94,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "9d4621107a3841422ae656fb86d0100b4d28373b6675ddda3e0a64b6cb609bca"
+    },
+    {
+      "file": "social/en/chain-reaction.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.62,
+      "peak_dbfs": -8.35,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "f2427ccd6ef3d02d7af98b7ca8d9f731b37c5a307f78374714bef9fdfd98ab97"
+    },
+    {
+      "file": "social/en/power-combo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.71,
+      "peak_dbfs": -7.24,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "c88c6cde2fefca0b3d5f1f542dc504e625cda26606a3d9e930845ee58f6db100"
+    },
+    {
+      "file": "social/en/boss-counter.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.28,
+      "peak_dbfs": -5.94,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "6f554bd80a985ea0d48ad34f400a9f49524238e6f351405809a742148cad0801"
+    },
+    {
+      "file": "trailers/en/gameplay-trailer.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.95,
+      "peak_dbfs": -5.98,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "ed1d6204f4366594498c4f0257b446242d25243eedaa3e910c09b4179bda5676"
+    },
+    {
+      "file": "social/clean/their-ammo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.01,
+      "peak_dbfs": -6.92,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "96792c8260581af8b1567da7407f9f09d59ebba401ba55badef158feb4dbb7cb"
+    },
+    {
+      "file": "social/clean/perfect-catch.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.29,
+      "peak_dbfs": -6.37,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "c81da75c19d07b7641ce5d6cd3f03d87d850e0e6561ef741279a0d6220410706"
+    },
+    {
+      "file": "social/clean/perfect-return.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.72,
+      "peak_dbfs": -6.91,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "40105de7b0664eb164871187d1ae07ff72c6e07a76947e4ca03712285b03e454"
+    },
+    {
+      "file": "social/clean/chain-reaction.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.6,
+      "peak_dbfs": -8.25,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "9e3d111f1ffc8f29b11d95b68af7a5b1e319fcb447e13ae7bacdad47fd07af88"
+    },
+    {
+      "file": "social/clean/power-combo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.69,
+      "peak_dbfs": -7.09,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "64e00dc4595c4e5cda89466da048c7b1f20c2b5e16fb66fd02d45d15e020515a"
+    },
+    {
+      "file": "social/clean/boss-counter.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.26,
+      "peak_dbfs": -5.85,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "f47c75b05c1f7c33321df36bdc11424f83e1c4d53337b780cff1e4f100d75b7e"
+    },
+    {
+      "file": "trailers/clean/gameplay-trailer.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.94,
+      "peak_dbfs": -5.95,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "a4628281a4aeb26282606cbe0c7e84cab20ead57f58c1d8455200d1b64193027"
+    },
+    {
+      "file": "website/media/en/trailer.mp4",
+      "size": [
+        720,
+        1280
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.97,
+      "peak_dbfs": -6.04,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "250c73f9c65341a223eaa85983707edff3e8aac4996b966042134bea15b3223b"
+    },
+    {
+      "file": "social/tr/their-ammo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.02,
+      "peak_dbfs": -6.97,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "ebf262f907e709a2186c3ab0b1caa52a01dfc035ea01783868b798aaeac5b011"
+    },
+    {
+      "file": "social/tr/perfect-catch.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.31,
+      "peak_dbfs": -6.45,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "2c4c6e8464f627b0132e83c7f229a86ae8a78e053e498ed2066e9ffa61347606"
+    },
+    {
+      "file": "social/tr/perfect-return.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.73,
+      "peak_dbfs": -6.94,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "8dd31aac9cf889aaf7876b72fb825161f6b0d964cfc1fbb972121f830818ceef"
+    },
+    {
+      "file": "social/tr/chain-reaction.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.62,
+      "peak_dbfs": -8.35,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "8ee53aca5e0d94e9424b0040412e59479f539b60becc73b0f9025f769eb331d3"
+    },
+    {
+      "file": "social/tr/power-combo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.71,
+      "peak_dbfs": -7.24,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "a272e8d7a8873bb322b57b7a88c6d982ed9c2441bf3e3e568d0710c89ef355a1"
+    },
+    {
+      "file": "social/tr/boss-counter.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.28,
+      "peak_dbfs": -5.94,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "2eb04151d6804a3a96b6a835bb469135384932fbdeebc175676c91d50f96d92e"
+    },
+    {
+      "file": "trailers/tr/gameplay-trailer.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.95,
+      "peak_dbfs": -5.98,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "f085269e986e8a1c21a78dcbf4e2a21386f145d733eded911e886e36e2aabb11"
+    },
+    {
+      "file": "social/clean-tr/their-ammo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.01,
+      "peak_dbfs": -6.92,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "6b0920d789dbf8670a4f2362157733494ec1dbce031dc797e77a888c52cee9f3"
+    },
+    {
+      "file": "social/clean-tr/perfect-catch.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.29,
+      "peak_dbfs": -6.37,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "3145ff7299d472504f06e1559b6f86db43f16506f8d551b387563b1dfe871189"
+    },
+    {
+      "file": "social/clean-tr/perfect-return.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.72,
+      "peak_dbfs": -6.91,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "4ab41ddee0f9194a2ceefcef24db910d11d372ea1764a0937cc57858d1364e7e"
+    },
+    {
+      "file": "social/clean-tr/chain-reaction.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.6,
+      "peak_dbfs": -8.25,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "aa8210e1a0a0c983fabd50de8c304b3681a888438b4edc17528b778cabd43d83"
+    },
+    {
+      "file": "social/clean-tr/power-combo.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.69,
+      "peak_dbfs": -7.09,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "20dea10e60b298ad87529042799bdc603ac40acd918beb288e7e76e28735322a"
+    },
+    {
+      "file": "social/clean-tr/boss-counter.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 240,
+      "seconds": 8.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -25.26,
+      "peak_dbfs": -5.85,
+      "unique_sampled_frames": 16,
+      "sampled_frames": 16,
+      "sha256": "7c76050dddedf81edf3503ae2963621f99c76bdde78154318b422d3fbb7dbeb8"
+    },
+    {
+      "file": "trailers/clean-tr/gameplay-trailer.mp4",
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.94,
+      "peak_dbfs": -5.95,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "5720190597f6f9eea1275e52b7ca3589b376b77bba18e395ceecabe2c2c90d5a"
+    },
+    {
+      "file": "website/media/tr/trailer.mp4",
+      "size": [
+        720,
+        1280
+      ],
+      "fps": 30.0,
+      "frames": 810,
+      "seconds": 27.0,
+      "video": "H.264 yuv420p",
+      "audio": "AAC stereo 48000 Hz",
+      "rms_dbfs": -24.97,
+      "peak_dbfs": -6.04,
+      "unique_sampled_frames": 54,
+      "sampled_frames": 54,
+      "sha256": "0c41ab187067ec51191fc0c7db9f9e2cc68c55f1714a6e84baf84eb5e086bc76"
+    }
+  ]
+}

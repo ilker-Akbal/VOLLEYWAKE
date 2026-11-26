@@ -1,0 +1,242 @@
+[gd_resource type="Resource" script_class="EconomyRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/economy_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+cosmetics = {
+  "core_cyan": {
+    "slot": "core",
+    "cost": 0,
+    "unlock": "starter",
+    "color": "60EFD7",
+    "variant": 0
+  },
+  "core_solar": {
+    "slot": "core",
+    "cost": 12,
+    "unlock": "",
+    "color": "FFBD58",
+    "variant": 1
+  },
+  "core_violet": {
+    "slot": "core",
+    "cost": 45,
+    "unlock": "",
+    "color": "BB99FF",
+    "variant": 2
+  },
+  "core_emerald": {
+    "slot": "core",
+    "cost": 68,
+    "unlock": "",
+    "color": "79E8A5",
+    "variant": 3
+  },
+  "core_crimson": {
+    "slot": "core",
+    "cost": 105,
+    "unlock": "",
+    "color": "FF8295",
+    "variant": 4
+  },
+  "core_arctic": {
+    "slot": "core",
+    "cost": 0,
+    "unlock": "dual_boss",
+    "color": "ADEBFF",
+    "variant": 5
+  },
+  "shield_arc": {
+    "slot": "shield",
+    "cost": 0,
+    "unlock": "starter",
+    "color": "62EAD5",
+    "variant": 0
+  },
+  "shield_brass": {
+    "slot": "shield",
+    "cost": 10,
+    "unlock": "",
+    "color": "EDC382",
+    "variant": 1
+  },
+  "shield_facet": {
+    "slot": "shield",
+    "cost": 28,
+    "unlock": "",
+    "color": "A0DFFF",
+    "variant": 2
+  },
+  "shield_lattice": {
+    "slot": "shield",
+    "cost": 54,
+    "unlock": "",
+    "color": "91E9B9",
+    "variant": 3
+  },
+  "shield_orbit": {
+    "slot": "shield",
+    "cost": 85,
+    "unlock": "",
+    "color": "C1A7EE",
+    "variant": 4
+  },
+  "shield_polar": {
+    "slot": "shield",
+    "cost": 0,
+    "unlock": "trials_four",
+    "color": "C0ECF3",
+    "variant": 5
+  },
+  "trail_line": {
+    "slot": "trail",
+    "cost": 0,
+    "unlock": "starter",
+    "color": "7CF5E2",
+    "variant": 0
+  },
+  "trail_twin": {
+    "slot": "trail",
+    "cost": 18,
+    "unlock": "",
+    "color": "A4E7FF",
+    "variant": 1
+  },
+  "trail_dots": {
+    "slot": "trail",
+    "cost": 36,
+    "unlock": "",
+    "color": "EAC6FF",
+    "variant": 2
+  },
+  "trail_ribbon": {
+    "slot": "trail",
+    "cost": 95,
+    "unlock": "",
+    "color": "F5D9A2",
+    "variant": 3
+  }
+}
+achievements = {
+  "first_guard": {
+    "stat": "caught",
+    "goal": 5,
+    "reward": 0
+  },
+  "sharp_eye": {
+    "stat": "best_perfect",
+    "goal": 10,
+    "reward": 0
+  },
+  "banker": {
+    "stat": "full_runs",
+    "goal": 3,
+    "reward": 0
+  },
+  "first_return": {
+    "stat": "hits",
+    "goal": 1,
+    "reward": 2
+  },
+  "learned": {
+    "stat": "trained",
+    "goal": 1,
+    "reward": 0
+  },
+  "combo_ten": {
+    "stat": "best_combo",
+    "goal": 10,
+    "reward": 3
+  },
+  "combo_twenty": {
+    "stat": "best_combo",
+    "goal": 20,
+    "reward": 4
+  },
+  "chain_once": {
+    "stat": "chains",
+    "goal": 1,
+    "reward": 4
+  },
+  "return_three": {
+    "stat": "best_returns",
+    "goal": 3,
+    "reward": 3
+  },
+  "prism_reader": {
+    "stat": "prism",
+    "goal": 8,
+    "reward": 4
+  },
+  "heavy_hand": {
+    "stat": "heavy",
+    "goal": 12,
+    "reward": 4
+  },
+  "first_boss": {
+    "stat": "bosses",
+    "goal": 1,
+    "reward": 5
+  },
+  "dual_boss": {
+    "stat": "boss_types",
+    "goal": 2,
+    "reward": 0
+  },
+  "victor": {
+    "stat": "wins",
+    "goal": 1,
+    "reward": 3
+  },
+  "endless_two": {
+    "stat": "endless_seconds",
+    "goal": 120,
+    "reward": 5
+  },
+  "rush_clear": {
+    "stat": "rush_wins",
+    "goal": 1,
+    "reward": 6
+  },
+  "trial_one": {
+    "stat": "trial_count",
+    "goal": 1,
+    "reward": 3
+  },
+  "trials_four": {
+    "stat": "trial_count",
+    "goal": 4,
+    "reward": 0
+  },
+  "all_trials": {
+    "stat": "trial_count",
+    "goal": 8,
+    "reward": 10
+  },
+  "fusion_pair": {
+    "stat": "fusion_win",
+    "goal": 1,
+    "reward": 6
+  },
+  "collector": {
+    "stat": "purchases",
+    "goal": 3,
+    "reward": 3
+  },
+  "veteran": {
+    "stat": "meaningful",
+    "goal": 25,
+    "reward": 6
+  },
+  "clean_boss": {
+    "stat": "clean_win",
+    "goal": 1,
+    "reward": 5
+  },
+  "master_trial": {
+    "stat": "masteries",
+    "goal": 1,
+    "reward": 4
+  }
+}

@@ -1,0 +1,452 @@
+class_name ProfileStore
+extends RefCounted
+
+const VERSION := 2
+const INITIAL := {
+	"version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
+	"best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
+	"quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
+	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
+	"achieved": [], "challenges": {}, "records": {}, "stats": {}, "boss_types": [],
+	"short_run_credit_ms": 12000, "pending": {}, "receipt": {}, "bonus_used": {}, "ad_clock": 0, "ad_transactions": {}
+}
+var path: String
+var data: Dictionary = INITIAL.duplicate(true)
+var previous: Dictionary
+var last_error: Error = OK
+var lock_owner := ""
+
+func _init(location: String = "user://profile.json") -> void:
+	path = location
+	if not path.is_empty():
+		data = _latest()
+	previous = data.duplicate(true)
+
+static func _count(value: Variant, maximum: int = 2000000000) -> int:
+	return clampi(int(value), 0, maximum) if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)) else 0
+
+func _read(source: String) -> Dictionary:
+	if not FileAccess.file_exists(source):
+		return {}
+	var file := FileAccess.open(source, FileAccess.READ)
+	if file == null or file.get_length() > 1048576:
+		return {}
+	var parser := JSON.new()
+	if parser.parse(file.get_as_text()) != OK or not parser.data is Dictionary:
+		return {}
+	var raw: Dictionary = parser.data
+	var v: Variant = raw.get("version")
+	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or (float(v) != 1.0 and float(v) != VERSION):
+		return {}
+	return raw
+
+func _latest() -> Dictionary:
+	var saved := _read(path)
+	if saved.is_empty():
+		saved = _read(path + ".bak")
+	for suffix: String in [".intent", ".new"]:
+		var staged := _read(path + suffix)
+		if not staged.is_empty() and _count(staged.get("revision")) > _count(saved.get("revision")):
+			saved = staged
+	return _normalize(saved)
+
+func _normalize(raw: Dictionary) -> Dictionary:
+	var out := INITIAL.duplicate(true)
+	for key: String in INITIAL:
+		if not raw.has(key):
+			continue
+		var value: Variant = raw[key]
+		match typeof(INITIAL[key]):
+			TYPE_INT: out[key] = _count(value)
+			TYPE_FLOAT:
+				if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)):
+					out[key] = clampf(value, 0.0, 1.0)
+			TYPE_BOOL:
+				if value is bool: out[key] = value
+			TYPE_STRING:
+				if key == "language" and value in ["en", "tr"]: out[key] = value
+				elif key == "quality" and value in ["low","standard","high"]: out[key] = value
+				elif key == "frame_rate" and value in ["default","auto","30","60","120"]: out[key] = value
+	out.version = VERSION
+	for key: String in ["achieved", "boss_types", "owned"]:
+		if not raw.get(key) is Array: continue
+		for id: Variant in raw[key]:
+			if not id is String or id in out[key]: continue
+			if (key == "achieved" and MetaCatalog.RULES.achievements.has(id)) or (key == "boss_types" and id in ["warden","architect"]) or (key == "owned" and not MetaCatalog.slot_of(id).is_empty()):
+				out[key].append(id)
+	if raw.get("selected") is Dictionary:
+		for slot: String in MetaCatalog.DEFAULTS:
+			var id: Variant = raw.selected.get(slot)
+			if id is String and id in out.owned and MetaCatalog.slot_of(id) == slot:
+				out.selected[slot] = id
+	for key: String in ["records", "challenges"]:
+		if not raw.get(key) is Dictionary: continue
+		for id: String in MetaCatalog.MODES:
+			var v: Variant = raw[key].get(id)
+			if key == "records" and v is Dictionary:
+				out.records[id] = {}
+				for k: String in ["score","wave","seconds","best_ms","wins"]:
+					out.records[id][k] = _count(v.get(k))
+			elif key == "challenges" and v is bool and MetaCatalog.MODES[id].family == &"challenges":
+				out.challenges[id] = v
+	if raw.get("stats") is Dictionary:
+		for key: String in raw.stats:
+			out.stats[key] = _count(raw.stats[key])
+	if raw.get("pending") is Dictionary:
+		for id: String in raw.pending:
+			if id.length() == 32 and id.is_valid_hex_number():
+				out.pending[id] = _count(raw.pending[id])
+	if raw.get("bonus_used") is Dictionary:
+		for id: String in raw.bonus_used:
+			if id.length() == 64 and id.is_valid_hex_number() and raw.bonus_used[id] == true: out.bonus_used[id] = true
+	if raw.get("receipt") is Dictionary:
+		var receipt: Dictionary = raw.receipt
+		if receipt.get("id") is String and String(receipt.id).length() == 32 and String(receipt.id).is_valid_hex_number():
+			var bonus: Variant = receipt.get("bonus", "")
+			out.receipt = {"id": receipt.id, "base": _count(receipt.get("base")), "total": _count(receipt.get("total")), "bonus": bonus if bonus is String else "invalid", "natural": receipt.get("natural") == true}
+	if raw.get("ad_transactions") is Dictionary:
+		for tx: String in raw.ad_transactions:
+			var row: Variant = raw.ad_transactions[tx]
+			if tx.length() != 32 or not tx.is_valid_hex_number() or not row is Dictionary: continue
+			var id: Variant = row.get("run")
+			if not id is String or id.length() != 32 or not id.is_valid_hex_number(): continue
+			out.ad_transactions[tx] = {"run":id, "amount":_count(row.get("amount"),MetaCatalog.RULES.future_bonus_cap), "time":_unix(row.get("time")), "paid":row.get("paid")==true, "failed":row.get("failed")==true}
+	out.ad_clock = _unix(raw.get("ad_clock"))
+	if out.best > 0 and not out.records.has("classic"):
+		out.records.classic = {"score": out.best, "wave": 0, "seconds": 0, "best_ms": 0, "wins": out.wins}
+	if raw.get("version") == 1:
+		out.stats.bosses = out.wins
+		_award_achievements(out, false)
+	return out
+
+static func _process_alive(pid: int) -> bool:
+	if pid == OS.get_process_id() or OS.is_process_running(pid):
+		return true
+	# Windows' Godot process table knows children of this process. Two independently
+	# launched copies must check the system process table before recovering a lock.
+	if OS.get_name() == "Windows":
+		var rows: Array = []
+		var tasklist := OS.get_environment("SystemRoot").path_join("System32/tasklist.exe")
+		if OS.execute(tasklist, ["/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"], rows) != 0:
+			return true
+		return ('"%d"' % pid) in "".join(rows)
+	if OS.get_name() in ["Android", "Linux", "FreeBSD", "NetBSD", "OpenBSD"] and DirAccess.dir_exists_absolute("/proc/self"):
+		return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+	if OS.get_name() == "iOS":
+		return false  # A new game process owns this private app container.
+	var status := OS.execute("/bin/ps", ["-p", str(pid), "-o", "pid="])
+	return status != 1  # Preserve the lock if the system cannot answer.
+
+func _reap_lock(directory: String) -> void:
+	var folder := DirAccess.open(directory)
+	if folder == null: return
+	var files := folder.get_files()
+	if files.is_empty():
+		DirAccess.remove_absolute(directory)
+		return
+	var owner := files[0]
+	var parts := owner.split("-")
+	if parts.size() != 3 or parts[0] != "owner" or not parts[1].is_valid_int():
+		return
+	if _process_alive(int(parts[1])):
+		return
+	# Only the process that removes this exact owner's unique marker can reap it.
+	if DirAccess.remove_absolute(directory.path_join(owner)) == OK:
+		DirAccess.remove_absolute(directory)
+
+func _lock() -> bool:
+	if path.is_empty(): return true
+	var directory := path + ".lock"
+	var nonce := Crypto.new().generate_random_bytes(8).hex_encode()
+	var staging := path + ".claim-" + nonce
+	var owner := "owner-%d-%s" % [OS.get_process_id(), nonce]
+	last_error = DirAccess.make_dir_absolute(staging)
+	if last_error != OK: return false
+	var marker := FileAccess.open(staging.path_join(owner), FileAccess.WRITE)
+	if marker == null:
+		last_error = FileAccess.get_open_error()
+		DirAccess.remove_absolute(staging)
+		return false
+	marker.close()
+	# Publish a nonempty directory in one rename. A live lock is never replaced.
+	for attempt: int in range(80):
+		if DirAccess.rename_absolute(staging, directory) == OK:
+			lock_owner = owner
+			return true
+		if attempt == 12 or attempt == 48:
+			_reap_lock(directory)
+		OS.delay_msec(2)
+	DirAccess.remove_absolute(staging.path_join(owner))
+	DirAccess.remove_absolute(staging)
+	last_error = ERR_BUSY
+	return false
+
+func _unlock() -> void:
+	if not path.is_empty() and not lock_owner.is_empty():
+		var directory := path + ".lock"
+		if DirAccess.remove_absolute(directory.path_join(lock_owner)) == OK:
+			DirAccess.remove_absolute(directory)
+		lock_owner = ""
+
+func _begin() -> bool:
+	if not _lock(): return false
+	if not path.is_empty(): data = _latest()
+	last_error = OK
+	return true
+
+func _write_snapshot(target: String, payload: String) -> Error:
+	var file := FileAccess.open(target, FileAccess.WRITE)
+	if file == null: return FileAccess.get_open_error()
+	file.store_string(payload)
+	file.flush()
+	var status := file.get_error()
+	file.close()
+	return ERR_FILE_CANT_WRITE if status == OK and _read(target).is_empty() else status
+
+func _commit() -> bool:
+	data.revision = int(data.revision) + 1
+	if not path.is_empty():
+		# Publish the complete intent before replacing generations. Recovery may roll
+		# it forward even if the primary rename or the second write was interrupted.
+		var temp := path + ".new"
+		var intent := path + ".intent"
+		var payload := JSON.stringify(data)
+		var published := false
+		var generation := _count(_read(path).get("revision"))
+		for candidate: String in [intent, temp]:
+			var prior := _count(_read(candidate).get("revision"))
+			if prior > generation:
+				last_error = DirAccess.rename_absolute(candidate, path)
+				if last_error != OK: break
+				generation = prior
+		if last_error == OK:
+			last_error = _write_snapshot(intent + ".new", payload)
+		if last_error == OK:
+			last_error = DirAccess.rename_absolute(intent + ".new", intent)
+			published = last_error == OK
+		if last_error == OK:
+			last_error = _write_snapshot(temp, payload)
+		if last_error == OK and not _read(path).is_empty():
+			last_error = DirAccess.rename_absolute(path, path + ".bak")
+		if last_error == OK:
+			last_error = DirAccess.rename_absolute(temp, path)
+		if last_error == OK:
+			DirAccess.remove_absolute(intent)
+		else:
+			data = _latest()
+			if published: last_error = OK  # The validated intent already committed the award.
+	previous = data.duplicate(true)
+	_unlock()
+	return last_error == OK
+
+func save() -> bool:
+	var draft := data.duplicate(true)
+	if not _begin():
+		data = previous.duplicate(true)
+		return false
+	for key: String in ["best","music","sfx","language","trained","effects","shake","haptics","quality","frame_rate"]:
+		if draft[key] != previous[key]:
+			data[key] = draft[key]
+	_award_achievements(data, true)
+	return _commit()
+
+func register_run(id: String) -> bool:
+	if not _begin(): return false
+	if data.pending.has(id) or data.receipt.get("id") == id:
+		var active: bool = data.pending.has(id)
+		_unlock()
+		return active
+	# A process runs one foreground game. Abandoned tickets cannot settle a later run.
+	for active: String in data.pending.keys():
+		var pid := int(data.pending[active])
+		if pid == OS.get_process_id() or not _process_alive(pid):
+			data.pending.erase(active)
+	data.pending[id] = OS.get_process_id()
+	return _commit()
+
+static func progress(store: Dictionary, id: String) -> int:
+	var key: String = MetaCatalog.RULES.achievements[id].stat
+	match key:
+		"trained": return int(store.trained)
+		"caught","wins","best_combo": return store[key]
+		"boss_types": return store.boss_types.size()
+		"trial_count": return store.challenges.size()
+		"masteries": return store.challenges.values().count(true)
+		_: return store.stats.get(key, 0)
+
+static func _award_achievements(store: Dictionary, pay: bool) -> Array[String]:
+	var earned: Array[String] = []
+	for id: String in MetaCatalog.RULES.achievements:
+		var spec: Dictionary = MetaCatalog.RULES.achievements[id]
+		if not id in store.achieved and progress(store, id) >= int(spec.goal):
+			store.achieved.append(id)
+			earned.append(id)
+			if pay: store.crystals += int(spec.reward)
+	for id: String in MetaCatalog.EQUIPMENT.keys() + MetaCatalog.RULES.cosmetics.keys():
+		if not id in store.owned and MetaCatalog.condition(id) in store.achieved:
+			store.owned.append(id)
+	return earned
+
+static func _add(stats: Dictionary, key: String, amount: int) -> void:
+	stats[key] = int(stats.get(key, 0)) + amount
+
+func record(run: RunSession) -> Dictionary:
+	if not run.state in [RunSession.State.WON, RunSession.State.LOST] or not _begin(): return {}
+	if not data.pending.has(run.run_id):
+		_unlock()
+		return {}
+	data.pending.erase(run.run_id)
+	var won := run.state == RunSession.State.WON
+	var id := String(run.mode.id)
+	var record_data: Dictionary = data.records.get(id, {})
+	var new_best := run.score > int(record_data.get("score", 0))
+	record_data.score = maxi(run.score, record_data.get("score", 0))
+	record_data.wave = maxi(run.stage_number(), record_data.get("wave", 0))
+	record_data.seconds = maxi(floori(run.elapsed), record_data.get("seconds", 0))
+	record_data.wins = int(record_data.get("wins", 0)) + int(won)
+	if won:
+		var ms := maxi(1, roundi(run.elapsed * 1000))
+		var old := int(record_data.get("best_ms", 0))
+		record_data.best_ms = mini(old, ms) if old > 0 else ms
+	data.records[id] = record_data
+	if id == "classic": data.best = maxi(data.best, run.score)
+	data.runs += 1
+	data.wins += int(won)
+	data.caught += run.caught_count
+	data.kills += run.kills
+	data.best_combo = maxi(data.best_combo, run.peak_combo)
+	var completed_objective := won and run.mode.family == &"challenges" and run.challenge_progress() >= run.mode.target
+	var quote := MetaCatalog.quote(run.caught_count, run.elapsed, run.stage_number() - 1, run.boss_count, run.mode, completed_objective)
+	var before := int(data.crystals)
+	var owned_before: Array = data.owned.duplicate()
+	# Accumulate active play across repeated short exits or mastered quick objectives.
+	# Natural defeats and first challenge clears always retain their ordinary reward.
+	var unit_ms := MetaCatalog.RULES.short_run_ms_per_crystal
+	var budget := MetaCatalog.RULES.participation_reward * unit_ms
+	data.short_run_credit_ms = mini(budget,int(data.short_run_credit_ms) + roundi(run.elapsed * 1000))
+	var quick_objective: bool = completed_objective and data.challenges.has(id)
+	if quote.engaged and (run.end_reason == &"abandoned" or completed_objective):
+		var participation := mini(int(quote.base), MetaCatalog.RULES.participation_reward)
+		var allowed := mini(participation, floori(float(data.short_run_credit_ms) / unit_ms))
+		if run.end_reason == &"abandoned" or quick_objective: quote.base -= participation - allowed
+		data.short_run_credit_ms -= allowed * unit_ms
+	data.crystals += int(quote.base)
+	var first := 0
+	if run.mode.family == &"challenges" and won:
+		if not data.challenges.has(id):
+			first = run.mode.first_reward
+			data.crystals += first
+		data.challenges[id] = data.challenges.get(id, false) or run.mastered()
+	for boss: String in run.boss_kinds:
+		if not boss in data.boss_types: data.boss_types.append(boss)
+	var stats: Dictionary = data.stats
+	_add(stats, "meaningful", int(quote.engaged))
+	_add(stats, "hits", run.return_hits)
+	_add(stats, "heavy", run.heavy_catches)
+	_add(stats, "prism", run.prism_catches)
+	_add(stats, "chains", run.reactions)
+	_add(stats, "bosses", run.boss_count)
+	_add(stats, "full_runs", int(run.filled))
+	_add(stats, "rush_wins", int(won and id == "boss_rush"))
+	_add(stats, "clean_win", int(won and run.boss_count > 0 and run.damage_taken == 0))
+	_add(stats, "fusion_win", int(won and run.loadout.rank_of(&"fusion") > 0 and run.loadout.rank_of(&"capacitor") > 0))
+	stats.best_perfect = maxi(stats.get("best_perfect", 0), run.perfect_catches)
+	stats.best_returns = maxi(stats.get("best_returns", 0), run.perfect_returns)
+	if id == "endless" and quote.engaged:
+		stats.endless_seconds = maxi(stats.get("endless_seconds", 0), floori(run.elapsed))
+	var earned := _award_achievements(data, true)
+	var opened: Array = data.owned.filter(func(item: String) -> bool: return not item in owned_before)
+	var natural := won or run.end_reason in [&"standard",&"heavy",&"prism",&"pulse",&"timeout"]
+	var receipt := {"id": run.run_id, "base": quote.base, "total": int(data.crystals) - before, "bonus": "", "natural":natural and quote.engaged}
+	data.receipt = receipt
+	var result := {"total": receipt.total, "base": quote.base, "first": first, "achievements": earned, "opened": opened, "best": new_best}
+	return result if _commit() else {}
+
+func buy(id: String) -> String:
+	if not _begin(): return "save_error"
+	var cost := MetaCatalog.price(id)
+	var error := ""
+	if MetaCatalog.slot_of(id).is_empty(): error = "unknown_item"
+	elif id in data.owned: error = "owned_item"
+	elif cost <= 0 or not MetaCatalog.condition(id).is_empty(): error = "locked_item"
+	elif data.crystals < cost: error = "need_crystals"
+	if not error.is_empty():
+		_unlock()
+		return error
+	data.crystals -= cost
+	data.owned.append(id)
+	_add(data.stats, "purchases", 1)
+	_award_achievements(data, true)
+	return "purchased" if _commit() else "save_error"
+
+func equip(id: String) -> bool:
+	if not _begin(): return false
+	var slot := MetaCatalog.slot_of(id)
+	if slot.is_empty() or not id in data.owned:
+		_unlock()
+		return false
+	data.selected[slot] = id
+	return _commit()
+
+func redeem_bonus(transaction: String, id: String, verifier: RewardVerifier) -> bool:
+	# Compatibility test port from 0.4. Exported games settle only a prior reservation.
+	if not OS.has_feature("editor") or not "--script" in OS.get_cmdline_args(): return false
+	if not path.is_empty() and not path.replace("\\","/").begins_with(OS.get_temp_dir().replace("\\","/")+"/"): return false
+	if transaction.is_empty() or transaction.length() > 256 or verifier == null or not verifier.accepts(transaction, id) or not _begin():
+		return false
+	var receipt: Dictionary = data.receipt
+	if data.bonus_used.has(transaction.sha256_text()) or receipt.get("id") != id or not String(receipt.get("bonus", "")).is_empty() or int(receipt.get("base", 0)) <= 0:
+		_unlock()
+		return false
+	data.bonus_used[transaction.sha256_text()] = true
+	receipt.bonus = transaction.sha256_text()
+	data.crystals += mini(int(receipt.base), MetaCatalog.RULES.future_bonus_cap)
+	return _commit()
+
+static func _unix(value: Variant) -> int:
+	return clampi(int(value), 0, 253402300799) if typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) else 0
+
+func reserve_ad(run_id: String, now: int, policy: AdPolicy) -> String:
+	if not _begin(): return ""
+	if not policy.eligible(data, run_id, now):
+		_unlock()
+		return ""
+	for old: String in data.ad_transactions.keys():
+		if now - int(data.ad_transactions[old].time) > 172800: data.ad_transactions.erase(old)
+	var tx := Crypto.new().generate_random_bytes(16).hex_encode()
+	data.ad_clock = now
+	data.ad_transactions[tx] = {"run":run_id,"amount":policy.bonus(data.receipt.base),"time":now,"paid":false,"failed":false}
+	return tx if _commit() else ""
+
+func mark_ad_shown(tx: String, now: int) -> void:
+	if not _begin(): return
+	var row: Dictionary = data.ad_transactions.get(tx,{})
+	if row.is_empty() or row.failed or now <= int(row.time):
+		_unlock()
+		return
+	row.time = now
+	data.ad_clock = maxi(int(data.ad_clock),now)
+	_commit()
+
+func failed_ad(tx: String) -> void:
+	if not _begin(): return
+	if not data.ad_transactions.has(tx) or data.ad_transactions[tx].paid:
+		_unlock()
+		return
+	data.ad_transactions[tx].failed = true
+	_commit()
+
+func settle_ad(tx: String, verifier: RewardVerifier) -> int:
+	var isolated := path.is_empty() or path.replace("\\","/").begins_with(OS.get_temp_dir().replace("\\","/")+"/")
+	var fixture := isolated and OS.has_feature("editor") and "--script" in OS.get_cmdline_args()
+	var native := verifier is AdMobRewardedProvider and AdPolicy.native_build()
+	if verifier == null or not (fixture or native) or not _begin(): return 0
+	var row: Dictionary = data.ad_transactions.get(tx,{})
+	if row.is_empty() or row.paid or row.failed or not verifier.accepts(tx,row.run):
+		_unlock()
+		return 0
+	var amount: int = row.amount
+	row.paid = true
+	data.crystals += amount
+	if data.receipt.get("id") == row.run: data.receipt.bonus = tx.sha256_text()
+	return amount if _commit() else 0

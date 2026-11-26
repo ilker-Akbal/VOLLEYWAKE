@@ -1,0 +1,15 @@
+{
+  "production": {
+    "release_enabled": false,
+    "android_app_id": "",
+    "android_rewarded_unit": "",
+    "ios_app_id": "",
+    "ios_rewarded_unit": ""
+  },
+  "test": {
+    "android_app_id": "ca-app-pub-3940256099942544~3347511713",
+    "android_rewarded_unit": "ca-app-pub-3940256099942544/5224354917",
+    "ios_app_id": "ca-app-pub-3940256099942544~1458002511",
+    "ios_rewarded_unit": "ca-app-pub-3940256099942544/1712485313"
+  }
+}

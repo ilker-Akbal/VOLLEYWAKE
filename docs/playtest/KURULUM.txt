@@ -1,0 +1,38 @@
+GeriGonder 0.6.0  |  Oyuncu testi
+
+Windows
+ZIP dosyasını bir klasöre çıkarın. Windows klasöründeki GeriGonder.exe dosyasını açın. Oyun fareyle oynanabilir. Ana düğme Klasik turu başlatır. Hangar’dan görünüm veya kalkan profili seçebilir, Oyun modları ve Mücadeleler düğmeleriyle diğer kurallara geçebilirsiniz.
+
+Android
+Android/GeriGonder-adfree-debug.apk dosyasını test telefonuna kopyalayıp açın. Android kurulum için onay isterse ekrandaki adımları izleyin. Bu paket aynı imzayı kullanan önceki test sürümünü güncelleyebilir. Farklı imza nedeniyle kurulum reddedilirse mevcut oyunu kaldırmadan önce yerel kayıtlarınızı koruyun ve test yürütücüsüne danışın.
+
+Oyunu açmak
+Ana menüden tura başlayın. Yerel ölçüme katılmak isteğe bağlıdır. Dil seçimi Ayarlar / Settings ekranındadır.
+
+Yerel testi açmak
+KATILIMCI_BILGISI.txt dosyasını okuyun. Kaydı kabul ediyorsanız ana menüde Ayarlar → Anonim yerel testi başlat → Geri öğelerini seçin. İngilizce düğme “Start anonymous local test” adını taşır. Üstte YEREL TEST / LOCAL TEST görünür. Bu oturum öğreticiyle başlar. İstediğiniz kadar oynayın.
+
+Bitirmek
+Tur içindeyseniz duraklatma düğmesinden Turu bitir, ardından Ana menü öğesini seçin. Ayarlar → Yerel testi bitir ve kaydet oturumu kapatır. Ardından olağan profilinizle oynayabilirsiniz. Uygulama zorla kapatılırsa yerel dosya yarım kalabilir.
+
+Bir oturum dosyasını almak
+Windows’ta Win+R tuşlarına basın ve şu klasörü açın.
+%APPDATA%\Godot\app_userdata\GeriGonder\playtests
+Her oturumun kendi sıra numarası vardır, örneğin session-0001.csv. Test başlamadan önce ve bittikten sonra görünen dosyaları karşılaştırabilirsiniz. Yalnızca paylaşmayı kabul ettiğiniz oturumun CSV dosyasını seçin. İsterseniz ilgili dosyayı bu klasörden silebilirsiniz.
+
+Android’de kayıt uygulamanın özel klasöründedir. Test yürütücüsü aşağıdaki USB yöntemiyle yalnızca onayladığınız dosyayı alabilir. Paylaşmak istemiyorsanız dosya cihazda kalır. Formdaki soruları yanıtlamak da isteğe bağlıdır.
+
+Android USB işlemleri — test yürütücüsü için
+Windows bilgisayarda Android Platform-Tools (ADB) ve Python 3.10 veya üstü gerekir. Kurulum doğrulaması için tam Android Build-Tools 35.0.0 veya 36.0.0 gerekir. Telefon sahibi USB hata ayıklamasını açar ve eşleştirme ekranını onaylar. ZIP’ten çıkarılmış ana klasörde PowerShell açın.
+
+  powershell -ExecutionPolicy Bypass -File .\Araclar\AndroidQA.ps1
+  $hedef = Read-Host 'Listeden hedef seri numarasi'
+  .\Araclar\AndroidQA.ps1 -Serial $hedef -Apk .\Android\GeriGonder-adfree-debug.apk -Install -Launch
+  .\Araclar\AndroidQA.ps1 -Serial $hedef -ListSessions
+  $onayli = Read-Host 'Katilimcinin onayladigi tam CSV dosya adi'
+  .\Araclar\AndroidQA.ps1 -Serial $hedef -ApprovedSession $onayli -Source Human -Assistance Unknown -DataDir .\playtest-data
+
+Betik çalıştırma ilkesi doğrudan çağrıyı engelliyorsa her .\Araclar\AndroidQA.ps1 çağrısının başına “powershell -ExecutionPolicy Bypass -File ” ekleyin. Oyuna ilişkin yardım verildiyse Assisted, yardım verilmediği gözlendiyse Unassisted, bilgi yoksa Unknown kullanın. Her yeni katılımcı için oyunda ayrı bir yerel test açın. Dosya aktarımı sonrasında USB hata ayıklaması kapatılabilir.
+
+Geri bildirim
+GERI_BILDIRIM.txt formu bir oturumdan sonra kullanılabilir. Yanıtları verirken adınızı veya iletişim bilgilerinizi eklemeyin.

@@ -1,0 +1,6 @@
+Game version and build:
+Language / mode:
+Device class (optional):
+Steps to reproduce:
+What I saw:
+What I expected:

@@ -1,0 +1,550 @@
+{
+  "origin": "Automated QA on disposable Pixel_8 AVD; official Google demo units. Human sessions: 0. No revenue.",
+  "apk_inspection": {
+    "adfree": {
+      "artifact": "GeriGonder-adfree-debug.apk",
+      "bytes": 58486842,
+      "sha256": "d2899957125f6bb06a010a436127c731188e1b68427262b8deb3ba7e4b477eb1",
+      "manifest_permissions": [
+        "android.permission.VIBRATE"
+      ],
+      "manifest_package": "package: name='com.gerigonder.arcade' versionCode='5' versionName='0.5.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "min_sdk": 24,
+      "target_sdk": 36,
+      "native_abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "all_loads_16k": true,
+      "sdk": false,
+      "ump": false,
+      "demo_app_id": false,
+      "signature_v2_v3": true,
+      "zipalign_16k": true
+    },
+    "adtest": {
+      "artifact": "GeriGonder-adtest-debug.apk",
+      "bytes": 71996426,
+      "sha256": "095e0df8ce1c140484c2a35ce09cf87b8af22dc270ce146fa22201f85c571523",
+      "manifest_permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.gerigonder.arcade.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "manifest_package": "package: name='com.gerigonder.arcade' versionCode='5' versionName='0.5.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "min_sdk": 24,
+      "target_sdk": 36,
+      "native_abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "all_loads_16k": true,
+      "sdk": true,
+      "ump": true,
+      "demo_app_id": true,
+      "signature_v2_v3": true,
+      "zipalign_16k": true
+    }
+  },
+  "android_ads": {
+    "api": "36",
+    "abi": "x86_64",
+    "upgrade": {
+      "old_wallet": 4,
+      "migrated_wallet": 4,
+      "runs": 1
+    },
+    "offline_adfree_play": true,
+    "offline_adtest_launch": true,
+    "journal_enabled": true,
+    "normal_result": {
+      "wallet": 30,
+      "base": 6,
+      "runs": 5
+    },
+    "decline_preserved": true,
+    "ad_shown": true,
+    "reward_callback": true,
+    "earned_before_dismiss": 34,
+    "ad_closed": true,
+    "commits": 1,
+    "relaunch_wallet": 34,
+    "exactly_once": true,
+    "early_close": {
+      "closed": false,
+      "normal_wallet": 40,
+      "wallet": 44
+    },
+    "primary_events": [
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST sdk_initialized 0",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST sdk_initialized 0",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST sdk_initialized 0",
+      "GERI_ADTEST ad_load_started 0",
+      "GERI_ADTEST reward_offer_available 0",
+      "GERI_ADTEST ad_load_started 0",
+      "GERI_ADTEST reward_offer_available 0",
+      "GERI_ADTEST reward_offer_selected 0",
+      "GERI_ADTEST ad_shown 0",
+      "GERI_ADTEST reward_earned 0",
+      "GERI_ADTEST reward_committed 4",
+      "GERI_ADTEST ad_closed 0",
+      "GERI_ADTEST consent_can_request 1",
+      "GERI_ADTEST sdk_initialized 0",
+      "GERI_ADTEST ad_load_started 0",
+      "GERI_ADTEST reward_offer_available 0",
+      "GERI_ADTEST reward_offer_selected 0",
+      "GERI_ADTEST ad_shown 0",
+      "GERI_ADTEST reward_earned 0",
+      "GERI_ADTEST reward_committed 4"
+    ],
+    "presentation_events": [
+      {
+        "elapsed_ms": "0",
+        "event": "ad_ux_start",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "19112",
+        "event": "ad_load_started",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "21220",
+        "event": "reward_offer_available",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "40709",
+        "event": "ad_load_started",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "41635",
+        "event": "reward_offer_available",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "41921",
+        "event": "reward_offer_selected",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "41988",
+        "event": "ad_shown",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "49769",
+        "event": "reward_earned",
+        "value": "0"
+      },
+      {
+        "elapsed_ms": "49772",
+        "event": "reward_committed",
+        "value": "4"
+      },
+      {
+        "elapsed_ms": "50149",
+        "event": "ad_closed",
+        "value": "0"
+      }
+    ],
+    "post_close_pss_kib": 321536,
+    "offline_perf": {
+      "adfree": {
+        "am_total_ms": [
+          770,
+          1073,
+          1048
+        ],
+        "menu_pss_kib": [
+          212182,
+          212107,
+          211580
+        ],
+        "combat_pss_kib": 208079
+      },
+      "adtest_offline": {
+        "am_total_ms": [
+          849,
+          598,
+          605
+        ],
+        "menu_pss_kib": [
+          267347,
+          264539,
+          262630
+        ],
+        "combat_pss_kib": 257625
+      }
+    }
+  },
+  "android_lifecycle": {
+    "process_killed_before_callback": true,
+    "normal_wallet": 12,
+    "relaunch_wallet": 12,
+    "reserved_pending": 1,
+    "page_bytes": 4096,
+    "closed_on_early_back": false,
+    "wallet_after_early_back": 18,
+    "base_wallet_second": 18,
+    "wallet_after_close": 22,
+    "post_close_pss_kib": 308382,
+    "events": [
+      "consent_can_request",
+      "sdk_initialized",
+      "ad_load_started",
+      "reward_offer_available",
+      "reward_offer_selected",
+      "ad_shown",
+      "consent_can_request",
+      "sdk_initialized",
+      "ad_load_started",
+      "reward_offer_available",
+      "reward_offer_selected",
+      "ad_shown",
+      "reward_earned",
+      "reward_committed",
+      "ad_closed"
+    ]
+  },
+  "android_combat": {
+    "adfree": {
+      "online": {
+        "am_total_ms": [
+          918,
+          1588,
+          1864
+        ],
+        "menu_pss_kib": [
+          168497,
+          209150,
+          173262
+        ],
+        "menu_median_kib": 173262
+      },
+      "classic": {
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 34.42,
+            "mean_fps": 46.67
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.51,
+            "mean_fps": 58.16
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.1,
+            "mean_fps": 60.04
+          }
+        ],
+        "pss_kib": 194921
+      },
+      "prism_storm": {
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 18.37,
+            "mean_fps": 59.08
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.73,
+            "mean_fps": 57.65
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.21,
+            "mean_fps": 58.18
+          }
+        ],
+        "pss_kib": 206665
+      },
+      "short_exit_wall_samples": [
+        {
+          "wall_seconds": 5.39,
+          "base": 4,
+          "wallet_change": 4
+        },
+        {
+          "wall_seconds": 5.39,
+          "base": 1,
+          "wallet_change": 1
+        },
+        {
+          "wall_seconds": 5.39,
+          "base": 1,
+          "wallet_change": 1
+        }
+      ]
+    },
+    "adtest": {
+      "online": {
+        "am_total_ms": [
+          874,
+          716,
+          1142
+        ],
+        "menu_pss_kib": [
+          269184,
+          257635,
+          280564
+        ],
+        "menu_median_kib": 269184
+      },
+      "classic": {
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 18.26,
+            "mean_fps": 60.0
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.13,
+            "mean_fps": 59.99
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.25,
+            "mean_fps": 59.5
+          }
+        ],
+        "pss_kib": 287476
+      },
+      "prism_storm": {
+        "windows": [
+          {
+            "n": 126,
+            "p95_ms": 18.21,
+            "mean_fps": 59.05
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.34,
+            "mean_fps": 59.52
+          },
+          {
+            "n": 126,
+            "p95_ms": 18.48,
+            "mean_fps": 58.15
+          }
+        ],
+        "pss_kib": 288226
+      },
+      "short_exit_wall_samples": [
+        {
+          "wall_seconds": 5.44,
+          "base": 2,
+          "wallet_change": 2
+        },
+        {
+          "wall_seconds": 5.39,
+          "base": 1,
+          "wallet_change": 1
+        },
+        {
+          "wall_seconds": 5.39,
+          "base": 2,
+          "wallet_change": 2
+        }
+      ]
+    }
+  },
+  "desktop_benchmark": [
+    {
+      "case": "normal",
+      "fps": 120.004860196838,
+      "p95_ms": 8.397,
+      "samples": 960
+    },
+    {
+      "case": "dense",
+      "fps": 120.004980206679,
+      "p95_ms": 8.435,
+      "samples": 960
+    },
+    {
+      "case": "boss",
+      "fps": 120.004980206679,
+      "p95_ms": 8.454,
+      "samples": 960
+    },
+    {
+      "case": "multi",
+      "fps": 120.004920201728,
+      "p95_ms": 8.413,
+      "samples": 960
+    },
+    {
+      "case": "chain",
+      "fps": 120.003795120021,
+      "p95_ms": 8.409,
+      "samples": 960
+    },
+    {
+      "case": "stress",
+      "fps": 119.997525051046,
+      "p95_ms": 11.807,
+      "samples": 960
+    },
+    {
+      "case": "replay",
+      "fps": 119.989351955204,
+      "p95_ms": 9.672,
+      "samples": 5642
+    }
+  ],
+  "desktop_phase4_load": [
+    {
+      "frames": 300,
+      "label": "hangar_open_preview_close",
+      "max_ms": 9.465,
+      "mean_fps": 120.005232228125,
+      "object_delta": -128.0,
+      "p50_ms": 8.333,
+      "p95_draws": 208,
+      "p95_ms": 8.545,
+      "peak_bolts": 4,
+      "peak_fx": 0,
+      "static_byte_delta": -1616742.0
+    },
+    {
+      "frames": 300,
+      "label": "boss_rush_warden",
+      "max_ms": 8.727,
+      "mean_fps": 120.00369611384,
+      "object_delta": -98.0,
+      "p50_ms": 8.335,
+      "p95_draws": 163,
+      "p95_ms": 8.352,
+      "peak_bolts": 2,
+      "peak_fx": 25,
+      "static_byte_delta": -3338378.0
+    },
+    {
+      "frames": 300,
+      "label": "boss_rush_architect",
+      "max_ms": 8.905,
+      "mean_fps": 120.00513621983,
+      "object_delta": -34.0,
+      "p50_ms": 8.335,
+      "p95_draws": 205,
+      "p95_ms": 8.35,
+      "peak_bolts": 7,
+      "peak_fx": 54,
+      "static_byte_delta": -340950.0
+    },
+    {
+      "frames": 300,
+      "label": "endless_advanced",
+      "max_ms": 8.849,
+      "mean_fps": 120.004368159001,
+      "object_delta": -960.0,
+      "p50_ms": 8.334,
+      "p95_draws": 217,
+      "p95_ms": 8.346,
+      "peak_bolts": 8,
+      "peak_fx": 58,
+      "static_byte_delta": -8387384.0
+    },
+    {
+      "frames": 300,
+      "label": "capacity14_112_bolts_cosmetics",
+      "max_ms": 13.65,
+      "mean_fps": 84.5221848195903,
+      "object_delta": -244.0,
+      "p50_ms": 11.765,
+      "p95_draws": 1144,
+      "p95_ms": 12.778,
+      "peak_bolts": 112,
+      "peak_fx": 87,
+      "static_byte_delta": -3407166.0
+    }
+  ],
+  "economy": {
+    "rows": {
+      "beginner": {
+        "after_active": 18.2608695652174,
+        "after_wall": 15.5555555555556,
+        "before_active": 18.2608695652174,
+        "before_wall": 15.5555555555556,
+        "catches": 5,
+        "first_base": 7,
+        "mean_repeat_base": 7.0,
+        "seconds": 23.0
+      },
+      "chain_repeat": {
+        "after_active": 19.6923076923077,
+        "after_wall": 6.45378151260504,
+        "before_active": 123.076923076923,
+        "before_wall": 40.3361344537815,
+        "catches": 1.0,
+        "first_base": 4,
+        "mean_repeat_base": 0.64,
+        "seconds": 1.95
+      },
+      "early_loss": {
+        "after_active": 34.2857142857143,
+        "after_wall": 21.8181818181818,
+        "before_active": 34.2857142857143,
+        "before_wall": 21.8181818181818,
+        "catches": 1,
+        "first_base": 4,
+        "mean_repeat_base": 4.0,
+        "seconds": 7.0
+      },
+      "endless": {
+        "after_active": 7.2,
+        "after_wall": 7.10526315789474,
+        "before_active": 7.2,
+        "before_wall": 7.10526315789474,
+        "catches": 150,
+        "first_base": 36,
+        "mean_repeat_base": 36.0,
+        "seconds": 300.0
+      },
+      "expert": {
+        "after_active": 14.0540540540541,
+        "after_wall": 13.5652173913043,
+        "before_active": 14.0540540540541,
+        "before_wall": 13.5652173913043,
+        "catches": 50,
+        "first_base": 26,
+        "mean_repeat_base": 26.0,
+        "seconds": 111.0
+      },
+      "regular": {
+        "after_active": 10.5882352941176,
+        "after_wall": 10.0,
+        "before_active": 10.5882352941176,
+        "before_wall": 10.0,
+        "catches": 18,
+        "first_base": 12,
+        "mean_repeat_base": 12.0,
+        "seconds": 68.0
+      },
+      "voluntary": {
+        "after_active": 20.0,
+        "after_wall": 8.57142857142857,
+        "before_active": 80.0,
+        "before_wall": 34.2857142857143,
+        "catches": 1,
+        "first_base": 4,
+        "mean_repeat_base": 1.0,
+        "seconds": 3.0
+      }
+    },
+    "source": "synthetic; observed route for chain; wall overhead assumption",
+    "ui_seconds": 4.0
+  }
+}

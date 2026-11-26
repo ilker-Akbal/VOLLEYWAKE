@@ -1,0 +1,564 @@
+{
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "engine": "4.7.2-stable (official)",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "physics_hz": 60,
+  "renderer": "gl_compatibility",
+  "scenarios": [
+    {
+      "case": "normal",
+      "chain_reactions": 0,
+      "draw_calls": {
+        "max": 137.0,
+        "p50": 95.0,
+        "p95": 110.0,
+        "p99": 113.0
+      },
+      "fps_mean": 120.004950204196,
+      "frame_ms": {
+        "max": 13.77,
+        "p50": 8.32,
+        "p95": 8.417,
+        "p99": 8.893
+      },
+      "frames": 960,
+      "jump_hits": 0,
+      "live_fx": {
+        "max": 53.0,
+        "p50": 0.0,
+        "p95": 37.0,
+        "p99": 51.0
+      },
+      "live_projectiles": {
+        "max": 1.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "p99": 1.0
+      },
+      "memory_active": {
+        "objects": 1834,
+        "static_bytes": 88361248
+      },
+      "memory_after": {
+        "objects": 1832,
+        "static_bytes": 88306096
+      },
+      "memory_before": {
+        "objects": 1738,
+        "static_bytes": 83868154
+      },
+      "near_cap_frames": 0,
+      "object_delta": 94,
+      "physics_ms": {
+        "max": 5.446,
+        "p50": 0.17,
+        "p95": 5.446,
+        "p99": 5.446
+      },
+      "process_ms": {
+        "max": 1.858,
+        "p50": 1.555,
+        "p95": 1.839,
+        "p99": 1.858
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 3,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 4437942
+    },
+    {
+      "case": "dense",
+      "chain_reactions": 0,
+      "draw_calls": {
+        "max": 255.0,
+        "p50": 115.0,
+        "p95": 232.0,
+        "p99": 255.0
+      },
+      "fps_mean": 120.004830194415,
+      "frame_ms": {
+        "max": 16.554,
+        "p50": 8.313,
+        "p95": 8.435,
+        "p99": 9.322
+      },
+      "frames": 960,
+      "jump_hits": 1,
+      "live_fx": {
+        "max": 88.0,
+        "p50": 0.0,
+        "p95": 63.0,
+        "p99": 83.0
+      },
+      "live_projectiles": {
+        "max": 14.0,
+        "p50": 1.0,
+        "p95": 14.0,
+        "p99": 14.0
+      },
+      "memory_active": {
+        "objects": 1917,
+        "static_bytes": 88639894
+      },
+      "memory_after": {
+        "objects": 1902,
+        "static_bytes": 88551870
+      },
+      "memory_before": {
+        "objects": 1842,
+        "static_bytes": 88335590
+      },
+      "near_cap_frames": 0,
+      "object_delta": 60,
+      "physics_ms": {
+        "max": 1.441,
+        "p50": 0.501,
+        "p95": 1.441,
+        "p99": 1.441
+      },
+      "process_ms": {
+        "max": 4.753,
+        "p50": 1.963,
+        "p95": 4.753,
+        "p99": 4.753
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 1,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 216280
+    },
+    {
+      "case": "boss",
+      "chain_reactions": 0,
+      "draw_calls": {
+        "max": 224.0,
+        "p50": 127.0,
+        "p95": 205.0,
+        "p99": 213.0
+      },
+      "fps_mean": 120.004770189615,
+      "frame_ms": {
+        "max": 9.429,
+        "p50": 8.32,
+        "p95": 8.433,
+        "p99": 9.171
+      },
+      "frames": 960,
+      "jump_hits": 0,
+      "live_fx": {
+        "max": 76.0,
+        "p50": 8.0,
+        "p95": 54.0,
+        "p99": 72.0
+      },
+      "live_projectiles": {
+        "max": 10.0,
+        "p50": 4.0,
+        "p95": 9.0,
+        "p99": 10.0
+      },
+      "memory_active": {
+        "objects": 1935,
+        "static_bytes": 88711880
+      },
+      "memory_after": {
+        "objects": 1924,
+        "static_bytes": 88633976
+      },
+      "memory_before": {
+        "objects": 1907,
+        "static_bytes": 88582920
+      },
+      "near_cap_frames": 0,
+      "object_delta": 17,
+      "physics_ms": {
+        "max": 1.021,
+        "p50": 0.858,
+        "p95": 1.021,
+        "p99": 1.021
+      },
+      "process_ms": {
+        "max": 2.707,
+        "p50": 2.053,
+        "p95": 2.391,
+        "p99": 2.707
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 3,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 51056
+    },
+    {
+      "case": "multi",
+      "chain_reactions": 0,
+      "draw_calls": {
+        "max": 162.0,
+        "p50": 114.0,
+        "p95": 147.0,
+        "p99": 162.0
+      },
+      "fps_mean": 120.004965205435,
+      "frame_ms": {
+        "max": 9.267,
+        "p50": 8.335,
+        "p95": 8.429,
+        "p99": 8.958
+      },
+      "frames": 960,
+      "jump_hits": 0,
+      "live_fx": {
+        "max": 65.0,
+        "p50": 0.0,
+        "p95": 30.0,
+        "p99": 58.0
+      },
+      "live_projectiles": {
+        "max": 6.0,
+        "p50": 1.0,
+        "p95": 6.0,
+        "p99": 6.0
+      },
+      "memory_active": {
+        "objects": 1933,
+        "static_bytes": 88705842
+      },
+      "memory_after": {
+        "objects": 1927,
+        "static_bytes": 88639814
+      },
+      "memory_before": {
+        "objects": 1927,
+        "static_bytes": 88632702
+      },
+      "near_cap_frames": 0,
+      "object_delta": 0,
+      "physics_ms": {
+        "max": 0.959,
+        "p50": 0.509,
+        "p95": 0.93,
+        "p99": 0.959
+      },
+      "process_ms": {
+        "max": 2.19,
+        "p50": 1.631,
+        "p95": 2.19,
+        "p99": 2.19
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 1,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 7112
+    },
+    {
+      "case": "chain",
+      "chain_reactions": 1,
+      "draw_calls": {
+        "max": 163.0,
+        "p50": 112.0,
+        "p95": 132.0,
+        "p99": 163.0
+      },
+      "fps_mean": 120.004980206678,
+      "frame_ms": {
+        "max": 9.485,
+        "p50": 8.336,
+        "p95": 8.41,
+        "p99": 8.866
+      },
+      "frames": 960,
+      "jump_hits": 1,
+      "live_fx": {
+        "max": 88.0,
+        "p50": 0.0,
+        "p95": 32.0,
+        "p99": 81.0
+      },
+      "live_projectiles": {
+        "max": 3.0,
+        "p50": 1.0,
+        "p95": 3.0,
+        "p99": 3.0
+      },
+      "memory_active": {
+        "objects": 1934,
+        "static_bytes": 88720996
+      },
+      "memory_after": {
+        "objects": 1932,
+        "static_bytes": 88664704
+      },
+      "memory_before": {
+        "objects": 1928,
+        "static_bytes": 88645164
+      },
+      "near_cap_frames": 0,
+      "object_delta": 4,
+      "physics_ms": {
+        "max": 1.162,
+        "p50": 0.098,
+        "p95": 1.162,
+        "p99": 1.162
+      },
+      "process_ms": {
+        "max": 2.237,
+        "p50": 1.76,
+        "p95": 2.237,
+        "p99": 2.237
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 1,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 19540
+    },
+    {
+      "case": "stress",
+      "chain_reactions": 0,
+      "draw_calls": {
+        "max": 937.0,
+        "p50": 900.0,
+        "p95": 922.0,
+        "p99": 928.0
+      },
+      "fps_mean": 119.981492854727,
+      "frame_ms": {
+        "max": 12.878,
+        "p50": 8.266,
+        "p95": 11.811,
+        "p99": 12.461
+      },
+      "frames": 960,
+      "jump_hits": 0,
+      "live_fx": {
+        "max": 88.0,
+        "p50": 88.0,
+        "p95": 88.0,
+        "p99": 88.0
+      },
+      "live_projectiles": {
+        "max": 112.0,
+        "p50": 111.0,
+        "p95": 112.0,
+        "p99": 112.0
+      },
+      "memory_active": {
+        "objects": 2129,
+        "static_bytes": 89485702
+      },
+      "memory_after": {
+        "objects": 1956,
+        "static_bytes": 89007234
+      },
+      "memory_before": {
+        "objects": 1947,
+        "static_bytes": 88988160
+      },
+      "near_cap_frames": 954,
+      "object_delta": 9,
+      "physics_ms": {
+        "max": 5.739,
+        "p50": 4.496,
+        "p95": 5.739,
+        "p99": 5.739
+      },
+      "process_ms": {
+        "max": 7.702,
+        "p50": 7.296,
+        "p95": 7.702,
+        "p99": 7.702
+      },
+      "results": {
+        "lost": 0,
+        "won": 0
+      },
+      "return_hits": 16,
+      "rounds_finished": 0,
+      "simulated_finished_seconds": 0.0,
+      "static_delta_bytes": 19074
+    },
+    {
+      "case": "replay",
+      "chain_reactions": 14,
+      "draw_calls": {
+        "max": 244.0,
+        "p50": 100.0,
+        "p95": 131.0,
+        "p99": 161.0
+      },
+      "fps_mean": 119.985932595765,
+      "frame_ms": {
+        "max": 15.731,
+        "p50": 8.337,
+        "p95": 9.699,
+        "p99": 10.61
+      },
+      "frames": 5642,
+      "jump_hits": 22,
+      "live_fx": {
+        "max": 86.0,
+        "p50": 0.0,
+        "p95": 39.0,
+        "p99": 58.0
+      },
+      "live_projectiles": {
+        "max": 11.0,
+        "p50": 1.0,
+        "p95": 4.0,
+        "p99": 6.0
+      },
+      "memory_active": {
+        "objects": 2094,
+        "static_bytes": 95477440
+      },
+      "memory_after": {
+        "objects": 2024,
+        "static_bytes": 94659938
+      },
+      "memory_before": {
+        "objects": 1979,
+        "static_bytes": 93333914
+      },
+      "near_cap_frames": 0,
+      "object_delta": 45,
+      "physics_ms": {
+        "max": 4.972,
+        "p50": 2.601,
+        "p95": 3.529,
+        "p99": 4.972
+      },
+      "process_ms": {
+        "max": 4.372,
+        "p50": 1.839,
+        "p95": 2.333,
+        "p99": 4.372
+      },
+      "results": {
+        "lost": 0,
+        "won": 12
+      },
+      "return_hits": 534,
+      "round_start_samples": [
+        {
+          "memory": {
+            "objects": 1978,
+            "static_bytes": 93315848
+          },
+          "round": 1,
+          "sim_s": 1.0
+        },
+        {
+          "memory": {
+            "objects": 1983,
+            "static_bytes": 93394978
+          },
+          "round": 2,
+          "sim_s": 0.683333333333334
+        },
+        {
+          "memory": {
+            "objects": 1985,
+            "static_bytes": 93413302
+          },
+          "round": 3,
+          "sim_s": 0.633333333333334
+        },
+        {
+          "memory": {
+            "objects": 1988,
+            "static_bytes": 93455120
+          },
+          "round": 4,
+          "sim_s": 0.533333333333333
+        },
+        {
+          "memory": {
+            "objects": 1990,
+            "static_bytes": 93498940
+          },
+          "round": 5,
+          "sim_s": 0.866666666666668
+        },
+        {
+          "memory": {
+            "objects": 1996,
+            "static_bytes": 93538876
+          },
+          "round": 6,
+          "sim_s": 0.65
+        },
+        {
+          "memory": {
+            "objects": 1998,
+            "static_bytes": 93589426
+          },
+          "round": 7,
+          "sim_s": 0.866666666666668
+        },
+        {
+          "memory": {
+            "objects": 2001,
+            "static_bytes": 93604492
+          },
+          "round": 8,
+          "sim_s": 0.516666666666667
+        },
+        {
+          "memory": {
+            "objects": 2007,
+            "static_bytes": 93725914
+          },
+          "round": 9,
+          "sim_s": 0.516666666666667
+        },
+        {
+          "memory": {
+            "objects": 2007,
+            "static_bytes": 93706932
+          },
+          "round": 10,
+          "sim_s": 0.950000000000001
+        },
+        {
+          "memory": {
+            "objects": 2011,
+            "static_bytes": 93731142
+          },
+          "round": 11,
+          "sim_s": 0.65
+        },
+        {
+          "memory": {
+            "objects": 2014,
+            "static_bytes": 93745986
+          },
+          "round": 12,
+          "sim_s": 0.983333333333335
+        }
+      ],
+      "rounds_finished": 12,
+      "simulated_finished_seconds": 1351.39603333327,
+      "static_delta_bytes": 1326024
+    }
+  ],
+  "target_fps": 120,
+  "viewport": "(450, 800)"
+}

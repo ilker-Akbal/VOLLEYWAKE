@@ -1,0 +1,1656 @@
+{
+  "observation_date_local": "2026-11-26",
+  "time_zone": "Europe/Istanbul",
+  "name_decision": "provisional design candidate",
+  "queries": 17,
+  "scope": "Google Play U.S./en, Apple U.S. software search limit 30, Steam U.S./en search response, itch.io first public search page. Counts are unique displayed title and link pairs. Examples combine up to two leading titles and two spelling-near titles. Catalogs change.",
+  "normalization": "Lowercase Unicode, remove punctuation and spaces, compare whole title. Exact commercial use and registrations outside the returned page remain possible.",
+  "candidates": [
+    {
+      "name": "VOLLEYWAKE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Volleywake&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": true,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Volleywake&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Beach Volley Clash",
+              "https://apps.apple.com/us/app/beach-volley-clash/id6448185657"
+            ],
+            [
+              "VBTV: Live Volleyball Stream",
+              "https://apps.apple.com/us/app/vbtv-live-volleyball-stream/id1369088371"
+            ],
+            [
+              "Volleyball HERO",
+              "https://apps.apple.com/us/app/volleyball-hero/id6794368212"
+            ],
+            [
+              "Volleyball Hub",
+              "https://apps.apple.com/us/app/volleyball-hub/id1555727976"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Volleywake&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Volleywake",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 1,
+          "exact": [],
+          "examples": [
+            [
+              "VolleyWeen",
+              "https://obvious-san.itch.io/volleyween"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/volleywake.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLLEYWAKE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "PARRYWAKE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Parrywake&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": true,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Parrywake&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 3,
+          "exact": [],
+          "examples": [
+            [
+              "Parry Knight: One-Tap Shield",
+              "https://apps.apple.com/us/app/parry-knight-one-tap-shield/id6823766101"
+            ],
+            [
+              "ONE PARRY",
+              "https://apps.apple.com/us/app/one-parry/id6809492977"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Parrywake&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Parrywake",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 3,
+          "exact": [],
+          "examples": [
+            [
+              "PARRYWAY",
+              "https://zzangh2.itch.io/parryway"
+            ],
+            [
+              "ParryPoker",
+              "https://yumin04.itch.io/parrypoker"
+            ],
+            [
+              "Parry Keet",
+              "https://uninvitedcalamity.itch.io/parrykeet"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/parrywake.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=PARRYWAKE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "ARC REPRISE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Arc+Reprise&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 30,
+          "exact": [],
+          "examples": [
+            [
+              "Pioneer ARC",
+              "https://play.google.com/store/apps/details?id=com.pioneer.alternativeremote"
+            ],
+            [
+              "ARC Player",
+              "https://play.google.com/store/apps/details?id=player.arcplayer.com.arcplayer"
+            ],
+            [
+              "Arces",
+              "https://play.google.com/store/apps/details?id=mx.arces"
+            ],
+            [
+              "ARC Print",
+              "https://play.google.com/store/apps/details?id=com.arc.print"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Arc+Reprise&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 2,
+          "exact": [],
+          "examples": [
+            [
+              "Raider Reminder: ARC Events",
+              "https://apps.apple.com/us/app/raider-reminder-arc-events/id6778943735"
+            ],
+            [
+              "HabitArc: Gentle Habit Tracker",
+              "https://apps.apple.com/us/app/habitarc-gentle-habit-tracker/id6805519340"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Arc+Reprise&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Arc+Reprise",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "ARC: Doom Tabletop RPG",
+              "https://momatoes.itch.io/arc"
+            ],
+            [
+              "Arc Super Shield",
+              "https://laser-caution.itch.io/arc-super-shield"
+            ],
+            [
+              "ARC Cruises",
+              "https://pmulholland2158gmailcom.itch.io/arc-cruises"
+            ],
+            [
+              "Arc Strike",
+              "https://blackspiders.itch.io/arc-strike"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/arcreprise.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=ARC+REPRISE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "RETURN ARC",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Return+Arc&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 30,
+          "exact": [],
+          "examples": [
+            [
+              "Eternal Return: Turn-based RPG",
+              "https://play.google.com/store/apps/details?id=com.siderealark.eternalreturn"
+            ],
+            [
+              "CABAL: Return of Action",
+              "https://play.google.com/store/apps/details?id=com.estgames.cm.us"
+            ],
+            [
+              "Return: Lost & Found",
+              "https://play.google.com/store/apps/details?id=af.return.app"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Return+Arc&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 2,
+          "exact": [],
+          "examples": [
+            [
+              "ARC - Aliyah Return Center",
+              "https://apps.apple.com/us/app/arc-aliyah-return-center/id6465455236"
+            ],
+            [
+              "ParcoursCA",
+              "https://apps.apple.com/us/app/parcoursca/id6784901044"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Return+Arc&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 1,
+          "titles_examined": 1,
+          "exact": [],
+          "examples": [
+            [
+              "Neon Abyss 2 - Archenemy Returns",
+              "https://store.steampowered.com/app/4060090/"
+            ]
+          ]
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Return+Arc",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Archer-2",
+              "https://thurbleton.itch.io/archer"
+            ],
+            [
+              "Chicken Shift",
+              "https://edufunapps.itch.io/chicken-shift"
+            ],
+            [
+              "RE:TURN",
+              "https://akshatpaji.itch.io/return"
+            ],
+            [
+              "The Returns Cart",
+              "https://oakhaven.itch.io/the-returns-cart"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/returnarc.com",
+        "http": 200,
+        "observation": "RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=RETURN+ARC",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "RECOIL CORE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Recoil+Core&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Recoil Gun: Pistol Arena Duel",
+              "https://play.google.com/store/apps/details?id=com.zenithgames.recoil.gun.pistol.arena"
+            ],
+            [
+              "Recoil Prime - Tap To Shoot",
+              "https://play.google.com/store/apps/details?id=com.anandgamesindia.flyingshooter"
+            ],
+            [
+              "Recoil",
+              "https://play.google.com/store/apps/details?id=com.marianatek.recoilgym"
+            ],
+            [
+              "RECOIL",
+              "https://play.google.com/store/apps/details?id=net.sf.recoil"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Recoil+Core&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Recoil Magazine",
+              "https://apps.apple.com/us/app/recoil-magazine/id496265566"
+            ],
+            [
+              "Recoil Shot Timer",
+              "https://apps.apple.com/us/app/recoil-shot-timer/id6448735035"
+            ],
+            [
+              "Recoil Rumble",
+              "https://apps.apple.com/us/app/recoil-rumble/id6807664323"
+            ],
+            [
+              "Recoil Duel",
+              "https://apps.apple.com/us/app/recoil-duel/id6790052187"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Recoil+Core&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Recoil+Core",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "KINETIC CORE: Recoil Protocol",
+              "https://rehan-shafiq.itch.io/kinetic-core-recoil-protocol"
+            ],
+            [
+              "Billy Recoil",
+              "https://topatisen.itch.io/billy-recoil"
+            ],
+            [
+              "Recoil Arena",
+              "https://kleini321.itch.io/recoil-arena"
+            ],
+            [
+              "Recoil Arena",
+              "https://kue-labs.itch.io/recoil-arena"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/recoilcore.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=RECOIL+CORE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "REBOUND CORE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Rebound+Core&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Rebound: ACL Rehab Companion",
+              "https://play.google.com/store/apps/details?id=com.techdream.rebound"
+            ],
+            [
+              "REBOUND",
+              "https://play.google.com/store/apps/details?id=com.adrplexus.rebound"
+            ],
+            [
+              "Rebound Arena",
+              "https://play.google.com/store/apps/details?id=com.candy.rebound.arena"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Rebound+Core&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 2,
+          "exact": [],
+          "examples": [
+            [
+              "Flaming Core",
+              "https://apps.apple.com/us/app/flaming-core/id1273108688"
+            ],
+            [
+              "Core Pilates Clovis",
+              "https://apps.apple.com/us/app/core-pilates-clovis/id6738395665"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Rebound+Core&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Rebound+Core",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [
+            [
+              "REBOUND CORE",
+              "https://appleand-red.itch.io/rebound-core"
+            ]
+          ],
+          "examples": [
+            [
+              "REBOUND CORE",
+              "https://appleand-red.itch.io/rebound-core"
+            ],
+            [
+              "Primer — Printed How-To-Play Spread for Unity",
+              "https://csaf.itch.io/primer"
+            ],
+            [
+              "Rebound Reactor",
+              "https://ping127.itch.io/rebound-reactor"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/reboundcore.com",
+        "http": 200,
+        "observation": "RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=REBOUND+CORE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "FLUX RETURN",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Flux+Return&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Return It",
+              "https://play.google.com/store/apps/details?id=online.returnit.twa"
+            ],
+            [
+              "Return",
+              "https://play.google.com/store/apps/details?id=co.returnapp.android"
+            ],
+            [
+              "Return",
+              "https://play.google.com/store/apps/details?id=com.petrariusorinvladut.returnapp.aab"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Flux+Return&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 8,
+          "exact": [],
+          "examples": [
+            [
+              "FLUX AI.",
+              "https://apps.apple.com/us/app/flux-ai/id6779916938"
+            ],
+            [
+              "Solar Flux NOAA",
+              "https://apps.apple.com/us/app/solar-flux-noaa/id1029584287"
+            ],
+            [
+              "Fluxo: Gravity Runner",
+              "https://apps.apple.com/us/app/fluxo-gravity-runner/id6787641780"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Flux+Return&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Flux+Return",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Flux",
+              "https://nujakujata.itch.io/flux"
+            ],
+            [
+              "Flux Caves",
+              "https://fubenalvo.itch.io/fluxcaves"
+            ],
+            [
+              "Flux Runner",
+              "https://skwacky.itch.io/flux-runner"
+            ],
+            [
+              "flux runner",
+              "https://gobblegames.itch.io/flux-runner"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/fluxreturn.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=FLUX+RETURN",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "RETALIANT",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Retaliant&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Retent",
+              "https://play.google.com/store/apps/details?id=com.kristiyan.retent"
+            ],
+            [
+              "Retenga",
+              "https://play.google.com/store/apps/details?id=com.chaparralwirelessltd.retenga"
+            ],
+            [
+              "Retion",
+              "https://play.google.com/store/apps/details?id=ai.retion.app"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Retaliant&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 12,
+          "exact": [],
+          "examples": [
+            [
+              "Exoclipse Retaliation",
+              "https://apps.apple.com/us/app/exoclipse-retaliation/id1227212969"
+            ],
+            [
+              "Rutappa",
+              "https://apps.apple.com/us/app/rutappa/id796166451"
+            ],
+            [
+              "RebutITNow",
+              "https://apps.apple.com/us/app/rebutitnow/id6781974447"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Retaliant&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Retaliant",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Retaliator",
+              "https://tinmanx.itch.io/retaliator"
+            ],
+            [
+              "Retaliate DX",
+              "https://lvcabral.itch.io/retaliate-dx"
+            ],
+            [
+              "Retaliate",
+              "https://mastermeat0106.itch.io/retaliate"
+            ],
+            [
+              "RETALIATE",
+              "https://theromankk.itch.io/retaliate"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/retaliant.com",
+        "http": 200,
+        "observation": "RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=RETALIANT",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "ARC REVERSE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Arc+Reverse&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 30,
+          "exact": [],
+          "examples": [
+            [
+              "Reverse",
+              "https://play.google.com/store/apps/details?id=com.wigomobile.reversexd"
+            ],
+            [
+              "Reverse",
+              "https://play.google.com/store/apps/details?id=com.tutstecmobile.reverse"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Arc+Reverse&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Bible Study App by Olive Tree",
+              "https://apps.apple.com/us/app/bible-study-app-by-olive-tree/id332615624"
+            ],
+            [
+              "Athlytic: Fitness & Recovery",
+              "https://apps.apple.com/us/app/athlytic-fitness-recovery/id1543571755"
+            ],
+            [
+              "ArcTimers: Live Raid Alerts",
+              "https://apps.apple.com/us/app/arctimers-live-raid-alerts/id6758253513"
+            ],
+            [
+              "ArcReader: Web Novel Offline",
+              "https://apps.apple.com/us/app/arcreader-web-novel-offline/id6762717697"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Arc+Reverse&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 1,
+          "titles_examined": 1,
+          "exact": [],
+          "examples": [
+            [
+              "Reverse Escape Room: Archaeologists Sanctum",
+              "https://store.steampowered.com/app/3065480/"
+            ]
+          ]
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Arc+Reverse",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Illusion: Beyond Reverie - The Dream of Eternity Comic",
+              "https://reveriemonster.itch.io/illusion-beyond-reverie"
+            ],
+            [
+              "ARC: Doom Tabletop RPG",
+              "https://momatoes.itch.io/arc"
+            ],
+            [
+              "ARC overwriter",
+              "https://devnoggy944.itch.io/arc-overwriter"
+            ],
+            [
+              "ARC Cruises",
+              "https://pmulholland2158gmailcom.itch.io/arc-cruises"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/arcreverse.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=ARC+REVERSE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "SALVO FOLD",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Salvo+Fold&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "FOLD",
+              "https://play.google.com/store/apps/details?id=com.redblood.fold"
+            ],
+            [
+              "Fun Paper Fold: Folding Game",
+              "https://play.google.com/store/apps/details?id=com.cscmobi.puzzle.paperfold"
+            ],
+            [
+              "Loom Fold",
+              "https://play.google.com/store/apps/details?id=co.loom.fold"
+            ],
+            [
+              "Shape Fold",
+              "https://play.google.com/store/apps/details?id=net.bikas.shapefold"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Salvo+Fold&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 26,
+          "exact": [],
+          "examples": [
+            [
+              "Origame",
+              "https://apps.apple.com/us/app/origame/id1470395927"
+            ],
+            [
+              "Fold Stats",
+              "https://apps.apple.com/us/app/fold-stats/id6828485307"
+            ],
+            [
+              "Paper Fold",
+              "https://apps.apple.com/us/app/paper-fold/id1558177980"
+            ],
+            [
+              "Folduo",
+              "https://apps.apple.com/us/app/folduo/id6825477640"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Salvo+Fold&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Salvo+Fold",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Salvo",
+              "https://palehand.itch.io/salvo"
+            ],
+            [
+              "SALVO",
+              "https://cabulb.itch.io/salvo"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/salvofold.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=SALVO+FOLD",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "ECHO QUENCH",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Echo+Quench&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Echo: Voice Notes & AI Tasks",
+              "https://play.google.com/store/apps/details?id=in.quantdesk.echo"
+            ],
+            [
+              "Echo: Voice Notes & AI Memory",
+              "https://play.google.com/store/apps/details?id=com.voxia.echo"
+            ],
+            [
+              "EchoQuick",
+              "https://play.google.com/store/apps/details?id=com.uvtechsoft.echoquick"
+            ],
+            [
+              "Echo Chat",
+              "https://play.google.com/store/apps/details?id=com.cypher.echo"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Echo+Quench&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 3,
+          "exact": [],
+          "examples": [
+            [
+              "Set Up & Control Smart Speaker",
+              "https://apps.apple.com/us/app/set-up-control-smart-speaker/id6761295368"
+            ],
+            [
+              "Stone Echo",
+              "https://apps.apple.com/us/app/stone-echo/id1354390681"
+            ],
+            [
+              "Echochops",
+              "https://apps.apple.com/us/app/echochops/id296803692"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Echo+Quench&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Echo+Quench",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Echo of Huitzil 2025",
+              "https://isart-digital.itch.io/echoofhuitzil"
+            ],
+            [
+              "Echo: The Oracle's Scroll",
+              "https://bumbleborn.itch.io/echo-the-oracles-scroll"
+            ],
+            [
+              "Echo Beach",
+              "https://owlskip-games.itch.io/echo-beach"
+            ],
+            [
+              "Echo Night",
+              "https://vassen.itch.io/echo-night"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/echoquench.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=ECHO+QUENCH",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "BOLTWEFT",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Boltweft&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": true,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Boltweft&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 24,
+          "exact": [],
+          "examples": [
+            [
+              "Flange Bolt Size & Torque",
+              "https://apps.apple.com/us/app/flange-bolt-size-torque/id1489122965"
+            ],
+            [
+              "ECI Bolt",
+              "https://apps.apple.com/us/app/eci-bolt/id583753013"
+            ],
+            [
+              "BoltPilot",
+              "https://apps.apple.com/us/app/boltpilot/id6747071274"
+            ],
+            [
+              "Bolt IQ+",
+              "https://apps.apple.com/us/app/bolt-iq/id6760457662"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Boltweft&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Boltweft",
+          "http": 200,
+          "explicit_no_results": true,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/boltweft.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=BOLTWEFT",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "VOLT REPRISE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Volt+Reprise&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Reprise: Last.fm Scrobbler",
+              "https://play.google.com/store/apps/details?id=com.felix.reprise"
+            ],
+            [
+              "Volt: Strength Training Plans",
+              "https://play.google.com/store/apps/details?id=com.voltathletics.NativeApplication"
+            ],
+            [
+              "Volt Driver",
+              "https://play.google.com/store/apps/details?id=com.taxivolt.driver"
+            ],
+            [
+              "VOLT-HRMS",
+              "https://play.google.com/store/apps/details?id=com.TGP.VOLT"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Volt+Reprise&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 2,
+          "exact": [],
+          "examples": [
+            [
+              "VoltStrike",
+              "https://apps.apple.com/us/app/voltstrike/id6747673350"
+            ],
+            [
+              "KartTrackerAI Race Performance",
+              "https://apps.apple.com/us/app/karttrackerai-race-performance/id6739735230"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Volt+Reprise&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Volt+Reprise",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Volt Patrol - Supporter Edition",
+              "https://visumeca.itch.io/voltpatrol"
+            ],
+            [
+              "Volt Run",
+              "https://swiftuser.itch.io/voltrun"
+            ],
+            [
+              "Volt Runners",
+              "https://flogames241.itch.io/volt-runners"
+            ],
+            [
+              "Volt_Pulse",
+              "https://ervey.itch.io/volt-pulse"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/voltreprise.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLT+REPRISE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "FLARE RELAY",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Flare+Relay&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Hermes-Relay",
+              "https://play.google.com/store/apps/details?id=com.axiomlabs.hermesrelay"
+            ],
+            [
+              "Relay™ by Luminultra",
+              "https://play.google.com/store/apps/details?id=com.luminultra.relay"
+            ],
+            [
+              "ESP Relay",
+              "https://play.google.com/store/apps/details?id=com.dsp.esprelay"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Flare+Relay&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 22,
+          "exact": [],
+          "examples": [
+            [
+              "Ting",
+              "https://apps.apple.com/us/app/ting/id1367606835"
+            ],
+            [
+              "Relay | Admin",
+              "https://apps.apple.com/us/app/relay-admin/id6795236482"
+            ],
+            [
+              "WIFI-RELAY8",
+              "https://apps.apple.com/us/app/wifi-relay8/id657294544"
+            ],
+            [
+              "FlareFinder",
+              "https://apps.apple.com/us/app/flarefinder/id855485513"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Flare+Relay&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Flare+Relay",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Matchstick Relay",
+              "https://theindiedream.itch.io/matchstickrelay"
+            ],
+            [
+              "Space Monk The Eternal Flame",
+              "https://blacksed.itch.io/space-monk-the-eternal-flame"
+            ],
+            [
+              "Flare Horse",
+              "https://zoopabig.itch.io/flare-horse"
+            ],
+            [
+              "Flare",
+              "https://shawn-gesell.itch.io/flare"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/flarerelay.com",
+        "http": 200,
+        "observation": "RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=FLARE+RELAY",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "COUNTERLOOM",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Counterloom&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 30,
+          "exact": [],
+          "examples": [
+            [
+              "Count Loom: Number Path Puzzle",
+              "https://play.google.com/store/apps/details?id=com.ai.number.path.puzzle.game"
+            ],
+            [
+              "Counter Pro",
+              "https://play.google.com/store/apps/details?id=com.counterpro"
+            ],
+            [
+              "Counter",
+              "https://play.google.com/store/apps/details?id=com.plebworks.counter"
+            ],
+            [
+              "Counter",
+              "https://play.google.com/store/apps/details?id=com.counter.mirapp"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Counterloom&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 20,
+          "exact": [],
+          "examples": [
+            [
+              "Tap Tap Counter",
+              "https://apps.apple.com/us/app/tap-tap-counter/id309642627"
+            ],
+            [
+              "Sqzsoft Counter",
+              "https://apps.apple.com/us/app/sqzsoft-counter/id6443592321"
+            ],
+            [
+              "Counters+",
+              "https://apps.apple.com/us/app/counters/id994797520"
+            ],
+            [
+              "Counter Plus One",
+              "https://apps.apple.com/us/app/counter-plus-one/id6757978163"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Counterloom&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Counterloom",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 1,
+          "exact": [],
+          "examples": [
+            [
+              "Moment and Countermoment",
+              "https://espeon78.itch.io/moment-and-countermoment"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/counterloom.com",
+        "http": 200,
+        "observation": "RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=COUNTERLOOM",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "ORBIT RIPOSTE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Orbit+Riposte&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 29,
+          "exact": [],
+          "examples": [
+            [
+              "Orbit - Playing with Gravity",
+              "https://play.google.com/store/apps/details?id=com.ChetanSurpur.Orbit"
+            ],
+            [
+              "Orbit - Lose it, we’ll find it",
+              "https://play.google.com/store/apps/details?id=com.shenzhen.android.orbit"
+            ],
+            [
+              "OrbitAssist",
+              "https://play.google.com/store/apps/details?id=com.routethis.orbit"
+            ],
+            [
+              "Orbit Gravity",
+              "https://play.google.com/store/apps/details?id=com.orbitgravity.game"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Orbit+Riposte&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 28,
+          "exact": [],
+          "examples": [
+            [
+              "Staslink: Satellites Tracker",
+              "https://apps.apple.com/us/app/staslink-satellites-tracker/id1515415038"
+            ],
+            [
+              "Satellite Tracker 3D",
+              "https://apps.apple.com/us/app/satellite-tracker-3d/id6760988315"
+            ],
+            [
+              "AR Orbits",
+              "https://apps.apple.com/us/app/ar-orbits/id1470324501"
+            ],
+            [
+              "Orbit God",
+              "https://apps.apple.com/us/app/orbit-god/id6763673806"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Orbit+Riposte&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Orbit+Riposte",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "You Be At Orbit (2022)",
+              "https://thp.itch.io/orbit"
+            ],
+            [
+              "Orbit Link",
+              "https://donniedynamo.itch.io/orbit-link"
+            ],
+            [
+              "ORBIT CRUSHER",
+              "https://esbennyboe.itch.io/orbit-crusher"
+            ],
+            [
+              "Orbit Hopper Lite",
+              "https://olaygame.itch.io/orbit-hopper-lite"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/orbitriposte.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=ORBIT+RIPOSTE",
+        "http": 200,
+        "result_count": 0
+      }
+    },
+    {
+      "name": "VOLLEY HINGE",
+      "stores": {
+        "play": {
+          "url": "https://play.google.com/store/search?q=Volley+Hinge&c=apps&hl=en&gl=US",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 30,
+          "exact": [],
+          "examples": [
+            [
+              "VolleyStation Score",
+              "https://play.google.com/store/apps/details?id=com.volleystation.refereemobile"
+            ],
+            [
+              "VolleyInsights",
+              "https://play.google.com/store/apps/details?id=com.volleyinsights.app"
+            ],
+            [
+              "VolleyTrain",
+              "https://play.google.com/store/apps/details?id=branded.md8fbd8b77d3041c2a5ec6725445de2fa.mkacademy"
+            ]
+          ]
+        },
+        "apple": {
+          "url": "https://itunes.apple.com/search?term=Volley+Hinge&country=us&entity=software&limit=30",
+          "http": 200,
+          "titles_examined": 27,
+          "exact": [],
+          "examples": [
+            [
+              "Over The Net Beach Volley",
+              "https://apps.apple.com/us/app/over-the-net-beach-volley/id359845211"
+            ],
+            [
+              "Beach Volley Clash",
+              "https://apps.apple.com/us/app/beach-volley-clash/id6448185657"
+            ],
+            [
+              "VolleyStation Score",
+              "https://apps.apple.com/us/app/volleystation-score/id1614399577"
+            ],
+            [
+              "Volley Random",
+              "https://apps.apple.com/us/app/volley-random/id1660714047"
+            ]
+          ]
+        },
+        "steam": {
+          "url": "https://store.steampowered.com/api/storesearch/?term=Volley+Hinge&l=english&cc=US",
+          "http": 200,
+          "catalog_total": 0,
+          "titles_examined": 0,
+          "exact": [],
+          "examples": []
+        },
+        "itch": {
+          "url": "https://itch.io/search?q=Volley+Hinge",
+          "http": 200,
+          "explicit_no_results": false,
+          "titles_examined": 54,
+          "exact": [],
+          "examples": [
+            [
+              "Flying Lamb",
+              "https://lausesi.itch.io/flying-lamb"
+            ],
+            [
+              "Volley Gosh",
+              "https://thelemurconspiracy.itch.io/volleygosh"
+            ],
+            [
+              "Volley Pong",
+              "https://neliocmsampaio.itch.io/volley-pong"
+            ],
+            [
+              "Volley Pong",
+              "https://foxbywhitepuppy.itch.io/volley-pong"
+            ]
+          ]
+        }
+      },
+      "dot_com_rdap": {
+        "url": "https://rdap.verisign.com/com/v1/domain/volleyhinge.com",
+        "http": 404,
+        "observation": "no RDAP object returned"
+      },
+      "australia_quick_search": {
+        "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLLEY+HINGE",
+        "http": 200,
+        "result_count": 0
+      }
+    }
+  ],
+  "australia_spelling_and_word_controls": {
+    "VOLLEY WAKE": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLLEY+WAKE",
+      "http": 200,
+      "result_count": 0
+    },
+    "PARRY WAKE": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=PARRY+WAKE",
+      "http": 200,
+      "result_count": 0
+    },
+    "ARC REPRIZE": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=ARC+REPRIZE",
+      "http": 200,
+      "result_count": 0
+    },
+    "VOLLEY": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLLEY",
+      "http": 200,
+      "result_count": 35,
+      "first_observed_mark_nos": [
+        "40257",
+        "295897",
+        "397537"
+      ]
+    },
+    "PARRY": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=PARRY",
+      "http": 200,
+      "result_count": 145,
+      "first_observed_mark_nos": [
+        "640013",
+        "1189954",
+        "1192308"
+      ]
+    },
+    "REPRISE": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=REPRISE",
+      "http": 200,
+      "result_count": 11,
+      "first_observed_mark_nos": [
+        "167124",
+        "328837",
+        "1941030"
+      ]
+    },
+    "VOLLEYWEEN": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=VOLLEYWEEN",
+      "http": 200,
+      "result_count": 0
+    },
+    "PARRYWAY": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=PARRYWAY",
+      "http": 200,
+      "result_count": 0
+    },
+    "COUNTER LOOM": {
+      "url": "https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=COUNTER+LOOM",
+      "http": 200,
+      "result_count": 0
+    }
+  },
+  "top_three_public_handles": {
+    "VOLLEYWAKE": {
+      "Bluesky": {
+        "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=volleywake.bsky.social",
+        "http": 400,
+        "observation": "Unable to resolve handle"
+      },
+      "YouTube": {
+        "url": "https://www.youtube.com/@volleywake",
+        "http": 404,
+        "observation": "no page at this public URL"
+      },
+      "Instagram": {
+        "url": "https://www.instagram.com/volleywake/",
+        "http": 200,
+        "observation": "public page title: Instagram"
+      },
+      "TikTok": {
+        "url": "https://www.tiktok.com/@volleywake",
+        "http": 200,
+        "observation": "public page title: TikTok - Make Your Day"
+      }
+    },
+    "PARRYWAKE": {
+      "Bluesky": {
+        "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=parrywake.bsky.social",
+        "http": 400,
+        "observation": "Unable to resolve handle"
+      },
+      "YouTube": {
+        "url": "https://www.youtube.com/@parrywake",
+        "http": 404,
+        "observation": "no page at this public URL"
+      },
+      "Instagram": {
+        "url": "https://www.instagram.com/parrywake/",
+        "http": 200,
+        "observation": "public page title: Instagram"
+      },
+      "TikTok": {
+        "url": "https://www.tiktok.com/@parrywake",
+        "http": 200,
+        "observation": "public page title: TikTok - Make Your Day"
+      }
+    },
+    "ARC REPRISE": {
+      "Bluesky": {
+        "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=arcreprise.bsky.social",
+        "http": 400,
+        "observation": "Unable to resolve handle"
+      },
+      "YouTube": {
+        "url": "https://www.youtube.com/@arcreprise",
+        "http": 404,
+        "observation": "no page at this public URL"
+      },
+      "Instagram": {
+        "url": "https://www.instagram.com/arcreprise/",
+        "http": 200,
+        "observation": "public page title: Instagram"
+      },
+      "TikTok": {
+        "url": "https://www.tiktok.com/@arcreprise",
+        "http": 200,
+        "observation": "public page title: TikTok - Make Your Day"
+      }
+    }
+  },
+  "registry_access": {
+    "WIPO": "Global Brand Database required human verification. No result obtained.",
+    "TMview": "Public front end rendered no controls or results. Office metadata error.",
+    "Canada": "The CIPO landing page was reachable. Public form navigation was blocked. No result obtained.",
+    "Germany": "DPMAregister Basic search returned to the form after submitting the shortlist. No result count was verified.",
+    "Turkey": "Public research information was reached. No record-level result verified.",
+    "United States": "Public USPTO Wordmark search submitted for the shortlist. Default search can match one word of a phrase. Selected near results recorded separately."
+  },
+  "uspto_wordmark_shortlist": {
+    "source": "https://tmsearch.uspto.gov/search/",
+    "search_mode": "Public Wordmark default (unquoted); no status or class limit",
+    "VOLLEYWAKE": {
+      "feedback": "No results found"
+    },
+    "PARRYWAKE": {
+      "feedback": "No results found"
+    },
+    "ARC REPRISE": {
+      "results_including_partial_terms": 2285,
+      "near_marks": [
+        {
+          "mark": "REPRISE",
+          "status": "LIVE REGISTERED",
+          "serial": "98683207",
+          "owner": "Warner Records Inc.",
+          "classes": [
+            "009",
+            "041"
+          ],
+          "url": "https://tsdr.uspto.gov/#caseNumber=98683207&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch"
+        },
+        {
+          "mark": "REPRISE",
+          "status": "LIVE REGISTERED",
+          "serial": "98098001",
+          "owner": "Reprise, Inc.",
+          "classes": [
+            "042"
+          ],
+          "url": "https://tsdr.uspto.gov/#caseNumber=98098001&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/game_mode_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heavy_rain"
+family = &"challenges"
+duration = 52
+formation = 2
+objective = &"heavy"
+target = 6
+mastery_seconds = 28
+capacity_limit = 0
+pattern = &"heavy"
+first_reward = 8
+crystal_cap = 12
