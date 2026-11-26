@@ -1,6 +1,6 @@
 # Mağaza metinleri · Türkçe
 
-Önerilen Volleywake adı için editoryal taslak. Google metni mevcut reklamsız Android oyuncu sürümünü anlatır. Apple metni reklamsız iOS adayı için hazırlanmıştır ve gerçek iOS derlemesinde doğrulanacaktır. Alan adı, yayıncı iletişim bilgisi, ticari isim ve yayın tarihi açıktır. Sayfalar erişime açıldığında URL şablonundaki yer tutucuyu yayıncının sahip olduğu HTTPS adresiyle değiştirin.
+VOLLEYWAKE 0.7.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
 
 ## Google Play
 
@@ -8,7 +8,7 @@
 
 <!-- store:google.name -->
 ```text
-Volleywake
+VOLLEYWAKE
 ```
 
 ### Kısa açıklama
@@ -30,7 +30,7 @@ Klasik modda iki dakikada beş dalgayı aş. Sonsuz modda her beşinci sektörde
 
 Turlar boyunca sekiz gücün ikişer kademesini dene. Zincir ilk isabeti ikinci bir gemiye taşır. Bölünme ilk hedefin arkasına parçalar yollar. Savaşta kazandığın kristallerle farklı yakalama yaylarına ve toparlanma sürelerine sahip kalkanları aç. Hangar’da çekirdeğinin, kalkanının ve atış izinin görünümünü seç.
 
-Temel oyun çevrimdışı çalışır. Hesap açman gerekmez, zorunlu reklam yoktur. Standart oyuncu testi sürümü reklamsızdır.
+VOLLEYWAKE’in dört modunu da çevrimdışı oynayabilirsin. Ticari sürüm reklam ve uygulama içi satın alma içerir. Menülerde alt banner, her üç uygun tur bitişinde bir geçiş reklamı gösterilebilir. Ödüllü reklam isteğe bağlıdır. Market’te altı kristal paketi, tek seferlik başlangıç paketi ve banner ile geçiş reklamlarını kaldıran kalıcı ürün vardır. Yerel fiyatı platform mağazası belirler. Araştırma sürümü reklamsızdır. Geliştirme sürümlerinde gerçek ödeme kapalıdır.
 ```
 
 ## Apple App Store
@@ -39,7 +39,7 @@ Temel oyun çevrimdışı çalışır. Hesap açman gerekmez, zorunlu reklam yok
 
 <!-- store:apple.name -->
 ```text
-Volleywake
+VOLLEYWAKE
 ```
 
 ### Alt başlık
@@ -66,7 +66,7 @@ Kalkanının yayını gelen ateşe tut ve topladığın enerjiyi hedefe gönder.
 
 Klasik modda iki dakikan ve beş dalgan var. Sonsuz modda sektörleri aş. Boss Serisi’nde iki boss ile art arda yüzleş veya sekiz mücadeleden birini seç. Savaşta kazandığın kristallerle farklı kalkan profillerini aç. Turlar arasında Hangar’da çekirdek, kalkan ve atış izini kendi zevkine göre değiştir.
 
-Temel oyun çevrimdışı çalışır. Hesap açman gerekmez ve zorunlu reklam yoktur.
+VOLLEYWAKE’in dört modunu da çevrimdışı oynayabilirsin. Ticari sürüm reklam ve uygulama içi satın alma içerir. Menülerde alt banner, her üç uygun tur bitişinde bir geçiş reklamı gösterilebilir. Ödüllü reklam isteğe bağlıdır. Market’te altı kristal paketi, tek seferlik başlangıç paketi ve banner ile geçiş reklamlarını kaldıran kalıcı ürün vardır. Yerel fiyatı platform mağazası belirler. Araştırma sürümü reklamsızdır. Geliştirme sürümlerinde gerçek ödeme kapalıdır.
 ```
 
 ### Anahtar kelimeler
@@ -92,7 +92,7 @@ arcade,kalkan,nişan,refleks,yörünge,karşılık,salvo,çevrimdışı,kombo,bo
 
 ## Yayın notları
 
-Reklam cümlesini gönderilecek pakete göre seçin. Ödüllü reklam sunacak onaylı bir sürüm hazırlanırsa reklamsız sürüm cümlesi yerine “Uygun tur sonuçlarında ekstra kristal için hazır bir reklamı izlemeyi seçebilirsin. İzlemeden de oyuna devam edebilirsin.” kullanılabilir. Mağaza reklam beyanını ve gizlilik politikasını o ikili dosyaya göre doğrulayın. Yerel reklam testi ve release doğrulama paketlerinde güncel olarak resmî demo reklamlar kullanılır.
+Mağaza bildirimlerini gönderilen ikiliyle eşleştirin. Geliştirici monetizasyon APK’sı resmî Google test reklamları kullanır. Play lisans ödemesi ürün kaydı, doğrulama sunucusu ve lisans testçisi gerektirir. Oyuncu araştırma paketinde iki SDK da yoktur.
 
 Android savaşında emülatörde yaklaşık 39–49 FPS ölçüldü. Fiziksel Android performansı ve iOS cihaz testi bekliyor. Gerçek oyuncu oturumu ve gelir sıfır. Mağaza yayın tarihi ile arama hacmi verisi bulunmuyor.
 

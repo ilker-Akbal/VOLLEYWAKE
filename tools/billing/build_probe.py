@@ -18,7 +18,9 @@ def project_debug_key():
     if settings.is_file():
         with settings.open(encoding="utf-8-sig") as handle:
             for line in handle:
-                match = re.fullmatch(r'export/android/debug_keystore = "([^"]+)"', line.strip())
+                match = re.fullmatch(
+                    r'export/android/debug_keystore = "([^"]+)"', line.strip()
+                )
                 if match and Path(match[1]).is_file():
                     return Path(match[1])
     return Path.home() / ".android/debug.keystore"
@@ -49,7 +51,10 @@ def build(sdk, bt, debug):
             '<instrumentation android:name=".StoreKeyProbe" android:targetPackage="com.gerigonder.arcade"/></manifest>',
             encoding="utf8",
         )
-        cache = ROOT / "build/phase-6/gradle-cache/caches/modules-2/files-2.1/com.android.billingclient/billing/9.1.0"
+        cache = (
+            ROOT
+            / "build/phase-6/gradle-cache/caches/modules-2/files-2.1/com.android.billingclient/billing/9.1.0"
+        )
         aar = next(cache.rglob("billing-9.1.0.aar"))
         expected = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
         if hashlib.sha256(aar.read_bytes()).hexdigest() != expected:
@@ -78,7 +83,8 @@ def build(sdk, bt, debug):
             "24",
             "--output",
             work,
-            "--classpath", api,
+            "--classpath",
+            api,
             *((work / "com/gerigonder/credentialtest").glob("*.class")),
         )
         run(
@@ -122,8 +128,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--sdk", type=Path, default=ROOT / "build/phase-6/android-sdk")
     p.add_argument("--build-tools", default="36.0.0")
-    p.add_argument(
-        "--debug-keystore", type=Path, default=project_debug_key()
-    )
+    p.add_argument("--debug-keystore", type=Path, default=project_debug_key())
     a = p.parse_args()
     build(a.sdk, a.build_tools, a.debug_keystore.resolve())

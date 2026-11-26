@@ -1,6 +1,6 @@
 # Store listing · English
 
-Editorial draft for the proposed title Volleywake. The Google copy describes the ad-free Android player build. The Apple copy assumes an ad-free release and awaits a verified iOS build. The domain, publisher contact, final name and store dates are open. Replace the URL origin with the publisher’s approved HTTPS domain after the public pages are live.
+English submission draft for VOLLEYWAKE 0.7.0. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
 
 ## Google Play
 
@@ -8,7 +8,7 @@ Editorial draft for the proposed title Volleywake. The Google copy describes the
 
 <!-- store:google.name -->
 ```text
-Volleywake
+VOLLEYWAKE
 ```
 
 ### Short description
@@ -30,7 +30,7 @@ Take on five waves in a two-minute Classic run. In Endless, a boss guards every 
 
 Try eight two-tier powers across your runs. Chain can carry one impact to a second ship. Split sends shards beyond the first target. Earn crystals in battle, unlock shield profiles with different catch arcs and recovery times, and choose a finish for your shield, core and return trail in the Hangar.
 
-Play offline with no account or forced ads. The normal player-test edition is ad-free.
+VOLLEYWAKE runs offline in all four modes. The commercial edition includes ads and in-app purchases. It can show a banner at rest and an interstitial after an eligible third finish. Rewarded ads are optional. The Store lists six crystal packs, a one-time starter pack and permanent ad removal for banners and interstitials. Prices come from the platform store. The local research build is ad-free. Live checkout is disabled in development builds.
 ```
 
 ## Apple App Store
@@ -39,7 +39,7 @@ Play offline with no account or forced ads. The normal player-test edition is ad
 
 <!-- store:apple.name -->
 ```text
-Volleywake
+VOLLEYWAKE
 ```
 
 ### Subtitle
@@ -66,7 +66,7 @@ Aim the open arc of your shield into enemy fire, then release the energy you sto
 
 Classic gives you five waves and two minutes. Push into new sectors in Endless, face two bosses in Boss Rush, or pick one of eight focused Challenges. Unlock different shield profiles with crystals earned in battle. Back in the Hangar, give the core, shield and trail a look of their own.
 
-The core game works offline. No account or forced ads.
+VOLLEYWAKE runs offline in all four modes. The commercial edition includes ads and in-app purchases. It can show a banner at rest and an interstitial after an eligible third finish. Rewarded ads are optional. The Store lists six crystal packs, a one-time starter pack and permanent ad removal for banners and interstitials. Prices come from the platform store. The local research build is ad-free. Live checkout is disabled in development builds.
 ```
 
 ### Keywords
@@ -92,7 +92,7 @@ arcade,shield,parry,aim,volley,reflex,orbit,roguelite,offline,combo,boss,return
 
 ## Publishing notes
 
-The build under review decides which ad statement to use. For an approved production binary that offers rewarded ads, replace the ad-free sentence with “At eligible run results you can choose to watch an available ad for extra crystals. You can always keep playing without it.” Confirm the ad declaration and privacy policy for that exact binary. The local ad-test and release-verification variants use official demo ads only.
+Use the declarations for the exact submitted binary. The developer monetization APK uses official Google demo ads. Play license checkout needs verified store products, a configured verifier and a license tester. The player-research kit uses neither SDK.
 
 The current Android battle measurements come from an emulator at roughly 39–49 FPS. Physical Android performance and iOS device execution are pending. Recorded human play sessions and revenue are both zero. No store launch date or search-volume data is available.
 

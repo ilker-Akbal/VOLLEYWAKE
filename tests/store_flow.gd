@@ -96,8 +96,30 @@ func _run() -> void:
 	check(bad.has("error"),"exclusive items cannot be acquired by direct spend")
 	game.profile.apply_wallet(client.wallet,false)
 	check(not game.profile.can_afford("core_solar") and game.profile.owns("core_starter"),"offline paid spending denied; existing rights retained")
+	game._command(&"back")
+	game.profile.data.trained = true
+	game._command(&"play")
+	var combat_transform := game.arena.get_global_transform()
+	game._banner_space(maxi(1,game.get_window().size.y/8))
+	var band := Vector2(game.play_rect.get_center().x,game.play_rect.end.y+1)
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.pressed = true
+	touch.position = band
+	game._input(touch)
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"ad touch cannot take the shield")
+	touch.position = game.play_rect.get_center()+Vector2(100,0)
+	game._input(touch)
+	check(game.pointer.owner==0 and game.run.shield.held,"combat touch inside playfield takes the shield")
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = band
+	game._input(drag)
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"crossing into ad buffer cancels without release")
+	var aim := game.run.shield.target
+	game._banner_space(0)
+	check(game.arena.get_global_transform()==combat_transform and game.run.shield.target==aim,"fight matrix and aim stay fixed on ad collapse")
 	game.queue_free()
 	await process_frame
 	print("STORE FLOW failed=",failed," checks=",checks," fixture=temporary")
 	quit(1 if failed else 0)
-

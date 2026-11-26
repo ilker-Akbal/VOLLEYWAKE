@@ -118,17 +118,38 @@ def menu_check(p, report):
         mobile.network(p, True)
 
 
-def natural(p):
+def launch_run(p):
     menu = mobile.ReferenceInput(p.serial)
-    before = p.profile().get("runs", 0)
-    start = time.monotonic()
     menu.calibrate()
     for _ in range(3):
         menu.tap(520, 2140, 0.6)
         if not menu._read_button():
-            break
-    else:
-        raise RuntimeError("Launch did not enter the playfield")
+            return
+    raise RuntimeError("Launch did not enter the playfield")
+
+
+def train_if_needed(p):
+    if p.profile().get("trained"):
+        return
+    launch_run(p)
+    for _ in range(3):
+        p.sh("input", "motionevent", "DOWN", 540, 775)
+        time.sleep(4.2)
+        p.sh("input", "motionevent", "MOVE", 822, 907)
+        time.sleep(0.5)
+        p.sh("input", "motionevent", "UP", 822, 907)
+        time.sleep(1.4)
+        if p.profile().get("trained"):
+            p.sh("am", "force-stop", device.PKG)
+            p.launch()
+            return
+    raise RuntimeError("Tutorial did not complete through real touch input")
+
+
+def natural(p):
+    before = p.profile().get("runs", 0)
+    start = time.monotonic()
+    launch_run(p)
     # Touches point north in the playfield after the (default disabled) combat banner disappears.
     p.sh("input", "motionevent", "DOWN", 540, 775)
     time.sleep(4.1)
@@ -170,10 +191,7 @@ def reward_button(p):
 
 
 def fullscreen_check(p, report):
-    if not p.profile().get("trained"):
-        ref = mobile.ReferenceInput(p.serial)
-        ref.calibrate()
-        mobile.tutorial(ref)
+    train_if_needed(p)
     for _ in range(9):
         previous = ads.events(p).count("interstitial_shown")
         row = natural(p)

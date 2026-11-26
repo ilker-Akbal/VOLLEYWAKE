@@ -1,0 +1,1235 @@
+{
+  "packs": {
+    "crystals_100": {
+      "crystals": 100,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "rare": [
+          "trail_dots"
+        ]
+      }
+    },
+    "crystals_1200": {
+      "crystals": 1200,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "epic": [
+          "core_crimson",
+          "shield_orbit",
+          "trail_ribbon",
+          "core_inferno",
+          "core_thunder",
+          "core_toxic"
+        ],
+        "legendary": [
+          "core_celestial",
+          "core_quantum",
+          "core_astral",
+          "core_eclipse"
+        ],
+        "rare": [
+          "core_violet",
+          "core_emerald",
+          "shield_lattice",
+          "trail_dots",
+          "core_frost",
+          "core_cyber"
+        ]
+      }
+    },
+    "crystals_12000": {
+      "crystals": 12000,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "epic": [
+          "core_crimson",
+          "shield_orbit",
+          "trail_ribbon",
+          "core_inferno",
+          "core_thunder",
+          "core_toxic"
+        ],
+        "legendary": [
+          "core_celestial",
+          "core_quantum",
+          "core_astral",
+          "core_eclipse"
+        ],
+        "mythic": [
+          "core_void",
+          "core_emperor",
+          "core_obsidian"
+        ],
+        "rare": [
+          "core_violet",
+          "core_emerald",
+          "shield_lattice",
+          "trail_dots",
+          "core_frost",
+          "core_cyber"
+        ]
+      }
+    },
+    "crystals_2500": {
+      "crystals": 2500,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "epic": [
+          "core_crimson",
+          "shield_orbit",
+          "trail_ribbon",
+          "core_inferno",
+          "core_thunder",
+          "core_toxic"
+        ],
+        "legendary": [
+          "core_celestial",
+          "core_quantum",
+          "core_astral",
+          "core_eclipse"
+        ],
+        "mythic": [
+          "core_void",
+          "core_emperor",
+          "core_obsidian"
+        ],
+        "rare": [
+          "core_violet",
+          "core_emerald",
+          "shield_lattice",
+          "trail_dots",
+          "core_frost",
+          "core_cyber"
+        ]
+      }
+    },
+    "crystals_550": {
+      "crystals": 550,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "epic": [
+          "core_crimson",
+          "shield_orbit",
+          "trail_ribbon",
+          "core_inferno",
+          "core_thunder",
+          "core_toxic"
+        ],
+        "rare": [
+          "core_violet",
+          "core_emerald",
+          "shield_lattice",
+          "trail_dots",
+          "core_frost",
+          "core_cyber"
+        ]
+      }
+    },
+    "crystals_5500": {
+      "crystals": 5500,
+      "individually_affordable": {
+        "common": [
+          "core_solar",
+          "shield_brass",
+          "shield_facet",
+          "trail_twin"
+        ],
+        "epic": [
+          "core_crimson",
+          "shield_orbit",
+          "trail_ribbon",
+          "core_inferno",
+          "core_thunder",
+          "core_toxic"
+        ],
+        "legendary": [
+          "core_celestial",
+          "core_quantum",
+          "core_astral",
+          "core_eclipse"
+        ],
+        "mythic": [
+          "core_void",
+          "core_emperor",
+          "core_obsidian"
+        ],
+        "rare": [
+          "core_violet",
+          "core_emerald",
+          "shield_lattice",
+          "trail_dots",
+          "core_frost",
+          "core_cyber"
+        ]
+      }
+    }
+  },
+  "scenarios": {
+    "beginner": {
+      "checkpoints": {
+        "1": {
+          "achievements": 2,
+          "affordable": [],
+          "crystals": 9,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "10": {
+          "achievements": 2,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin"
+          ],
+          "crystals": 72,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "100": {
+          "achievements": 4,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_thunder",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 712,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "20": {
+          "achievements": 3,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin",
+            "trail_dots"
+          ],
+          "crystals": 146,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "5": {
+          "achievements": 2,
+          "affordable": [
+            "core_solar",
+            "shield_brass"
+          ],
+          "crystals": 37,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "50": {
+          "achievements": 4,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 362,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_crimson": 63,
+        "core_cyber": 27,
+        "core_emerald": 25,
+        "core_frost": 25,
+        "core_inferno": 52,
+        "core_solar": 4,
+        "core_thunder": 67,
+        "core_toxic": 45,
+        "core_violet": 17,
+        "shield_brass": 4,
+        "shield_facet": 9,
+        "shield_lattice": 21,
+        "shield_orbit": 42,
+        "trail_dots": 14,
+        "trail_ribbon": 56,
+        "trail_twin": 7
+      },
+      "inputs": [
+        "classic",
+        5,
+        23,
+        2,
+        0,
+        false,
+        1,
+        0
+      ]
+    },
+    "early_loss": {
+      "checkpoints": {
+        "1": {
+          "achievements": 0,
+          "affordable": [],
+          "crystals": 4,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line"
+          ]
+        },
+        "10": {
+          "achievements": 1,
+          "affordable": [
+            "core_solar",
+            "shield_brass"
+          ],
+          "crystals": 40,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "100": {
+          "achievements": 2,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 406,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "20": {
+          "achievements": 1,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin"
+          ],
+          "crystals": 80,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "5": {
+          "achievements": 1,
+          "affordable": [],
+          "crystals": 20,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "50": {
+          "achievements": 2,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber"
+          ],
+          "crystals": 206,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_cyber": 49,
+        "core_emerald": 44,
+        "core_frost": 43,
+        "core_inferno": 93,
+        "core_solar": 7,
+        "core_toxic": 80,
+        "core_violet": 30,
+        "shield_brass": 8,
+        "shield_facet": 17,
+        "shield_lattice": 36,
+        "shield_orbit": 74,
+        "trail_dots": 25,
+        "trail_ribbon": 99,
+        "trail_twin": 13
+      },
+      "inputs": [
+        "classic",
+        1,
+        7,
+        1,
+        0,
+        false,
+        0,
+        0
+      ]
+    },
+    "expert": {
+      "checkpoints": {
+        "1": {
+          "achievements": 8,
+          "affordable": [
+            "core_solar",
+            "shield_brass"
+          ],
+          "crystals": 46,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom"
+          ]
+        },
+        "10": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber"
+          ],
+          "crystals": 284,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "100": {
+          "achievements": 12,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_void",
+            "core_celestial",
+            "core_thunder",
+            "core_cyber",
+            "core_quantum",
+            "core_emperor",
+            "core_toxic",
+            "core_astral",
+            "core_eclipse",
+            "core_obsidian"
+          ],
+          "crystals": 2630,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "20": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_thunder",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 544,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "5": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "trail_twin",
+            "trail_dots"
+          ],
+          "crystals": 154,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "50": {
+          "achievements": 12,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_celestial",
+            "core_thunder",
+            "core_cyber",
+            "core_quantum",
+            "core_toxic",
+            "core_astral",
+            "core_eclipse"
+          ],
+          "crystals": 1330,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_astral": 30,
+        "core_celestial": 42,
+        "core_crimson": 17,
+        "core_cyber": 7,
+        "core_eclipse": 45,
+        "core_emerald": 6,
+        "core_emperor": 86,
+        "core_frost": 6,
+        "core_inferno": 14,
+        "core_obsidian": 95,
+        "core_quantum": 36,
+        "core_solar": 1,
+        "core_thunder": 18,
+        "core_toxic": 12,
+        "core_violet": 4,
+        "core_void": 76,
+        "shield_brass": 1,
+        "shield_facet": 2,
+        "shield_lattice": 5,
+        "shield_orbit": 11,
+        "trail_dots": 3,
+        "trail_ribbon": 15,
+        "trail_twin": 2
+      },
+      "inputs": [
+        "classic",
+        50,
+        111,
+        5,
+        1,
+        true,
+        12,
+        7
+      ]
+    },
+    "long_endless": {
+      "checkpoints": {
+        "1": {
+          "achievements": 9,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "trail_twin"
+          ],
+          "crystals": 62,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom"
+          ]
+        },
+        "10": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "core_inferno",
+            "core_frost",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 386,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "100": {
+          "achievements": 12,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_void",
+            "core_celestial",
+            "core_thunder",
+            "core_cyber",
+            "core_quantum",
+            "core_emperor",
+            "core_toxic",
+            "core_astral",
+            "core_eclipse",
+            "core_obsidian"
+          ],
+          "crystals": 3632,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "20": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_thunder",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 746,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "5": {
+          "achievements": 11,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber"
+          ],
+          "crystals": 206,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        },
+        "50": {
+          "achievements": 12,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_celestial",
+            "core_thunder",
+            "core_cyber",
+            "core_quantum",
+            "core_toxic",
+            "core_astral",
+            "core_eclipse"
+          ],
+          "crystals": 1832,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "phantom",
+            "core_arctic",
+            "accumulator"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_astral": 22,
+        "core_celestial": 30,
+        "core_crimson": 12,
+        "core_cyber": 5,
+        "core_eclipse": 33,
+        "core_emerald": 5,
+        "core_emperor": 62,
+        "core_frost": 5,
+        "core_inferno": 10,
+        "core_obsidian": 69,
+        "core_quantum": 26,
+        "core_solar": 1,
+        "core_thunder": 13,
+        "core_toxic": 9,
+        "core_violet": 3,
+        "core_void": 55,
+        "shield_brass": 1,
+        "shield_facet": 2,
+        "shield_lattice": 4,
+        "shield_orbit": 8,
+        "trail_dots": 3,
+        "trail_ribbon": 11,
+        "trail_twin": 1
+      },
+      "inputs": [
+        "endless",
+        150,
+        300,
+        15,
+        2,
+        false,
+        18,
+        10
+      ]
+    },
+    "regular": {
+      "checkpoints": {
+        "1": {
+          "achievements": 3,
+          "affordable": [],
+          "crystals": 17,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "10": {
+          "achievements": 5,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin",
+            "trail_dots"
+          ],
+          "crystals": 129,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "accumulator"
+          ]
+        },
+        "100": {
+          "achievements": 6,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_celestial",
+            "core_thunder",
+            "core_cyber",
+            "core_quantum",
+            "core_toxic",
+            "core_astral",
+            "core_eclipse"
+          ],
+          "crystals": 1215,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "accumulator"
+          ]
+        },
+        "20": {
+          "achievements": 5,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber"
+          ],
+          "crystals": 249,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "accumulator"
+          ]
+        },
+        "5": {
+          "achievements": 5,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin"
+          ],
+          "crystals": 69,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "accumulator"
+          ]
+        },
+        "50": {
+          "achievements": 6,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_thunder",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 615,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan",
+            "accumulator"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_astral": 66,
+        "core_celestial": 91,
+        "core_crimson": 37,
+        "core_cyber": 16,
+        "core_eclipse": 99,
+        "core_emerald": 15,
+        "core_frost": 14,
+        "core_inferno": 30,
+        "core_quantum": 78,
+        "core_solar": 2,
+        "core_thunder": 39,
+        "core_toxic": 26,
+        "core_violet": 10,
+        "shield_brass": 3,
+        "shield_facet": 5,
+        "shield_lattice": 12,
+        "shield_orbit": 25,
+        "trail_dots": 8,
+        "trail_ribbon": 33,
+        "trail_twin": 4
+      },
+      "inputs": [
+        "classic",
+        18,
+        68,
+        3,
+        0,
+        false,
+        4,
+        2
+      ]
+    },
+    "trial_specialist": {
+      "checkpoints": {
+        "1": {
+          "achievements": 5,
+          "affordable": [
+            "core_solar"
+          ],
+          "crystals": 26,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "10": {
+          "achievements": 6,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin"
+          ],
+          "crystals": 84,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "100": {
+          "achievements": 7,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "core_crimson",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "trail_ribbon",
+            "core_inferno",
+            "core_frost",
+            "core_thunder",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 630,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "20": {
+          "achievements": 6,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "shield_brass",
+            "shield_facet",
+            "trail_twin",
+            "trail_dots"
+          ],
+          "crystals": 144,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "5": {
+          "achievements": 6,
+          "affordable": [
+            "core_solar",
+            "shield_brass",
+            "trail_twin"
+          ],
+          "crystals": 54,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        },
+        "50": {
+          "achievements": 7,
+          "affordable": [
+            "core_solar",
+            "core_violet",
+            "core_emerald",
+            "shield_brass",
+            "shield_facet",
+            "shield_lattice",
+            "shield_orbit",
+            "trail_twin",
+            "trail_dots",
+            "core_frost",
+            "core_cyber",
+            "core_toxic"
+          ],
+          "crystals": 330,
+          "owned": [
+            "sentinel",
+            "core_cyan",
+            "shield_arc",
+            "trail_line",
+            "titan"
+          ]
+        }
+      },
+      "first_affordable": {
+        "core_crimson": 70,
+        "core_cyber": 29,
+        "core_emerald": 25,
+        "core_frost": 25,
+        "core_inferno": 58,
+        "core_solar": 1,
+        "core_thunder": 75,
+        "core_toxic": 50,
+        "core_violet": 17,
+        "shield_brass": 2,
+        "shield_facet": 7,
+        "shield_lattice": 21,
+        "shield_orbit": 45,
+        "trail_dots": 13,
+        "trail_ribbon": 62,
+        "trail_twin": 5
+      },
+      "inputs": [
+        "heavy_rain",
+        8,
+        25,
+        1,
+        0,
+        true,
+        2,
+        2
+      ]
+    }
+  },
+  "source": "SENTETIK",
+  "spending": "no purchases; affordability per item separately"
+}

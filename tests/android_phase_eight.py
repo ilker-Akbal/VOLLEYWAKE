@@ -21,12 +21,25 @@ WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
 
 
-def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles=False):
+def exercise(
+    sdk,
+    *,
+    probe=None,
+    bundle_splits=False,
+    play_store=False,
+    profiles=False,
+    profiles_only=False,
+):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
     PORT = 5596 if play_store else 5594
     ADB_PORT = 5066 if play_store else 5065
     SERIAL = f"127.0.0.1:{PORT + 1}"
+    if profiles_only:
+        OUT = BUILD / "qa/device16k-profiles"
+        NAME, PORT, ADB_PORT = "VolleyWake_8A_private_profiles", 5600, 5068
+        SERIAL = f"127.0.0.1:{PORT + 1}"
+        profiles = True
     page_size = "4096" if play_store else "16384"
     OUT.mkdir(parents=True, exist_ok=True)
     env = dict(
@@ -70,12 +83,14 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
                 data = adb("-s", SERIAL, "exec-out", "screencap", "-p")
                 with Image.open(io.BytesIO(data)) as source:
                     if source.size != (WIDTH, HEIGHT):
-                        raise RuntimeError(f"Unexpected Android dimensions {source.size}")
+                        raise RuntimeError(
+                            f"Unexpected Android dimensions {source.size}"
+                        )
                     return source.convert("RGB")
             except (OSError, RuntimeError) as failure:
                 last = failure
                 adb("connect", SERIAL, check=False)
-                time.sleep(.5)
+                time.sleep(0.5)
         raise RuntimeError("Unable to read private Android display") from last
 
     def teal(color):
@@ -120,16 +135,39 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
         )
         sha = hashlib.sha256(apk.read_bytes()).hexdigest()
         if use_splits:
-            archive = BUILD / "qa/bundles" / ("verification.apks" if expect_billing else "production.apks")
+            archive = (
+                BUILD
+                / "qa/bundles"
+                / ("verification.apks" if expect_billing else "production.apks")
+            )
             with tempfile.TemporaryDirectory(dir=OUT) as tmp:
                 work = Path(tmp)
                 spec = work / "device.json"
-                spec.write_text(json.dumps({"supportedAbis":["x86_64"], "supportedLocales":["en"],
-                                            "screenDensity":DENSITY, "sdkVersion":36}), encoding="utf8")
+                spec.write_text(
+                    json.dumps(
+                        {
+                            "supportedAbis": ["x86_64"],
+                            "supportedLocales": ["en"],
+                            "screenDensity": DENSITY,
+                            "sdkVersion": 36,
+                        }
+                    ),
+                    encoding="utf8",
+                )
                 extracted = work / "selected"
-                subprocess.run(["java", "-jar", str(ROOT / "build/phase-6/vendor/bundletool-all-1.18.3.jar"),
-                                "extract-apks", "--apks=" + str(archive), "--device-spec=" + str(spec),
-                                "--output-dir=" + str(extracted)], check=True, capture_output=True)
+                subprocess.run(
+                    [
+                        "java",
+                        "-jar",
+                        str(ROOT / "build/phase-6/vendor/bundletool-all-1.18.3.jar"),
+                        "extract-apks",
+                        "--apks=" + str(archive),
+                        "--device-spec=" + str(spec),
+                        "--output-dir=" + str(extracted),
+                    ],
+                    check=True,
+                    capture_output=True,
+                )
                 paths = list(extracted.rglob("*.apk"))
                 if not any("assetPackInstallTime" in part.name for part in paths):
                     raise RuntimeError("Missing install-time game asset split")
@@ -157,25 +195,40 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
         base, cx, play_y, scale = menu()
         meminfo = shell("dumpsys", "meminfo", package)
         pss = re.search(r"TOTAL PSS:\s*(\d+)", meminfo)
-        timing = {key: int(ms) for key, ms in re.findall(r"(TotalTime|WaitTime):\s*(\d+)", launch)}
+        timing = {
+            key: int(ms)
+            for key, ms in re.findall(r"(TotalTime|WaitTime):\s*(\d+)", launch)
+        }
         if not pss or "TotalTime" not in timing:
             raise RuntimeError("Cold start or menu memory measurement unavailable")
+
         def touch_screen(stage, x, y, done):
             for attempt in range(5):
                 tap(x, y)
                 for _ in range(3):
                     current = frame()
                     if done(current):
-                        (OUT / (suffix + "-" + stage + ".png")).write_bytes(png(current))
+                        (OUT / (suffix + "-" + stage + ".png")).write_bytes(
+                            png(current)
+                        )
                         return current
-                    time.sleep(.4)
+                    time.sleep(0.4)
             (OUT / (suffix + "-" + stage + "-failure.png")).write_bytes(png(current))
             raise RuntimeError(f"{stage} was not reached by touch")
 
         # The OS surface is 720 x 1280 for both private images. Sample the filled tab backgrounds.
-        market = touch_screen("store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320))))
-        premium = touch_screen("premium", WIDTH / 2, 335, lambda im: teal(im.getpixel((295, 320))))
-        touch_screen("costume", 175, 490, lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))))
+        market = touch_screen(
+            "store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320)))
+        )
+        premium = touch_screen(
+            "premium", WIDTH / 2, 335, lambda im: teal(im.getpixel((295, 320)))
+        )
+        touch_screen(
+            "costume",
+            175,
+            490,
+            lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))),
+        )
 
         logs = shell(
             "logcat",
@@ -267,7 +320,10 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
         }
         if profiles and suffix == "research-debug":
             from premium_cadence import sample_quality
-            row["active_costume_by_quality"] = sample_quality(shell, tap, menu, frame, package)
+
+            row["active_costume_by_quality"] = sample_quality(
+                shell, tap, menu, frame, package
+            )
         print(
             f"{suffix}: market, premium and costume screens rendered, Billing events {events}",
             flush=True,
@@ -377,14 +433,24 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
                         ("verification-release", PACKAGE + ".verification", True),
                     ]
                 )
+                if profiles_only:
+                    variants = [("research-debug", PACKAGE, False)]
+
                 def record():
-                    (OUT / "runtime.json").write_text(json.dumps(output, indent=2) + "\n", encoding="utf8")
+                    (OUT / "runtime.json").write_text(
+                        json.dumps(output, indent=2) + "\n", encoding="utf8"
+                    )
+
                 output["completed"] = False
                 for suffix, package, has_billing in variants:
-                    output["variants"].append(test_variant(suffix, package, has_billing))
+                    output["variants"].append(
+                        test_variant(suffix, package, has_billing)
+                    )
                     record()
                 if probe:
-                    if b"Success" not in adb("-s", SERIAL, "install", "-r", probe.resolve()):
+                    if b"Success" not in adb(
+                        "-s", SERIAL, "install", "-r", probe.resolve()
+                    ):
                         raise RuntimeError(
                             "Unable to install the isolated test instrument"
                         )
@@ -400,10 +466,16 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
                     ):
                         raise RuntimeError("Android Keystore instrumentation failed")
                     output["android_keystore_roundtrip_tamper_and_clear"] = True
-                    output["billing_library_instrument"] = {key: int(value) for key, value in
-                        re.findall(r"INSTRUMENTATION_RESULT: (billing_[a-z_]+)=(-?\d+)", result)}
+                    output["billing_library_instrument"] = {
+                        key: int(value)
+                        for key, value in re.findall(
+                            r"INSTRUMENTATION_RESULT: (billing_[a-z_]+)=(-?\d+)", result
+                        )
+                    }
                     if len(output["billing_library_instrument"]) != 5:
-                        raise RuntimeError("Missing real Play Billing connection, product or ownership response")
+                        raise RuntimeError(
+                            "Missing real Play Billing connection, product or ownership response"
+                        )
                 if bundle_splits:
                     for suffix, package, has_billing in (
                         ("verification-release", PACKAGE + ".verification", True),
@@ -417,6 +489,22 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
                         output["variants"].append(
                             test_variant(suffix, package, has_billing, True)
                         )
+                if profiles:
+                    measured = output["variants"][0].get(
+                        "active_costume_by_quality", {}
+                    )
+                    quality_ok = all(
+                        isinstance(measured.get(level, {}).get(view), dict)
+                        and measured[level][view].get("n", 0) > 0
+                        for level in ("low", "standard", "high")
+                        for view in ("crystal_store", "active_inferno_hangar")
+                    )
+                    output["quality_completed"] = quality_ok
+                    if not quality_ok:
+                        record()
+                        raise RuntimeError(
+                            "Requested SurfaceFlinger quality samples are incomplete"
+                        )
                 output["completed"] = True
                 record()
             finally:
@@ -429,11 +517,16 @@ def exercise(sdk, *, probe=None, bundle_splits=False, play_store=False, profiles
                     proc.wait(timeout=15)
                 # On Windows the emulator launcher can exit while its private QEMU process still holds cache.img.
                 import psutil
+
                 for owned in psutil.process_iter(["name", "cmdline"]):
                     args = owned.info["cmdline"] or []
-                    if (owned.info["name"] == "qemu-system-x86_64-headless.exe" and "-avd" in args
-                            and args[args.index("-avd")+1] == NAME and "-port" in args
-                            and args[args.index("-port")+1] == str(PORT)):
+                    if (
+                        owned.info["name"] == "qemu-system-x86_64-headless.exe"
+                        and "-avd" in args
+                        and args[args.index("-avd") + 1] == NAME
+                        and "-port" in args
+                        and args[args.index("-port") + 1] == str(PORT)
+                    ):
                         owned.terminate()
                         owned.wait(timeout=15)
                 adb("kill-server", check=False)
@@ -463,7 +556,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Run monetization APK on a fresh 4 KiB Play Store image without signing in",
     )
-    parser.add_argument("--profiles", action="store_true", help="Measure real SurfaceFlinger presentation with all three quality presets")
+    parser.add_argument(
+        "--profiles",
+        action="store_true",
+        help="Measure real SurfaceFlinger presentation with all three quality presets",
+    )
+    parser.add_argument(
+        "--profiles-only",
+        action="store_true",
+        help="Run only the release research APK quality comparison on a fresh 16 KiB emulator",
+    )
     args = parser.parse_args()
     exercise(
         args.sdk.resolve(),
@@ -471,4 +573,5 @@ if __name__ == "__main__":
         bundle_splits=args.bundle_splits,
         play_store=args.play_store,
         profiles=args.profiles,
+        profiles_only=args.profiles_only,
     )

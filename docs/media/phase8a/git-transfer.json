@@ -1,0 +1,164 @@
+{
+  "phase7": {
+    "commits": 8,
+    "paths": 705,
+    "objects": 1073,
+    "blobs": 860,
+    "findings": [],
+    "forbidden": [
+      "marketing/social/clean-tr/boss-counter.mp4",
+      "marketing/social/clean-tr/chain-reaction.mp4",
+      "marketing/social/clean-tr/perfect-catch.mp4",
+      "marketing/social/clean-tr/perfect-return.mp4",
+      "marketing/social/clean-tr/power-combo.mp4",
+      "marketing/social/clean-tr/their-ammo.mp4",
+      "marketing/social/clean/boss-counter.mp4",
+      "marketing/social/clean/chain-reaction.mp4",
+      "marketing/social/clean/perfect-catch.mp4",
+      "marketing/social/clean/perfect-return.mp4",
+      "marketing/social/clean/power-combo.mp4",
+      "marketing/social/clean/their-ammo.mp4",
+      "marketing/social/en/boss-counter.mp4",
+      "marketing/social/en/chain-reaction.mp4",
+      "marketing/social/en/perfect-catch.mp4",
+      "marketing/social/en/perfect-return.mp4",
+      "marketing/social/en/power-combo.mp4",
+      "marketing/social/en/their-ammo.mp4",
+      "marketing/social/tr/boss-counter.mp4",
+      "marketing/social/tr/chain-reaction.mp4",
+      "marketing/social/tr/perfect-catch.mp4",
+      "marketing/social/tr/perfect-return.mp4",
+      "marketing/social/tr/power-combo.mp4",
+      "marketing/social/tr/their-ammo.mp4",
+      "marketing/store/google/preview/en.mp4",
+      "marketing/store/google/preview/tr.mp4",
+      "marketing/trailers/clean-tr/gameplay-trailer.mp4",
+      "marketing/trailers/clean/gameplay-trailer.mp4",
+      "marketing/trailers/en/gameplay-trailer.mp4",
+      "marketing/trailers/tr/gameplay-trailer.mp4",
+      "marketing/website/press/GeriGonder-PressKit.zip"
+    ],
+    "largest": [
+      {
+        "bytes": 39760608,
+        "oid": "664f273ea43050f4117b930f78280515e1aa1997"
+      },
+      {
+        "bytes": 6131295,
+        "oid": "667ca68ac3c99f879b0cfd723f2d756dde0ab8df"
+      },
+      {
+        "bytes": 6112459,
+        "oid": "a5d7fbc921a30984f7564e2094cd398200a657fc"
+      },
+      {
+        "bytes": 6101426,
+        "oid": "434550b90ad6c186903c0c228dc43e003545dc4f"
+      },
+      {
+        "bytes": 6090203,
+        "oid": "160bfe936c5a33e4d56a31bfccd6be3ccc893001"
+      },
+      {
+        "bytes": 6085151,
+        "oid": "fd0b8c3a79a0bfe0c75707c20483acaa63b13131"
+      },
+      {
+        "bytes": 6078049,
+        "oid": "651b15a5c8639ac38a1b82472b4740b7dd9e12ed"
+      },
+      {
+        "bytes": 6059343,
+        "oid": "7d61447f0b5043cfaf0f0b66a2edef5fe167b909"
+      }
+    ],
+    "sha": "325a3b432d96eb4b3ada581e3b614a9d0d467100"
+  },
+  "main": {
+    "commits": 1,
+    "paths": 674,
+    "objects": 770,
+    "blobs": 655,
+    "findings": [],
+    "forbidden": [],
+    "largest": [
+      {
+        "bytes": 6131295,
+        "oid": "667ca68ac3c99f879b0cfd723f2d756dde0ab8df"
+      },
+      {
+        "bytes": 6112459,
+        "oid": "a5d7fbc921a30984f7564e2094cd398200a657fc"
+      },
+      {
+        "bytes": 6101426,
+        "oid": "434550b90ad6c186903c0c228dc43e003545dc4f"
+      },
+      {
+        "bytes": 6090203,
+        "oid": "160bfe936c5a33e4d56a31bfccd6be3ccc893001"
+      },
+      {
+        "bytes": 6085151,
+        "oid": "fd0b8c3a79a0bfe0c75707c20483acaa63b13131"
+      },
+      {
+        "bytes": 6078049,
+        "oid": "651b15a5c8639ac38a1b82472b4740b7dd9e12ed"
+      },
+      {
+        "bytes": 6059343,
+        "oid": "7d61447f0b5043cfaf0f0b66a2edef5fe167b909"
+      },
+      {
+        "bytes": 6046729,
+        "oid": "1154aa27008fa7d070114eeeca86165718a3edd1"
+      }
+    ],
+    "sha": "32c1e5392f59d9b994364799f2d4a588034ddafd",
+    "verified_remote_sha": "32c1e5392f59d9b994364799f2d4a588034ddafd"
+  },
+  "implementation": {
+    "commits": 2,
+    "paths": 831,
+    "objects": 994,
+    "blobs": 853,
+    "findings": [],
+    "forbidden": [],
+    "largest": [
+      {
+        "bytes": 6131295,
+        "oid": "667ca68ac3c99f879b0cfd723f2d756dde0ab8df"
+      },
+      {
+        "bytes": 6112459,
+        "oid": "a5d7fbc921a30984f7564e2094cd398200a657fc"
+      },
+      {
+        "bytes": 6101426,
+        "oid": "434550b90ad6c186903c0c228dc43e003545dc4f"
+      },
+      {
+        "bytes": 6090203,
+        "oid": "160bfe936c5a33e4d56a31bfccd6be3ccc893001"
+      },
+      {
+        "bytes": 6085151,
+        "oid": "fd0b8c3a79a0bfe0c75707c20483acaa63b13131"
+      },
+      {
+        "bytes": 6078049,
+        "oid": "651b15a5c8639ac38a1b82472b4740b7dd9e12ed"
+      },
+      {
+        "bytes": 6059343,
+        "oid": "7d61447f0b5043cfaf0f0b66a2edef5fe167b909"
+      },
+      {
+        "bytes": 6046729,
+        "oid": "1154aa27008fa7d070114eeeca86165718a3edd1"
+      }
+    ],
+    "sha": "5af160cb9ed01f6dc556bf5b5f68781fd4e81910"
+  }
+}

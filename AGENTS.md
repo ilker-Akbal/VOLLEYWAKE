@@ -1,4 +1,4 @@
-# GeriGonder
+# VOLLEYWAKE
 
 Android ve iOS için tek parmakla oynanan, çevrimdışı bir arcade roguelite geliştiriyoruz. Oyuncu gelen enerjiyi bir yay kalkanla toplar, nişan alır ve parmağını kaldırarak geri gönderir. İlk dil İngilizce, ikinci dil Türkçedir. Faz 2 aynı 120 saniyelik turda zamanlama, enerji türleri ve güç sinerjileri üzerine kuruludur.
 
@@ -29,7 +29,7 @@ python -B tests/android_phase_five.py --avd Pixel_8 --port 5582
 python -B tools/revenue.py --dau 100 --opportunities 2 --opt-in 0.5 --fill 0.8 --ecpm 3 --days 10 --completion 0.75
 ```
 
-Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.6.0 sürümünde versionCode 6 ve ana paket adı `com.gerigonder.arcade` kullanılır. Araştırma kiti reklamsızdır. Açıkça test amaçlı release paketinin son eki `.verification` olur. `Export.ps1` Windows, iki debug APK, doğrulama APK/AAB ve yerel imzalı reklamsız production AAB üretir. Dalın tabanı `84c2788`; önceki paketler kendi faz klasörlerinde tutulur. [Faz 6 raporu](docs/PHASE_06_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md) · [Fiziksel cihaz testi](docs/PHYSICAL_DEVICE_TEST.md)
+Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.7.0 sürümünün versionCode değeri 7, uygulama kimliği `com.gerigonder.arcade` olarak korunur. İç proje adı önceki kullanıcı dizinini ve `user://profile.json` yolunu korur. Windows, SDK’sız araştırma APK’sı, monetizasyon testi ve geçici imzalı doğrulama AAB’si `build/phase-8a` altında üretilir. [Faz 8A raporu](docs/PHASE_08A_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md)
 
 ## Mimari ve kod
 
@@ -40,16 +40,17 @@ Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sa
 - Dokunma ve fareyi `OrbitInput` üzerinden geçir. İlk işaretçi sahipliği, merkez ölü bölgesi, odak kaybında iptal ve güvenli devam davranışlarını koru.
 - Oyuncuya görünen metinleri `resources/i18n/en.tres` ve `tr.tres` kaynaklarına ekle. Yeni haricî varlıkların kaynağını ve lisansını kaydet.
 - Fonksiyon parametreleri, dönüş değerleri ve oyun koleksiyonları için açık tipler kullan. Kişisel ilerlemeyi `ProfileStore` ile yaz. `PlaytestSession` yalnızca açıkça başlatılan yerel testte `user://playtests/` altına CSV yazar. Otomatik testler geçici dosya, tanıtım yalnızca bellek kullanır.
-- Git geçmişini ve kullanıcı değişikliklerini koru. Derleme çıktıları, önbellekler, keystore dosyaları ve makineye özel kimlik bilgileri Git dışında tutulur. Uzak depoya gönderim için kullanıcı yetkisi gerekir.
+- Git geçmişini ve kullanıcı değişikliklerini koru. Derleme çıktıları, önbellekler, keystore dosyaları ve makineye özel kimlik bilgileri Git dışında tutulur. Bu fazdaki aktarım yetkisi yalnız özel `ilker-Akbal/VOLLEYWAKE` deposu içindir. Gönderilecek ref’i `python tools/audit_git.py <ref>` ile tarayın. Temiz Faz 7 kaynağı main üzerinde, yeni iş PR’da kalır.
 
 ## Mobil ve ürün hedefleri
 
 Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800. Fizik 60 Hz, çizim ekran yenilemesiyle çalışır. Temel mobil hedef 60 FPS, yüksek yenilemeli ekran hedefi 120 FPS’dir. Cihaz sonucu raporlarken donanımı, çiziciyi, ölçüm süresini ve ölçüm yöntemini yaz. Fiziksel cihaz performansı ve titreşim için cihaz testi gerekir.
 
-Oyun çevrimdışı çalışır. Açıkça başlatılan oyuncu testinde anonim olaylar yalnızca yerel CSV’ye yazılır. Ayrı ad-test APK’sında `RewardedAdService` doğal tur sonuçlarında, gerçek UMP izni ve SDK hazırsa Google demo teklifi açar. Bonus için gösterim öncesi profil rezervasyonu ve native earned callback gerekir. Sıklık ayarları `resources/ads/policy.tres` içinde tutulur. QA çiftlerini yalnız editor scripti ve izole profille kullan. Canlı kimlikler, dış analitik ve reklamlı oyuncu kiti kullanma. [Veri envanteri](docs/PRIVACY_DATA_INVENTORY.md) Temel oyun herkese açıktır. Zorunlu, banner, açılış veya yenilgi sonrası otomatik reklam ve sahte ödül kullanma.
+Oyun ve kazanılmış ilerleme çevrimdışı çalışır. Araştırma kitinde reklam ve Billing SDK’sı yoktur. Test varyantı UMP sonrası resmî demo banner, üç uygun doğal bitişte bir geçiş fırsatı ve isteğe bağlı ödüllü reklam kullanır. Tam ekranlar arasında en az 120 saniye vardır. Savaş banner’ı yalnız geliştirici seçeneğidir. Geçerli remove_ads hakkı banner ve geçiş yüklemelerini durdurur. Satın alınan kristaller yalnız doğrulama servisi ve sunucu defterinden gelir. QA çifti kullanıcı profiline veya üretime ödül yazamaz. Gerçek reklam ve tahsilat bu fazda kapalıdır. [Monetizasyon](docs/MONETIZATION_DESIGN.md) · [Ödeme servisi](docs/PURCHASE_BACKEND.md)
+
 
 ## Kabul
 
 Temiz importu ve gerçek ana sahneyi çalıştır. İlk öğreticide yakalama, sürükleme ve bırakma ile isabeti doğrula. Altı normal düşman, iki çok aşamalı boss, dört enerji türü, sekiz iki kademeli güç, kusursuz yakalama ve karşılık, zincirleme imha, taşma, duraklatma, güç seçimi, ölüm, zafer ve tek dokunuşla tekrar deneme çalışmalı. Başarısız test komutu sıfırdan farklı çıkmalı. Windows paketini çalıştır, APK imzasını ve hizalamasını doğrula. Fiziksel cihaz ve insan oyuncu bulgularını teslim raporuna ölçüldüğü kapsamla yaz.
 
-Kalite ayarlarını arena sunumunda tut. Fizik 60 Hz kalır. Mobil varsayılan 60 FPS, 120 seçimi için ölçülmüş en az 119 Hz gerekir. Mermi atlasını yeniden üretmek için `tools/bake_bolts.gd` kullan. UMP açılışta çalışır. GMA başlatma ve ilk yükleme uygun doğal sonuçta başlar. Release kimlikleri varyant manifestinden okunur. Kanıt, saha koşulları ve ölçüm sınırları [performans raporunda](docs/PERFORMANCE_REPORT.md) yer alır.
+Kalite ayarlarını arena sunumunda tut. Fizik 60 Hz kalır. Mobil varsayılan 60 FPS, 120 seçimi için ölçülmüş en az 119 Hz gerekir. Mermi atlasını yeniden üretmek için `tools/bake_bolts.gd` kullan. UMP açılışta çalışır. GMA, uygun yüzey ve UMP izninden sonra başlar. Release kimlikleri varyant manifestinden okunur. Kanıt, saha koşulları ve ölçüm sınırları [performans raporunda](docs/PERFORMANCE_REPORT.md) yer alır.

@@ -1,0 +1,28 @@
+{
+	"date": "2026-11-26",
+	"device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+	"mode": "Windows OpenGL 1080x1920 SubViewport, 120 FPS cap, starter preview. Not Android device memory.",
+	"samples": [
+		{
+			"frames": 120,
+			"godot_static_bytes": 107742918,
+			"median_ms": 8.329,
+			"p95_ms": 8.459,
+			"quality": "low"
+		},
+		{
+			"frames": 120,
+			"godot_static_bytes": 107743098,
+			"median_ms": 8.319,
+			"p95_ms": 8.483,
+			"quality": "standard"
+		},
+		{
+			"frames": 120,
+			"godot_static_bytes": 107743822,
+			"median_ms": 8.334,
+			"p95_ms": 8.475,
+			"quality": "high"
+		}
+	]
+}

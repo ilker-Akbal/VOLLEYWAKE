@@ -160,7 +160,7 @@ static func interface(check: Callable, tree: SceneTree, dir: String) -> void:
 	check.call(game.run.reward.is_empty() and game.ui.overlay.card.has_node("leave_unsaved"),"Failed run settlement shows explicit recovery and exit")
 	game._command(&"menu")
 	check.call(game.run.state==RunSession.State.MENU and not ProfileStore.new(store.path).data.receipt.is_empty(),"Retry settles the run before leaving")
-	var file:=FileAccess.open("res://build/phase-6/qa/layout-matrix.json",FileAccess.WRITE)
+	var file:=FileAccess.open("res://build/phase-8a/qa/layout-matrix.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(rows))
 	file.close()
 	game.free()

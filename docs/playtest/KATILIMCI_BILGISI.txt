@@ -1,4 +1,4 @@
-GeriGonder  |  Katılımcı bilgisi
+VOLLEYWAKE  |  Katılımcı bilgisi
 
 Bu testte oyuna ilk kez başlayan birinin kontrolleri nasıl kullandığını, bir turun nasıl bittiğini ve sonrasında ne yapmayı seçtiğini anlamak istiyoruz. Oyunu kendi temponuzda deneyebilirsiniz. Süre, başarı veya tekrar oynama şartı yoktur.
 
