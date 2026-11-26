@@ -35,7 +35,7 @@ COPY = {
             "A perfect return striking its target",
             "The equipped Split, Chain, Fusion and Echo powers in Endless",
             "The Warden in Boss Rush",
-            "The 0.7.0 Store with crystals and a one-time starter pack",
+            "The 0.8.0 Store with crystals and a one-time starter pack",
             "Void Singularity costume in the 0.7.0 Hangar",
         ],
         "close": "Close image",
@@ -43,7 +43,7 @@ COPY = {
         "platforms": [
             (
                 "Android",
-                "Local 0.7.0 test builds are available to invited testers. The public Play listing is in preparation.",
+                "Local 0.8.0 test builds are available to invited testers. The public Play listing is in preparation.",
             ),
             (
                 "iOS",
@@ -66,7 +66,7 @@ COPY = {
             ],
             [
                 "What can I purchase?",
-                "The Store lists six crystal packs, a one-time starter pack and permanent ad removal. Local prices come from your platform store. Live purchases are disabled in these builds. All four modes are free to play.",
+                "The Store lists six crystal packs, two permanent starter cosmetics and permanent ad removal. Local prices come from your platform store. Live purchases are disabled in these builds. All four modes are free to play.",
             ],
             [
                 "Which phones have been tested?",
@@ -76,13 +76,13 @@ COPY = {
         "support": "Support",
         "privacy": "Privacy",
         "press": "Press materials",
-        "credit": "VOLLEYWAKE · 0.7.0 development build",
+        "credit": "VOLLEYWAKE · 0.8.0 development build",
         "helphead": "Player support",
         "helplead": "If you received an invited build, use the same contact channel to reach the person who supplied it. A public publisher address will be added before launch.",
         "help": [
             [
                 "Controls and progress",
-                "Hold near an incoming shot, drag to aim, and lift your finger to return it. Open the Hangar from the main menu. Your earned progress stays on the device. A recovery code restores a verified purchase wallet on another device.",
+                "Hold near an incoming shot, drag to aim, and lift your finger to return it. Open the Hangar from the main menu. Your earned progress stays on the device. Use Restore Purchases with the same store account for permanent items. Purchased crystals and spending do not transfer between platforms and may be lost on reinstall.",
             ],
             [
                 "Report a problem",
@@ -122,7 +122,7 @@ COPY = {
             "Hedefe isabet eden kusursuz karşılık",
             "Sonsuz modda Bölünme, Zincir, Füzyon ve Yankı güçleri",
             "Boss Serisi’nde Muhafız",
-            "0.7.0 Market’te kristal paketleri ve tek seferlik başlangıç paketi",
+            "0.8.0 Market’te kristal paketleri ve tek seferlik başlangıç paketi",
             "0.7.0 Hangar’da Boşluk Tekilliği kostümü",
         ],
         "close": "Görüntüyü kapat",
@@ -130,7 +130,7 @@ COPY = {
         "platforms": [
             (
                 "Android",
-                "Davetli testçiler için yerel 0.7.0 paketleri hazır. Herkese açık Play sayfası hazırlanıyor.",
+                "Davetli testçiler için yerel 0.8.0 paketleri hazır. Herkese açık Play sayfası hazırlanıyor.",
             ),
             (
                 "iOS",
@@ -153,7 +153,7 @@ COPY = {
             ],
             [
                 "Market’te neler var?",
-                "Altı kristal paketi, tek seferlik başlangıç paketi ve kalıcı reklam kaldırma ürünü var. Yerel fiyatı platform mağazası sağlar. Bu sürümlerde gerçek ödeme kapalıdır. Dört mod da ücretsizdir.",
+                "Altı kristal paketi, iki kalıcı kozmetik içeren başlangıç paketi ve kalıcı reklam kaldırma ürünü var. Yerel fiyatı platform mağazası sağlar. Bu sürümlerde gerçek ödeme kapalıdır. Dört mod da ücretsizdir.",
             ],
             [
                 "Hangi telefonlarda denendi?",
@@ -163,13 +163,13 @@ COPY = {
         "support": "Destek",
         "privacy": "Gizlilik",
         "press": "Basın materyalleri",
-        "credit": "VOLLEYWAKE · 0.7.0 geliştirme sürümü",
+        "credit": "VOLLEYWAKE · 0.8.0 geliştirme sürümü",
         "helphead": "Oyuncu desteği",
         "helplead": "Davetli bir sürüm aldıysan, paketi gönderen kişiye daveti aldığın kanaldan ulaşabilirsin. Yayıncının genel destek adresi lansmandan önce eklenecek.",
         "help": [
             [
                 "Kontroller ve ilerleme",
-                "Gelen atışa doğru basılı tut, nişan almak için sürükle ve karşılık vermek için kaldır. Hangar’a ana menüden ulaşabilirsin. İlerlemen cihazda saklanır.",
+                "Gelen atışa doğru basılı tut, nişan almak için sürükle ve karşılık vermek için kaldır. Hangar’a ana menüden ulaşabilirsin. İlerlemen cihazda saklanır. Kalıcı ürünleri aynı mağaza hesabıyla geri yükleyebilirsin. Kristal bakiyesi yeniden kurulumda kaybolabilir ve platformlar arasında taşınmaz.",
             ],
             [
                 "Bir sorun bildir",
@@ -279,7 +279,8 @@ def page(lang, kind):
 
 def store_screens(lang):
     for index, name in [(5, "store"), (6, "hangar-void")]:
-        img_to_webp(ROOT / "docs/media/phase8a" / f"{name}-{lang}.png",
+        phase = "phase8c" if name == "store" else "phase8a"
+        img_to_webp(ROOT / "docs/media" / phase / f"{name}-{lang}.png",
                     SITE / "media" / lang / f"{index:02}.webp", 630)
 
 

@@ -12,6 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
 from inspect_apk import check_store_assets, elf_segments
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,7 +49,7 @@ def inventory(file):
             if re.search(
                 r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:p12|jks|keystore|ps1)$",
                 n,
-                re.I,
+                re.IGNORECASE,
             ):
                 raise ValueError("Development file in package: " + n)
             if "/lib/" in "/" + n and n.endswith(".so"):

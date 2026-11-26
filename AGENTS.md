@@ -29,7 +29,7 @@ python -B tests/android_phase_five.py --avd Pixel_8 --port 5582
 python -B tools/revenue.py --dau 100 --opportunities 2 --opt-in 0.5 --fill 0.8 --ecpm 3 --days 10 --completion 0.75
 ```
 
-Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.7.0 sürümünün versionCode değeri 7, uygulama kimliği `com.gerigonder.arcade` olarak korunur. İç proje adı önceki kullanıcı dizinini ve `user://profile.json` yolunu korur. Windows, SDK’sız araştırma APK’sı, monetizasyon testi ve geçici imzalı doğrulama AAB’si Faz 8B adayında `build/phase-8b` altında üretilir. [Faz 8B aday raporu](docs/PHASE_08B_REPORT.md). [Faz 8A raporu](docs/PHASE_08A_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md)
+Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sahnesi `scenes/game/main.tscn`. 0.8.0 sürümünün versionCode değeri 8, uygulama kimliği `com.gerigonder.arcade` olarak korunur. İç proje adı önceki kullanıcı dizinini ve `user://profile.json` yolunu korur. Windows, SDK’sız araştırma APK’sı, monetizasyon testi ve geçici imzalı doğrulama AAB’si Faz 8C adayında `build/phase-8c` altında üretilir. [Faz 8C raporu](docs/PHASE_08C_REPORT.md) · [Android release rehberi](docs/ANDROID_RELEASE_GUIDE.md)
 
 ## Mimari ve kod
 
@@ -40,13 +40,13 @@ Motor yolu `C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe`, başlangıç sa
 - Dokunma ve fareyi `OrbitInput` üzerinden geçir. İlk işaretçi sahipliği, merkez ölü bölgesi, odak kaybında iptal ve güvenli devam davranışlarını koru.
 - Oyuncuya görünen metinleri `resources/i18n/en.tres` ve `tr.tres` kaynaklarına ekle. Yeni haricî varlıkların kaynağını ve lisansını kaydet.
 - Fonksiyon parametreleri, dönüş değerleri ve oyun koleksiyonları için açık tipler kullan. Kişisel ilerlemeyi `ProfileStore` ile yaz. `PlaytestSession` yalnızca açıkça başlatılan yerel testte `user://playtests/` altına CSV yazar. Otomatik testler geçici dosya, tanıtım yalnızca bellek kullanır.
-- Git geçmişini ve kullanıcı değişikliklerini koru. Derleme çıktıları, önbellekler, keystore dosyaları ve makineye özel kimlik bilgileri Git dışında tutulur. Bu fazdaki aktarım yetkisi yalnız özel `ilker-Akbal/VOLLEYWAKE` deposu içindir. Gönderilecek ref’i `python tools/audit_git.py <ref>` ile tarayın. Temiz Faz 7 kaynağı main üzerinde, yeni iş PR’da kalır.
+- Git geçmişini ve kullanıcı değişikliklerini koru. Derleme çıktıları, önbellekler, keystore dosyaları ve makineye özel kimlik bilgileri Git dışında tutulur. Bu fazdaki aktarım yetkisi yalnız özel `ilker-Akbal/VOLLEYWAKE` deposu içindir. Gönderilecek ref’i `python tools/audit_git.py <ref>` ile tarayın. Faz 8B birleşimi main üzerindedir. Faz 8C için `phase-8c-serverless` dalını ve ayrı PR kullanın.
 
 ## Mobil ve ürün hedefleri
 
 Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800. Fizik 60 Hz, çizim ekran yenilemesiyle çalışır. Temel mobil hedef 60 FPS, yüksek yenilemeli ekran hedefi 120 FPS’dir. Cihaz sonucu raporlarken donanımı, çiziciyi, ölçüm süresini ve ölçüm yöntemini yaz. Fiziksel cihaz performansı ve titreşim için cihaz testi gerekir.
 
-Oyun ve kazanılmış ilerleme çevrimdışı çalışır. Araştırma kitinde reklam ve Billing SDK’sı yoktur. Test varyantı UMP sonrası resmî demo banner, üç uygun doğal bitişte bir geçiş fırsatı ve isteğe bağlı ödüllü reklam kullanır. Tam ekranlar arasında en az 120 saniye vardır. Savaş banner’ı yalnız geliştirici seçeneğidir. Geçerli remove_ads hakkı banner ve geçiş yüklemelerini durdurur. Satın alınan kristaller yalnız doğrulama servisi ve sunucu defterinden gelir. QA çifti kullanıcı profiline veya üretime ödül yazamaz. Gerçek reklam ve tahsilat bu fazda kapalıdır. [Monetizasyon](docs/MONETIZATION_DESIGN.md) · [Ödeme servisi](docs/PURCHASE_BACKEND.md)
+Oyun ve kazanılmış ilerleme çevrimdışı çalışır. Araştırma kitinde reklam ve Billing SDK’sı yoktur. Test varyantı UMP sonrası resmî demo banner, üç uygun doğal bitişte bir geçiş fırsatı ve isteğe bağlı ödüllü reklam kullanır. Tam ekranlar arasında en az 120 saniye vardır. Savaş banner’ı yalnız geliştirici seçeneğidir. Geçerli remove_ads hakkı banner ve geçiş yüklemelerini durdurur. Doğrulanmış native işlem ve verilen içerik ProfileStore içinde atomik yazılır. Android consume/acknowledge ve iOS finish, yerel kayıt kalıcı olduktan sonra çağrılır. Kalıcı ürünler mağazadan geri yüklenir. QA çifti kullanıcı profiline veya üretime ödül yazamaz. Gerçek reklam ve tahsilat bu fazda kapalıdır. [Monetizasyon](docs/MONETIZATION_DESIGN.md) · [Yerel satın alma sistemi](docs/BILLING_SETUP.md)
 
 
 ## Kabul

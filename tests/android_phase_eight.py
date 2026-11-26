@@ -185,6 +185,17 @@ def exercise(
             raise RuntimeError("Installed APK bytes differ")
         if shell("pm", "clear", package) != "Success":
             raise RuntimeError("Fresh private QA data was unavailable")
+        offline = suffix == "research-debug"
+        if offline:
+            shell("cmd", "connectivity", "airplane-mode", "enable")
+            shell("svc", "wifi", "disable")
+            for _ in range(15):
+                network = shell("dumpsys", "connectivity")
+                if re.search(r"Active default network:\s*(?:none|null)", network, re.IGNORECASE):
+                    break
+                time.sleep(0.5)
+            else:
+                raise RuntimeError("Unable to establish offline state on the private emulator")
         shell("am", "force-stop", package)
         shell("logcat", "-c")
         launch = shell(
@@ -192,7 +203,7 @@ def exercise(
         )
         if "Status: ok" not in launch:
             raise RuntimeError(launch)
-        base, cx, play_y, scale = menu()
+        _, cx, play_y, scale = menu()
         meminfo = shell("dumpsys", "meminfo", package)
         pss = re.search(r"TOTAL PSS:\s*(\d+)", meminfo)
         timing = {
@@ -217,7 +228,7 @@ def exercise(
             raise RuntimeError(f"{stage} was not reached by touch")
 
         # The OS surface is 720 x 1280 for both private images. Sample the filled tab backgrounds.
-        market = touch_screen(
+        touch_screen(
             "store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320)))
         )
         premium = touch_screen(
@@ -230,6 +241,13 @@ def exercise(
             lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))),
         )
 
+        if offline:
+            shell("am", "force-stop", package)
+            shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
+            before, x, y, _ = menu()
+            touch_screen("offline-play", x, y, lambda im: changed(before, im) and not teal(im.getpixel((round(x), round(y)))))
+            shell("cmd", "connectivity", "airplane-mode", "disable")
+            shell("svc", "wifi", "enable")
         logs = shell(
             "logcat",
             "-d",
@@ -246,7 +264,7 @@ def exercise(
         for line in logs.splitlines():
             if "SCRIPT ERROR" in line or "FATAL EXCEPTION" in line:
                 failures.append(line)
-            elif re.search(r"E/godot\b", line, re.I):
+            elif re.search(r"E/godot\b", line, re.IGNORECASE):
                 payload = line.partition(":")[2].strip()
                 if payload == "WARNING: Failed to load cached shader, recompiling.":
                     shader_warnings += 1
@@ -312,6 +330,7 @@ def exercise(
             "renderer": renderer,
             "am_start_cold_ms": timing,
             "menu_total_pss_kib": int(pss[1]),
+            "offline_market_and_play": offline,
             "market_open": True,
             "premium_open": True,
             "costume_open": True,
@@ -540,7 +559,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--probe",
         type=Path,
-        help="Optional dedicated debug-signed Android Keystore instrument",
+        help="Optional debug-signed Play Billing price and ownership probe",
     )
     parser.add_argument(
         "--bundle-splits",

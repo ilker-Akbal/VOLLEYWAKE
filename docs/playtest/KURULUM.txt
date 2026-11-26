@@ -1,4 +1,4 @@
-VOLLEYWAKE 0.7.0  |  Oyuncu testi
+VOLLEYWAKE 0.8.0  |  Oyuncu testi
 
 Windows
 ZIP dosyasını bir klasöre çıkarın. Windows klasöründeki VOLLEYWAKE.exe dosyasını açın. Oyun fareyle oynanabilir. Ana düğme Klasik turu başlatır. Hangar’dan görünüm veya kalkan profili seçebilir, Oyun modları ve Mücadeleler düğmeleriyle diğer kurallara geçebilirsiniz.

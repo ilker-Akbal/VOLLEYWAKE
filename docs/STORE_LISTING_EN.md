@@ -1,6 +1,6 @@
 # Store listing · English
 
-English submission draft for VOLLEYWAKE 0.7.0. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
+English submission draft for VOLLEYWAKE 0.8.0. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
 
 ## Google Play
 
@@ -92,7 +92,7 @@ arcade,shield,parry,aim,volley,reflex,orbit,roguelite,offline,combo,boss,return
 
 ## Publishing notes
 
-Use the declarations for the exact submitted binary. The developer monetization APK uses official Google demo ads. Play license checkout needs verified store products, a configured verifier and a license tester. The player-research kit uses neither SDK.
+Use the declarations for the exact submitted binary. The developer monetization APK uses official Google demo ads. Play license checkout needs verified store products, the app’s Play licensing public key and a license tester. The player-research kit uses neither SDK.
 
 The current Android battle measurements come from an emulator at roughly 39–49 FPS. Physical Android performance and iOS device execution are pending. Recorded human play sessions and revenue are both zero. No store launch date or search-volume data is available.
 

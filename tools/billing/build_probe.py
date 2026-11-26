@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import os
 import re
-from pathlib import Path
 import subprocess
 import tempfile
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 

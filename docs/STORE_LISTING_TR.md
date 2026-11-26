@@ -1,6 +1,6 @@
 # Mağaza metinleri · Türkçe
 
-VOLLEYWAKE 0.7.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
+VOLLEYWAKE 0.8.0 için gönderi taslağı. Ticari Android metni reklam ve uygulama içi alımları açıklar. Apple metni, StoreKit ve imzalı iOS derlemesi cihazda doğrulandıktan sonra kullanılabilir. Yayıncı iletişimi, alan adı, hukuki marka incelemesi ve lansman tarihi bekleniyor.
 
 ## Google Play
 
@@ -92,7 +92,7 @@ arcade,kalkan,nişan,refleks,yörünge,karşılık,salvo,çevrimdışı,kombo,bo
 
 ## Yayın notları
 
-Mağaza bildirimlerini gönderilen ikiliyle eşleştirin. Geliştirici monetizasyon APK’sı resmî Google test reklamları kullanır. Play lisans ödemesi ürün kaydı, doğrulama sunucusu ve lisans testçisi gerektirir. Oyuncu araştırma paketinde iki SDK da yoktur.
+Mağaza bildirimlerini gönderilen ikiliyle eşleştirin. Geliştirici monetizasyon APK’sı resmî Google test reklamları kullanır. Play lisans ödemesi ürün kaydı, uygulamanın Play lisans açık anahtarı ve lisans testçisi gerektirir. Oyuncu araştırma paketinde iki SDK da yoktur.
 
 Android savaşında emülatörde yaklaşık 39–49 FPS ölçüldü. Fiziksel Android performansı ve iOS cihaz testi bekliyor. Gerçek oyuncu oturumu ve gelir sıfır. Mağaza yayın tarihi ile arama hacmi verisi bulunmuyor.
 

@@ -4,7 +4,6 @@ import base64
 import configparser
 import importlib.util
 import io
-import json
 import os
 import subprocess
 import tempfile
@@ -65,7 +64,10 @@ class BillingExportTest(unittest.TestCase):
     def test_checkout_gate_has_separate_tester_and_publisher_approval(self):
         with patch.dict(os.environ, {}, clear=True):
             for audience in ("license", "production"):
-                with self.subTest(audience=audience), self.assertRaisesRegex(ValueError, "confirmation"):
+                with (
+                    self.subTest(audience=audience),
+                    self.assertRaisesRegex(ValueError, "confirmation"),
+                ):
                     GATE.checkout_key(audience)
             os.environ["VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED"] = "1"
             with self.assertRaisesRegex(ValueError, "public key"):
@@ -75,22 +77,45 @@ class BillingExportTest(unittest.TestCase):
 
     def test_play_public_key_shape(self):
         from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa, ec
+        from cryptography.hazmat.primitives.asymmetric import ec, rsa
+
         with patch.dict(os.environ, {"VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED": "1"}):
-            for key, valid in ((rsa.generate_private_key(public_exponent=65537,key_size=2048),True),
-                               (ec.generate_private_key(ec.SECP256R1()),False)):
-                data = key.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
-                os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"] = base64.b64encode(data).decode()
+            for key, valid in (
+                (rsa.generate_private_key(public_exponent=65537, key_size=2048), True),
+                (ec.generate_private_key(ec.SECP256R1()), False),
+            ):
+                data = key.public_key().public_bytes(
+                    serialization.Encoding.DER,
+                    serialization.PublicFormat.SubjectPublicKeyInfo,
+                )
+                os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"] = base64.b64encode(
+                    data
+                ).decode()
                 if valid:
-                    self.assertEqual(GATE.checkout_key("license"), os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"])
+                    self.assertEqual(
+                        GATE.checkout_key("license"),
+                        os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"],
+                    )
                 else:
                     with self.assertRaises(ValueError):
                         GATE.checkout_key("license")
 
     def test_native_play_signature(self):
         with tempfile.TemporaryDirectory() as dest:
-            subprocess.run(["javac","-d",dest,ROOT/"tools/billing/native/PlayReceipt.java",ROOT/"tests/android/PlayReceiptCheck.java"],check=True)
-            subprocess.run(["java","-cp",dest,"com.gerigonder.billing.PlayReceiptCheck"],check=True)
+            subprocess.run(
+                [
+                    "javac",
+                    "-d",
+                    dest,
+                    ROOT / "tools/billing/native/PlayReceipt.java",
+                    ROOT / "tests/android/PlayReceiptCheck.java",
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["java", "-cp", dest, "com.gerigonder.billing.PlayReceiptCheck"],
+                check=True,
+            )
 
     def test_native_offer_uses_selected_price_currency_and_buy_option(self):
         with tempfile.TemporaryDirectory() as output:

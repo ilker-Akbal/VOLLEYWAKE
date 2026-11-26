@@ -26,7 +26,7 @@ def validate(settings, variant, enable_live=False):
     if not isinstance(settings, dict) or not isinstance(
         settings.get("production", {}), dict
     ):
-        raise ValueError("Invalid advertising configuration")
+        raise ValueError("Invalid advertising configuration")  # noqa: TRY004 - configuration validation API
     if variant not in ("adfree", "adtest", "verification", "production"):
         raise ValueError("Unknown variant")
     if (variant in ("verification", "adtest") or "test" in settings) and settings.get(

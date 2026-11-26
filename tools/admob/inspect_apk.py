@@ -59,7 +59,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
             if re.search(
                 r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:jks|keystore|ps1|p12)$",
                 n,
-                re.I,
+                re.IGNORECASE,
             )
         ]
         assert not forbidden, forbidden

@@ -1,8 +1,9 @@
 import copy
 import json
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
+
 from tools.admob.config_gate import validate
 from tools.android_qa import surface_intervals
 

@@ -1,6 +1,6 @@
 # VOLLEYWAKE privacy notice
 
-Development draft for 0.7.0, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
+Development draft for 0.8.0, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
 
 ## Playing and research
 
@@ -12,15 +12,15 @@ The monetization test edition uses official Google demo ads. Where required, Goo
 
 Depending on SDK configuration, Google may process approximate location derived from IP, device or app identifiers, ad interactions, diagnostic and performance data. Test requests reach Google. Final disclosures depend on the signed binary, audience and countries. [Google advertising data disclosure](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure)
 
-## Store and recovery
+## Store purchases and restore
 
-Android’s platform store supplies localized prices and handles the payment screen. Live purchases are disabled in this release. In a configured license test, a commercial wallet uses a random account reference, a recovery secret and a device-bound session. The verification service receives a hashed installation identifier, product ID and Play purchase token. It checks ownership with Google, records the paid balance, permanent rights, cosmetic spending and refunds, and signs the wallet snapshot. It does not receive a card number, name, phone number or email address.
+Your platform store handles its account, local prices and payment details. Live checkout is closed in this build. VOLLEYWAKE keeps a purchase record in the device profile. It stores the store name, product, a one-way transaction reference, delivered crystals or items, spending and confirmation status. The native store bridge handles the original receipt in memory. The publisher operates no account or purchase verification service.
 
-The service encrypts an unfinished transaction token until Google confirms settlement, then drops the ciphertext. A one-way transaction reference, amount, purchased items and refund records prevent repeated grants. Recovery and session credentials are stored as hashes on the server. The app keeps its device session in Android Keystore-protected storage and caches a signed wallet for offline use. Paid spending requires the server. No commercial verifier has been deployed for the public.
+Restore permanent ad removal and both starter cosmetics using the same platform account. Purchased crystals have no expiry. The remaining balance and spending history can be lost after deleting app data, reinstalling or changing devices. Purchases do not transfer between platforms. Google Play may not report a refund for crystals already consumed to the app.
 
 ## Deletion and contact
 
-Clearing app storage removes the local save, research files, wallet cache and device session. A saved recovery code can restore eligible paid rights on a new installation. An authenticated wallet access deletion invalidates all device sessions and recovery credentials. The development ledger retains pseudonymous settlement and refund entries. Public retention periods, removal of research files shared separately, support contacts and any legally required records must be specified before launch.
+Clearing app storage removes local progress, the purchase record and its backup, and local playtest data. The platform manages its own order history and refund process. For a copy of research data you shared, contact the person who invited you. Publisher identity and public contact details are pending.
 
 ## iOS and this site
 

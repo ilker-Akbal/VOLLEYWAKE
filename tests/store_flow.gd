@@ -16,6 +16,19 @@ class Fake extends BillingProvider:
 	func observe(id: String, key: String, state: String = "purchased", verified: bool = true, quantity: int = 1, source: String = "update") -> void:
 		event.emit("purchases",{"source":source,"code":0,"items":[{"product_id":id,"digest":key,"state":state,"verified":verified,"quantity":quantity}]})
 
+class NativeFixture extends RefCounted:
+	signal billing_event(kind: String, raw: String)
+	var ids: Array = []
+	var restored := false
+	var finalized := ""
+	func connectStore() -> void: billing_event.emit("connection",'{"state":"ready","code":0}')
+	func queryProducts(raw: String) -> void: ids = JSON.parse_string(raw)
+	func restorePurchases(_user_requested: bool) -> void: restored = true
+	func canLaunch() -> bool: return true
+	func launchPurchase(_id: String,_quote: String) -> void: pass
+	func finalizePurchase(key: String, action: String) -> void: finalized = key + "/" + action
+	func releaseStore() -> void: pass
+
 var checks := 0
 var failed := 0
 
@@ -101,6 +114,7 @@ func _run() -> void:
 	fake.observe("remove_ads",ad_key)
 	check(game._ads_removed(),"verified permanent ownership restores after account switch")
 	_disk_checks()
+	await _bridge_checks()
 	game._command(&"back")
 	game.profile.data.trained = true
 	game._command(&"play")
@@ -214,3 +228,37 @@ func _disk_checks() -> void:
 	denied.free()
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
+
+
+func _bridge_checks() -> void:
+	var bridge := NativeFixture.new()
+	var service := BillingService.new()
+	var p := ProfileStore.new("")
+	root.add_child(service)
+	service.setup(p,false,NativeStoreProvider.new(bridge,"android"))
+	await process_frame
+	check(bridge.ids.size()==8 and bridge.restored,"native deferred JSON connection queries prices and ownership")
+	var key := "native-fixture".sha256_text()
+	bridge.billing_event.emit("products",'{"code":0,"items":[{"id":"crystals_100","price":"€0,99","currency":"EUR","price_micros":990000,"quote":"euro"}]}')
+	var row := {"product_id":"crystals_100","digest":key,"quantity":1,"verified":true,"state":"purchased"}
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
+	await process_frame
+	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==100 and bridge.finalized==key+"/consume","native callback decodes localized price and verified receipt")
+	bridge.billing_event.emit("final",JSON.stringify({"digest":key,"code":0}))
+	await process_frame
+	check(p.data.commerce.entries[key].final=="done","native settlement completes durable row")
+	var permanent := "existing-store-order".sha256_text()
+	row = {"product_id":"remove_ads","digest":permanent,"quantity":1,"verified":true,"state":"purchased","acknowledged":true}
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":0,"items":[row]}))
+	await process_frame
+	check(p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
+	service.free()
+	var apple := Fake.new("ios")
+	service = BillingService.new()
+	root.add_child(service)
+	service.setup(ProfileStore.new(""),false,apple)
+	service.restore()
+	check(service.presenting() and not service.can_restore(),"interactive App Store sync reserves presentation")
+	apple.event.emit("sync_end",{"code":0})
+	check(not service.presenting(),"restore completion releases presentation")
+	service.free()
