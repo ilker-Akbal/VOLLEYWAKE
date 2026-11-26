@@ -1,6 +1,9 @@
 package com.gerigonder.billing;
 
 import android.app.Activity;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -239,14 +242,23 @@ public final class PlayBillingBridge extends GodotPlugin {
         });
     }
 
+    private static boolean online(Activity activity) {
+        if (activity == null) return false;
+        ConnectivityManager manager = (ConnectivityManager) activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        NetworkCapabilities network = manager.getNetworkCapabilities(manager.getActiveNetwork());
+        return network != null && network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
     private void sendPurchases(String source, int code, List<Purchase> purchases) {
         JSONArray items = new JSONArray();
         Activity activity = getActivity();
+        boolean complete = code == OK && purchases != null && activity != null && source.equals("restore");
         if (code == OK && purchases != null && activity != null) {
             for (Purchase purchase : purchases) {
-                if (!activity.getPackageName().equals(purchase.getPackageName())) continue;
+                if (!activity.getPackageName().equals(purchase.getPackageName())) { complete = false; continue; }
                 List<String> ids = purchase.getProducts();
-                if (ids.size() != 1 || purchase.getPurchaseToken().isEmpty()) continue;
+                if (ids.size() != 1 || purchase.getPurchaseToken().isEmpty()) { complete = false; continue; }
                 String id = ids.get(0);
                 String digest = PlayReceipt.digest(purchase.getPurchaseToken());
                 String state = "invalid";
@@ -267,12 +279,13 @@ public final class PlayBillingBridge extends GodotPlugin {
                 } catch (JSONException | IllegalArgumentException invalid) {
                     authentic = false;
                 }
+                if (!authentic || state.equals("invalid")) complete = false;
                 items.put(object("product_id", id, "digest", digest, "state", state, "verified", authentic,
                         "quantity", purchase.getQuantity(), "needs_finish", state.equals("purchased"),
                         "acknowledged", purchase.isAcknowledged()));
             }
         }
-        event("purchases", object("code", code, "source", source, "items", items, "complete", code == OK && source.equals("restore")));
+        event("purchases", object("code", code, "source", source, "items", items, "complete", complete, "online", complete && online(activity)));
     }
 
     @UsedByGodot public void restorePurchases(boolean userRequested) {

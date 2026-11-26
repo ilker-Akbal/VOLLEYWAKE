@@ -16,6 +16,9 @@ var retry_in := 0.0
 var retry_delay := 3.0
 var inflight: Dictionary = {}
 var flow_foreground := 0.0
+var inventory_seen: Dictionary = {}
+var inventory_time := -1
+var price_time := -1
 
 func setup(store: ProfileStore, enabled: bool, fixture: BillingProvider = null) -> void:
 	set_process(false)
@@ -67,6 +70,8 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	if not active: return
 	if connected:
+		inventory_time = -1
+		price_time = -1
 		provider.query(PRODUCTS.data.keys())
 		provider.restore(false)
 	else: provider.connect_store()
@@ -79,6 +84,8 @@ func restore() -> void:
 	if not connected:
 		refresh()
 		return
+	inventory_time = -1
+	price_time = -1
 	sync_open = provider.platform == "ios"
 	_status("Verifying")
 	provider.restore(true)
@@ -111,6 +118,8 @@ func _event(kind: String, data: Dictionary) -> void:
 				for row: Dictionary in data.get("items", []):
 					if PRODUCTS.data.has(row.get("id")) and not str(row.get("price","")).is_empty() and int(row.get("price_micros",0)) > 0 and str(row.get("currency","")).length() == 3 and not str(row.get("quote","")).is_empty():
 						products[row.id] = row
+			price_time = Time.get_ticks_msec()
+			_reconcile_play()
 			if presenting(): return
 			_status("Ready" if not products.is_empty() else "Unavailable")
 		"flow":
@@ -133,7 +142,9 @@ func _event(kind: String, data: Dictionary) -> void:
 				_retry()
 		"sync_end":
 			sync_open = false
-			_status("Failed" if data.get("code") != 0 else state)
+			if data.get("code") != 0: _status("Failed")
+			elif state == "Verifying": _status("Unavailable" if products.is_empty() else "Ready")
+			else: changed.emit()
 
 func _purchases(data: Dictionary) -> void:
 	var update: bool = data.get("source") == "update"
@@ -172,11 +183,20 @@ func _purchases(data: Dictionary) -> void:
 	# Disappearance after a possibly successful consume/finish is informational.
 	# An empty or failed ownership response never removes a balance or permanent right.
 	if data.get("complete") == true and not update and provider.can_launch():
+		if provider.platform == "android" and data.get("online") == true:
+			inventory_seen = seen
+			inventory_time = Time.get_ticks_msec()
+			_reconcile_play()
 		for key: String in profile.data.commerce.entries.keys():
 			var entry: Dictionary = profile.data.commerce.entries[key]
 			if entry.platform == provider.platform and entry.final == "pending" and entry.action in ["consume","finish"] and not seen.has(key) and not inflight.has(key):
 				profile.purchase_final(key,"unobserved")
 	changed.emit()
+
+func _reconcile_play() -> void:
+	if inventory_time < 0 or price_time < 0 or absi(price_time-inventory_time) > 30000 or products.is_empty(): return
+	inventory_time = -1
+	profile.observe_play_ownership(inventory_seen,products,int(Time.get_unix_time_from_system()))
 
 func _exit_tree() -> void:
 	if active: provider.release()

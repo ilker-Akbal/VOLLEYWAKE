@@ -154,11 +154,11 @@ func _details() -> void:
 	var owned: bool = host.profile.owns(detail)
 	text(body,host.tr(&"store_permanent" if spec.kind == "permanent" else &"store_consumable"),Rect2(12,690,927,67),32,Ink.GOLD,Ink.MONO)
 	var value := host.tr(&"owned_item") if owned else _price(detail)
-	var buy := UIKit.button(body,value,Rect2(0,799,952,142),host.send.bind(&"buy_product",detail),true,49)
+	text(body,host.tr(&"store_restore_hint"),Rect2(12,765,927,210),35,Ink.MUTED,Ink.BODY,true)
+	var buy := UIKit.button(body,value,Rect2(0,1000,952,142),host.send.bind(&"buy_product",detail),true,49)
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
-	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,968,927,155),35,Ink.MUTED,Ink.BODY,true)
-	text(body,host.tr(&"store_restore_hint"),Rect2(12,1140,927,242),35,Ink.MUTED,Ink.BODY,true)
+	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1400
 
 func _purchases() -> void:

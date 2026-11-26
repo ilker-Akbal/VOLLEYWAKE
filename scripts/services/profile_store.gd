@@ -49,15 +49,16 @@ func _read(source: String) -> Dictionary:
 	return raw
 
 func _latest() -> Dictionary:
-	var saved: Dictionary = {}
-	var existing := false
-	for suffix: String in ["", ".bak", ".intent", ".new"]:
-		existing = existing or FileAccess.file_exists(path + suffix)
+	var saved := _read(path)
+	var backup := _read(path + ".bak")
+	if saved.is_empty() or (not backup.get("commerce",{}).get("entries",{}).is_empty() and _count(backup.get("revision")) > _count(saved.get("revision"))):
+		saved = backup
+	for suffix: String in [".intent", ".new"]:
 		var candidate := _read(path + suffix)
 		if not candidate.is_empty() and (saved.is_empty() or _count(candidate.get("revision")) > _count(saved.get("revision"))):
 			saved = candidate
-	if existing and saved.is_empty():
-		# A missing history must never silently make a previously delivered order new.
+	if saved.is_empty() and FileAccess.file_exists(path + ".purchase-history"):
+		# All purchase snapshots disappeared on this installation. Keep offline play available.
 		saved.commerce = PurchaseLedger.EMPTY.duplicate(true)
 		saved.commerce.hold = true
 	return _normalize(saved)
@@ -497,6 +498,20 @@ func record_purchase(platform: String, id: String, digest: String, quantity: int
 	if not PurchaseLedger.record(data.commerce,platform,id,digest,quantity,revoked):
 		_unlock()
 		return false
+	if not path.is_empty() and not FileAccess.file_exists(path + ".purchase-history"):
+		var marker := FileAccess.open(path + ".purchase-history",FileAccess.WRITE)
+		if marker == null:
+			data = _latest()
+			_unlock()
+			return false
+		marker.store_8(1)
+		marker.flush()
+		var durable := marker.get_error() == OK
+		marker.close()
+		if not durable:
+			data = _latest()
+			_unlock()
+			return false
 	if revoked:
 		for slot: String in data.selected:
 			if not owns(data.selected[slot]): data.selected[slot] = MetaCatalog.DEFAULTS[slot]
@@ -511,10 +526,31 @@ func _purchase_mirrored(digest: String) -> bool:
 		if _read(path+suffix).get("commerce",{}).get("entries",{}).get(digest) != data.commerce.entries[digest]: return false
 	return true
 
+func observe_play_ownership(seen: Dictionary, priced: Dictionary, now: int) -> bool:
+	if now <= 0 or not _begin(): return false
+	var dirty := false
+	for key: String in data.commerce.entries:
+		var row: Dictionary = data.commerce.entries[key]
+		if row.platform != "android" or row.action != "acknowledge" or row.grant != "granted" or not priced.has(row.product) or seen.has(key): continue
+		var previous_absence := _unix(row.get("absent_since"))
+		if previous_absence == 0:
+			row.absent_since = now
+			dirty = true
+		elif now - previous_absence >= 86400 and row.get("listed",true):
+			# Repeat online evidence changes local availability. A signed re-delivery restores it.
+			row.listed = false
+			dirty = true
+	if not dirty:
+		_unlock()
+		return true
+	for slot: String in data.selected:
+		if not owns(data.selected[slot]): data.selected[slot] = MetaCatalog.DEFAULTS[slot]
+	return _commit()
+
 func purchase_final(digest: String, status: String) -> bool:
 	if status not in ["done", "unobserved"] or not _begin(): return false
 	var row: Dictionary = data.commerce.entries.get(digest, {})
-	if row.is_empty() or data.commerce.hold:
+	if row.is_empty():
 		_unlock()
 		return false
 	if row.final == status or row.final == "done":

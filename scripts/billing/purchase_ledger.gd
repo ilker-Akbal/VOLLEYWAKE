@@ -26,16 +26,21 @@ static func valid(book: Dictionary) -> bool:
 		if entry.get("grant") not in ["granted","revoked"] or entry.get("final") not in ["pending","done","unobserved"]: return false
 		if entry.get("action") != action_for(entry.platform, id): return false
 		if not whole(entry.get("crystals"), 9007199254740991) or int(entry.crystals) != int(PRODUCTS.data[id].crystals) * int(entry.quantity): return false
+		if not whole(entry.get("absent_since",0),253402300799) or not entry.get("listed",true) is bool: return false
 		if entry.get("items") != PRODUCTS.data[id].get("items", []): return false
 	return true
 
 static func record(book: Dictionary, platform: String, id: String, digest: String, quantity: int, revoked: bool) -> bool:
-	if book.hold or platform not in ["android","ios"] or not valid_digest(digest) or not PRODUCTS.data.has(id): return false
+	if platform not in ["android","ios"] or not valid_digest(digest) or not PRODUCTS.data.has(id): return false
 	var spec: Dictionary = PRODUCTS.data[id]
+	if book.hold and spec.kind == "consumable": return false
 	if quantity < 1 or quantity > 2147483647 or (spec.kind == "permanent" and quantity != 1): return false
 	var old: Dictionary = book.entries.get(digest, {})
 	if not old.is_empty():
 		if old.platform != platform or old.product != id or int(old.quantity) != quantity: return false
+		if not revoked and old.grant == "granted":
+			old.erase("absent_since")
+			old.erase("listed")
 		if revoked and old.grant != "revoked":
 			old.grant = "revoked"
 			old.final = "pending"
@@ -50,7 +55,7 @@ static func record(book: Dictionary, platform: String, id: String, digest: Strin
 
 static func owns(book: Dictionary, id: String) -> bool:
 	for row: Dictionary in book.entries.values():
-		if row.grant == "granted" and (row.product == id or id in row.items) and PRODUCTS.data[row.product].kind == "permanent":
+		if row.grant == "granted" and row.get("listed",true) and (row.product == id or id in row.items) and PRODUCTS.data[row.product].kind == "permanent":
 			return true
 	return false
 

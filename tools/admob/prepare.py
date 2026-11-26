@@ -230,6 +230,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
             + "\n    <application\n",
         )
         if has_billing:
+            manifest = manifest.replace("<application\n", '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <application\n', 1)
             backup_dir = app / "src/main/res/xml"
             backup_dir.mkdir(parents=True, exist_ok=True)
             exclusion = '<exclude domain="root" path="."/><exclude domain="file" path="."/>'
