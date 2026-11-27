@@ -55,7 +55,13 @@ target.build_configurations.each do |config|
   config.build_settings['DEVELOPMENT_TEAM'] = settings.fetch('team_id','')
   config.build_settings['MARKETING_VERSION'] = '1.0.0'
   config.build_settings['CURRENT_PROJECT_VERSION'] = settings.fetch('build_number').to_s
-  config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+  if mode == 'distribution' && settings.key?('signing_profile_uuid')
+    config.build_settings['CODE_SIGN_STYLE'] = 'Manual'
+    config.build_settings['CODE_SIGN_IDENTITY'] = settings.fetch('signing_certificate')
+    config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = settings.fetch('signing_profile_uuid')
+  else
+    config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+  end
 end
 if mode != 'distribution'
   check = target.new_shell_script_build_phase('Development scheme archive guard')

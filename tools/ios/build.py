@@ -189,6 +189,12 @@ def main():
         )
     if not (project / "project.pbxproj").is_file():
         raise RuntimeError("Godot did not generate the Xcode project")
+    if not cfg.get("team_id"):
+        # Godot inserts the required export value unquoted into OpenStep syntax.
+        # Remove the export-only variable before loading the unsigned Xcode project.
+        pbx = project / "project.pbxproj"
+        value = pbx.read_text().replace('"$(VOLLEY_UNSIGNED_TEAM)"', '""')
+        pbx.write_text(value.replace("$(VOLLEY_UNSIGNED_TEAM)", '""'))
     plists = [
         p
         for p in dest.rglob("*-Info.plist")
@@ -298,6 +304,7 @@ def main():
     scheme = configured.stdout.strip().splitlines()[-1]
     if not (project / "xcshareddata/xcschemes" / (scheme + ".xcscheme")).is_file():
         raise RuntimeError("Shared scheme missing")
+    (dest / "volley-scheme.txt").write_text(scheme + "\n")
     cmd = [
         "xcodebuild",
         "-project",
