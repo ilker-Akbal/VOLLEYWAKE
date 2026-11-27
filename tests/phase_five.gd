@@ -1,6 +1,6 @@
 extends RefCounted
 
-const P4 := preload("res://tests/phase_four.gd")
+const BALANCE := preload("res://resources/balance/arcade.tres")
 const MAIN := preload("res://scenes/game/main.tscn")
 const S := RewardedAdService.State
 const RULES := RewardedAdService.RULES
@@ -37,9 +37,20 @@ class InterruptedStore extends ProfileStore:
 			return ERR_FILE_CANT_WRITE
 		return super._write_snapshot(target,payload)
 
-static func settle(p: ProfileStore, catches: int = 12, reason: StringName = &"standard") -> RunSession:
-	var r := P4.sample(p,"classic",catches)
-	r.end_reason = reason
+static func write_fixture(path: String, content: String) -> void:
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(content)
+	file.close()
+
+static func settle(p: ProfileStore, hits: int=12, reason: StringName=&"breach") -> RunSession:
+	var r:=RunSession.new(BALANCE)
+	r.mode=MetaCatalog.MODES.classic
+	r.start(77,false)
+	p.register_run(r.run_id)
+	r.field.impacts=hits
+	r.elapsed=25.0
+	r.state=RunSession.State.LOST
+	r.end_reason=reason
 	p.record(r)
 	return r
 
@@ -134,9 +145,9 @@ static func units(check: Callable, dir: String) -> void:
 	check.call(isolated.data.crystals==balance+4 and isolated.data.receipt.id==later.run_id and isolated.data.receipt.bonus=="","Late proof pays the original run after the next result")
 	fake.verify(tx,r.run_id)
 	check.call(isolated.data.crystals==balance+4,"Duplicate earned callback is idempotent")
-	P4._write(isolated.path,before)
-	P4._write(isolated.path+".intent",after)
-	P4._write(isolated.path+".new","{")
+	write_fixture(isolated.path,before)
+	write_fixture(isolated.path+".intent",after)
+	write_fixture(isolated.path+".new","{")
 	var recovered := ProfileStore.new(isolated.path)
 	check.call(recovered.data.crystals==balance+4 and recovered.data.ad_transactions[tx].paid,"Interrupted atomic write recovers wallet and paid flag together")
 	var anchor := int(recovered.data.ad_clock)
@@ -192,8 +203,8 @@ static func interface(check: Callable, tree: SceneTree) -> void:
 	g.run.start(123,false)
 	p.register_run(g.run.run_id)
 	g.run.elapsed = 12
-	g.run.caught_count = 2
-	g.run.end_reason = &"standard"
+	g.run.field.impacts = 2
+	g.run.end_reason = &"breach"
 	g.run.state = RunSession.State.LOST
 	g._state_changed()
 	fake.initialized.emit()

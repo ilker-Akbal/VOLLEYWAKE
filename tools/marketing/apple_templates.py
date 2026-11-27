@@ -35,7 +35,7 @@ def template(label, width, height):
   <rect width="{width}" height="{height}" fill="#0b1420"/>
   <g id="editorial-caption" fill="#f5f2e8" font-family="{font}">
     <text x="{margin}" y="{round(height * 0.061)}" font-size="{label_size}" letter-spacing="{round(width * .002)}" fill="#55e8d0">CAPTURE LAYOUT</text>
-    <text id="headline" x="{margin}" y="{round(height * .125)}" font-size="{round(width * .073)}" font-weight="700">Catch their attacks.</text>
+    <text id="headline" x="{margin}" y="{round(height * .125)}" font-size="{round(width * .073)}" font-weight="700">Defend the core.</text>
   </g>
   <g id="capture-slot">
     <desc>Replace this rectangle with a native full-frame image at the same x, y, width and height. Keep preserveAspectRatio="xMidYMid meet".</desc>

@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 kind = 4
-health = 3
-hit_radius = 30
-cooldown = 1.45
-warning = 1.22
+health = 19
+hit_radius = 25
+cooldown = 4.0
+warning = 1.48
 burst_count = 1
 burst_gap = 0.2
 energy = 0
@@ -16,3 +16,10 @@ threat_cost = 2
 speed_scale = 1.72
 points = 135
 xp = 3
+advance = 61
+orbit_speed = 0.045
+impact_damage = 13
+family = &"sniper"
+melee = false
+reach = 386
+threat_priority = 77

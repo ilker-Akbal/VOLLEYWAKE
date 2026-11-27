@@ -4,14 +4,22 @@
 
 [resource]
 script = ExtResource("1")
+threat_cost = 3
 kind = 3
 boss = true
-health = 38
-hit_radius = 65
-cooldown = 0.58
-warning = 0.7
+health = 135
+hit_radius = 58
+cooldown = 2.6
+warning = 1.1
 burst_count = 2
 burst_gap = 0.23
 energy = 0
 points = 1250
-xp = 0
+xp = 4
+advance = 137
+orbit_speed = 0.09
+impact_damage = 10
+family = &"warden"
+melee = false
+reach = 290
+threat_priority = 70

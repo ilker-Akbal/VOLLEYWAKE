@@ -3,7 +3,7 @@ param(
     [string] $OutputDir = (Join-Path $PSScriptRoot '../build/phase-6/playtest-analysis'),
     [ValidateSet('Human','QA','Synthetic','Unclassified')] [string] $Cohort = 'Human',
     [string] $GameVersion,
-    [ValidateSet('Classic','Endless','Boss_Rush','Challenges','Unknown')] [string] $Mode,
+    [ValidateSet('Campaign','Classic','Endless','Boss_Rush','Challenges','Unknown')] [string] $Mode,
     [string] $Targets
 )
 $ErrorActionPreference = 'Stop'

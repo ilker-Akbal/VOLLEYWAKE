@@ -1,0 +1,54 @@
+{
+  "build_source": "c4c0fd600bc28fae625f5e791e56e756a0595c8c",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "full_suite": [
+    "STATION TESTS checks=649 failed=0",
+    "ENEMY AI checks=30 failed=0",
+    "CAMPAIGN ROUTES won=300/300 checks=1140 failed=0 first_upgrade=1 stars=900",
+    "LADDER SOAK scenarios=3 failed=0",
+    "PREMIUM TESTS checks=193 failed=0",
+    "STORE FLOW failed=0 checks=50 fixture=temporary",
+    "AD_PLACEMENT checks=23 failed=0",
+    "PROFILE CONTENTION payouts=1 purchases=1 runs=1 wallet=4 separate_runs=2 recovered=true passed=true",
+    "Ran 52 tests in 3.285s",
+    "Ran 9 tests in 1.307s"
+  ],
+  "graphics": [
+    "ENEMY CROWD cases=4 failed=0",
+    "RENDER MATRIX cases=9 failed=0"
+  ],
+  "campaign": {
+    "presses": 6194,
+    "drags": 52611,
+    "releases": 4706,
+    "target_switches": 6527,
+    "stars": 798,
+    "melee_births": 5221,
+    "ranged_births": 1651,
+    "active_seconds": 19405.95,
+    "held_seconds": 6432.51,
+    "mastery_replayed_levels": 76,
+    "mastery_additional_attempts": 84,
+    "final_stars": 900
+  },
+  "maxed_idle_cases": 28,
+  "captured_screenshots": 30,
+  "localized_store_screenshots": 12,
+  "localized_trailers": 2,
+  "archives": 5,
+  "android": {
+    "android_api": 36,
+    "page_sizes_verified": [
+      16384,
+      4096
+    ],
+    "installed_apks": 3,
+    "installed_bundles": 2,
+    "paired_versions": [
+      "0.9.0",
+      "0.9.1"
+    ],
+    "paired_density_runs": 4,
+    "real_purchases": 0
+  }
+}

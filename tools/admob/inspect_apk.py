@@ -36,7 +36,7 @@ def check_store_assets(archive, prefix):
         (root / "resources/store/products.json").read_text(encoding="utf8")
     )
     assert catalog == expected and len(catalog) == 8
-    assert b"[verifier]" in archive.read(path + "service.cfg")
+    assert path + "service.cfg" not in archive.namelist()
 
 
 def inspect(apk, build_tools, variant, out, license_checkout=False):
@@ -59,7 +59,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
             if re.search(
                 r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:jks|keystore|ps1|p12)$",
                 n,
-                re.I,
+                re.IGNORECASE,
             )
         ]
         assert not forbidden, forbidden
@@ -74,7 +74,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
     bridge = any(b"Lcom/gerigonder/billing/PlayBillingBridge;" in d for d in dex)
     is_demo = variant in ("adtest", "verification")
     checkout = re.search(
-        r"com\.gerigonder\.LICENSE_CHECKOUT[^\n]+\n\s+A: android:value[^\n]+\(type 0x12\)0x([0-9a-f]+)",
+        r"com\.gerigonder\.STORE_CHECKOUT[^\n]+\n\s+A: android:value[^\n]+\(type 0x12\)0x([0-9a-f]+)",
         manifest,
     )
     if is_demo:
@@ -142,7 +142,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
         and result["all_loads_16k"]
     )
     assert result["min_sdk"] == 24 and result["target_sdk"] == 36
-    assert "versionName='0.7.0'" in badging and "versionCode='7'" in badging
+    assert "versionName='0.10.1'" in badging and "versionCode='12'" in badging
     assert "VOLLEYWAKE" in badging
     assert billing == bridge == is_demo
     assert ("com.android.vending.BILLING" in result["manifest_permissions"]) == is_demo

@@ -1,0 +1,37 @@
+{
+  "version": "0.9.0",
+  "versionCode": 9,
+  "source": "8919cca202e9ff453e29b9a08e0545274d87eb64",
+  "artifacts": [
+    {
+      "path": "android/VOLLEYWAKE-monetization-test.apk",
+      "bytes": 73852803,
+      "sha256": "9223b014877a7ec1b3618a71f963c1d4e60a9b6a17276b5bd1dc5cbc8932d7a3"
+    },
+    {
+      "path": "android/VOLLEYWAKE-production-local.aab",
+      "bytes": 55726379,
+      "sha256": "4590ef89d0a5ed0e167cf903a59b75e5674154f7758b64ea2b5df53c954fbaa0"
+    },
+    {
+      "path": "android/VOLLEYWAKE-research-debug.apk",
+      "bytes": 59588114,
+      "sha256": "785dac212bbbe0481d7b8f3460bbe6e30e65fb59ea1237c4798b9d49b8764f63"
+    },
+    {
+      "path": "android/VOLLEYWAKE-verification-release.aab",
+      "bytes": 61774146,
+      "sha256": "7aee5bcc81fe2f2b8a20a32d3e06a4557d66ba3d925a6fc279a6243c13ae1454"
+    },
+    {
+      "path": "android/VOLLEYWAKE-verification-release.apk",
+      "bytes": 61926381,
+      "sha256": "59ba08ac3ae8520d261d5961500d0b987a8fa3b2013877fa5ecf65272d25ffd4"
+    },
+    {
+      "path": "windows/VOLLEYWAKE.exe",
+      "bytes": 111834896,
+      "sha256": "7015673793f284c2ba9ec452d56220a45d8cb9bdfc2779c57ead1af8411f35d1"
+    }
+  ]
+}

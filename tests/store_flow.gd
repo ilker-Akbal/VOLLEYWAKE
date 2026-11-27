@@ -1,15 +1,32 @@
 extends SceneTree
 
-class FakeBridge extends RefCounted:
-	signal billing_event(kind: String, data: String)
+class Fake extends BillingProvider:
 	var queried: Array = []
 	var launches := 0
 	var restores := 0
-	func connectStore() -> void: billing_event.emit("connection",JSON.stringify({"state":"ready","code":0}))
-	func queryProducts(ids: String) -> void: queried = JSON.parse_string(ids)
-	func restorePurchases() -> void: restores += 1
+	var finals: Array[String] = []
+	var enabled := true
+	func _init(store_platform: String) -> void: platform = store_platform
+	func connect_store() -> void: event.emit("connection",{"state":"ready","code":0})
+	func query(ids: Array) -> void: queried = ids
+	func restore(_explicit: bool) -> void: restores += 1
+	func can_launch() -> bool: return enabled
+	func launch(_id: String,_quote: String) -> void: launches += 1
+	func finalize(key: String,action: String) -> void: finals.append(key + "/" + action)
+	func observe(id: String, key: String, state: String = "purchased", verified: bool = true, quantity: int = 1, source: String = "update") -> void:
+		event.emit("purchases",{"source":source,"code":0,"items":[{"product_id":id,"digest":key,"state":state,"verified":verified,"quantity":quantity}]})
+
+class NativeFixture extends RefCounted:
+	signal billing_event(kind: String, raw: String)
+	var ids: Array = []
+	var restored := false
+	var finalized := ""
+	func connectStore() -> void: billing_event.emit("connection",'{"state":"ready","code":0}')
+	func queryProducts(raw: String) -> void: ids = JSON.parse_string(raw)
+	func restorePurchases(_user_requested: bool) -> void: restored = true
 	func canLaunch() -> bool: return true
-	func launchPurchase(_id: String, _account: String, _quote: String) -> void: launches += 1
+	func launchPurchase(_id: String,_quote: String) -> void: pass
+	func finalizePurchase(key: String, action: String) -> void: finalized = key + "/" + action
 	func releaseStore() -> void: pass
 
 var checks := 0
@@ -24,7 +41,6 @@ func check(value: bool, label: String) -> void:
 		failed += 1
 
 func _run() -> void:
-	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_cmdline_user_args()[0]))
 	var game: OrbitGame = preload("res://scenes/game/main.tscn").instantiate()
 	game.developer_preview = true
 	game.profile = ProfileStore.new("")
@@ -52,58 +68,53 @@ func _run() -> void:
 	game.ui.overlay.store._tab("premium")
 	game._command(&"preview_store_item","core_void")
 	check(game.ui.overlay.shown == &"hangar" and game.ui.overlay.collection.selected == "core_void","Store to Hangar preview")
-	var mock := FakeBridge.new()
-	billing.provider = GooglePlayBillingProvider.new(mock)
-	billing.provider.event.connect(billing._event)
-	billing.provider.connect_store()
-	check(mock.queried.size()==8 and mock.restores==1,"queries and restore on connection")
-	mock.billing_event.emit("products",JSON.stringify({"code":0,"items":[{"id":"crystals_100","price":"R$ 4,99","currency":"BRL","price_micros":4990000,"quote":"brl-499"},{"id":"unknown","price":"£1"}],"unfetched":["starter_pack"]}))
-	check(billing.products.size()==1 and billing.products.crystals_100.price=="R$ 4,99","only real product metadata display passed through")
-	check(not billing.can_pay("crystals_100"),"QA metadata cannot activate checkout")
-	billing.flow_product = "crystals_100"
-	mock.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":-1,"items":[]}))
-	check(billing.flow_product == "crystals_100","restore failure cannot release an active checkout screen")
-	billing.flow_product = ""
+	var fake := Fake.new("android")
+	billing.setup(game.profile,false,fake)
+	game._command(&"back")
+	game._command(&"store")
+	check(fake.queried.size()==8 and fake.restores==1,"connect queries catalog and owned purchases")
+	fake.event.emit("products",{"code":0,"items":[{"id":"crystals_100","price":"R$ 4,99","currency":"BRL","price_micros":4990000,"quote":"brl-499"},{"id":"unknown","price":"£1"}]})
+	check(billing.products.size()==1 and billing.products.crystals_100.price=="R$ 4,99","display native localized offer only")
+	fake.enabled = false
 	billing.purchase("crystals_100")
-	check(mock.launches==0,"production gate survives provider capability")
-	mock.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[{"product_id":"crystals_100","state":"pending"}]}))
-	check(billing.state=="Pending" and game.profile.crystal_balance()==0,"pending cannot grant")
-	mock.billing_event.emit("flow",JSON.stringify({"state":"cancelled","code":1}))
-	check(billing.state=="Cancelled","cancelled checkout")
-	mock.billing_event.emit("flow",JSON.stringify({"state":"failed","code":7}))
-	check(mock.restores==2,"owned recovery queries ledger")
-	var client := billing.verifier
-	client.configured = true
-	client.origin = fixture.origin
-	client.device = fixture.device
-	client.account_id = fixture.account
-	client.bearer = fixture.session
-	check(client.key.load_from_string(fixture.public,true)==OK,"Python public key accepted in Godot")
-	check(not client.accept(fixture.expired,false),"expired signed wallet cannot revive rights")
-	client.realm = "license"
-	check(not client.accept(fixture.initial,false),"different realm cannot import a signed wallet")
-	client.realm = "mock"
-	check(client.accept(fixture.initial,false),"Godot verifies server-signed RSA snapshot")
-	var modified: Dictionary = fixture.initial.duplicate(true)
-	modified.payload = str(modified.payload).replace('"paid":0','"paid":500')
-	check(not client.accept(modified,false),"tampered snapshot rejected")
-	var result := await client.post("verify",{"product":"starter_pack","token":fixture.reference})
-	check(result.get("state")=="Acknowledged" and client.accept(result.wallet,false),"authenticated verification over HTTP")
-	check(client.wallet.paid == 250 and client.wallet.items.has("trail_starter") and client.wallet.entitlements.has("starter_pack"),"atomic starter")
-	game.profile.apply_wallet(client.wallet,true)
-	check(game.profile.owns("core_starter") and game.profile.data.crystals==0 and game.profile.paid_balance()==250,"paid cache is separate from earned balance")
-	var replay := await client.post("verify",{"product":"starter_pack","token":fixture.reference})
-	check(client.accept(replay.wallet,false) and client.wallet.paid==250,"callback replay does not grant")
-	check(not client.accept(fixture.initial,false),"rollback rejected")
-	client.device = "another"
-	check(not client.accept(result.wallet,false),"copied cache rejected")
-	client.device = fixture.device
-	var lost := await client.post("verify",{"product":"starter_pack","token":"invalid"})
-	check(lost.has("error") and client.wallet.entitlements.has("starter_pack"),"platform failure keeps last verified rights")
-	var bad := await client.post("spend",{"item":"core_starter","request":"a".repeat(32)})
-	check(bad.has("error"),"exclusive items cannot be acquired by direct spend")
-	game.profile.apply_wallet(client.wallet,false)
-	check(not game.profile.can_afford("core_solar") and game.profile.owns("core_starter"),"offline paid spending denied; existing rights retained")
+	var key := "order".sha256_text()
+	fake.observe("crystals_100",key)
+	check(fake.launches==0 and game.profile.paid_balance()==0,"closed checkout cannot mint")
+	fake.enabled = true
+	billing.purchase("crystals_100")
+	check(fake.launches==1 and game.ads.payment_open,"checkout excludes ads")
+	fake.event.emit("purchases",{"source":"restore","code":-1})
+	check(billing.presenting(),"failed automatic restore preserves checkout")
+	fake.observe("crystals_100",key,"pending")
+	check(not billing.presenting() and billing.state=="Pending" and game.profile.paid_balance()==0,"pending does not settle")
+	fake.event.emit("flow",{"state":"cancelled","code":1})
+	check(billing.state=="Cancelled" and fake.finals.is_empty(),"cancellation grants nothing")
+	fake.observe("crystals_100",key,"purchased",false)
+	fake.observe("crystals_100","invalid digest")
+	fake.observe("crystals_100",key,"purchased",true,0)
+	check(game.profile.paid_balance()==0 and fake.finals.is_empty(),"invalid rows fail closed")
+	fake.observe("crystals_100",key,"purchased",true,2)
+	check(game.profile.paid_balance()==200 and game.profile.data.crystals==0 and fake.finals.size()==1,"verified quantity credited before consume")
+	fake.observe("crystals_100",key,"purchased",true,2)
+	check(game.profile.paid_balance()==200 and fake.finals.size()==1,"in-flight duplicate")
+	fake.event.emit("final",{"code":0,"digest":key})
+	fake.observe("crystals_100",key,"purchased",true,2)
+	check(fake.finals.size()==1 and game.profile.data.commerce.entries[key].final=="done","duplicate after finalization")
+	fake.observe("remove_ads","ads".sha256_text())
+	check(game._ads_removed(),"local entitlement suppresses automatic ads")
+	fake.event.emit("purchases",{"source":"restore","code":0,"items":[],"complete":true})
+	check(game._ads_removed(),"empty ownership response keeps permanent rights")
+	var ad_key := "ads".sha256_text()
+	var priced := {"remove_ads":true}
+	game.profile.observe_play_ownership({},priced,100)
+	game.profile.observe_play_ownership({},priced,101)
+	check(game._ads_removed(),"closely repeated online responses preserve ownership")
+	game.profile.observe_play_ownership({},priced,86501)
+	check(not game._ads_removed(),"two independently corroborated missing listings suspend the right")
+	fake.observe("remove_ads",ad_key)
+	check(game._ads_removed(),"verified permanent ownership restores after account switch")
+	_disk_checks()
+	await _bridge_checks()
 	game._command(&"back")
 	game.profile.data.trained = true
 	game._command(&"play")
@@ -115,19 +126,139 @@ func _run() -> void:
 	touch.pressed = true
 	touch.position = band
 	game._input(touch)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"ad touch cannot take the shield")
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"ad touch cannot prioritize a threat")
 	touch.position = game.play_rect.get_center()+Vector2(100,0)
 	game._input(touch)
-	check(game.pointer.owner==0 and game.run.shield.held,"combat touch inside playfield takes the shield")
+	check(game.pointer.owner==0 and game.run.station.firing,"combat touch inside playfield prioritizes a threat")
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
 	drag.position = band
 	game._input(drag)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"crossing into ad buffer cancels without release")
-	var aim := game.run.shield.target
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"crossing into ad buffer cancels without release")
+	var aim := game.run.station.aim
 	game._banner_space(0)
-	check(game.arena.get_global_transform()==combat_transform and game.run.shield.target==aim,"fight matrix and aim stay fixed on ad collapse")
+	check(game.arena.get_global_transform()==combat_transform and game.run.station.aim==aim,"fight matrix and aim stay fixed on ad collapse")
 	game.queue_free()
 	await process_frame
 	print("STORE FLOW failed=",failed," checks=",checks," fixture=temporary")
 	quit(1 if failed else 0)
+
+
+func _disk_checks() -> void:
+	var folder := OS.get_temp_dir().path_join("volley-purchase-"+Crypto.new().generate_random_bytes(8).hex_encode())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join("profile.json")
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string('{"version":2,"trained":true,"crystals":8,"runs":12,"language":"tr","owned":["core_solar"]}')
+	file.close()
+	var p := ProfileStore.new(path)
+	check(p.data.trained and p.data.crystals==8 and p.owns("core_solar") and p.data.legacy.runs==12 and p.paid_balance()==0,"pre-commerce profile migration")
+	var id := "purchased offline".sha256_text()
+	var service := BillingService.new()
+	var fake := Fake.new("android")
+	root.add_child(service)
+	service.setup(p,false,fake)
+	# Process dies after checkout, before its callback. Play returns ownership at launch.
+	fake.event.emit("products",{"code":0,"items":[{"id":"crystals_550","price":"€4","currency":"EUR","price_micros":4000000,"quote":"eur"}]})
+	service.purchase("crystals_550")
+	check(service.presenting() and p.paid_balance()==0,"terminated checkout has no speculative grant")
+	service.free()
+	service = BillingService.new()
+	fake = Fake.new("android")
+	root.add_child(service)
+	service.setup(ProfileStore.new(path),false,fake)
+	DirAccess.make_dir_absolute(path+".bak.new")
+	fake.observe("crystals_550",id,"purchased",true,1,"restore")
+	check(fake.finals.is_empty(),"failed backup blocks consume even if primary was written")
+	DirAccess.remove_absolute(path+".bak.new")
+	fake.observe("crystals_550",id,"purchased",true,1,"restore")
+	var loaded := ProfileStore.new(path)
+	check(loaded.paid_balance()==550 and loaded.data.commerce.entries[id].final=="pending" and fake.finals==[id+"/consume"],"grant and digest survive a kill before consume")
+	service.free()
+	service = BillingService.new()
+	fake = Fake.new("android")
+	root.add_child(service)
+	service.setup(loaded,false,fake)
+	fake.observe("crystals_550",id,"purchased",true,1,"restore")
+	check(fake.finals==[id+"/consume"] and loaded.paid_balance()==550,"resume retries interrupted consume without minting")
+	fake.event.emit("final",{"digest":id,"code":-1})
+	fake.event.emit("purchases",{"source":"restore","code":0,"items":[],"complete":true})
+	check(loaded.data.commerce.entries[id].final=="unobserved" and loaded.paid_balance()==550,"lost final reply keeps balance and records uncertainty")
+	fake.observe("crystals_550",id)
+	fake.event.emit("final",{"digest":id,"code":0})
+	var pack := "pack".sha256_text()
+	fake.observe("starter_pack",pack)
+	fake.event.emit("final",{"digest":pack,"code":-1})
+	fake.observe("starter_pack",pack)
+	check(fake.finals.count(pack+"/acknowledge")==2 and loaded.paid_balance()==550,"non-consumable ack retry without starter currency")
+	fake.event.emit("final",{"digest":pack,"code":0})
+	check(loaded.equip("core_starter") and ProfileStore.new(path).data.selected.core=="core_starter","permanent selection survives restart")
+	var cost := MetaCatalog.price("trail_twin")
+	check(cost > 8 and loaded.buy("trail_twin")=="purchased" and loaded.paid_balance()==550-cost and loaded.data.crystals>=8,"local paid spend and earned balance remain separate")
+	var snapshot := loaded.paid_balance()
+	file = FileAccess.open(path,FileAccess.WRITE)
+	file.store_string('{"version":3,"purchase_snapshot":"{}","purchase_checksum":"wrong"}')
+	file.close()
+	var recovered := ProfileStore.new(path)
+	check(recovered.paid_balance()==snapshot and recovered.owns("trail_twin") and recovered.owns("core_starter"),"corrupt primary recovers complete latest backup")
+	var fresh := ProfileStore.new(folder.path_join("reinstalled.json"))
+	service.free()
+	service = BillingService.new()
+	fake = Fake.new("ios")
+	root.add_child(service)
+	service.setup(fresh,false,fake)
+	fake.observe("starter_pack",pack,"purchased",true,1,"restore")
+	fake.observe("starter_pack",pack,"purchased",true,1,"restore")
+	check(fresh.owns("core_starter") and fresh.owns("trail_starter") and fresh.paid_balance()==0 and fake.finals==[pack+"/finish"],"fresh store restore grants cosmetics only")
+	fake.event.emit("final",{"digest":pack,"code":0})
+	fake.observe("starter_pack",pack,"revoked")
+	fake.observe("starter_pack",pack)
+	check(not fresh.owns("core_starter") and fresh.paid_balance()==0,"verified revocation survives stale re-delivery")
+	service.free()
+	file = FileAccess.open(path+".bak",FileAccess.WRITE)
+	file.store_string("broken")
+	file.close()
+	var broken := ProfileStore.new(path)
+	check(broken.data.commerce.hold and not broken.record_purchase("android","crystals_550",id,1,false),"unrecoverable history blocks repeat grants")
+	check(broken.record_purchase("android","remove_ads","owned".sha256_text(),1,false) and broken.owns("remove_ads"),"damaged paid history still restores permanent rights")
+	var denied := BillingService.new()
+	root.add_child(denied)
+	denied.setup(ProfileStore.new("user://unused-fixture-path.json"),false,Fake.new("android"))
+	check(not denied.active,"mock cannot touch a personal profile")
+	denied.free()
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
+
+func _bridge_checks() -> void:
+	var bridge := NativeFixture.new()
+	var service := BillingService.new()
+	var p := ProfileStore.new("")
+	root.add_child(service)
+	service.setup(p,false,NativeStoreProvider.new(bridge,"android"))
+	await process_frame
+	check(bridge.ids.size()==8 and bridge.restored,"native deferred JSON connection queries prices and ownership")
+	var key := "native-fixture".sha256_text()
+	bridge.billing_event.emit("products",'{"code":0,"items":[{"id":"crystals_100","price":"€0,99","currency":"EUR","price_micros":990000,"quote":"euro"}]}')
+	var row := {"product_id":"crystals_100","digest":key,"quantity":1,"verified":true,"state":"purchased"}
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
+	await process_frame
+	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==100 and bridge.finalized==key+"/consume","native callback decodes localized price and verified receipt")
+	bridge.billing_event.emit("final",JSON.stringify({"digest":key,"code":0}))
+	await process_frame
+	check(p.data.commerce.entries[key].final=="done","native settlement completes durable row")
+	var permanent := "existing-store-order".sha256_text()
+	row = {"product_id":"remove_ads","digest":permanent,"quantity":1,"verified":true,"state":"purchased","acknowledged":true}
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":0,"items":[row]}))
+	await process_frame
+	check(p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
+	service.free()
+	var apple := Fake.new("ios")
+	service = BillingService.new()
+	root.add_child(service)
+	service.setup(ProfileStore.new(""),false,apple)
+	service.restore()
+	check(service.presenting() and not service.can_restore(),"interactive App Store sync reserves presentation")
+	apple.event.emit("sync_end",{"code":0})
+	check(not service.presenting(),"restore completion releases presentation")
+	service.free()

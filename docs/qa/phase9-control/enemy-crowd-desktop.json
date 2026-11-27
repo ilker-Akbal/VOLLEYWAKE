@@ -1,0 +1,72 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "platform": "Windows",
+  "quality": "standard",
+  "renderer": "gl_compatibility",
+  "rows": [
+    {
+      "active_salvos": 44,
+      "births": 41,
+      "created_objects": 30,
+      "enemies": 30,
+      "fps": 59.8343305721762,
+      "frame_p50_ms": 16.667,
+      "frame_p95_ms": 16.842,
+      "frames": 359,
+      "minimum_roster": 30,
+      "peak_bolts": 4,
+      "physics_p95_ms": 0.362,
+      "physics_steps": 360,
+      "wall_seconds": 5.9999
+    },
+    {
+      "active_salvos": 44,
+      "births": 71,
+      "created_objects": 60,
+      "enemies": 60,
+      "fps": 59.8349588497154,
+      "frame_p50_ms": 16.665,
+      "frame_p95_ms": 16.841,
+      "frames": 359,
+      "minimum_roster": 60,
+      "peak_bolts": 4,
+      "physics_p95_ms": 0.438,
+      "physics_steps": 360,
+      "wall_seconds": 5.999837
+    },
+    {
+      "active_salvos": 44,
+      "births": 109,
+      "created_objects": 100,
+      "enemies": 100,
+      "fps": 59.8361456321781,
+      "frame_p50_ms": 16.668,
+      "frame_p95_ms": 16.844,
+      "frames": 359,
+      "minimum_roster": 100,
+      "peak_bolts": 3,
+      "physics_p95_ms": 0.548,
+      "physics_steps": 360,
+      "wall_seconds": 5.999718
+    },
+    {
+      "active_salvos": 44,
+      "births": 161,
+      "created_objects": 150,
+      "enemies": 150,
+      "fps": 59.8359162503848,
+      "frame_p50_ms": 16.668,
+      "frame_p95_ms": 16.871,
+      "frames": 359,
+      "minimum_roster": 150,
+      "peak_bolts": 4,
+      "physics_p95_ms": 0.845,
+      "physics_steps": 360,
+      "wall_seconds": 5.999741
+    }
+  ],
+  "screen": "(1920, 1080)",
+  "target_fps": 60,
+  "viewport": "(1080.0, 1920.0)",
+  "warmup_steps": 60
+}

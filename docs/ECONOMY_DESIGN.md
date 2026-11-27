@@ -1,12 +1,12 @@
-# VOLLEYWAKE 0.7.0 · Kristaller ve kozmetikler
+# VOLLEYWAKE 0.8.0 · Kristaller ve kozmetikler
 
 Oyuncu dört modun tamamına ücretsiz erişebilir. **25 kristallik Güneş Ocağı**, sıfır bakiyeden başlayan yeni oyuncu modelinde dördüncü, düzenli Classic modelinde ikinci anlamlı turda karşılanır. Kazanılmış bakiyeler ve daha önce açılmış 16 görünümün kimlikleri korunur. 12 yeni kostümün tamamının kristal fiyatı vardır. Başlangıç paketinin iki özel görünümü ayrı hakla açılır. [Gerçek içerik kataloğu](../resources/balance/economy.tres) · [Ürün kayıtları](../resources/store/products.json)
 
 ## İki bakiyeden harcama
 
-Yerel ücretsiz bakiye maç, başarı, ilk mücadele ve uygun rewarded ödüllerini içerir. Ücretli bakiye, uygulama mağazasında tamamlanan ve sunucunun doğruladığı işlemlerden oluşur. Mağazadaki fiyatı platform verir. Harcama anında ücretsiz bakiye yeterliyse ürün yerelde atomik satın alınır. Aksi halde ücretli bakiye **tek başına** bedeli karşılıyorsa çevrimiçi sunucu işlemi ürünü açabilir. Örneğin 75 ücretsiz ve 50 ücretli kristal, 100 kristallik ürünü karşılamaz. Hangar iki bakiyeyi ve ücretli harcama kullanıldığını gösterir. Satın alınmış kristaller süresizdir. Kullanım alanı VOLLEYWAKE içindeki kozmetiklerdir.
+Yerel ücretsiz bakiye maç, başarı, ilk mücadele ve uygun rewarded ödüllerini içerir. Ücretli bakiye, uygulama mağazasında tamamlanan ve native mağaza köprüsünün doğruladığı işlemlerden oluşur. Mağazadaki fiyatı platform verir. Harcama anında ücretsiz bakiye yeterliyse ürün yerelde atomik satın alınır. Aksi halde ücretli bakiye **tek başına** bedeli karşılıyorsa yerel profil işlemi ürünü açar. Örneğin 75 ücretsiz ve 50 ücretli kristal, 100 kristallik ürünü karşılamaz. Hangar iki bakiyeyi ve ücretli harcama kullanıldığını gösterir. Satın alınmış kristaller süresizdir. Kullanım alanı VOLLEYWAKE içindeki kozmetiklerdir.
 
-Ücretli harcama ve satın alımlarda idempotent sunucu defteri, ürün/hak doğrulaması ve platform mutabakatı gerekir. Önceki ücretsiz görünümlerin yükseltme sonrasında yeni etiket fiyatıyla tekrar alınması gerekmez. Çekirdek, kalkan süsü, animasyon ve izler çarpışma, hasar, yakalama penceresi, menzil, skor ve mühimmat kapasitesine müdahale etmez. Dört mekanik kalkan profili bu görünüm listesinden bağımsızdır.
+Ücretli harcama ve satın alımlarda cihazdaki işlem defteri, mağaza imza denetimi ve kalıcı teslimden sonra platformun onayı gerekir. Önceki ücretsiz görünümlerin yükseltme sonrasında yeni etiket fiyatıyla tekrar alınması gerekmez. Çekirdek, kalkan süsü, animasyon ve izler çarpışma, hasar, yakalama penceresi, menzil, skor ve mühimmat kapasitesine müdahale etmez. Dört mekanik kalkan profili bu görünüm listesinden bağımsızdır.
 
 ## Bir turun getirisi
 
@@ -37,7 +37,7 @@ Erken yenilgi örneği bir yakalama ve yedi saniye, yeni oyuncu beş yakalama ve
 | Legendary · Efsanevi | 750–1.200 | Astral Muhafız 800, Kuantum Yarığı 950, Göksel Hükümdar 1.100, Kızıl Tutulma 1.200 |
 | Mythic · Mitsel | 1.500–2.500 | Boşluk Tekilliği 2.000, Güneş İmparatoru 2.250, Obsidyen Novası 2.500 |
 
-Üç başlangıç görünümü ve başarıyla açılan iki eski görünüm sıfır fiyatlıdır. Başlangıç Paketindeki Fırlatma Uçurtması ve Çifte Flama yalnız paket hakkıyla açılır. Paket tek seferde bu hakları ve 250 kristali verir. Geçerli hakkın geri yüklenmesi 250 kristali yeniden ödemez. [Hangardaki 12 canlı kostüm](media/phase8a/premium-collection.webp) · [Oyunda Hangar](media/phase8a/premium-hangar.webp)
+Üç başlangıç görünümü ve başarıyla açılan iki eski görünüm sıfır fiyatlıdır. Başlangıç Paketindeki Fırlatma Uçurtması ve Çifte Flama yalnız paket hakkıyla açılır. İlk alımda ve mağazadan geri yüklemede bu iki kozmetik açılır. Paket fiyatı yayıncı onayındadır. [Hangardaki 12 canlı kostüm](media/phase8a/premium-collection.webp) · [Oyunda Hangar](media/phase8a/premium-hangar.webp)
 
 ## Bir kristal paketinin kapsadığı fiyatlar
 

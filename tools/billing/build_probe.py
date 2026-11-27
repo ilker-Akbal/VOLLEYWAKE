@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import os
 import re
-from pathlib import Path
 import subprocess
 import tempfile
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -30,7 +30,7 @@ def build(sdk, bt, debug):
     sdk = sdk.resolve()
     tools = sdk / "build-tools" / bt
     jar = sdk / "platforms/android-36/android.jar"
-    dest = ROOT / "build/phase-8b/qa/credential-test.apk"
+    dest = ROOT / "build/phase-10/0.10.1/qa/billing-probe.apk"
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not debug.is_file():
         raise FileNotFoundError(
@@ -46,9 +46,9 @@ def build(sdk, bt, debug):
 
         (work / "AndroidManifest.xml").write_text(
             '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
-            'package="com.gerigonder.credentialtest"><uses-sdk android:minSdkVersion="24" '
+            'package="com.gerigonder.billingtest"><uses-sdk android:minSdkVersion="24" '
             'android:targetSdkVersion="36"/><application android:label="VOLLEYWAKE test instrument"/>'
-            '<instrumentation android:name=".StoreKeyProbe" android:targetPackage="com.gerigonder.arcade"/></manifest>',
+            '<instrumentation android:name=".Probe" android:targetPackage="com.gerigonder.arcade"/></manifest>',
             encoding="utf8",
         )
         cache = (
@@ -72,7 +72,7 @@ def build(sdk, bt, debug):
             os.pathsep.join([str(jar), str(api)]),
             "-d",
             work,
-            ROOT / "tests/android/StoreKeyProbe.java",
+            ROOT / "tests/android/Probe.java",
             ROOT / "tests/android/StoreBillingProbe.java",
         )
         run(
@@ -85,7 +85,7 @@ def build(sdk, bt, debug):
             work,
             "--classpath",
             api,
-            *((work / "com/gerigonder/credentialtest").glob("*.class")),
+            *((work / "com/gerigonder/billingtest").glob("*.class")),
         )
         run(
             tools / "aapt2.exe",

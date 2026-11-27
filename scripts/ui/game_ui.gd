@@ -88,7 +88,7 @@ func refresh(animate: bool = true) -> void:
 	hud.queue_redraw()
 	if in_menu:
 		_menu()
-	if overlay.shown in [&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	if overlay.shown in [&"history",&"map",&"upgrades",&"arsenal",&"missions",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
 		overlay.render(overlay.shown, false)
 		return
 	var page: StringName = &""
@@ -102,44 +102,50 @@ func _menu() -> void:
 	for child: Node in menu.get_children():
 		menu.remove_child(child)
 		child.queue_free()
-	var mark := TextureRect.new()
-	mark.texture = preload("res://icon.svg")
-	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIKit.place(mark,menu,Rect2(56,52,78,78))
-	UIKit.label(menu, tr(&"test_mode") if overlay.test_active else tr(&"genre"), Rect2(139, 62, 640, 58), Ink.MONO, 27, Ink.TEAL)
-	var gear := UIKit.button(menu, "", Rect2(896, 36, 120, 118), send.bind(&"settings"))
-	gear.size = pause_button.size
-	gear.position.x = pause_button.position.x
+	var cleared := int(profile.data.cleared)
+	var course := Career.encounter(Career.next_level(profile.data))
+	var world_size := Career.RULES.itinerary.size()
+	var local_cleared := clampi(cleared-course.world_index*world_size,0,world_size)
+	var accent := Color(str(course.world.color))
+	UIKit.label(menu,"VOLLEYWAKE",Rect2(60,35,413,104),Ink.DISPLAY,74,Ink.PAPER)
+	UIKit.label(menu,tr("credits"),Rect2(488,40,190,36),Ink.MONO,23,Ink.GOLD)
+	UIKit.label(menu,str(profile.data.credits),Rect2(487,78,188,65),Ink.DISPLAY,48,Ink.PAPER)
+	UIKit.label(menu,tr("crystals"),Rect2(686,40,190,36),Ink.MONO,23,Ink.TEAL)
+	UIKit.label(menu,str(profile.crystal_balance()),Rect2(685,78,187,65),Ink.DISPLAY,48,Ink.PAPER)
+	var gear := UIKit.button(menu,"",Rect2(896,36,120,118),send.bind(&"settings"))
 	gear.name = "Settings"
-	gear.accessibility_name = tr(&"settings")
-	ArenaGlyph.put(gear, &"settings", Rect2(33, 32, 54, 54), Ink.PAPER)
-	UIKit.line(menu, Rect2(64, 163, 952, 2))
-	var size_px := 164
-	var first_width := Ink.DISPLAY.get_string_size("VOLLEY", HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-	UIKit.label(menu, "VOLLEY", Rect2(58, 183, first_width, 211), Ink.DISPLAY, size_px, Ink.PAPER)
-	UIKit.label(menu, "WAKE", Rect2(58 + first_width, 183, 655, 211), Ink.DISPLAY, size_px, Ink.TEAL)
-	UIKit.label(menu, tr(&"subtitle"), Rect2(65, 389, 951, 69), Ink.BODY, 40, Ink.MUTED)
-	var row_extra := maxf(0, overlay.min_target - 116)
-	var y := design_height - 736 - row_extra*3
-	_menu_stats(y)
-	var store := UIKit.button(menu,tr(&"store"),Rect2(64,y-148-row_extra,952,116+row_extra),send.bind(&"store"),false,48)
-	store.name = "Store"
-	var pages := [&"hangar", &"modes", &"challenges", &"achievements"]
-	for i: int in range(pages.size()):
-		var key: StringName = pages[i]
-		var b := UIKit.button(menu, tr(key), Rect2(64+(i%2)*484, y+155+floori(i/2.0)*(126+row_extra), 468,116+row_extra), send.bind(key), false, 43)
-		b.name = String(key)
-	var play := UIKit.button(menu, "", Rect2(64, design_height - 273 - row_extra, 952, maxf(132,overlay.min_target)), send.bind(&"play"), true)
-	play.name = "Play"
-	play.accessibility_name = tr(&"play")
-	UIKit.label(play, tr(&"play"), Rect2(39, 11, 760, 107), Ink.DISPLAY, 66, Ink.SKY)
-	ArenaGlyph.put(play, &"arrow", Rect2(856, 39, 54, 54), Ink.SKY)
-	UIKit.label(menu, tr(&"guide"), Rect2(48, design_height - 112, 984, 71), Ink.BODY, 33, Ink.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-
-func _menu_stats(y: float) -> void:
-	UIKit.line(menu, Rect2(64, y, 952, 2))
-	UIKit.label(menu, tr(&"best"), Rect2(64, y + 17, 490, 46), Ink.MONO, 25, Ink.MUTED)
-	UIKit.label(menu, "%06d" % profile.data.best, Rect2(62, y + 56, 500, 87), Ink.DISPLAY, 67, Ink.PAPER)
-	UIKit.label(menu, tr(&"crystals"), Rect2(588, y + 17, 428, 46), Ink.MONO, 25, Ink.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
-	UIKit.label(menu, str(profile.crystal_balance()), Rect2(588, y + 56, 428, 87), Ink.DISPLAY, 67, Ink.PAPER, HORIZONTAL_ALIGNMENT_RIGHT)
+	gear.accessibility_name = tr("settings")
+	ArenaGlyph.put(gear,&"settings",Rect2(33,32,54,54),Ink.PAPER)
+	UIKit.line(menu,Rect2(64,164,952,2))
+	var nameplate := tr("world_n") % (course.world_index+1)
+	if overlay.test_active: nameplate += "   /   "+tr("test_mode")
+	UIKit.label(menu,nameplate.to_upper(),Rect2(64,207,660,54),Ink.MONO,29,accent)
+	UIKit.label(menu,tr("world_"+str(course.world.id)),Rect2(60,266,965,116),Ink.DISPLAY,92,Ink.PAPER)
+	UIKit.label(menu,tr("last_level")%cleared,Rect2(64,392,612,61),Ink.BODY,36,Ink.MUTED)
+	var map := UIKit.button(menu,tr("map"),Rect2(712,390,304,116),send.bind(&"map"),false,37)
+	map.name = "Map"
+	var y := design_height-795
+	UIKit.label(menu,tr("sector_progress")%[local_cleared,world_size],Rect2(64,y-83,952,62),Ink.MONO,26,accent)
+	UIKit.line(menu,Rect2(64,y-12,952,7))
+	if local_cleared>0: UIKit.line(menu,Rect2(64,y-12,952.0*local_cleared/world_size,7),accent)
+	UIKit.label(menu,tr("lvl")%course.number+"   /   "+tr("obj_"+course.objective),Rect2(64,y+13,952,65),Ink.BODY,39,Ink.PAPER)
+	var battle := UIKit.button(menu,tr("battle"),Rect2(64,y+92,952,138),send.bind(&"play"),true,70)
+	battle.name = "Play"
+	for i: int in 2:
+		var id := "endless" if i==0 else "boss_rush"
+		var lock_level := Career.gate(id)
+		var locked := cleared<lock_level
+		var card := UIKit.button(menu,"",Rect2(64+484*i,y+251,468,141),send.bind(&"start_mode",id))
+		card.name = id
+		UIKit.label(card,tr(id),Rect2(25,7,423,66),Ink.DISPLAY,48,Ink.PAPER)
+		UIKit.label(card,tr("clear_to_unlock")%lock_level if locked else tr("available"),Rect2(27,76,415,50),Ink.BODY,28,Ink.MUTED if locked else accent)
+		card.disabled = locked
+		card.accessibility_name = tr(id)+" · "+(tr("clear_to_unlock")%lock_level if locked else tr("available"))
+	var milestone := tr("milestone") % [10,tr("endless")] if cleared<10 else (tr("milestone") % [30,tr("boss_rush")] if cleared<30 else tr("mastery_goal"))
+	UIKit.label(menu,milestone,Rect2(64,y+411,952,65),Ink.BODY,32,Ink.MUTED)
+	UIKit.line(menu,Rect2(64,y+503,952,2))
+	var pages := ["upgrades","hangar","store","missions"]
+	for i: int in pages.size():
+		var id: String = pages[i]
+		var b := UIKit.button(menu,tr("records_nav") if id=="missions" else tr(id),Rect2(64+i*240,y+530,230,130),send.bind(StringName(id)),false,36)
+		b.name = "Store" if id=="store" else id

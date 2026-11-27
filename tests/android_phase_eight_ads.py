@@ -17,8 +17,8 @@ import android_phase_four as device
 import android_phase_six as mobile
 
 AVD = "GeriGonder_P8A_Ads16"
-OUT = device.ROOT / "build/phase-8b/qa/ads-device"
-APK = device.ROOT / "build/phase-8b/android/VOLLEYWAKE-monetization-test.apk"
+OUT = device.ROOT / "build/phase-8c/qa/ads-device"
+APK = device.ROOT / "build/phase-8c/android/VOLLEYWAKE-monetization-test.apk"
 
 
 def frame(p):

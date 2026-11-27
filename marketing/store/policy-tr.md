@@ -1,10 +1,10 @@
 # VOLLEYWAKE gizlilik bildirimi
 
-26 Kasım 2026 tarihli 0.7.0 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
+26 Kasım 2026 tarihli 0.9.1 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
 
 ## Oyun ve araştırma
 
-Dört mod da çevrimdışı çalışır. Dil, ses, grafik tercihleri, öğretici, skorlar, başarılar, ekipman, kazanılan kristaller ve kayıt kurtarma kopyaları cihazda tutulur. Araştırma sürümünde reklam ve ödeme SDK’sı bulunmaz. Ayarlar’dan oyuncu testi başlatırsan ayrı bir profil ve yerel oturum dosyası oluşur. Dosyayı paylaşmak ayrıca senin kararındır.
+Kariyer, Sonsuz, Boss Serisi ve antrenman görevleri çevrimdışı çalışır. Kariyer seviyeleri ve yıldızlar, krediler, kalıcı yükseltmeler, kuşanılan silah ve eklentiler, kazanılan kristaller, güncel ve geçmiş skorlar, başarılar, öğretici ilerlemesi, ayarlar ve kayıt kurtarma kopyaları cihazda tutulur. Araştırma sürümünde reklam ve ödeme SDK’sı bulunmaz. Ayarlar’dan oyuncu testi başlatırsan ayrı bir profil ve yerel oturum dosyası oluşur. Dosyayı paylaşmak ayrıca senin kararındır.
 
 ## Android reklamları
 
@@ -12,15 +12,15 @@ Monetizasyon test sürümü resmî Google demo reklamları kullanır. Gerektiği
 
 Google, SDK ayarlarına göre IP’den çıkarılan yaklaşık konum, cihaz veya uygulama kimlikleri, reklam etkileşimleri, tanı ve performans verileri işleyebilir. Test istekleri de Google’a ulaşır. Son beyan gönderilecek ikiliye, yaş grubuna ve bölgelere göre doğrulanacaktır. [Google reklam verisi beyanı](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure)
 
-## Market ve kurtarma
+## Market ve satın alımları geri yükleme
 
-Yerel fiyatı ve ödeme ekranını Android platform mağazası sağlar. Bu sürümde gerçek ödeme kapalıdır. Yapılandırılmış lisans testinde ticari cüzdan için rastgele hesap referansı, kurtarma sırrı ve cihaza bağlı oturum oluşturulur. Doğrulama servisine kurulum kimliğinin özeti, ürün kimliği ve Play işlem belirteci gider. Servis Google’dan sahipliği denetler, ücretli bakiyeyi, kalıcı hakları, kozmetik harcamalarını ve iadeleri kaydeder ve cüzdan özetini imzalar. Kart numarası, isim, telefon ve e-posta bu servise iletilmez.
+Mağaza hesabını, bölgesel fiyatı ve ödeme bilgilerini platform mağazası yönetir. Bu sürümde canlı ödeme kapalıdır. VOLLEYWAKE cihazdaki profilde mağaza adını, ürünü, tek yönlü işlem özetini, verilen kristal veya eşyayı, harcamayı ve onay durumunu saklar. Native mağaza köprüsü özgün makbuzu bellekte işler. Yayıncının hesap veya ödeme doğrulama hizmeti bulunmaz.
 
-Tamamlanmamış işlem belirteci şifreli tutulur, Google sonlandırmayı doğruladığında şifreli kopyası silinir. Aynı ödülün yeniden verilmesini önlemek için tek yönlü işlem özeti, tutar, alınan ürünler ve iadeler tutulur. Sunucuda oturum ve kurtarma sırlarının özetleri saklanır. Uygulama oturumu Android Keystore ile korur, imzalı cüzdanı çevrimdışı kullanım için önbelleğe alır. Ücretli harcama sunucu bağlantısı gerektirir. Kamuya açık ticari servis dağıtılmadı.
+Aynı mağaza hesabıyla kalıcı reklam kaldırmayı ve başlangıç paketindeki iki kozmetiği geri yükleyebilirsin. Satın alınan kristallerin süresi dolmaz. Uygulama verilerini silersen, yeniden kurarsan veya cihaz değiştirirsen kalan bakiye ve harcama geçmişin kaybolabilir. Alımlar platformlar arasında taşınmaz. Google Play, tüketilmiş kristal paketlerinin iadesini oyuna bildirmeyebilir.
 
 ## Silme ve iletişim
 
-Uygulama verisini temizlemek cihazdaki oyun kaydını, araştırma dosyalarını, cüzdan önbelleğini ve oturumu kaldırır. Sakladığın kurtarma kodu uygun ücretli hakları yeni kurulumda geri getirir. Kimliği doğrulanmış cüzdan erişimi silme işlemi tüm oturumları ve kurtarma sırrını geçersiz kılar. Geliştirme defterinde takma kimlikli ödeme ve iade kayıtları tutulur. Yayın öncesinde kesin saklama süreleri, ayrıca paylaşılan araştırma dosyalarının silinmesi, destek iletişimi ve yasal saklama yükümlülükleri belirlenecektir.
+Uygulama verisini temizlemek yerel ilerlemeyi, satın alma kaydını ve yedeğini, yerel oyuncu testi dosyalarını siler. Sipariş geçmişini ve iade başvurusunu platform mağazası yönetir. Araştırma verisini paylaştıysan kopyası için seni davet eden kişiyle görüşebilirsin. Yayıncının kimliği ve genel iletişim adresi yayından önce eklenecektir.
 
 ## iOS ve bu site
 

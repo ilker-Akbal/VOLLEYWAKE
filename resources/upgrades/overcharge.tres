@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="UpgradeSpec" format=3]
-
-[ext_resource type="Script" path="res://scripts/upgrades/upgrade_spec.gd" id="1"]
-
-[resource]
-script = ExtResource("1")
-key = &"overcharge"
-pulse_fraction = PackedFloat32Array(0.75, 0.625)
-pulse_radius = PackedFloat32Array(155, 210)

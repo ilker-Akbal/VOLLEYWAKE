@@ -24,26 +24,26 @@ Her hedef boyut ve dil için 1–10 JPEG/JPG veya PNG, alfa ve saydamlık içerm
 
 ## Gerçek iOS çekim listesi
 
-| Sıra | Yakalanacak an | Başlık EN / TR | Görünmesi gereken ayrıntı |
+| Sıra | Oyun ekranı | Başlık EN / TR | Kadraj |
 | --- | --- | --- | --- |
-| 1 | İlk düşman mermisi kalkan yayıyla kesişirken | Catch their attacks / Saldırılarını yakala | Gelen tehdidin yönü, kalkan yayı ve çekirdek birlikte. |
-| 2 | Aynı salvolardan birinin gemiye dönüp isabet ettiği an | Send them back / Geri gönder | Kalkan ile hedef arasındaki altın iz ve gemi. |
-| 3 | Gerçek turda teklif edilen iki gücün seçimi veya birlikte tetiklenmesi | Combine your powers / Güçlerini birleştir | Teklif veya sonuç okunur. Görünen kombinasyon turda gerçekten elde edilmiş olmalı. |
-| 4 | Boss Serisi’nde Mimar’ın atış düzenine karşılık | Face the Architect / Mimar’a karşı koy | Boss göstergesi, çıkış ve tehlike uyarısı. |
-| 5 | Kazanılmış kristalle açılmış gerçek görünümün Hangar önizlemesi | Make it yours / Tarzını seç | Çekirdek, kalkan veya izin gerçekten seçili durumu. |
-| 6 | Mod seçimi ve ilgili güçlüklerin görünümü | Choose your run / Modunu seç | Klasik, Sonsuz, Boss Serisi ve Mücadeleler arayüzü. |
+| 1 | İstasyon ilk filoya ateş açarken | Defend the core / Çekirdeği savun | Çekirdek, namlu, gelen gemiler ve gerçek hedef işareti. |
+| 2 | İlk XP seçimi | Pick your weapon / Silahını seç | Üç seçeneğin adı, etkisi ve seçilen silah. |
+| 3 | Kalıcı silah ve destek donanımı | Equip your station / İstasyonunu donat | Kuşanılan silah, destek ve yuva sınırı. |
+| 4 | Boss fazı | Focus the boss / Boss’a odaklan | Yaklaşan saldırının uyarısı, hedef ve can göstergesi. |
+| 5 | Kariyer haritası | Explore ten worlds / On dünyayı keşfet | Tamamlanan, sıradaki ve kilitli seviyeler. |
+| 6 | Kalıcı yükseltme | Spend earned Credits / Kazandığın kredileri harca | Seçilen yükseltmenin kademesi, etkisi ve fiyatı. |
 
-EN ve TR karelerini oyun dilini gerçekten değiştirerek çekin. iPad’de ölçüleri değiştirilmiş telefon görseli yerine gerçek iPad yerleşimini alın. Mağaza öncesi ürün sayfasının ilk üç görselini cihazda sessiz ve küçük boyutta değerlendirin. [Apple ürün sayfası](https://developer.apple.com/app-store/product-page/)
+EN ve TR karelerini oyun dilini değiştirerek çekin. Her iPad modelinde kendi yerleşimini kaydedin. Telefon ve tablet görsellerini küçük boyutta da inceleyin. [Apple ürün sayfası](https://developer.apple.com/app-store/product-page/)
 
 ## 24 saniyelik App Preview çekim planı
 
-| Zaman | Görüntü ve kurgu | Ses ve EN / TR kısa yazı |
+| Zaman | Oyun içinden görüntü | Ses / başlık |
 | --- | --- | --- |
-| 0–3 sn | İlk karede mermi geliyor. Kesmeden kalkan temasını ve depolanan enerjiyi göster. | Oyundaki yakalama sesi. Catch / Yakala |
-| 3–7 sn | Aynı atış dizisinde kalkanı çevir, bırak ve isabeti göster. Yaklaşık 5. saniyede iki yönün de okunabildiği poster karesi seç. | Gerçek bırakma ve isabet. Aim. Return. / Nişan al. Geri gönder. |
-| 7–11 sn | Kısa gerçek seçim ekranından seçilen gücün ilk görünen etkisine geç. | Oyunun seçim sesi. Chain / Zincir |
-| 11–16 sn | İki hedefi birbirine bağlayan gerçek karşı atış ve etkisinin sonu. | Müzik ve vuruşlar kaynaktan. Ek yazı gerekmez. |
-| 16–21 sn | Mimar uyarısını, karşılık gelen atışı ve çekirdeğin durumunu aynı dövüşte göster. | Face the Architect / Mimar’a karşı koy |
-| 21–24 sn | Son isabeti ve doğal tur arayüzünü göster. Ekran kararmadan bitir. | Gerçek ses kuyruğu. Logo girişi veya indirme düğmesi kullanma. |
+| 0–4 sn | İlk gemiler yaklaşırken oyuncu arenaya basılı tutar ve namlu ateş açar. | Oyun içi Darbe Topu sesi |
+| 4–8 sn | Oyuncu nişanı ikinci tehdide sürükler, ardından ateşi kesmek için bırakır. Namlu ve hedef aynı kadrajda kalır. | Focus fire / Hedefe odaklan |
+| 8–12 sn | İmha ve XP artışı üç seçenekli seçime götürür. | Seçim sesi |
+| 12–17 sn | Alınan ekipmanın etkisi aynı savaşta görülür. | Silahın oyun içi sesi |
+| 17–21 sn | Saldırı uyarısı ve boss’un bir sonraki evresi izlenir. | Faz geçişinin sesi |
+| 21–24 sn | Doğal sonuç ekranı kazanılan kredileri ve sıradaki seviyeyi gösterir. | Oyun sesinin doğal kuyruğu |
 
 Görüntüyü gerçek iPhone ve destekleniyorsa ayrı iPad capture’dan kurun. Gerçek oyun sesini koruyun. Hedef süre 24 saniye. Apple 15–30 saniye, en çok 500 MB, H.264 ya da ProRes 422 HQ ve en çok 30 FPS kabul eder. Bu plan H.264 progressive, High Profile Level 4.0’a kadar, yaklaşık 10–12 Mbps, stereo AAC 256 kbps ve 44,1 veya 48 kHz kullanır. Büyük ve orta çentikli iPhone görüntülerinde kabul edilen portre video ölçüsü 886 × 1920, 13 inç iPad’de 1200 × 1600’dür. İlgili cihaz sınıfına uygun ölçüde teslim edin, görüntüyü esnetmeyin. Her yerelleştirme ve cihaz boyutu için en çok üç önizleme kullanılabilir. Başlıkları oyunun alanına uygun yerleştirin. [Apple App Preview özellikleri](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/) · [Apple çekim ve kurgu rehberi](https://developer.apple.com/app-store/app-previews/)

@@ -1,400 +1,240 @@
-"""Prepare Google Play screenshots from deterministic real Godot viewports."""
+"""Build and verify localized campaign store images from actual Godot renders."""
 
 import argparse
 import hashlib
-import io
 import json
-import math
 from pathlib import Path
 
-import brand
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-MARKETING = ROOT / "marketing"
-CLEAN = MARKETING / "screenshots"
-STORE = MARKETING / "store/google"
-TABLET_STUDIES = MARKETING / "store/tablet-concepts"
-WEB = MARKETING / "website/media"
-DEFAULT_STILLS = ROOT / "build/phase-7/stills"
-# Each layout class has its own Godot render. No phone frame is reused for a tablet.
-FORMATS = {
-    "phone": ((1080, 1920), (1080, 1920)),
-    "tablet7": ((1200, 1920), (1440, 2560)),
-    "tablet10": ((1600, 2560), (2160, 3840)),
-}
-HEAD_H = 235
+MARKET = ROOT / "marketing"
+CLEAN = MARKET / "screenshots"
+STORE = MARKET / "store/google"
+WEB = MARKET / "website/media"
+CAPTURE = ROOT / "build/phase-10/0.10.1/qa/capture"
+LANGUAGES = ("en", "tr")
+SIZE = (1080, 1920)
+WEB_SIZE = (648, 1152)
+FONT = ROOT / "assets/fonts/BarlowCondensed-Bold.ttf"
 SHOTS = (
     (
-        "perfect-catch",
-        "#61ead0",
-        "catch-shield",
-        ("CATCH THEIR", "ATTACKS"),
-        ("SALDIRILARI", "YAKALA"),
-        "A turquoise shield catches incoming fire beside the core. The arena shows Perfect catch.",
-        "Turkuaz kalkan çekirdeğin yanında düşman ateşini yakalıyor. Arenada kusursuz yakalama geri bildirimi görünüyor.",
+        "world-01",
+        "#86ebd1",
+        "Command the station",
+        "İstasyonu yönet",
+        "The central station fights a formation in Neon Frontier.",
+        "Merkez istasyon Neon Sınırı’nda bir düşman düzeniyle savaşıyor.",
     ),
     (
-        "perfect-return",
-        "#ffd071",
-        "turn-salvo",
-        ("SEND THEM", "BACK"),
-        ("ATEŞİ GERİ", "GÖNDER"),
-        "A returned volley leaves the core in Classic. The game registers a Perfect return.",
-        "Klasik modda çekirdek yakalanan mühimmatı geri atıyor. Oyun kusursuz karşılığı kaydediyor.",
+        "draft",
+        "#ffd18a",
+        "Choose your next weapon",
+        "Sıradaki silahını seç",
+        "A live battle pauses for a choice of three temporary upgrades.",
+        "Bir çatışma üç geçici geliştirme arasından seçim yapmak için duraklatılmış.",
     ),
     (
-        "power-combo",
-        "#a3e8f2",
-        "wake-core",
-        ("COMBINE", "POWERS"),
-        ("GÜÇLERİ", "BİRLEŞTİR"),
-        "An Endless arena with Split, Fusion, Chain and Echo equipped in the loadout.",
-        "Sonsuz mod arenasında Bölünme, Füzyon, Zincir ve Yankı aynı güç diziliminde.",
+        "arsenal",
+        "#a6dbef",
+        "Choose your defenses",
+        "Savunmanı seç",
+        "The Arsenal shows the Orbiting Shield and the Credits needed to unlock it.",
+        "Cephanelikte Yörünge Kalkanı ve onu açmak için gereken Kredi görünüyor.",
     ),
     (
-        "boss-counter",
-        "#ff8c79",
-        "turn-salvo",
-        ("FACE THE", "BOSSES"),
-        ("BOSSLARLA", "YÜZLEŞ"),
-        "The Warden fires from the top of the Boss Rush arena while the shield protects the core.",
-        "Boss Serisi arenasının üstündeki Muhafız ateş ederken kalkan çekirdeği koruyor.",
+        "boss",
+        "#ff9e87",
+        "Break the boss formation",
+        "Boss düzenini kır",
+        "A commander and its escort face a station armed with a Pulse Cannon and a Railgun.",
+        "Bir komutan ve refakatçisi, Darbe Topu ve Raylı Top kuşanmış istasyonla karşılaşıyor.",
     ),
     (
-        "hangar",
-        "#f4b775",
-        "wake-core",
-        ("UNLOCK YOUR", "STYLE"),
-        ("GÖRÜNÜMÜNÜ", "SEÇ"),
-        "The Hangar shows the Solar Forge core appearance and its crystal unlock cost.",
-        "Hangarda altın çekirdek görünümünün önizlemesi ve kristalle açma bedeli görünüyor.",
+        "map-progress",
+        "#c4afff",
+        "Chart ten worlds",
+        "On dünyayı keşfet",
+        "The campaign map displays earned stars, the next level and locked encounters in Neon Frontier.",
+        "Neon Sınırı kariyer haritasında kazanılan yıldızlar, sıradaki seviye ve kilitli karşılaşmalar görünüyor.",
     ),
     (
-        "modes",
-        "#b4f3df",
-        "catch-shield",
-        ("MASTER", "FOUR MODES"),
-        ("DÖRT MODDA", "USTALAŞ"),
-        "The mode chooser previews Boss Rush with the Warden and the Architect below the Classic and Endless choices.",
-        "Mod seçiminde Klasik ve Sonsuz seçenekleri ile Boss Serisi önizlemesindeki Muhafız ve Mimar görünüyor.",
+        "upgrades",
+        "#f5c986",
+        "Upgrade your station",
+        "İstasyonunu geliştir",
+        "Permanent upgrades show what earned Credits can improve.",
+        "Kalıcı geliştirmelerde kazanılan Kredilerle güçlendirilebilen özellikler görünüyor.",
     ),
 )
 
 
-def file_hash(p):
-    digest = hashlib.sha256()
-    with p.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def digest(path):
+    with path.open("rb") as stream:
+        value = hashlib.sha256()
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            value.update(block)
+    return value.hexdigest()
 
 
-def save_png(im, dst):
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    im.save(dst, format="PNG", compress_level=6)
-
-
-def header(width, locale, shot):
-    _, accent, kind, en, tr, _, _ = shot
-    a, b = en if locale == "en" else tr
-    canvas = brand.rect(0, 0, 1080, HEAD_H, "#101e29")
-    canvas += brand.path("M557 235 935 0H1080V235Z", "#152a35")
-    for r in (140, 163, 191, 229, 280):
-        canvas += brand.line(brand.arc(973, 147, r, 80, 295), "#34515a", 1, 0.7)
-    canvas += brand.line("M802 194 1064 28", accent, 1, 0.53)
-    canvas += brand.group(brand.symbol(kind), 871, 22, 1.62)
-    canvas += brand.caption(a, 47, 94, 76, brand.PAPER, max_width=747)
-    canvas += brand.caption(b, 44, 196, 125, accent, max_width=760)
-    # A single edge separates the message from the native UI below it.
-    canvas += brand.rect(0, HEAD_H - 3, 1080, 3, "#31474e")
-    canvas += brand.rect(0, HEAD_H - 3, 169, 3, accent)
-    data = brand.svg(1080, HEAD_H, canvas, " ".join((a, b)))
-    png = brand.resvg_py.svg_to_bytes(
-        svg_string=data, width=width, skip_system_fonts=True
-    )
-    return Image.open(io.BytesIO(png)).convert("RGB")
-
-
-def fit_box(source_size, box_size):
-    """Largest centred, exact-ratio integer pixel rectangle inside the given box."""
-    sw, sh = source_size
-    dw, dh = box_size
-    divisor = math.gcd(sw, sh)
-    u, v = sw // divisor, sh // divisor
-    scale = min(dw // u, dh // v)
-    return u * scale, v * scale
-
-
-def poster(source, output, locale, shot, *, tablet_listing=False):
-    w, h = output
-    if tablet_listing:
-        # Large-screen Play guidance excludes extra display copy. Preserve all 5:8 UI
-        # on a 9:16 canvas; the small neutral margins match the native arena surround.
-        canvas = Image.new("RGB", output, (9, 20, 29))
-        size = fit_box(source.size, output)
-        xy = ((w - size[0]) // 2, (h - size[1]) // 2)
-    else:
-        canvas = Image.new("RGB", output, "#0c1821")
-        band = header(w, locale, shot)
-        canvas.paste(band, (0, 0))
-        q = w / 1080
-        y = band.height + round(12 * q)
-        available = (w - 2 * round(23 * q), h - y - round(23 * q))
-        size = fit_box(source.size, available)
-        xy = ((w - size[0]) // 2, y + (available[1] - size[1]) // 2)
-        draw = ImageDraw.Draw(canvas)
-        x, y = xy
-        draw.rectangle((x - 2, y - 2, x + size[0] + 1, y + size[1] + 1), fill="#38525a")
-    canvas.paste(source.resize(size, Image.Resampling.LANCZOS), xy)
-    return canvas, (*xy, *size)
-
-
-def capture(source_dir, klass, locale, shot):
-    p = source_dir / klass / locale / (shot[0] + ".png")
-    with Image.open(p) as im:
-        if im.size != FORMATS[klass][0]:
-            raise ValueError(f"Unexpected Godot viewport {p}: {im.size}")
+def read_frame(path):
+    with Image.open(path) as im:
+        if im.format != "PNG" or im.size != SIZE:
+            raise ValueError(f"Expected a 1080 × 1920 engine PNG at {path}")
         if "A" in im.getbands() and im.getchannel("A").getextrema() != (255, 255):
-            raise ValueError(f"Capture has uncomposited pixels: {p}")
-        native = im.convert("RGB")
-    data = json.loads(p.with_suffix(".json").read_text(encoding="utf-8-sig"))
-    assert (
-        data["capture_only"]
-        and data["profile_storage"] == ""
-        and data["shot"] == shot[0]
-    )
-    assert (
-        data["hud"]
-        and data["language"] == locale
-        and list(native.size) == data["viewport"]
-    )
-    return native, data
+            raise ValueError(f"Uncomposited pixels in {path}")
+        return im.convert("RGB")
+
+
+def store_poster(frame, shot, lang):
+    _, accent, en, tr, _, _ = shot
+    headline = en if lang == "en" else tr
+    canvas = Image.new("RGB", SIZE, "#0b1823")
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, 0, 1079, 173), fill="#112632")
+    draw.rectangle((46, 49, 54, 119), fill=accent)
+    font = ImageFont.truetype(str(FONT), 83)
+    while draw.textlength(headline, font=font) > 934:
+        font = ImageFont.truetype(str(FONT), font.size - 1)
+    draw.text((80, 85), headline, anchor="lm", font=font, fill="#eff8f4")
+    draw.line((0, 174, 1080, 174), fill="#37545b", width=2)
+    # 963 × 1712 is exactly 9:16. Keep every HUD pixel within the composition.
+    box = (58, 191, 963, 1712)
+    x, y, w, h = box
+    draw.rectangle((x - 2, y - 2, x + w + 1, y + h + 1), outline="#45616a", width=2)
+    canvas.paste(frame.resize((w, h), Image.Resampling.LANCZOS), (x, y))
+    return canvas, box
 
 
 def overview(locale):
-    # The six posters are readable when the contact sheet is opened at full size.
-    thumb = (324, 576)
-    gap = 18
-    sheet = Image.new(
-        "RGB", (thumb[0] * 3 + gap * 4, thumb[1] * 2 + gap * 3), "#09131d"
-    )
-    for idx in range(len(SHOTS)):
-        with Image.open(STORE / "phone" / locale / f"{idx + 1:02}.png") as source:
-            x = gap + idx % 3 * (thumb[0] + gap)
-            y = gap + idx // 3 * (thumb[1] + gap)
-            sheet.paste(source.resize(thumb, Image.Resampling.LANCZOS), (x, y))
-    sheet.save(
-        STORE / f"{locale}-overview.jpg", quality=91, optimize=True, subsampling=0
-    )
+    sheet = Image.new("RGB", (1032, 1206), "#0b1823")
+    for index in range(len(SHOTS)):
+        with Image.open(STORE / "phone" / locale / f"{index + 1:02}.png") as image:
+            thumb = image.resize((324, 576), Image.Resampling.LANCZOS)
+            sheet.paste(thumb, (15 + 339 * (index % 3), 18 + 594 * (index // 3)))
+    sheet.save(STORE / f"{locale}-overview.jpg", quality=90, optimize=True)
 
 
-def write_alt():
-    body = [
-        "# Ekran görüntüsü alternatif metinleri",
-        "",
-        "Her sırada telefon, 7 inç ve 10 inç mağaza kareleri aynı özelliği kendi gerçek viewport’unda gösterir. Alt metinler 140 karakteri geçmez.",
+def generate(source):
+    records = []
+    index = json.loads((source / "capture-index.json").read_text(encoding="utf-8-sig"))
+    snapshots = {row["file"]: row for row in index}
+    if len(snapshots) != len(index):
+        raise ValueError("The engine capture index contains duplicate screenshots.")
+    for lang in LANGUAGES:
+        clean = CLEAN / "phone" / lang
+        store = STORE / "phone" / lang
+        web = WEB / lang
+        for directory in (clean, store, web):
+            directory.mkdir(exist_ok=True, parents=True)
+        for index, shot in enumerate(SHOTS, 1):
+            raw = source / f"{shot[0]}-{lang}.png"
+            provenance = snapshots[raw.name]
+            original = read_frame(raw)
+            name = f"{index:02}.png"
+            original.save(clean / name, compress_level=7)
+            poster, box = store_poster(original, shot, lang)
+            poster.save(store / name, compress_level=7)
+            poster.resize(WEB_SIZE, Image.Resampling.LANCZOS).save(
+                web / f"{index:02}.webp", "WEBP", quality=87, method=5
+            )
+            records.append(
+                {
+                    "language": lang,
+                    "file": name,
+                    "shot": shot[0],
+                    "render": raw.name,
+                    "seed": provenance["seed"],
+                    "level": provenance["level"],
+                    "active_seconds": provenance["elapsed"],
+                    "page": provenance["page"],
+                    "cleared_levels": provenance["cleared"],
+                    "source_pixels": list(SIZE),
+                    "store_frame_xywh": list(box),
+                    "capture_sha256": digest(raw),
+                    "clean_sha256": digest(clean / name),
+                    "store_sha256": digest(store / name),
+                }
+            )
+        overview(lang)
+    manifest = {
+        "version": "0.10.1",
+        "source": "Godot GL Compatibility on Windows, isolated gameplay capture",
+        "hardware_device_captures": False,
+        "images": records,
+    }
+    (CLEAN / "sources.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    rows = [
+        "# Google Play görselleri için alternatif metin",
         "",
         "| Sıra | English | Türkçe |",
         "| --- | --- | --- |",
     ]
-    for i, (_, _, _, _, _, en, tr) in enumerate(SHOTS, 1):
-        assert max(len(en), len(tr)) <= 140
-        body.append(f"| {i} | {en} | {tr} |")
-    (STORE / "ALT_TEXT.md").write_text("\n".join(body) + "\n", encoding="utf8")
+    for i, shot in enumerate(SHOTS, 1):
+        rows.append(f"| {i:02} | {shot[-2]} | {shot[-1]} |")
+    (STORE / "ALT_TEXT.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
-def hud_free(raw):
-    if not raw.is_dir():
-        return []
-    result = []
-    for src in sorted(raw.rglob("*.png")):
-        meta_file = src.with_suffix(".json")
-        if not meta_file.is_file():
-            continue
-        data = json.loads(meta_file.read_text(encoding="utf-8-sig"))
-        if (
-            data.get("hud", True)
-            or (not data.get("capture_only"))
-            or data.get("profile_storage") != ""
-        ):
-            continue
-        locale = data.get("language")
-        shot = data.get("shot")
-        combat = {
-            "their-ammo",
-            "perfect-catch",
-            "perfect-return",
-            "chain-reaction",
-            "power-combo",
-            "boss-counter",
-        }
-        if locale not in ("en", "tr") or shot not in combat:
-            continue
-        with Image.open(src) as source:
-            width, height = source.size
-            klass = next(
-                (key for key, (size, _) in FORMATS.items() if size == (width, height)),
-                None,
-            )
-            if not klass:
-                continue
-            out = CLEAN / "hud-free" / klass / locale / (shot + ".png")
-            save_png(source.convert("RGB"), out)
-        result.append(out.relative_to(MARKETING).as_posix())
-    return result
-
-
-def generate(source_dir, hud_dir):
-    records = []
-    for klass, (_, output_size) in FORMATS.items():
-        for locale in ("en", "tr"):
-            for idx, shot in enumerate(SHOTS, 1):
-                native, data = capture(source_dir, klass, locale, shot)
-                name = f"{idx:02}.png"
-                clean = CLEAN / klass / locale / name
-                save_png(native, clean)
-                design, design_box = poster(native, output_size, locale, shot)
-                live = STORE / klass / locale / name
-                if klass == "phone":
-                    release = design
-                    live_box = design_box
-                    web = WEB / locale / name.replace(".png", ".webp")
-                    web.parent.mkdir(parents=True, exist_ok=True)
-                    design.resize((648, 1152), Image.Resampling.LANCZOS).save(
-                        web, format="WEBP", quality=84, method=5
-                    )
-                else:
-                    save_png(design, TABLET_STUDIES / klass / locale / name)
-                    release, live_box = poster(
-                        native, output_size, locale, shot, tablet_listing=True
-                    )
-                save_png(release, live)
-                records.append(
-                    {
-                        "class": klass,
-                        "language": locale,
-                        "file": name,
-                        "shot": shot[0],
-                        "source_pixels": list(native.size),
-                        "output_pixels": list(output_size),
-                        "listing_image_xywh": list(live_box),
-                        "headline_concept_image_xywh": list(design_box),
-                        "clean_sha256": file_hash(clean),
-                        "store_sha256": file_hash(live),
-                        "mode": data["recipe"].get("mode", data["recipe"].get("menu")),
-                        "seed": data["recipe"].get("seed"),
-                        "simulation_tick": data["tick"],
-                        "equipped_powers": data["powers"],
-                        "profile_storage": data["profile_storage"],
-                    }
-                )
-            print(klass, locale, "six captures and compositions", flush=True)
-    for locale in ("en", "tr"):
-        overview(locale)
-    write_alt()
-    payload = {
-        "baseline": "bf37443",
-        "game_version": "0.6.0",
-        "origin": "Godot renderer on Windows, deterministic controlled capture",
-        "physical_screenshots": False,
-        "max_header_fraction": HEAD_H / 1920,
-        "images": records,
-        "optional_hud_free": hud_free(hud_dir),
-    }
-    (CLEAN / "sources.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
+def verify(source=None):
+    manifest = json.loads((CLEAN / "sources.json").read_text(encoding="utf-8"))
+    assert (
+        manifest["version"] in {"0.9.1","0.10.0","0.10.1"} and manifest["hardware_device_captures"] is False
     )
-
-
-def verify(source_dir):
-    manifest = json.loads((CLEAN / "sources.json").read_text(encoding="utf8"))
-    assert len(manifest["images"]) == 36 and manifest["max_header_fraction"] <= 0.2
+    assert [(row["language"], row["shot"]) for row in manifest["images"]] == [
+        (lang, shot[0]) for lang in LANGUAGES for shot in SHOTS
+    ]
     for row in manifest["images"]:
-        klass, locale, name = row["class"], row["language"], row["file"]
-        paths = [CLEAN / klass / locale / name, STORE / klass / locale / name]
-        assert [file_hash(p) for p in paths] == [
-            row["clean_sha256"],
-            row["store_sha256"],
-        ]
-        with Image.open(paths[0]) as native, Image.open(paths[1]) as live:
-            assert (
-                native.size == FORMATS[klass][0]
-                and native.mode == "RGB"
-                and native.format == "PNG"
-            )
-            assert (
-                live.size == FORMATS[klass][1]
-                and live.mode == "RGB"
-                and live.format == "PNG"
-            )
-            assert (
-                live.width * 16 == live.height * 9
-                and paths[1].stat().st_size <= 8 * 1024 * 1024
-            )
-            x, y, w, h = row["listing_image_xywh"]
-            assert w * native.height == h * native.width
-
-            def matches(view, box):
-                a, b, c, d = box
-                return (
-                    ImageChops.difference(
-                        view.crop((a, b, a + c, b + d)),
-                        native.resize((c, d), Image.Resampling.LANCZOS),
-                    ).getbbox()
-                    is None
-                )
-
-            assert matches(live, (x, y, w, h)), paths[1]
-            if klass != "phone":
-                with Image.open(TABLET_STUDIES / klass / locale / name) as concept:
-                    assert matches(concept, row["headline_concept_image_xywh"])
-            else:
-                with Image.open(WEB / locale / name.replace(".png", ".webp")) as thumb:
-                    assert thumb.size == (648, 1152) and thumb.format == "WEBP"
-            src = source_dir / klass / locale / (row["shot"] + ".png")
-            if src.is_file():
-                with Image.open(src) as raw:
-                    assert (
-                        ImageChops.difference(native, raw.convert("RGB")).getbbox()
-                        is None
-                    )
-    for locale in ("en", "tr"):
-        with Image.open(STORE / f"{locale}-overview.jpg") as im:
-            im.verify()
-    for filename in manifest["optional_hud_free"]:
-        with Image.open(MARKETING / filename) as im:
-            assert im.mode == "RGB" and im.size in {x[0] for x in FORMATS.values()}
-            im.verify()
-    print(
-        "Verified 36 native captures, 36 Play 9:16 listings, 24 additional tablet compositions, 12 WebP gallery previews and both overview sheets."
-    )
+        lang, name = row["language"], row["file"]
+        assert row["render"] == f"{row['shot']}-{lang}.png"
+        pages = {
+            "draft": "choose",
+            "arsenal": "arsenal",
+            "map-progress": "map",
+            "upgrades": "upgrades",
+        }
+        assert row["page"] == pages.get(row["shot"], "")
+        if row["shot"] == "boss":
+            assert row["level"] == 30 and row["cleared_levels"] == 29
+        if row["shot"] == "map-progress":
+            assert 0 < row["cleared_levels"] < 30
+        if row["shot"] in ("world-01", "draft"):
+            assert row["level"] == 1 and row["active_seconds"] > 0
+        clean = CLEAN / "phone" / lang / name
+        store = STORE / "phone" / lang / name
+        assert (
+            digest(clean) == row["clean_sha256"]
+            and digest(store) == row["store_sha256"]
+        )
+        original = read_frame(clean)
+        poster = read_frame(store)
+        x, y, w, h = row["store_frame_xywh"]
+        assert w * 16 == h * 9 and 0 <= x <= SIZE[0] - w and 0 <= y <= SIZE[1] - h
+        rendered = poster.crop((x, y, x + w, y + h))
+        assert (
+            ImageChops.difference(
+                original.resize((w, h), Image.Resampling.LANCZOS), rendered
+            ).getbbox()
+            is None
+        )
+        with Image.open(WEB / lang / (name[:2] + ".webp")) as thumb:
+            assert thumb.format == "WEBP" and thumb.size == WEB_SIZE
+            thumb.verify()
+        if source is not None:
+            raw = source / row["render"]
+            assert digest(raw) == row["capture_sha256"]
+            assert ImageChops.difference(original, read_frame(raw)).getbbox() is None
+    return len(manifest["images"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stills", type=Path, default=DEFAULT_STILLS)
-    parser.add_argument(
-        "--hud-free", type=Path, default=ROOT / "build/phase-7/hud-free"
-    )
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--verify-only", action="store_true")
-    mode.add_argument(
-        "--refresh-hud-free",
-        action="store_true",
-        help="Add separately captured HUD-free combat stills to an existing set",
-    )
+    parser.add_argument("--stills", type=Path, default=CAPTURE)
+    parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    if args.refresh_hud_free:
-        files = hud_free(args.hud_free)
-        if not files:
-            parser.error("No isolated HUD-free capture found")
-        dst = CLEAN / "sources.json"
-        manifest = json.loads(dst.read_text(encoding="utf8"))
-        manifest["optional_hud_free"] = files
-        dst.write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
-        )
-    elif not args.verify_only:
-        generate(args.stills, args.hud_free)
-    verify(args.stills)
+    if not args.verify_only:
+        generate(args.stills)
+    print(
+        f"{verify(args.stills if args.stills.exists() else None)} localized screenshots verified"
+    )

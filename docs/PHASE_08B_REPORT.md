@@ -4,11 +4,11 @@
 
 | Teslim | Sonuç |
 | --- | --- |
-| Sunucu, defter ve Google sözleşmesi | Cihaz kanıtı, yedi günlük oturum, iptal/aktarım, işlem içinde hesap ve yedek onayı, iade güncelliği, atomik harcama, tek hibe ve kurtarılabilir consume/ack teslimi doğrulandı. [Bulgular ve regresyonlar](COMMERCE_SECURITY_REVIEW.md) |
-| Ortam ve dağıtım | Mock, lisans ve production kimlikleri ayrıldı. SQLite dosyası ortam ve anahtarlara bağlı. Linux’ta Caddy, Uvicorn, işçi ve izleyiciyle gerçek yerel HTTPS kuruldu. API ve işçi yeniden başlatılınca aynı defterle hazır duruma döndü. [İşletim rehberi](PRODUCTION_DEPLOYMENT.md) |
-| Yedek | Çalışan servisten şifreli snapshot alınıp ayrı bir dizine açıldı. Bütünlük, imzalama anahtarı, oturum iptali ve inceleme kilidi doğrulandı. Bekleyen teslim içeren ikinci tatbikat aynı hibeyi bir defa tamamladı. [Geri yükleme](BACKUP_RESTORE.md) |
-| Android | Ana kimlik `com.gerigonder.arcade`, sürüm 0.7.0 (7). Cihaz sorgusu fiyat sağlayamadığında iki dilde ödeme durumu açık. Ödeme, reklam ve UMP ekranları birbirini bekliyor. Aktif savaş banner’ı varsayılan kapalı. [Sekiz ürün ve lisans testi yolu](PLAY_CONSOLE_SETUP.md) |
-| Oyuncu hakları | Son geçerli cüzdan aynı kurulum ve Android açılışında en fazla 72 saat kullanılabilir. Yeniden başlatılan telefonda çevrimiçi yenileme gerekir. Ücretli harcama için güncel sunucu gerekir. [Oyuncu ve destek rehberi](PURCHASE_RECOVERY_SUPPORT.md) |
+| Sunucu, defter ve Google sözleşmesi | Cihaz kanıtı, yedi günlük oturum, iptal/aktarım, işlem içinde hesap ve yedek onayı, iade güncelliği, atomik harcama, tek hibe ve kurtarılabilir consume/ack teslimi doğrulandı. [Bulgular ve regresyonlar](https://github.com/ilker-Akbal/VOLLEYWAKE/blob/e27b839e27265944a1b6c340fce9d451f6b0da88/docs/COMMERCE_SECURITY_REVIEW.md) |
+| Ortam ve dağıtım | Mock, lisans ve production kimlikleri ayrıldı. SQLite dosyası ortam ve anahtarlara bağlı. Linux’ta Caddy, Uvicorn, işçi ve izleyiciyle gerçek yerel HTTPS kuruldu. API ve işçi yeniden başlatılınca aynı defterle hazır duruma döndü. [İşletim rehberi](https://github.com/ilker-Akbal/VOLLEYWAKE/blob/e27b839e27265944a1b6c340fce9d451f6b0da88/docs/PRODUCTION_DEPLOYMENT.md) |
+| Yedek | Çalışan servisten şifreli snapshot alınıp ayrı bir dizine açıldı. Bütünlük, imzalama anahtarı, oturum iptali ve inceleme kilidi doğrulandı. Bekleyen teslim içeren ikinci tatbikat aynı hibeyi bir defa tamamladı. [Geri yükleme](https://github.com/ilker-Akbal/VOLLEYWAKE/blob/e27b839e27265944a1b6c340fce9d451f6b0da88/docs/BACKUP_RESTORE.md) |
+| Android | Ana kimlik `com.gerigonder.arcade`, sürüm 0.7.0 (7). Cihaz sorgusu fiyat sağlayamadığında iki dilde ödeme durumu açık. Ödeme, reklam ve UMP ekranları birbirini bekliyor. Aktif savaş banner’ı varsayılan kapalı. [Sekiz ürün ve lisans testi yolu](https://github.com/ilker-Akbal/VOLLEYWAKE/blob/e27b839e27265944a1b6c340fce9d451f6b0da88/docs/PLAY_CONSOLE_SETUP.md) |
+| Oyuncu hakları | Son geçerli cüzdan aynı kurulum ve Android açılışında en fazla 72 saat kullanılabilir. Yeniden başlatılan telefonda çevrimiçi yenileme gerekir. Ücretli harcama için güncel sunucu gerekir. [Oyuncu ve destek rehberi](https://github.com/ilker-Akbal/VOLLEYWAKE/blob/e27b839e27265944a1b6c340fce9d451f6b0da88/docs/PURCHASE_RECOVERY_SUPPORT.md) |
 
 ## Temiz kaynak ve regresyon
 

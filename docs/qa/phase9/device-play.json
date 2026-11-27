@@ -1,0 +1,47 @@
+{
+  "runtime": "Android Emulator",
+  "abi": "x86_64",
+  "api": 36,
+  "page_bytes": 4096,
+  "screen_px": [
+    720,
+    1280
+  ],
+  "density_dpi": 280,
+  "play_store_installed": true,
+  "real_purchases": 0,
+  "variants": [
+    {
+      "file": "VOLLEYWAKE-monetization-test.apk",
+      "sha256": "9223b014877a7ec1b3618a71f963c1d4e60a9b6a17276b5bd1dc5cbc8932d7a3",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "sdk_billing_expected": true,
+      "billing_events": [
+        "connection code=3 state=unavailable"
+      ],
+      "renderer": [
+        "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+      ],
+      "am_start_cold_ms": {
+        "TotalTime": 1022,
+        "WaitTime": 1024
+      },
+      "menu_total_pss_kib": 262619,
+      "offline_market_and_play": false,
+      "market_open": true,
+      "premium_open": true,
+      "costume_open": true,
+      "process_alive": true,
+      "gles_cache_recompiles": 0
+    }
+  ],
+  "completed": true,
+  "billing_library_instrument": {
+    "billing_connection_code": 3,
+    "billing_owned_count": 0,
+    "billing_product_count": 0,
+    "billing_query_code": -1,
+    "billing_restore_code": -1
+  }
+}

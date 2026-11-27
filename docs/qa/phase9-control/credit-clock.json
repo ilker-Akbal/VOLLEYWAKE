@@ -1,0 +1,44 @@
+[
+  {
+    "active": 150.449999999995,
+    "active_cpm": 152.342971086745,
+    "attempts": 3,
+    "bosses": 0,
+    "credits": 382,
+    "drafts": 11,
+    "elites": 0,
+    "id": "campaign",
+    "kills": 52,
+    "losses": 0,
+    "wall": 180.015248,
+    "wall_cpm": 127.322547698848
+  },
+  {
+    "active": 160.783333333353,
+    "active_cpm": 230.247745413053,
+    "attempts": 1,
+    "bosses": 2,
+    "credits": 617,
+    "drafts": 9,
+    "elites": 4,
+    "id": "endless",
+    "kills": 75,
+    "losses": 0,
+    "wall": 180.015248,
+    "wall_cpm": 205.649245890548
+  },
+  {
+    "active": 138.616666666661,
+    "active_cpm": 304.725261512576,
+    "attempts": 2,
+    "bosses": 18,
+    "credits": 704,
+    "drafts": 18,
+    "elites": 8,
+    "id": "boss_rush",
+    "kills": 63,
+    "losses": 1,
+    "wall": 180.015248,
+    "wall_cpm": 234.646789476411
+  }
+]

@@ -1,4 +1,4 @@
-# VOLLEYWAKE 0.7.0 · Para kazanma tasarımı
+# VOLLEYWAKE 0.8.0 · Para kazanma tasarımı
 
 Dört oyun modu çevrimdışı oynanabilir. Ücretsiz savaş kazancı ve kristalle açılan görünümler sürer. Reklamlı Android doğrulama sürümünde banner ile interstitial normal yerleşimlerdir. Rewarded ayrı bir oyuncu kararıdır. Geliştirme kimlikleriyle üretilen görüntülemelerin gerçek geliri sıfırdır.
 
@@ -22,7 +22,7 @@ Native tam ekran açıldığında ve kapandığında profilin son gösterim zama
 
 `remove_ads` kalıcı üründür. Doğrulanmış satın alma veya hak geri yüklemesi UI’ye ulaştığında normal reklamlar iptal edilir. Önceden doğrulanmış hak ağ hatasında korunur. Kulisteki bir yüklemenin geç cevabı eski ekranı yeniden açamaz. Gerçek platform iade veya iptal bilgisi geldiğinde satın alma sistemi hakkı uzlaştırır. Rewarded seçeneği ürün açıklamasında ayrıca belirtilir.
 
-Altı tüketilebilir paket 100, 550, 1.200, 2.500, 5.500 veya 12.000 kristal içerir. `starter_pack` bir kez 250 kristal ile başlangıç görünümü ve karşı atış izini verir. Yerel profil temel oyun ilerlemesini taşır. Gerçek para karşılığı hakların kaynağı platform doğrulaması ve benzersiz sunucu işlemi kaydıdır. Mağaza arayüzü fiyatı bağlı sağlayıcıdan alır. Gerçek satın alma, canlı doğrulama ve mağaza testleri tamamlanana kadar kapalıdır. Kristal paketleri oyun içi kullanılır. [Kristal ekonomisi](ECONOMY_DESIGN.md) · [Veri ve gizlilik](PRIVACY_DATA_INVENTORY.md)
+Altı tüketilebilir paket 100, 550, 1.200, 2.500, 5.500 veya 12.000 kristal içerir. `starter_pack` kalıcı başlangıç görünümü ve karşı atış izini verir. Yerel profil temel oyun ilerlemesini taşır. Gerçek para karşılığı hakların kaynağı platformun imzalı işlemi ile atomik cihaz kaydıdır. Mağaza arayüzü fiyatı bağlı sağlayıcıdan alır. Gerçek satın alma, canlı doğrulama ve mağaza testleri tamamlanana kadar kapalıdır. Kristal paketleri oyun içi kullanılır. [Kristal ekonomisi](ECONOMY_DESIGN.md) · [Veri ve gizlilik](PRIVACY_DATA_INVENTORY.md)
 
 ## Doğrulama ayrımı
 

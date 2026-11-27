@@ -1,6 +1,6 @@
 # Store listing · English
 
-English submission draft for VOLLEYWAKE 0.7.0. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
+English submission draft for VOLLEYWAKE 0.9.1. The commercial Android description discloses ads and purchases. Use the Apple draft after StoreKit and the signed iOS build have passed device review. Publisher contact, domain, legal brand clearance and launch date are pending.
 
 ## Google Play
 
@@ -15,22 +15,24 @@ VOLLEYWAKE
 
 <!-- store:google.short -->
 ```text
-Catch enemy fire, combine powers and send every attack back.
+Build an orbital station and defend its core across 300 offline campaign levels.
 ```
 
 ### Full description
 
 <!-- store:google.description -->
 ```text
-Their ammo. Your weapon.
+BUILD. DEFEND. DOMINATE.
 
-Hold one finger toward an incoming bolt to catch it in your shield. Sweep toward the ship that fired it, then lift to send it back. Risk holding another bolt for a bigger volley, or go for a Perfect Return while the timing is right.
+Runners and swarms rush your core, bombers wind up at close range, and artillery marks the ground from afar. Hold inside the arena to fire your free Pulse Cannon. Drag from a bomber to a sniper to turn the barrel. Lift to stop firing.
 
-Take on five waves in a two-minute Classic run. In Endless, a boss guards every fifth sector. Boss Rush puts you up against Warden and Architect in succession. Eight Challenges put individual skills to the test, from catching prism bolts to linking two enemies with one shot.
+Fight through 300 levels across ten worlds. An encounter might ask you to hold the core until time runs out, clear a formation or defeat a boss. Replay a level to earn up to three stars. Clear level 10 for Endless and level 30 for Boss Rush. Eight missions and Arcade Practice give you other places to test a build.
 
-Try eight two-tier powers across your runs. Chain can carry one impact to a second ship. Split sends shards beyond the first target. Earn crystals in battle, unlock shield profiles with different catch arcs and recovery times, and choose a finish for your shield, core and return trail in the Hangar.
+A Railgun punches through ships in a line. Tesla Arc links nearby targets. Homing Missiles track a moving ship. Combine weapons with support equipment such as a repair module, an attack drone or an orbiting shield. Enemy defeats grant XP and a choice of in-battle upgrades.
 
-VOLLEYWAKE runs offline in all four modes. The commercial edition includes ads and in-app purchases. It can show a banner at rest and an interstitial after an eligible third finish. Rewarded ads are optional. The Store lists six crystal packs, a one-time starter pack and permanent ad removal for banners and interstitials. Prices come from the platform store. The local research build is ad-free. Live checkout is disabled in development builds.
+Earn Credits in battle, unlock weapons and improve your station between runs. Crystals buy core, shield and projectile-trail cosmetics. Campaign progress and equipment work offline and stay on this device.
+
+The Android monetization test build uses demo ads. Banners can appear outside battle and every third eligible finish can offer an interstitial. Fullscreen ads are spaced at least two minutes apart. Rewarded ads are optional. The Store lists six Crystal packs, a one-time starter pack and permanent removal of banners and interstitials. Platform stores provide local prices. Development builds have live checkout disabled.
 ```
 
 ## Apple App Store
@@ -46,34 +48,36 @@ VOLLEYWAKE
 
 <!-- store:apple.subtitle -->
 ```text
-Turn their fire against them
+One-finger orbital defense
 ```
 
 ### Promotional text
 
 <!-- store:apple.promo -->
 ```text
-How long can you hold your fire? Catch a bolt, swing your shield and let go. A well-timed return can turn a crowded arena in your favor.
+The sniper is lining up a shot. Hold to fire, drag to track the sniper, then lift to stop. Pick a weapon as you level up and see how the pairing plays.
 ```
 
 ### Description
 
 <!-- store:apple.description -->
 ```text
-Hold to catch. Turn to aim. Lift to return. In Volleywake, every incoming attack is a chance to strike back.
+BUILD. DEFEND. DOMINATE.
 
-Aim the open arc of your shield into enemy fire, then release the energy you stored. Make a Perfect Catch at the last instant or line up a return while two enemies share the same line of fire. Your next power choice can turn that shot into a split volley or a chain reaction.
+Pick the target that matters. Hold to fire in the direction of your finger. Drag around the core to switch from a charging bomber to a distant sniper. Lift your finger and the guns fall silent.
 
-Classic gives you five waves and two minutes. Push into new sectors in Endless, face two bosses in Boss Rush, or pick one of eight focused Challenges. Unlock different shield profiles with crystals earned in battle. Back in the Hangar, give the core, shield and trail a look of their own.
+Build around ten weapon families. Slow a target with frost, then hit it with plasma. Equip a drone to cover a second target, or choose a shield that orbits the core and blocks incoming shots. Every XP choice changes the current run. Credits earned in battle pay for permanent upgrades.
 
-VOLLEYWAKE runs offline in all four modes. The commercial edition includes ads and in-app purchases. It can show a banner at rest and an interstitial after an eligible third finish. Rewarded ads are optional. The Store lists six crystal packs, a one-time starter pack and permanent ad removal for banners and interstitials. Prices come from the platform store. The local research build is ad-free. Live checkout is disabled in development builds.
+Ten worlds hold 300 campaign levels. Read each objective, clear it and return for the extra stars. Level 10 unlocks Endless sectors. Level 30 opens a repeatable boss ladder. Play the campaign offline in English or Turkish.
+
+The Store lists six Crystal packs, a one-time starter pack with cosmetic items, and permanent ad removal. Prices come from the platform store. Permanent products can be restored with the same account. Consumable balances stay on the device and can be lost after reinstalling.
 ```
 
 ### Keywords
 
 <!-- store:apple.keywords -->
 ```text
-arcade,shield,parry,aim,volley,reflex,orbit,roguelite,offline,combo,boss,return
+arcade,orbital,station,defense,turret,laser,drone,roguelite,offline,boss,railgun,campaign
 ```
 
 ### Support URL
@@ -92,9 +96,9 @@ arcade,shield,parry,aim,volley,reflex,orbit,roguelite,offline,combo,boss,return
 
 ## Publishing notes
 
-Use the declarations for the exact submitted binary. The developer monetization APK uses official Google demo ads. Play license checkout needs verified store products, a configured verifier and a license tester. The player-research kit uses neither SDK.
+Use the declarations for the exact submitted binary. The developer monetization APK uses official Google demo ads. Play license checkout needs verified store products, the app’s Play licensing public key and a license tester. The player-research kit uses neither SDK.
 
-The current Android battle measurements come from an emulator at roughly 39–49 FPS. Physical Android performance and iOS device execution are pending. Recorded human play sessions and revenue are both zero. No store launch date or search-volume data is available.
+The English and Turkish station footage is from the Windows Godot build. Physical Android and iOS performance, human play and live commerce await validation. Publication and public support URLs remain pending.
 
 Google limits the three copy fields to 30, 80 and 4,000 characters. [Google Play listing fields](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)
 

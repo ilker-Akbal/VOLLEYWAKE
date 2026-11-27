@@ -10,7 +10,9 @@ import check_listing
 class StoreChecks(unittest.TestCase):
     def setUp(self):
         self.english = check_listing.read_fields(
-            (check_listing.ROOT / "docs/STORE_LISTING_EN.md").read_text(encoding="utf-8")
+            (check_listing.ROOT / "docs/STORE_LISTING_EN.md").read_text(
+                encoding="utf-8"
+            )
         )
 
     def test_localized_drafts_and_unpublished_urls(self):
@@ -20,6 +22,43 @@ class StoreChecks(unittest.TestCase):
             errors, pending = check_listing.check(fields)
             self.assertEqual(errors, [])
             self.assertCountEqual(pending, check_listing.URL_FIELDS)
+
+    def test_station_campaign_is_the_public_game(self):
+        for lang, slogan, retired in (
+            ("en", "BUILD. DEFEND. DOMINATE.", "their ammo"),
+            ("tr", "GELİŞTİR. SAVUN. HÜKMET.", "onların mühimmatı"),
+        ):
+            root = check_listing.ROOT
+            fields = check_listing.read_fields(
+                (root / f"docs/STORE_LISTING_{lang.upper()}.md").read_text(
+                    encoding="utf8"
+                )
+            )
+            site = root / "marketing/website"
+            homepage = (site / ("tr" if lang == "tr" else "") / "index.html").read_text(
+                encoding="utf8"
+            )
+            published = [
+                fields["google.description"],
+                fields["apple.description"],
+                homepage,
+            ]
+            for value in published:
+                self.assertNotIn(retired, value.lower())
+                self.assertIn("hold" if lang == "en" else "basılı tut", value.lower())
+                self.assertNotIn("fires automatically" if lang == "en" else "otomatik ateş", value.lower())
+                self.assertIn("300", value)
+            self.assertIn(slogan, fields["google.description"])
+            self.assertIn(slogan, fields["apple.description"])
+            self.assertIn(
+                slogan,
+                (root / f"marketing/presskit/README-{lang.upper()}.md").read_text(
+                    encoding="utf8"
+                ),
+            )
+            self.assertTrue(
+                all("<span>" + word + "</span>" in homepage for word in slogan.split())
+            )
 
     def test_turkish_keyword_byte_limit(self):
         fields = dict(self.english, **{"apple.keywords": "ş" * 50})

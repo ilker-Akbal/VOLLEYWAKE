@@ -1,6 +1,6 @@
 # VOLLEYWAKE · Android reklam kurulumu
 
-0.7.0 için gelir modeli alt banner, doğal geçişte interstitial ve oyuncunun seçtiği rewarded reklamdır. Geliştirici doğrulaması Google’ın resmî demo birimlerini kullanır. Reklamsız araştırma kiti, SDK’sız varsayılan production AAB ve ayrı reklam doğrulama derlemesi farklı amaçlara hizmet eder. Canlı reklam kapalıdır.
+0.8.0 için gelir modeli alt banner, doğal geçişte interstitial ve oyuncunun seçtiği rewarded reklamdır. Geliştirici doğrulaması Google’ın resmî demo birimlerini kullanır. Reklamsız araştırma kiti, Billing içeren reklamsız production AAB ve ayrı reklam doğrulama derlemesi farklı amaçlara hizmet eder. Canlı reklam kapalıdır.
 
 ## Birimler ve bağımlılıklar
 
@@ -43,7 +43,7 @@ Onaydan sonra gerçek kreatifi barındıran, odak almayan Android uygulama pence
 & 'C:/Dev/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script res://tests/phase_eight_ads.gd
 ```
 
-İzole Android deneyinde API 36 Google APIs x86_64, 16 KiB sistem sayfası, 1080 × 2400 ve 320 dpi kullanılır. Test AVD’sinin adı `GeriGonder_P8A_Ads16` olmalıdır. Android SDK kökünü `ANDROID_SDK_ROOT` ile seçip izole ADB sunucusunu ve emülatörü başlattıktan sonra aşağıdaki iki deneyi çalıştırın. Betik resmî demo APK’sını bu özel emülatöre kurar, oynanışı gerçek dokunma girdileriyle ilerletir ve anonim özetleri `build/phase-8a/qa/ads-device/` içine yazar. Ağ ve reklam doluluğu süreleri etkiler. Native test, reklamdaki açılış/mağaza düğmesine dokunmaz.
+İzole Android deneyinde API 36 Google APIs x86_64, 16 KiB sistem sayfası, 1080 × 2400 ve 320 dpi kullanılır. Test AVD’sinin adı `GeriGonder_P8A_Ads16` olmalıdır. Android SDK kökünü `ANDROID_SDK_ROOT` ile seçip izole ADB sunucusunu ve emülatörü başlattıktan sonra aşağıdaki iki deneyi çalıştırın. Betik resmî demo APK’sını bu özel emülatöre kurar, oynanışı gerçek dokunma girdileriyle ilerletir ve anonim özetleri `build/phase-8c/qa/ads-device/` içine yazar. Ağ ve reklam doluluğu süreleri etkiler. Native test, reklamdaki açılış/mağaza düğmesine dokunmaz.
 
 ```powershell
 python -B tests/android_phase_eight_ads.py --case menu

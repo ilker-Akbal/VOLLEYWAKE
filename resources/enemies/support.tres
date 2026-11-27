@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemySpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 13
+family = &"support"
+melee = false
+health = 20
+hit_radius = 23
+advance = 67
+reach = 276
+cooldown = 3.5
+warning = 0.88
+impact_damage = 3
+threat_priority = 68
+xp = 3

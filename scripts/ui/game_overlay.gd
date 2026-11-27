@@ -5,6 +5,7 @@ signal command(name: StringName, value: Variant)
 var run: RunSession
 var profile: ProfileStore
 var ads: RewardedAdService
+var career := CampaignPages.new()
 var collection := CollectionMenu.new()
 var store := StorePage.new()
 var billing: BillingService
@@ -12,6 +13,7 @@ var combat_ads := false
 var card: Panel
 var shown: StringName
 var motion: Tween
+var commander_reveal: Tween
 var new_record: bool = false
 var test_active := false
 var test_error := false
@@ -22,6 +24,10 @@ var settings_failed := false
 var scroll: ScrollContainer
 
 func render(which: StringName, animate: bool = true) -> void:
+	if which!=&"result" and commander_reveal!=null:
+		commander_reveal.kill()
+		commander_reveal=null
+		modulate.a=1.0
 	var previous_scroll := scroll.scroll_vertical if is_instance_valid(scroll) and which == shown else 0
 	scroll = null
 	shown = which
@@ -40,7 +46,7 @@ func render(which: StringName, animate: bool = true) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.012, 0.031, 0.056, 0.85)
 	UIKit.place(dim, self, Rect2(-4000, -4000, 9080, size.y + 8000))
-	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 720.0, &"choose": 1044.0, &"result": 1334.0}.get(which, 1650.0)
+	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 1000.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
 	if which == &"settings" and run.state == RunSession.State.MENU: height = 2060.0 if _ad_settings() else 1750.0
 	if which == &"result" and run.reward.is_empty() and profile.last_error != OK: height += 140
 	if which == &"result" and _ad_result(): height += 150.0
@@ -56,6 +62,7 @@ func render(which: StringName, animate: bool = true) -> void:
 		&"display_options": _display_options()
 		&"choose": _choices()
 		&"result": _result()
+		&"map",&"upgrades",&"arsenal",&"missions",&"history": career.render(self)
 		_: collection.render(self)
 	var spacing := maxf(1.0, min_target / 110.0)
 	if spacing > 1.0:
@@ -104,6 +111,14 @@ func _pause() -> void:
 
 func _ad_settings() -> bool:
 	return ads != null and ads.native_test and not test_active and run.state == RunSession.State.MENU
+
+func reveal_after_commander() -> void:
+	if shown!=&"result": return
+	if commander_reveal!=null: commander_reveal.kill()
+	modulate.a=0.0
+	commander_reveal=create_tween()
+	commander_reveal.tween_interval(0.23)
+	commander_reveal.tween_property(self,"modulate:a",1.0,0.19)
 
 func _ad_result() -> bool:
 	return ads != null and not ads.candidate.is_empty() and ads.candidate == run.run_id
@@ -156,8 +171,12 @@ func _display_options() -> void:
 	if rate == "120" and refresh_hz < 119.0: rate = "60"
 	var fps := _button(&"frame_rate",358)
 	fps.text = "%s  ·  %s" % [tr(&"frame_rate"),tr(&"fps_auto") if rate == "auto" else rate]
-	if settings_failed: UIKit.label(card,tr(&"save_error"),Rect2(56,478,832,54),Ink.BODY,28,Ink.RED)
-	_button(&"back",552,true)
+	var hits := _button(&"damage_numbers",488)
+	hits.text = tr(&"damage_numbers")+"  ·  "+tr(&"on" if profile.data.damage_numbers else &"off")
+	var motion := _button(&"reduced_motion",618)
+	motion.text = tr(&"reduced_motion")+"  ·  "+tr(&"on" if profile.data.reduced_motion else &"off")
+	if settings_failed: UIKit.label(card,tr(&"save_error"),Rect2(56,747,832,50),Ink.BODY,28,Ink.RED)
+	_button(&"back",805,true)
 
 func _volume(key: StringName, y: float) -> void:
 	UIKit.label(card, tr(key), Rect2(56, y, 385, 116), Ink.BODY, 42, Ink.PAPER)
@@ -169,79 +188,36 @@ func _volume(key: StringName, y: float) -> void:
 	plus.name = String(key) + "Up"
 
 func _choices() -> void:
-	_heading("%s  %02d" % [tr(&"rank"), run.level + 1], tr(&"power"))
-	var instruction := String(tr(&"power_hint"))
-	if run.mode.family == &"boss_rush":
-		instruction = tr(&"rush_prepare") % tr(&"architect" if run.director.boss_spec == WaveDirector.ARCHITECT else &"boss")
-	UIKit.label(card, instruction, Rect2(56, 200, 832, 52), Ink.BODY, 35, Ink.MUTED)
-	var colors: Array[Color] = [Ink.TEAL, Ink.GOLD, Ink.VIOLET]
+	_heading(tr("draft_kicker") % (run.level+1),tr("draft_title"))
+	UIKit.label(card,tr("draft_hint"),Rect2(56,202,830,60),Ink.BODY,34,Ink.MUTED)
 	for i: int in range(run.choices.size()):
-		var spec := run.choices[i]
-		var rank := run.loadout.rank_of(spec.key) + 1
-		var button := UIKit.button(card, "", Rect2(56, 286 + i * 244, 832, 219), send.bind(&"pick", i))
+		var id := run.choices[i]
+		var button := UIKit.button(card,"",Rect2(56,286+i*244,832,218),send.bind(&"pick",i))
 		button.name = "Choice%d" % i
-		button.accessibility_name = "%s %d. %s" % [tr(spec.key), rank, tr("%s_%d" % [spec.key, rank])]
-		var tint := colors[i]
-		ArenaGlyph.put(button, spec.key, Rect2(26, 60, 92, 92), tint)
-		UIKit.label(button, "%s %s" % [tr(spec.key), "I" if rank == 1 else "II"], Rect2(146, 18, 648, 72), Ink.DISPLAY, 57, Ink.PAPER)
-		UIKit.label(button, tr("%s_%d" % [spec.key, rank]), Rect2(148, 94, 636, 99), Ink.BODY, 34, Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var tint: Color = [Ink.TEAL,Ink.GOLD,Ink.VIOLET][i]
+		UIKit.line(button,Rect2(0,15,5,188),tint)
+		UIKit.label(button,tr("item_"+id),Rect2(33,12,630,77),Ink.DISPLAY,54,Ink.PAPER)
+		var recipe: Dictionary = StationController.CATALOG.evolutions.get(id,{})
+		UIKit.label(button,"✦" if not recipe.is_empty() else "+%d" % (run.station.rank(id)+1),Rect2(680,12,118,77),Ink.MONO,32,tint,HORIZONTAL_ALIGNMENT_RIGHT)
+		var desc := tr("desc_"+id)
+		if not recipe.is_empty():
+			desc = tr("recipe_pair")%[tr("item_"+recipe.weapon),tr("item_"+recipe.module)] + "  ·  " + desc
+		elif run.station.systems.charges.has(id):
+			var goal := maxi(2,int(StationController.CATALOG.modules[id].hits)-run.station.stacks(id)+1)
+			desc += "  ·  "+tr("charge_status")%[run.station.systems.charges[id],goal]
+		if recipe.is_empty():
+			var matches := PackedStringArray()
+			for key: String in StationController.CATALOG.evolutions:
+				var pair: Dictionary=StationController.CATALOG.evolutions[key]
+				if id==pair.weapon or id==pair.module: matches.append(tr("item_"+key))
+			if not matches.is_empty(): desc+="  →  "+" / ".join(matches)
+		UIKit.label(button,desc,Rect2(36,86,760,125),Ink.BODY,29,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+		button.accessibility_name = tr("item_"+id)+" · "+tr("desc_"+id)
 
 func _result() -> void:
-	var title := tr(&"won")
-	if run.state == RunSession.State.LOST:
-		title = tr(&"ended") if abandoned else (tr(&"timeout") if run.end_reason == &"timeout" else tr(&"lost"))
-	_heading(tr(&"new_best") if new_record else tr(&"result"), title)
-	UIKit.label(card, tr(&"score"), Rect2(56, 223, 360, 44), Ink.MONO, 27, Ink.MUTED)
-	UIKit.label(card, "%06d" % run.score, Rect2(52, 263, 832, 133), Ink.DISPLAY, 119, Ink.GOLD)
-	if profile.last_error != OK:
-		UIKit.label(card, tr(&"save_error"), Rect2(56, 387, 832, 34), Ink.BODY, 26, Ink.RED)
-	UIKit.line(card, Rect2(56, 419, 832, 2))
-	var keys: Array[StringName] = [&"best_result", &"captured", &"destroyed", &"precision", &"progress_result"]
-	var vals: Array[String] = [str(profile.data.records.get(String(run.mode.id), {}).get("score", 0)), str(run.caught_count), str(run.kills),
-		"%d / %d" % [run.perfect_catches, run.perfect_returns], "%02d / %s" % [run.stage_number(), UIKit.clock_text(run.elapsed)]]
-	for i: int in range(keys.size()):
-		UIKit.label(card, tr(keys[i]), Rect2(56, 441 + i * 65, 582, 61), Ink.BODY, 38, Ink.MUTED)
-		UIKit.label(card, str(vals[i]), Rect2(644, 441 + i * 65, 243, 61), Ink.MONO, 36, Ink.PAPER, HORIZONTAL_ALIGNMENT_RIGHT)
-	if not run.reward.is_empty() or profile.last_error == OK:
-		UIKit.label(card, "+%d   %s" % [run.reward.get("total", 0), tr(&"crystals")], Rect2(56, 780, 640, 65), Ink.DISPLAY, 54, Ink.GOLD)
-	var details := UIKit.button(card, tr(&"details"), Rect2(675, 775, 213, 112), send.bind(&"reward_details"), false, 34)
-	details.name = "Details"
-	if not run.reward.is_empty() or profile.last_error == OK:
-		UIKit.label(card, tr(&"reward_split") % [run.reward.get("base", 0), int(run.reward.get("total", 0))-int(run.reward.get("base", 0))], Rect2(56, 853, 650, 61), Ink.BODY, 36, Ink.PAPER)
-	var hint := &"hint_catch"
-	if run.end_reason == &"timeout":
-		hint = &"hint_time"
-	elif run.missed_returns > run.perfect_returns:
-		hint = &"hint_aim"
-	elif run.perfect_catches > 0:
-		hint = &"hint_store"
-	UIKit.line(card, Rect2(56, 921, 832, 2))
-	var message := String(tr(hint))
-	if not run.reward.get("opened", []).is_empty():
-		message = "%s  ·  %s" % [tr(&"unlocked"), tr(run.reward.opened[0])]
-	elif not run.reward.get("achievements", []).is_empty():
-		message = "%s  ·  %s" % [tr(&"achievement"), tr("a_" + String(run.reward.achievements[0]))]
-	else:
-		var next := CollectionMenu.next_goal(profile)
-		if not next.is_empty(): message = next
-	UIKit.label(card, message, Rect2(56, 936, 832, 92), Ink.BODY, 33, Ink.TEAL,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var offset := 0
-	if _ad_result():
-		if ads.ready_for(run.run_id):
-			var offer := _button(&"watch_reward",1050)
-			offer.text = tr(&"watch_live" if OS.has_feature("production_ads") else &"watch_reward") % ads.amount
-		elif ads.message == "ad_credited":
-			UIKit.label(card,tr(&"ad_credited") % [ads.credited,profile.data.crystals],Rect2(56,1050,832,112),Ink.BODY,40,Ink.TEAL,HORIZONTAL_ALIGNMENT_LEFT,true)
-		elif ads.message == "ad_unavailable":
-			UIKit.label(card,tr(&"ad_unavailable"),Rect2(56,1050,832,112),Ink.BODY,40,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
-		else:
-			UIKit.label(card,tr(&"ad_banked") % profile.data.crystals,Rect2(56,1050,832,112),Ink.BODY,40,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
-		offset = 140
-	_button(&"run_again", 1054+offset, true)
-	_button(&"menu", 1183+offset)
-	if run.reward.is_empty() and profile.last_error != OK: _button(&"leave_unsaved",1312+offset)
+	career.result(self)
 
 func _about() -> void:
-	_heading("VOLLEYWAKE  ·  0.7.0", tr(&"about"))
+	_heading("VOLLEYWAKE  ·  "+str(ProjectSettings.get_setting("application/config/version")), tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 	_button(&"back",650,true)

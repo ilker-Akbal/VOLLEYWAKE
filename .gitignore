@@ -25,7 +25,9 @@ local.properties
 *.mp4
 !marketing/website/media/*/trailer.mp4
 .ruff_cache/
-/backend/private/
+/backend/
+/deploy/
+/ios/plugins/VolleyStoreKit/
 *.private
 *.p8
 *.pkcs12

@@ -1,0 +1,132 @@
+{
+  "version": "0.10.1",
+  "version_code": 12,
+  "baseline": "179f116fc87f6ec81cef54937e6ed7e23055b74a",
+  "packages": {
+    "android/VOLLEYWAKE-monetization-test.apk": {
+      "bytes": 75345547,
+      "sha256": "9ccb6b8ca7f33462e77ba8b6a10f73193570dec1253b9230b422b3c25dd9b8d2"
+    },
+    "android/VOLLEYWAKE-production-local.aab": {
+      "bytes": 57224052,
+      "sha256": "3b3b5a74b8ffad8833016909f0f2dbdb1c37e0521c9d48c394f6080dff3bd2b9"
+    },
+    "android/VOLLEYWAKE-research-debug.apk": {
+      "bytes": 61104522,
+      "sha256": "0c07f3050370d2fc610f43beaef407010154934e7cec758dfa0b1823dafbe75d"
+    },
+    "android/VOLLEYWAKE-verification-release.aab": {
+      "bytes": 63271732,
+      "sha256": "d5da525d471c78acee6ed324a208fc8d1c3f4e2cb6b5e83657c3311d2e8a774e"
+    },
+    "android/VOLLEYWAKE-verification-release.apk": {
+      "bytes": 63416641,
+      "sha256": "7834cbf4af84773a1c8da7ac93602053c55e846fc6d9f6a05ba0e9b83d66544a"
+    },
+    "windows/VOLLEYWAKE.exe": {
+      "bytes": 113352344,
+      "sha256": "185faf2aeb2e821f6380774cf92333ba008f84c22866b8c0e38a9fafaa99cb44"
+    }
+  },
+  "videos": {
+    "media/absolute_zero.mp4": {
+      "bytes": 744170,
+      "sha256": "738b986d9c5cf339388055ca4493d2ea34d265aa4bccaa488eff44900676754f"
+    },
+    "media/armada.mp4": {
+      "bytes": 806157,
+      "sha256": "f9587b5ca358e9cf37e232ec8fe8027c8c0f6a1165afebb98a3dc27e69452d44"
+    },
+    "media/beam.mp4": {
+      "bytes": 703755,
+      "sha256": "4fc029fdc3fd8e0725dadd2811a7ac77f9bd27b60ec1783617b1dae1d55ff9fd"
+    },
+    "media/cluster_nova.mp4": {
+      "bytes": 776309,
+      "sha256": "c52739b58d122218db7cbc7fd8db088b285fda42a687295c4c75059bd9da10f2"
+    },
+    "media/drone_gun.mp4": {
+      "bytes": 721929,
+      "sha256": "9ed7b5d8a9e56756b4324651de20b2f4e1decc8b616994b3b734b59fe5c5d602"
+    },
+    "media/evolutions.mp4": {
+      "bytes": 7335675,
+      "sha256": "6e6c0ddaa5d010cfb92e393408b7b81c39e0e42e434c3865c3b3bd42981eba52"
+    },
+    "media/frost.mp4": {
+      "bytes": 718230,
+      "sha256": "4ff458d71e46dc5792fbd6bb19369d8d72aeb9e920ae123083492ff6bd86a5d8"
+    },
+    "media/gatling.mp4": {
+      "bytes": 718124,
+      "sha256": "d6d6bb9f7ea13b9f1d1bd859c808feec9acb70b752f2b88ad42ea365ed3c43c0"
+    },
+    "media/hellstorm.mp4": {
+      "bytes": 728358,
+      "sha256": "c0079962fd184459fc138f0653f67ef830c395842a0eafe1580c3905432533cd"
+    },
+    "media/hyper_rail.mp4": {
+      "bytes": 773431,
+      "sha256": "a50bfb7eba1e9417b4325e2cfa80d971a6619e417821287b77f3078c8d04d12f"
+    },
+    "media/missiles.mp4": {
+      "bytes": 722098,
+      "sha256": "99837d99afe3e941800c2740394f02d3d4e3afa55fc7afd27b850569257b16eb"
+    },
+    "media/plasma.mp4": {
+      "bytes": 777632,
+      "sha256": "ffac4fc5ce9e2710048725eba3b5331af3c40fac6fee7bc6d189898a058e0823"
+    },
+    "media/pulse.mp4": {
+      "bytes": 695486,
+      "sha256": "ea4b7dfad12f0abf8e952c619a7d99af3d50a786e01e9056e7f5b11ea5b14e41"
+    },
+    "media/railgun.mp4": {
+      "bytes": 707937,
+      "sha256": "3f86491b6bd35725971e155315a482643115e2b0d145d92de6fd771bbed90950"
+    },
+    "media/scatter.mp4": {
+      "bytes": 689903,
+      "sha256": "e2fb6cc60425ee7acc7654acc0cf5548f8617ac47fd2eec5ff00a8e2ad6daf8b"
+    },
+    "media/shrapnel_storm.mp4": {
+      "bytes": 781806,
+      "sha256": "b96694082020d3b9b9db9f3a725dc41173f9fc60e4c87475b05bdd5c218acfd0"
+    },
+    "media/solar_lance.mp4": {
+      "bytes": 436791,
+      "sha256": "809194d3f5e3dc3e37c622fb854e78ff5e81007cc1c842e7b959d0cb8419cdb2"
+    },
+    "media/tesla.mp4": {
+      "bytes": 699187,
+      "sha256": "6fd50e5caf9031222942c58229356b053c33951f4f8c86fc4146b10671a9d728"
+    },
+    "media/thunder_vortex.mp4": {
+      "bytes": 849443,
+      "sha256": "37a3646fc9554acbb9a2c54255217389b68ce1b12b6b32fdfef1f6e9a6c512bf"
+    },
+    "media/tri_pulse.mp4": {
+      "bytes": 726126,
+      "sha256": "375587691cb9a8de21ae6e3bca5e08b2ad24be259132d16392ec3dad75bb505e"
+    },
+    "media/vulcan_storm.mp4": {
+      "bytes": 726460,
+      "sha256": "49c3f80091740fc761c53c6c2b153028871d339a810a7f962ab8112bbcc9936a"
+    },
+    "media/weapons.mp4": {
+      "bytes": 7142234,
+      "sha256": "7f278b637edcbbf458f2cf6ec05abc6174bbec236b61fc01e8c1e834bfc50b05"
+    }
+  },
+  "generated_art_sha256": {
+    "ordnance.svg": "88ad77484415b7a4a2ac107dda26ba43f0e0ace91254785c61d78307c3b4bb37",
+    "enemy_fleet.svg": "d66cb5db1cdba44dc294b754a1b71b28484c616b2efe2dfe36fec05f92a3b163",
+    "station_hardware.svg": "4133ed4415b069f03116a7eeb41a21d5028d660cabff163a7c561456a6cdbd10",
+    "sky_baked.webp": "f8bf0626d83e99e052b93ca26412b0f3ec13d1572c98cbf954be993b3e72d40a",
+    "combat_worlds.webp": "3b6747d7c92654c3b3dcbad00ac1fe390170a37583129ff025b41199bafdd0f8",
+    "combat_impacts.png": "f024690d2327b83b8a09a199566e7f0b45b377df57a630417b11c5f5aeda2be1",
+    "gatling.wav": "3e3dc2a056f2dbde7350f8494c96fa0738d6c64ff9210380285f103bc4bd415c",
+    "railgun.wav": "ba1d1f433adca5d76961b6c59419038fe0eabc238fbe0dac8ab7db59e22b8372",
+    "commander_break.wav": "2f65137bdcb754dc546e9fb7bebbe285f1bf5fb77744087ce1e4df5b0701f342"
+  }
+}

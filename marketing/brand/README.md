@@ -1,18 +1,18 @@
 # Volleywake · marka taslakları
 
-Volleywake, GeriGonder 0.6.0 için geçici uluslararası isimdir. Basın ve mağaza taslaklarında birinci yön olarak **Catch shield / Yakalama kalkanı** kullanılır. Ticari isim, son işaret ve mağaza kullanımı yayıncının onayını bekler. [Logo karşılaştırması](concepts.png) · [İkon karşılaştırması](../icons/concepts.png)
+VOLLEYWAKE, çevrimdışı yörünge savunma oyununun ticari adıdır. İngilizce slogan **BUILD. DEFEND. DOMINATE.**, Türkçe slogan **GELİŞTİR. SAVUN. HÜKMET.** olarak kullanılır. Birincil işarette turkuaz yörünge çekirdeği çevreler. Altın namlu dışarı yönelir. [Logo karşılaştırması](concepts.png) · [İkon karşılaştırması](../icons/concepts.png)
 
-| Yön | Siluet ve anlam | Küçük ölçekte okunacak ana biçim |
+| Yön | Siluet | Küçük ölçekte ana biçim |
 | --- | --- | --- |
-| Catch shield · Yakalama kalkanı | Turkuaz yay tehdit yönünü karşılar. İçte bir enerji tanesi vardır. Altın çıkış yayı kesen boşluğa oturur. | Açık çember ve tek çıkış |
-| Turn salvo · Ters salvo | Mercan giriş ve altın dönüş, nişan değişiminin iki parçasını çizer. Aradaki boşluk iki ayrı atışı gösterir. | Bükülmüş V |
-| Wake core · İz çekirdeği | Öne giden fasetli çekirdek, arkada iki sıkıştırılmış yay bırakır. | Kristal ve çift dalga |
+| Orbital shield · Yörünge kalkanı | Merkezde çekirdek, çevresinde açık yay, sağ üstte namlu | Açık çember ve çıkış |
+| Twin salvo · Çift salvo | Birbirinden ayrılan mercan ve altın atışlar | Açılı V |
+| Wake core · İz çekirdeği | Öne bakan fasetli çekirdeğin arkasında iki yay | Kristal ve çift dalga |
 
 ## Logoyu kullanma
 
 Koyu yüzey için açık yazılı `lockup-dark`, açık yüzey için koyu yazılı `lockup-light` dosyasını seçin. `master.svg` birinci yönün saydam, ölçeklenebilir birleşimidir. `on-ink.png` ve `on-paper.png` kendi zeminleriyle gelir. Tek renk baskı için `mono.svg`, küçük alan için `symbol.svg` kullanın. Yatay alan daraldığında sembolü ayrı kullanın. Kilitli birleşimde oran, eğim ve harf aralığını koruyun. Çevresinde en az yazının büyük harf yüksekliğinin yarısı kadar boşluk bırakın. [SVG master](master.svg) · [Üç özgün yön](directions/)
 
-Yazı işareti için açılı uçlara ve kesilmiş köşelere sahip özgün harf yolları çizildi. Lacivert `#0B1420` ve koyu petrol `#102D38` zemin, turkuaz `#55E8D0` kalkan, altın `#FFD071` depolanan enerji, mercan `#FF716A` gelen atış ve kırık beyaz `#F5F2E8` yazı için ayrıldı. Tek renk varyantta biçimler arasındaki boşluk aynı anlatımı taşır.
+Yazı işareti için açılı uçlara ve kesilmiş köşelere sahip özgün harf yolları çizildi. Lacivert `#0B1420` ve koyu petrol `#102D38` zemin, turkuaz `#55E8D0` kalkan, altın `#FFD071` istasyon ateşi, mercan `#FF716A` gelen atış ve kırık beyaz `#F5F2E8` yazı için ayrıldı. Tek renk varyantta biçimler arasındaki boşluk aynı anlatımı taşır.
 
 ## Mağaza ve launcher dosyaları
 

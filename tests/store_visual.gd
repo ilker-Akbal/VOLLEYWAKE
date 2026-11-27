@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MAIN := preload("res://scenes/game/main.tscn")
-const MEDIA := "res://docs/media/phase8a/"
+const MEDIA := "res://build/phase-10/0.10.1/qa/store-visual/"
 var game: OrbitGame
 var view: SubViewport
 
@@ -29,6 +29,8 @@ func _capture() -> void:
 		game.ui.overlay.store._select("remove_ads")
 		await shot("remove-ads-" + lang)
 		game.ui.overlay.store._back()
+		game.ui.overlay.store._tab("purchases")
+		await shot("restore-" + lang)
 		game.ui.overlay.store._tab("premium")
 		await shot("costumes-" + lang)
 		game._command(&"preview_store_item","core_void")
@@ -52,9 +54,9 @@ func _capture() -> void:
 		times.sort()
 		report.append({"quality":quality,"frames":times.size(),"median_ms":times[60],"p95_ms":times[113],"godot_static_bytes":int(Performance.get_monitor(Performance.MEMORY_STATIC))})
 	var handle := FileAccess.open(MEDIA+"store-desktop.json",FileAccess.WRITE)
-	handle.store_string(JSON.stringify({"date":"2026-11-26","mode":"Windows OpenGL 1080x1920 SubViewport, 120 FPS cap, starter preview. Not Android device memory.","device":RenderingServer.get_video_adapter_name(),"samples":report},"\t")+"\n")
+	handle.store_string(JSON.stringify({"date":"2026-11-26","mode":"Windows OpenGL 1080x1920 SubViewport, 120 FPS cap, starter preview. Desktop process measurement.","device":RenderingServer.get_video_adapter_name(),"samples":report},"\t")+"\n")
 	handle.close()
-	print("STORE CAPTURE frames=360 screenshots=8")
+	print("STORE CAPTURE frames=360 screenshots=10")
 	quit()
 
 func shot(name: String) -> void:

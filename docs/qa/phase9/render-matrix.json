@@ -1,0 +1,115 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "physics_steps": 420,
+  "rows": [
+    {
+      "cap": 30,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 181,
+      "interrupted_windows": 0,
+      "observed_cap": 30,
+      "p50_ms": 33.332,
+      "p95_ms": 33.446,
+      "quality": "low",
+      "state": 1
+    },
+    {
+      "cap": 60,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 361,
+      "interrupted_windows": 0,
+      "observed_cap": 60,
+      "p50_ms": 16.666,
+      "p95_ms": 16.773,
+      "quality": "low",
+      "state": 1
+    },
+    {
+      "cap": 120,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 721,
+      "interrupted_windows": 0,
+      "observed_cap": 120,
+      "p50_ms": 8.333,
+      "p95_ms": 8.476,
+      "quality": "low",
+      "state": 1
+    },
+    {
+      "cap": 30,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 181,
+      "interrupted_windows": 0,
+      "observed_cap": 30,
+      "p50_ms": 33.333,
+      "p95_ms": 33.446,
+      "quality": "standard",
+      "state": 1
+    },
+    {
+      "cap": 60,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 361,
+      "interrupted_windows": 0,
+      "observed_cap": 60,
+      "p50_ms": 16.666,
+      "p95_ms": 16.747,
+      "quality": "standard",
+      "state": 1
+    },
+    {
+      "cap": 120,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 721,
+      "interrupted_windows": 0,
+      "observed_cap": 120,
+      "p50_ms": 8.34,
+      "p95_ms": 8.479,
+      "quality": "standard",
+      "state": 1
+    },
+    {
+      "cap": 30,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 181,
+      "interrupted_windows": 0,
+      "observed_cap": 30,
+      "p50_ms": 33.333,
+      "p95_ms": 33.463,
+      "quality": "high",
+      "state": 1
+    },
+    {
+      "cap": 60,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 361,
+      "interrupted_windows": 0,
+      "observed_cap": 60,
+      "p50_ms": 16.666,
+      "p95_ms": 16.774,
+      "quality": "high",
+      "state": 1
+    },
+    {
+      "cap": 120,
+      "digest": "ebc8e8ab092fe77f8aaa15dce3763719c92df6c503eb3c17c79227ee03d96f43",
+      "elapsed": 6.66666666666665,
+      "frames": 721,
+      "interrupted_windows": 0,
+      "observed_cap": 120,
+      "p50_ms": 8.337,
+      "p95_ms": 8.456,
+      "quality": "high",
+      "state": 1
+    }
+  ],
+  "window": "(450, 800)"
+}

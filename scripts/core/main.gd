@@ -7,7 +7,8 @@ const LANGUAGES: Array[Translation] = [preload("res://resources/i18n/en.tres"), 
 @onready var ui: GameUI = $UI
 @onready var audio: GameAudio = $Audio
 var run := RunSession.new(RULES)
-var pointer := OrbitInput.new()
+var pointer: OrbitInput:
+	get: return run.pointer
 var ads := RewardedAdService.new()
 var billing := BillingService.new()
 var banner_pixels := 0
@@ -15,7 +16,6 @@ var combat_band := 0
 var battle_layout_locked := false
 var play_rect := Rect2()
 var app_focused := true
-var identity_dialog: AcceptDialog
 var ad_overlay_active := false
 var previous_mute := false
 var profile: ProfileStore
@@ -31,6 +31,10 @@ var initialized: bool = false
 var last_back_request_ms: int = -1000
 
 func _ready() -> void:
+	var crowd_research := OS.is_debug_build() and OS.has_feature("research") and FileAccess.file_exists("user://crowd-qa.request")
+	if crowd_research:
+		developer_preview = true
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://crowd-qa.request"))
 	if developer_preview and (profile == null or not profile.path.is_empty()):
 		profile = ProfileStore.new("")
 	elif profile == null:
@@ -72,12 +76,16 @@ func _ready() -> void:
 	ads.banner_space_changed.connect(_banner_space)
 	billing.presentation_allowed = func() -> bool: return app_focused and ui.overlay.shown == &"store" and not ad_overlay_active and ads.can_open_payment()
 	billing.changed.connect(_wallet_changed)
-	billing.setup(not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
+	billing.setup(profile, not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
 	ads.setup(regular_profile,developer_preview or playtest.enabled())
 	set_process(playtest.enabled())
 	resized.connect(_layout)
 	_apply_settings()
 	initialized = true
+	if crowd_research:
+		var probe: Node = load("res://scripts/qa/crowd_probe.gd").new()
+		add_child(probe)
+		probe.call_deferred("begin", self, "user://crowd-qa.json")
 	_wallet_changed()
 	_ad_surface()
 	_layout()
@@ -123,7 +131,7 @@ func _physics_process(delta: float) -> void:
 		audio.intensity = clampf(run.director.wave * 0.17 + minf(0.30, run.combo * 0.012), 0, 1) if run.state == RunSession.State.PLAYING else 0.0
 
 func _input(event: InputEvent) -> void:
-	if ad_overlay_active:
+	if ad_overlay_active or (initialized and (not app_focused or billing.presenting())):
 		get_viewport().set_input_as_handled()
 		return
 	if not initialized:
@@ -145,14 +153,10 @@ func _input(event: InputEvent) -> void:
 			run.handle(OrbitInput.Action.CANCEL,Vector2.ZERO)
 		get_viewport().set_input_as_handled()
 		return
-	if pointer.owner == OrbitInput.FREE and ui.pause_button.get_global_rect().has_point(pos):
-		return
-	var was_owned := pointer.owner != OrbitInput.FREE
-	var action := pointer.read(event)
-	if action != OrbitInput.Action.NONE:
-		run.handle(action, arena.get_global_transform_with_canvas().affine_inverse() * pos)
-		get_viewport().set_input_as_handled()
-	elif was_owned:
+	var local := arena.get_global_transform_with_canvas().affine_inverse() * pos
+	var hud_pos := ui.hud.get_global_transform_with_canvas().affine_inverse() * pos
+	var in_arena := hud_pos.y > 380 and hud_pos.y < ui.hud.size.y - 390 and not ui.pause_button.get_global_rect().has_point(pos)
+	if run.read_pointer(event, local, in_arena):
 		get_viewport().set_input_as_handled()
 
 func _command(key: StringName, value: Variant = null) -> void:
@@ -168,8 +172,6 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if ui.overlay.shown == &"store": billing.restore()
 		&"buy_product":
 			if ui.overlay.shown == &"store": billing.purchase(str(value))
-		&"store_identity":
-			if ui.overlay.shown == &"store": _identity()
 		&"preview_store_item":
 			if ui.overlay.shown == &"store" and str(value) in MetaCatalog.premium_ids():
 				ui.overlay.collection.open(&"hangar",profile)
@@ -198,9 +200,6 @@ func _command(key: StringName, value: Variant = null) -> void:
 			var was_owned: Array = profile.data.owned.duplicate()
 			var earned_before: Array = profile.data.achieved.duplicate()
 			if key == &"buy":
-				if profile.data.crystals < MetaCatalog.price(id) and not profile.owns(id) and profile.can_afford(id):
-					billing.spend(id)
-					return
 				var status := profile.buy(id)
 				ui.overlay.collection.notice = status
 				if status == "purchased":
@@ -218,30 +217,62 @@ func _command(key: StringName, value: Variant = null) -> void:
 				ui.overlay.collection.notice = "save_error"
 			_apply_settings()
 			ui.refresh(false)
-		&"play", &"run_again", &"replay", &"start_mode":
-			if key == &"run_again" and not developer_preview and run.reward.is_empty() and profile.last_error != OK:
-				run.reward = _record_result()
-				if run.reward.is_empty() and profile.last_error != OK:
-					ui.refresh(false)
-					return
-			if key == &"run_again" and not run.state in [RunSession.State.WON, RunSession.State.LOST]: return
-			if key != &"run_again" and run.state != RunSession.State.MENU: return
-			if key == &"start_mode":
-				if not MetaCatalog.MODES.has(String(value)) or (value == "boss_rush" and not profile.data.trained): return
-				run.mode = MetaCatalog.MODES[String(value)]
-			elif key != &"run_again":
-				run.mode = MetaCatalog.MODES["classic"]
-			ads.leave(key == &"run_again")
-			run.equipment = MetaCatalog.EQUIPMENT[profile.data.selected.equipment]
-			run.selected_looks = profile.data.selected.duplicate()
-			ui.overlay.shown = &""
-			ui.overlay.abandoned = false
-			ui.hud.overflow_time = 0.0
+		&"map",&"upgrades",&"missions",&"arsenal",&"history":
+			if run.state!=RunSession.State.MENU:
+				if key!=&"upgrades" or not run.state in [RunSession.State.WON,RunSession.State.LOST] or not _saved_result(): return
+				ads.leave(false)
+				run.return_to_menu()
+			if key==&"map":
+				ui.overlay.career.world=Career.encounter(Career.next_level(profile.data)).world_index
+				ui.overlay.career.map_level=0
+			ui.overlay.career.notice=""
+			ui.overlay.render(key,false)
+		&"guide_shield":
+			if run.state!=RunSession.State.WON or not _saved_result(): return
+			_command(&"menu")
+			_command(&"hangar")
+			_command(&"arsenal")
+			ui.overlay.career.tab("modules")
+		&"buy_rank",&"gear":
+			if run.state!=RunSession.State.MENU or not value is Array: return
+			if key==&"buy_rank" and ui.overlay.shown==&"upgrades" and value.size()==2:
+				ui.overlay.career.notice=profile.buy_rank(value[0],value[1])
+			elif key==&"gear" and ui.overlay.shown==&"arsenal" and value.size()==3:
+				ui.overlay.career.notice=profile.gear_action(value[0],value[1],value[2])
+			_apply_settings()
+			ui.refresh(false)
+		&"play",&"run_again",&"next_battle",&"level",&"replay",&"start_mode":
+			var result_action := key in [&"run_again",&"next_battle"]
+			if result_action:
+				if not run.state in [RunSession.State.WON,RunSession.State.LOST] or not _saved_result(): return
+			elif run.state!=RunSession.State.MENU: return
+			if key==&"next_battle" and profile.data.cleared>=Career.count():
+				_command(&"menu")
+				_command(&"map")
+				return
+			if key==&"start_mode":
+				var id := str(value)
+				if not MetaCatalog.MODES.has(id) or profile.data.cleared<Career.gate(id): return
+				run.mode=MetaCatalog.MODES[id]
+			elif key!=&"run_again":
+				var number := int(value) if key==&"level" else Career.next_level(profile.data)
+				if number<1 or number>Career.next_level(profile.data): return
+				run.mode=Career.MODE
+				run.course=Career.encounter(1 if key==&"replay" else number)
+			ads.leave(result_action)
+			run.permanent=profile.data.upgrades.duplicate()
+			run.weapons=profile.data.weapons.duplicate()
+			run.modules=profile.data.modules.duplicate()
+			run.tuning=profile.data.tuning.duplicate()
+			run.equipment=MetaCatalog.EQUIPMENT[profile.data.selected.equipment]
+			run.selected_looks=profile.data.selected.duplicate()
+			ui.overlay.shown=&""
+			ui.overlay.abandoned=false
 			arena.set_cover(false)
-			if key == &"run_again":
-				playtest.event("voluntary_retry")
-			run.first_warden = profile.data.runs == 0
-			run.start(fixed_seed if fixed_seed >= 0 else seed_rng.randi(), run.mode.family == &"classic" and (key == &"replay" or not profile.data.trained))
+			if key==&"run_again": playtest.event("voluntary_retry")
+			var tutorial: bool = run.mode==Career.MODE and (not profile.data.hold_trained or key==&"replay")
+			audio.set_world(run.course.world if run.mode==Career.MODE else Career.RULES.worlds[0])
+			run.start(fixed_seed if fixed_seed>=0 else seed_rng.randi(),tutorial)
 		&"pause": run.pause()
 		&"resume": run.resume()
 		&"pick": run.select(int(value))
@@ -273,6 +304,12 @@ func _command(key: StringName, value: Variant = null) -> void:
 		&"settings":
 			ui.overlay.render(&"settings", bool(profile.data.effects) and bool(profile.data.shake))
 		&"back":
+			if ui.overlay.shown in [&"challenges",&"achievements",&"history"]:
+				ui.overlay.render(&"missions",false)
+				return
+			if ui.overlay.shown==&"arsenal":
+				ui.overlay.render(&"hangar",false)
+				return
 			if ui.overlay.shown in [&"display_options", &"about"]:
 				ui.overlay.render(&"settings",false)
 				return
@@ -285,7 +322,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 			profile.data.language = "tr" if profile.data.language == "en" else "en"
 			TranslationServer.set_locale(profile.data.language)
 			_save_settings()
-		&"shake", &"haptics", &"effects":
+		&"shake", &"haptics", &"effects", &"damage_numbers", &"reduced_motion":
 			profile.data[key] = not bool(profile.data[key])
 			_save_settings()
 
@@ -306,7 +343,7 @@ func _toggle_playtest() -> void:
 			ui.refresh(false)
 			return
 		profile = ProfileStore.new("")
-		for k: String in ["language", "music", "sfx", "shake", "effects", "haptics", "quality", "frame_rate"]:
+		for k: String in ["language", "music", "sfx", "shake", "effects", "haptics", "damage_numbers", "reduced_motion", "quality", "frame_rate"]:
 			profile.data[k] = regular_profile.data[k]
 	ads.suspend(playtest.enabled())
 	set_process(playtest.enabled())
@@ -328,30 +365,41 @@ func _apply_settings() -> void:
 	audio.set_gains(profile.data.music, profile.data.sfx)
 	audio.set_theme(str(profile.data.selected.core))
 	arena.look = profile.data.selected.duplicate()
+	arena.cover_world = Career.encounter(Career.next_level(profile.data)).world_index
+	arena.home_shield = "orbit_shield" in profile.data.modules
 	arena.quality = profile.data.quality
 	arena.fx.decorative_fraction = {"low": 0.35, "standard": 0.8, "high": 1.0}[arena.quality]
 	arena.fx.cap = 40 if arena.quality == "low" else RULES.effect_limit
 	ui.overlay.refresh_hz = DisplayServer.screen_get_refresh_rate() if DisplayServer.get_name() != "headless" else -1.0
 	Engine.max_fps = DisplaySettings.target(profile.data.frame_rate, arena.quality, ui.overlay.refresh_hz, OS.has_feature("mobile"), desktop_cap)
-	arena.detail = profile.data.effects
-	arena.shake_enabled = profile.data.shake
-	run.intense = profile.data.effects
+	arena.damage_numbers = profile.data.damage_numbers
+	arena.reduced_motion = profile.data.reduced_motion
+	arena.detail = profile.data.effects and not profile.data.reduced_motion
+	arena.shake_enabled = profile.data.shake and not profile.data.reduced_motion
 
 func _segment_started(tutorial: bool) -> void:
 	if not tutorial and not developer_preview:
 		ticket_failed = not profile.register_run(run.run_id)
 	playtest.segment(tutorial)
 
+func _saved_result() -> bool:
+	if developer_preview or not run.reward.is_empty(): return true
+	run.reward = _record_result()
+	return not run.reward.is_empty()
+
 func _record_result() -> Dictionary:
 	if ticket_failed:
 		ticket_failed = not profile.register_run(run.run_id)
 		if ticket_failed: return {}
-	return profile.record(run)
+	var result:=profile.record(run)
+	return profile.settled_result(run.run_id) if result.is_empty() else result
 
 func _trained() -> void:
 	playtest.tutorial_finish(true)
 	var newly_trained: bool = not "learned" in profile.data.achieved
 	profile.data.trained = true
+	profile.data.station_trained = true
+	profile.data.hold_trained = true
 	if profile.save() and newly_trained and "learned" in profile.data.achieved:
 		playtest.event("achievement", {"id": "learned"})
 	audio.play_event(&"upgrade")
@@ -359,6 +407,9 @@ func _trained() -> void:
 func _state_changed() -> void:
 	pointer.reset()
 	var menu_open := run.state == RunSession.State.MENU
+	if menu_open:
+		arena.cover_world = Career.encounter(Career.next_level(profile.data)).world_index
+		audio.set_world(Career.RULES.worlds[arena.cover_world])
 	if arena.cover != menu_open:
 		arena.set_cover(menu_open)
 	else:
@@ -369,7 +420,7 @@ func _state_changed() -> void:
 		ui.overlay.new_record = run.reward.get("best", false)
 		if not developer_preview and not playtest.enabled() and not run.reward.is_empty():
 			ads.surface(&"result",_ads_removed())
-			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.trained and not ui.overlay.abandoned)
+			ads.natural_result(run.run_id,run.elapsed,run.mode.family,profile.data.hold_trained and run.field.impacts > 0 and not ui.overlay.abandoned)
 			ads.result(run.run_id)
 	playtest.state_changed()
 	ui.refresh()
@@ -380,17 +431,21 @@ func _state_changed() -> void:
 	elif run.state in [RunSession.State.MENU, RunSession.State.WON, RunSession.State.LOST]:
 		battle_layout_locked = false
 	_layout()
+	if run.state==RunSession.State.WON and arena.detail:
+		for wreck: Dictionary in arena.wrecks:
+			if wreck.boss and float(wreck.left)>0.29:
+				ui.overlay.reveal_after_commander()
+				break
 
 func _feedback(key: StringName, point: Vector2, amount: int) -> void:
 	playtest.combat(key)
 	arena.feedback(key, point, amount)
 	audio.play_event(key, amount)
-	if key == &"overflow":
-		ui.hud.overflow_time = 0.85
+
 	if OS.has_feature("mobile") and profile.data.haptics:
 		match key:
-			&"full", &"hurt": Input.vibrate_handheld(32, 0.42)
-			&"fire", &"fusion_fire", &"prism_fire", &"pulse_fire": Input.vibrate_handheld(13, 0.28)
+			&"shield_contact", &"hurt", &"armor_break": Input.vibrate_handheld(32, 0.42)
+			&"critical_hit", &"victory": Input.vibrate_handheld(13, 0.28)
 
 func _ad_changed() -> void:
 	if initialized and (run.state in [RunSession.State.WON,RunSession.State.LOST] or ui.overlay.shown == &"settings"):
@@ -399,7 +454,7 @@ func _ad_changed() -> void:
 func _ad_fullscreen(active: bool) -> void:
 	if ad_overlay_active == active: return
 	ad_overlay_active = active
-	pointer.reset()
+	run.cancel_fire()
 	if active:
 		previous_mute = AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0,true)
@@ -416,7 +471,7 @@ func _back() -> void:
 	last_back_request_ms = now
 	if ui.overlay.shown == &"store" and not ui.overlay.store.detail.is_empty():
 		ui.overlay.store._back()
-	elif ui.overlay.shown in [&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	elif ui.overlay.shown in [&"map",&"upgrades",&"missions",&"arsenal",&"history",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
 		_command(&"back")
 	elif run.active():
 		run.pause()
@@ -441,7 +496,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			app_focused = true
 			_ad_surface()
-			if billing.active and not billing.asking: billing.restore()
+			if billing.active: billing.refresh()
 			playtest.focus(true)
 			_apply_settings()
 			audio.music.stream_paused = false
@@ -457,7 +512,7 @@ func _exit_tree() -> void:
 
 
 func _ads_removed() -> bool:
-	return "remove_ads" in billing.verifier.wallet.get("entitlements", [])
+	return profile != null and profile.owns("remove_ads")
 
 func _ad_surface() -> void:
 	if not initialized: return
@@ -476,67 +531,11 @@ func _banner_space(pixels: int) -> void:
 	_layout()
 
 func _wallet_changed() -> void:
-	ads.set_payment_open(not billing.flow_product.is_empty())
+	if billing.presenting(): run.cancel_fire()
+	ads.set_payment_open(billing.presenting())
 	if profile == null or developer_preview or playtest.enabled(): return
-	profile.apply_wallet(billing.verifier.wallet,billing.verified_session)
 	if not initialized: return
 	_ad_surface()
 	if run.state == RunSession.State.MENU:
 		_apply_settings()
 		ui.refresh(false)
-	if not billing.recovery_code.is_empty() and not is_instance_valid(identity_dialog):
-		_identity()
-
-func _identity() -> void:
-	if not billing.verifier.configured or not OS.has_feature("billing_license") or is_instance_valid(identity_dialog): return
-	var dialog := ConfirmationDialog.new()
-	identity_dialog = dialog
-	dialog.title = tr(&"store_recover")
-	dialog.exclusive = true
-	dialog.unresizable = true
-	add_child(dialog)
-	var entry := LineEdit.new()
-	entry.secret = true
-	entry.placeholder_text = tr(&"store_code")
-	dialog.register_text_enter(entry)
-	if not billing.recovery_code.is_empty():
-		dialog.dialog_text = tr(&"store_save_code") + "\n\n" + billing.recovery_code
-		dialog.get_cancel_button().hide()
-		dialog.confirmed.connect(billing.confirm_backup)
-	else:
-		dialog.dialog_text = tr(&"store_identity_hint")
-		dialog.add_child(entry)
-		entry.position = Vector2(18,95)
-		entry.size = Vector2(415,52)
-		dialog.add_button(tr(&"store_create"),true,"create")
-		if billing.verified_session: dialog.add_button(tr(&"store_rotate"),true,"rotate")
-		dialog.custom_action.connect(func(action: StringName) -> void:
-			if action == &"create":
-				dialog.hide()
-				billing.identify("",true)
-			elif action == &"rotate" and not entry.text.is_empty():
-				var previous := entry.text
-				dialog.hide()
-				_rotate_dialog(previous))
-		dialog.confirmed.connect(func() -> void: billing.identify(entry.text,false))
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			identity_dialog = null
-			dialog.queue_free())
-	dialog.popup_centered(Vector2i(465,235))
-
-
-func _rotate_dialog(previous: String) -> void:
-	var replacement := Crypto.new().generate_random_bytes(32).hex_encode()
-	var dialog := ConfirmationDialog.new()
-	identity_dialog = dialog
-	dialog.title = tr(&"store_rotate")
-	dialog.dialog_text = tr(&"store_rotate_hint") + "\n\n" + replacement
-	dialog.exclusive = true
-	add_child(dialog)
-	dialog.confirmed.connect(func() -> void: billing.rotate_recovery(previous,replacement))
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			identity_dialog = null
-			dialog.queue_free())
-	dialog.popup_centered(Vector2i(520,260))

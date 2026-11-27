@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ArsenalSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/arsenal_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weapons = {
+"pulse":{"damage":6,"interval":0.53,"speed":845,"range":570,"pierce":0,"crit":0.09,"area":0,"price":0,"gate":0,"behavior":"straight","tiers":3},
+"gatling":{"damage":2.4,"interval":0.22,"speed":940,"range":465,"pierce":0,"crit":0.06,"area":0,"price":135,"gate":1,"behavior":"straight","tiers":3},
+"railgun":{"damage":13,"interval":1.42,"speed":1500,"range":640,"pierce":3,"crit":0.16,"area":0,"price":310,"gate":5,"tile":1,"behavior":"line","tiers":3},
+"missiles":{"damage":9,"interval":1.15,"speed":370,"range":650,"pierce":0,"crit":0.08,"area":36,"price":360,"gate":8,"tile":1,"behavior":"seek","tiers":3},
+"tesla":{"damage":6,"interval":1.05,"speed":0,"range":490,"pierce":0,"crit":0.13,"area":180,"price":440,"gate":12,"behavior":"arc","tiers":3},
+"plasma":{"damage":9,"interval":1.4,"speed":540,"range":580,"pierce":0,"crit":0.08,"area":118,"price":380,"gate":9,"tile":3,"behavior":"splash","tiers":3},
+"frost":{"damage":4.8,"interval":0.73,"speed":680,"range":570,"pierce":0,"crit":0.09,"area":0,"price":285,"gate":5,"tile":2,"behavior":"slow","tiers":3},
+"scatter":{"damage":3.5,"interval":0.95,"speed":770,"range":500,"pierce":0,"crit":0.08,"area":0,"price":245,"gate":3,"tile":2,"behavior":"fan","tiers":3},
+"beam":{"damage":2,"interval":0.19,"speed":0,"range":550,"pierce":0,"crit":0.04,"area":0,"price":650,"gate":20,"behavior":"beam","tiers":3},
+"drone_gun":{"damage":4.5,"interval":0.81,"speed":685,"range":560,"pierce":0,"crit":0.12,"area":0,"price":480,"gate":15,"tile":3,"behavior":"independent","tiers":3}
+}
+modules = {
+"orbit_shield":{"price":100,"gate":0,"tiers":3},
+"barrier":{"price":200,"gate":2,"tiers":3},
+"repair":{"price":265,"gate":5,"tiers":3},
+"blades":{"price":245,"gate":3,"tiers":3},
+"drone":{"price":395,"gate":8,"tiers":3},
+"amplifier":{"price":240,"gate":5,"tiers":3},
+"booster":{"price":235,"gate":4,"tiers":3},
+"critical":{"price":265,"gate":6,"tiers":3},
+"cooling":{"price":275,"gate":7,"tiers":3},
+"collector":{"price":230,"gate":4,"tiers":3},
+"gravity_well":{"price":530,"gate":18,"tiers":3,"hits":7,"radius":115,"seconds":2.3,"cap":1,"cooldown":2.3},
+"minefield":{"price":385,"gate":8,"tiers":3,"hits":5,"radius":72,"seconds":5.0,"cap":3,"cooldown":1.1},
+"emp":{"price":480,"gate":14,"tiers":3,"hits":7,"radius":120,"seconds":1.1,"cooldown":3.2},
+"interceptors":{"price":600,"gate":25,"tiers":3,"hits":6,"seconds":2.4,"cap":3,"cooldown":3.2},
+"nanobots":{"price":365,"gate":7,"tiers":3,"hits":8,"cooldown":6.0},
+"reactive_armor":{"price":400,"gate":10,"tiers":3,"threshold":9,"cooldown":6.5},
+"armor_breaker":{"price":350,"gate":6,"tiers":3,"hits":3,"seconds":2.6,"cap":2},
+"targeting":{"price":250,"gate":3,"tiers":3,"seconds":2.7},
+"multi_shot":{"price":295,"gate":4,"tiers":3,"cooldown":1.2},
+"critical_reactor":{"price":620,"gate":20,"tiers":3,"hits":3,"cooldown":0.45}
+}
+evolutions = {
+"tri_pulse":{"weapon":"pulse","module":"multi_shot","weapon_rank":2,"module_rank":1},
+"vulcan_storm":{"weapon":"gatling","module":"cooling","weapon_rank":2,"module_rank":1},
+"hyper_rail":{"weapon":"railgun","module":"armor_breaker","weapon_rank":2,"module_rank":1},
+"thunder_vortex":{"weapon":"tesla","module":"gravity_well","weapon_rank":2,"module_rank":1},
+"cluster_nova":{"weapon":"plasma","module":"minefield","weapon_rank":2,"module_rank":1},
+"absolute_zero":{"weapon":"frost","module":"emp","weapon_rank":2,"module_rank":1},
+"solar_lance":{"weapon":"beam","module":"critical_reactor","weapon_rank":2,"module_rank":1},
+"hellstorm":{"weapon":"missiles","module":"targeting","weapon_rank":2,"module_rank":1},
+"shrapnel_storm":{"weapon":"scatter","module":"multi_shot","weapon_rank":2,"module_rank":1},
+"armada":{"weapon":"drone_gun","module":"interceptors","weapon_rank":2,"module_rank":1}
+}
+powers = PackedStringArray("fusion","echo","chain","split","ricochet","nova","overcharge","capacitor")

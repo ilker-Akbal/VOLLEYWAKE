@@ -2,6 +2,21 @@ class_name GameAudio
 extends Node
 
 const SOUNDS := {
+	&"commander_break": preload("res://assets/audio/combat/commander_break.wav"),
+	&"pulse": preload("res://assets/audio/combat/pulse.wav"),
+	&"gatling": preload("res://assets/audio/combat/gatling.wav"),
+	&"railgun": preload("res://assets/audio/combat/railgun.wav"),
+	&"missiles": preload("res://assets/audio/combat/missiles.wav"),
+	&"tesla": preload("res://assets/audio/combat/tesla.wav"),
+	&"plasma": preload("res://assets/audio/combat/plasma.wav"),
+	&"frost": preload("res://assets/audio/combat/frost.wav"),
+	&"scatter": preload("res://assets/audio/combat/scatter.wav"),
+	&"beam": preload("res://assets/audio/combat/beam.wav"),
+	&"drone_gun": preload("res://assets/audio/combat/drone_gun.wav"),
+	&"contact_light": preload("res://assets/audio/combat/contact_light.wav"),
+	&"contact_heavy": preload("res://assets/audio/combat/contact_heavy.wav"),
+	&"armor_crack": preload("res://assets/audio/combat/armor_crack.wav"),
+	&"weak_contact": preload("res://assets/audio/combat/weak_contact.wav"),
 	&"perfect_catch": preload("res://assets/audio/perfect_catch.wav"),
 	&"perfect_return": preload("res://assets/audio/perfect_return.wav"),
 	&"reaction": preload("res://assets/audio/reaction.wav"),
@@ -32,10 +47,16 @@ func set_theme(core_id: String) -> void:
 	costume_sounds.clear()
 	if MetaCatalog.theme(core_id) < 0: return
 	for key: StringName in PremiumArt.EVENTS:
-		var path := "res://assets/audio/themes/%s_%s.wav" % [core_id,key]
+		var path := "res://assets/audio/themes/%s_%s.wav" % [core_id,PremiumArt.SOUND_ASSETS[key]]
 		costume_sounds[key] = load(path) as AudioStreamWAV
 
 var layers := AudioStreamSynchronized.new()
+var world_drive := 0.2
+
+func set_world(world: Dictionary) -> void:
+	music.pitch_scale = float(world.pitch)
+	world_drive = float(world.drive)
+
 var intensity := 0.0
 var drive_gain := 0.0
 var warning_duck := 0.0
@@ -74,7 +95,7 @@ func _process(delta: float) -> void:
 	if not audible or music.stream_paused:
 		return
 	warning_duck = maxf(0, warning_duck - delta)
-	var target := intensity * (0.15 if warning_duck > 0 else 0.66)
+	var target := (world_drive + intensity * 0.6) * (0.15 if warning_duck > 0 else 0.66)
 	drive_gain = move_toward(drive_gain, target, delta * (3.5 if warning_duck > 0 else 0.9))
 	layers.set_sync_stream_volume(1, linear_to_db(maxf(0.00025, drive_gain)))
 
@@ -92,15 +113,19 @@ func set_gains(track: float, sounds: float) -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effects"), linear_to_db(maxf(0.0001, sounds * 0.47)))
 
 func play_event(event: StringName, amount: int = 0) -> void:
-	var key := &"fire" if event == &"fusion_fire" else event
+	var key: StringName = {&"melee_strike":&"heavy_catch",&"support":&"prism_fire",&"summon":&"pulse_fire",&"critical_hit":&"perfect_return",&"shield_contact":&"perfect_catch",&"level_clear":&"victory",&"blast":&"nova"}.get(event,event)
+	if event==&"fire": key = StringName(ArsenalSpec.WEAPON_ORDER[clampi(amount,0,9)])
+	elif event==&"destroy" and amount in [WaveDirector.BOSS.kind,WaveDirector.ARCHITECT.kind]: key = &"commander_break"
+	elif event==&"hit": key = &"contact_heavy" if amount>=11 else &"contact_light"
+	elif event==&"armor_break": key = &"armor_crack"
 	if not audible or sfx_gain <= 0.0 or not SOUNDS.has(key):
 		return
 	if key == &"warning":
 		warning_duck = 0.28
 	var now := Time.get_ticks_msec()
-	if now - last_played.get(key, -1000) < (80 if key == &"hit" else 42):
+	if now - last_played.get(key, -1000) < (85 if key in [&"contact_light",&"contact_heavy"] else 42):
 		return
-	var priority := 3 if key in [&"victory", &"hurt", &"upgrade", &"full", &"warning", &"reaction", &"perfect_catch", &"perfect_return", &"boss_entry", &"boss_phase"] else (1 if key == &"hit" else 2)
+	var priority := 4 if key==&"commander_break" else 3 if key in [&"victory", &"hurt", &"upgrade", &"full", &"warning", &"reaction", &"perfect_catch", &"perfect_return", &"boss_entry", &"boss_phase"] else (1 if key in [&"contact_light",&"contact_heavy"] else 2)
 	var slot := -1
 	for i: int in range(voices.size()):
 		if not voices[i].playing:
@@ -113,7 +138,7 @@ func play_event(event: StringName, amount: int = 0) -> void:
 	last_played[key] = now
 	priorities[slot] = priority
 	var voice := voices[slot]
-	voice.stream = costume_sounds.get(key,SOUNDS[key])
+	voice.stream = SOUNDS[key] if event==&"fire" or key==&"commander_break" else costume_sounds.get(event,SOUNDS[key])
 	voice.pitch_scale = 0.94 + minf(0.38, amount * 0.048) if key == &"catch" else (0.78 if event == &"fusion_fire" else 1.0)
 	if key == &"combo":
 		voice.pitch_scale = 1.0 + mini(5, floori(amount / 5.0)) * 0.06

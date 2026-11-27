@@ -79,7 +79,8 @@ func _hangar() -> void:
 	var paid := host.profile.paid_balance()
 	var wallet := "%s   %d" % [host.tr(&"crystals"),available]
 	if paid > 0: wallet = host.tr(&"wallet_split") % [store.crystals,paid]
-	text(wallet,Rect2(50,164,832,66),40,Ink.GOLD,true)
+	text(wallet,Rect2(50,164,440,66),40,Ink.GOLD,true)
+	button("Arsenal",host.tr("arsenal"),Rect2(588,154,306,90),host.send.bind(&"arsenal"),true,38)
 	var tabs := ["equipment","core","shield","trail"]
 	for i: int in range(tabs.size()):
 		var tab: String = tabs[i]
@@ -92,9 +93,6 @@ func _hangar() -> void:
 	UIKit.place(preview,host.card,Rect2(48,378,848,330))
 	text(host.tr(selected),Rect2(48,721,848,65),54,Ink.PAPER,true)
 	var detail := String(host.tr(selected+"_desc")) if slot=="equipment" else String(host.tr("look_"+slot))
-	if slot == "equipment":
-		var eq: EquipmentSpec = MetaCatalog.EQUIPMENT[selected]
-		detail += "  " + (host.tr(&"equip_stats") % [eq.capacity,roundi(rad_to_deg(OrbitGame.RULES.shield_half_angle*eq.arc_scale*2)),OrbitGame.RULES.recovery*eq.recovery_scale])
 	var ids := _ids()
 	var pages := ceili(ids.size()/6.0)
 	if MetaCatalog.theme(preview.looks.core) >= 0:
@@ -124,7 +122,6 @@ func _hangar() -> void:
 		enabled = host.profile.can_afford(selected)
 		if enabled and int(store.crystals) < cost: label = host.tr(&"paid_cosmetic_price") % cost
 		if enabled: msg=host.tr(&"price_hint") % cost
-		elif paid >= cost: msg=host.tr(&"paid_balance_offline")
 		elif available >= cost: msg=host.tr(&"single_balance_hint")
 		else: msg=host.tr(&"short_by") % (cost-maxi(int(store.crystals),paid))
 	else:

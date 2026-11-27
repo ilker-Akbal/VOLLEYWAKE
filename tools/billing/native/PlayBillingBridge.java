@@ -1,10 +1,15 @@
 package com.gerigonder.billing;
 
 import android.app.Activity;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.Base64;
+import android.os.Bundle;
 import androidx.annotation.NonNull;
 import com.android.billingclient.api.*;
 import org.godotengine.godot.Godot;
@@ -22,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Play supplies prices and purchase evidence. The verifier owns every grant and finalization. */
+/** Play supplies prices and purchase evidence. Godot commits delivery before requesting finalization. */
 public final class PlayBillingBridge extends GodotPlugin {
     private static final int OK = BillingClient.BillingResponseCode.OK;
     private static final int UNAVAILABLE = BillingClient.BillingResponseCode.BILLING_UNAVAILABLE;
@@ -30,6 +35,8 @@ public final class PlayBillingBridge extends GodotPlugin {
     private static final int CANCELLED = BillingClient.BillingResponseCode.USER_CANCELED;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<String, String> displayedOffers = new HashMap<>();
+    private final Map<String, Purchase> verified = new HashMap<>();
+    private final Set<String> finishing = new HashSet<>();
     private BillingClient client;
     private boolean connecting;
     private boolean purchasing;
@@ -55,7 +62,7 @@ public final class PlayBillingBridge extends GodotPlugin {
     }
 
     private void event(String kind, JSONObject data) {
-        // Never put purchase tokens, account bindings or provider diagnostics in logcat.
+        // Never put purchase tokens, signatures or provider diagnostics in logcat.
         Log.i("VolleyBilling", kind + " code=" + data.optInt("code") + " state=" + data.optString("state"));
         emitSignal("billing_event", kind, data.toString());
     }
@@ -64,31 +71,22 @@ public final class PlayBillingBridge extends GodotPlugin {
         event(kind, object("state", value, "code", code));
     }
 
-    @UsedByGodot public boolean saveStoreSession(String value) {
-        return SecureSessionStore.save(getActivity(), value);
+    private Bundle settings() {
+        Activity activity = getActivity();
+        if (activity != null) {
+            try {
+                Bundle meta = activity.getPackageManager().getApplicationInfo(activity.getPackageName(),
+                        PackageManager.GET_META_DATA).metaData;
+                if (meta != null) return meta;
+            } catch (PackageManager.NameNotFoundException ignored) { }
+        }
+        return Bundle.EMPTY;
     }
-
-    @UsedByGodot public String readStoreSession() {
-        return SecureSessionStore.read(getActivity());
-    }
-
-    @UsedByGodot public String getStorePublicKey() { return SecureSessionStore.publicProofKey(); }
-    @UsedByGodot public String signStoreRequest(String message) { return SecureSessionStore.sign(message); }
-    @UsedByGodot public boolean saveStoreWallet(String envelope, int seconds) {
-        return SecureSessionStore.saveWallet(getActivity(), envelope, seconds);
-    }
-    @UsedByGodot public boolean storeWalletCurrent() { return SecureSessionStore.walletCurrent(); }
-    @UsedByGodot public String readStoreWallet() { return SecureSessionStore.readWallet(getActivity()); }
 
     @UsedByGodot public boolean canLaunch() {
-        Activity activity = getActivity();
-        if (activity == null) return false;
-        try {
-            return activity.getPackageManager().getApplicationInfo(activity.getPackageName(),
-                    PackageManager.GET_META_DATA).metaData.getBoolean("com.gerigonder.LICENSE_CHECKOUT", false);
-        } catch (PackageManager.NameNotFoundException error) {
-            return false;
-        }
+        Bundle meta = settings();
+        return meta.getBoolean("com.gerigonder.STORE_CHECKOUT", false)
+                && !meta.getString("com.gerigonder.PLAY_PUBLIC_KEY", "").isEmpty();
     }
 
     @UsedByGodot public void connectStore() {
@@ -205,7 +203,7 @@ public final class PlayBillingBridge extends GodotPlugin {
         });
     }
 
-    @UsedByGodot public void launchPurchase(String id, String accountId, String displayedQuote) {
+    @UsedByGodot public void launchPurchase(String id, String displayedQuote) {
         main.post(() -> {
             BillingClient active = client;
             Activity activity = getActivity();
@@ -213,7 +211,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                 state("flow", "unavailable", UNAVAILABLE); return;
             }
             String expected = displayedOffers.get(id);
-            if (purchasing || expected == null || accountId == null || !accountId.matches("[0-9a-f]{64}")) {
+            if (purchasing || expected == null) {
                 state("flow", "failed", ERROR); return;
             }
             purchasing = true;
@@ -235,7 +233,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                         BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product);
                 if (offer.getOfferToken() != null && !offer.getOfferToken().isEmpty())
                     selection.setOfferToken(offer.getOfferToken());
-                BillingFlowParams flow = BillingFlowParams.newBuilder().setObfuscatedAccountId(accountId)
+                BillingFlowParams flow = BillingFlowParams.newBuilder()
                         .setProductDetailsParamsList(Collections.singletonList(selection.build())).build();
                 int code = active.launchBillingFlow(activity, flow).getResponseCode();
                 if (code != OK) purchasing = false;
@@ -244,27 +242,53 @@ public final class PlayBillingBridge extends GodotPlugin {
         });
     }
 
+    private static boolean online(Activity activity) {
+        if (activity == null) return false;
+        ConnectivityManager manager = (ConnectivityManager) activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        NetworkCapabilities network = manager.getNetworkCapabilities(manager.getActiveNetwork());
+        return network != null && network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
     private void sendPurchases(String source, int code, List<Purchase> purchases) {
         JSONArray items = new JSONArray();
         Activity activity = getActivity();
+        boolean complete = code == OK && purchases != null && activity != null && source.equals("restore");
         if (code == OK && purchases != null && activity != null) {
             for (Purchase purchase : purchases) {
-                if (!activity.getPackageName().equals(purchase.getPackageName())) continue;
-                AccountIdentifiers owner = purchase.getAccountIdentifiers();
-                String account = owner == null ? null : owner.getObfuscatedAccountId();
-                int purchaseState = purchase.getPurchaseState();
-                String value = purchaseState == Purchase.PurchaseState.PURCHASED ? "purchased"
-                        : purchaseState == Purchase.PurchaseState.PENDING ? "pending" : "unknown";
-                for (String id : purchase.getProducts())
-                    items.put(object("product_id", id, "token", purchase.getPurchaseToken(), "state", value,
-                            "account_id", account == null ? "" : account, "quantity", purchase.getQuantity(),
-                            "acknowledged", purchase.isAcknowledged()));
+                if (!activity.getPackageName().equals(purchase.getPackageName())) { complete = false; continue; }
+                List<String> ids = purchase.getProducts();
+                if (ids.size() != 1 || purchase.getPurchaseToken().isEmpty()) { complete = false; continue; }
+                String id = ids.get(0);
+                String digest = PlayReceipt.digest(purchase.getPurchaseToken());
+                String state = "invalid";
+                boolean authentic = false;
+                try {
+                    String original = purchase.getOriginalJson();
+                    JSONObject signedData = new JSONObject(original);
+                    String publicKey = settings().getString("com.gerigonder.PLAY_PUBLIC_KEY", "");
+                    authentic = canLaunch() && PlayReceipt.verifies(Base64.decode(publicKey, Base64.DEFAULT),
+                            original, Base64.decode(purchase.getSignature(), Base64.DEFAULT));
+                    int raw = signedData.optInt("purchaseState", -1);
+                    if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) state = "pending";
+                    else if (authentic && raw == 1) state = "revoked";
+                    else if (authentic && raw == 0 && purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED)
+                        state = "purchased";
+                    if (state.equals("purchased")) verified.put(digest, purchase);
+                    if (state.equals("revoked")) verified.remove(digest);
+                } catch (JSONException | IllegalArgumentException invalid) {
+                    authentic = false;
+                }
+                if (!authentic || state.equals("invalid")) complete = false;
+                items.put(object("product_id", id, "digest", digest, "state", state, "verified", authentic,
+                        "quantity", purchase.getQuantity(), "needs_finish", state.equals("purchased"),
+                        "acknowledged", purchase.isAcknowledged()));
             }
         }
-        event("purchases", object("code", code, "source", source, "items", items));
+        event("purchases", object("code", code, "source", source, "items", items, "complete", complete, "online", complete && online(activity)));
     }
 
-    @UsedByGodot public void restorePurchases() {
+    @UsedByGodot public void restorePurchases(boolean userRequested) {
         main.post(() -> {
             BillingClient active = client;
             if (active == null || !active.isReady()) { sendPurchases("restore", UNAVAILABLE, null); return; }
@@ -275,12 +299,65 @@ public final class PlayBillingBridge extends GodotPlugin {
         });
     }
 
+    @UsedByGodot public void finalizePurchase(String digest, String action) {
+        main.post(() -> {
+            Purchase purchase = verified.get(digest);
+            BillingClient active = client;
+            if (!canLaunch() || purchase == null || active == null || !active.isReady()) {
+                event("final", object("digest", digest, "code", UNAVAILABLE)); return;
+            }
+            String id = purchase.getProducts().get(0);
+            boolean permanent = "remove_ads".equals(id) || "starter_pack".equals(id);
+            if (!(permanent ? "acknowledge" : "consume").equals(action)) {
+                event("final", object("digest", digest, "code", ERROR)); return;
+            }
+            if (!finishing.add(digest)) return;
+            main.postDelayed(() -> {
+                if (active == client && finishing.remove(digest))
+                    event("final", object("digest", digest, "code", BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE));
+            }, 40000);
+            String token = purchase.getPurchaseToken();
+            if (permanent && purchase.isAcknowledged()) {
+                completed(active, digest, OK);
+            } else if (permanent) {
+                active.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(),
+                        result -> main.post(() -> completed(active, digest, result.getResponseCode())));
+            } else {
+                active.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),
+                        (result, returned) -> main.post(() -> completed(active, digest,
+                                token.equals(returned) ? result.getResponseCode() : ERROR)));
+            }
+        });
+    }
+
+    private void completed(BillingClient active, String digest, int code) {
+        if (active != client) return;
+        finishing.remove(digest);
+        if (code == OK) verified.remove(digest);
+        event("final", object("digest", digest, "code", code));
+    }
+
+    @Override public void onMainResume() {
+        super.onMainResume();
+        // Recover a closed Play sheet whose response was lost while the activity was stopped.
+        main.postDelayed(() -> {
+            Activity activity = getActivity();
+            if (purchasing && activity != null && activity.hasWindowFocus()) {
+                purchasing = false;
+                state("flow", "failed", BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE);
+                restorePurchases(false);
+            }
+        }, 2000);
+    }
+
     @UsedByGodot public void releaseStore() {
         main.post(() -> {
             BillingClient previous = client;
             client = null;
             queryGeneration++;
             lifecycle++;
+            verified.clear();
+            finishing.clear();
             connecting = purchasing = false;
             displayedOffers.clear();
             if (previous != null) previous.endConnection();

@@ -1,0 +1,26 @@
+{
+  "android/VOLLEYWAKE-monetization-test.apk": {
+    "bytes": 74372455,
+    "sha256": "24cab5401985ad5bf334f401dcc764601747c81103a8c22803bbd726575984c3"
+  },
+  "android/VOLLEYWAKE-research-debug.apk": {
+    "bytes": 60128650,
+    "sha256": "86e3af6dad0482a47627a88c88bb78cb6676103ed1e2708b3082b3870c79c78d"
+  },
+  "android/VOLLEYWAKE-verification-release.apk": {
+    "bytes": 62443925,
+    "sha256": "e846fc779432e338488e963383e7f6da0f43e2213612bb361c94c62948750242"
+  },
+  "android/VOLLEYWAKE-production-local.aab": {
+    "bytes": 56249815,
+    "sha256": "494dd02f014f8ea5956b536e46cae641a8af66f1a6c127268162ca0cad725612"
+  },
+  "android/VOLLEYWAKE-verification-release.aab": {
+    "bytes": 62297528,
+    "sha256": "34dffdcadc52bdc3fbb8bb52095caf8039427d3580d5d0cabc84f40c0b2f9606"
+  },
+  "windows/VOLLEYWAKE.exe": {
+    "bytes": 112377736,
+    "sha256": "06458cd70fdd196fd2943905e46aadba55d0c6a81af42d0f139ccebaa866d8cd"
+  }
+}

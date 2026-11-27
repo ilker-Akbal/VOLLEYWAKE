@@ -28,7 +28,7 @@ func _init() -> void:
 	rewarded.connect("on_rewarded_ad_failed_to_show_full_screen_content", _show_failed, CONNECT_DEFERRED)
 	rewarded.connect("on_rewarded_ad_dismissed_full_screen_content", _closed, CONNECT_DEFERRED)
 	rewarded.connect("on_rewarded_ad_user_earned_reward", _reward, CONNECT_DEFERRED)
-	if (AdPolicy.developer_ads() or OS.has_feature("release_verify")) and Engine.has_singleton("PoingGodotAdMobInterstitialAd"):
+	if Engine.has_singleton("PoingGodotAdMobInterstitialAd"):
 		interstitial = Engine.get_singleton("PoingGodotAdMobInterstitialAd")
 		ump.connect("banner_space", _banner_size, CONNECT_DEFERRED)
 		interstitial.connect("on_interstitial_ad_loaded", _inter_load, CONNECT_DEFERRED)

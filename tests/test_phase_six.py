@@ -1,8 +1,9 @@
 import copy
 import json
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
+
 from tools.admob.config_gate import validate
 from tools.android_qa import surface_intervals
 
@@ -34,6 +35,8 @@ class Release(unittest.TestCase):
         production = {
             "release_enabled": True,
             "android_app_id": "owner~app",
+            "android_banner_unit": "owner/banner",
+            "android_interstitial_unit": "owner/interstitial",
             "android_rewarded_unit": "different/unit",
         }
         with patch("tools.admob.config_gate.re.fullmatch", return_value=True):

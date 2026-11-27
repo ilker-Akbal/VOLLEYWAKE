@@ -1,0 +1,316 @@
+{
+  "version": "0.8.0",
+  "version_code": 8,
+  "date": "2026-11-26",
+  "package": "com.gerigonder.arcade",
+  "base": "e27b839e27265944a1b6c340fce9d451f6b0da88",
+  "clean_export_source": "fa09b5be4547de291872f83213463a52a2979624",
+  "clean_regression_source": "73773ca7bd403c6e44ae05f232d128241761ed29",
+  "tests": {
+    "godot": 709,
+    "routes": 18,
+    "premium": 154,
+    "store": 50,
+    "placements": 23,
+    "python": 52,
+    "marketing": 8
+  },
+  "retired_python_service_tests": 36,
+  "artifacts": [
+    {
+      "name": "VOLLEYWAKE.exe",
+      "bytes": 111714048,
+      "sha256": "1b210979e34508b6f217e1067001efbb1de81d604963cdfb3b8cfe1ece7830de"
+    },
+    {
+      "name": "VOLLEYWAKE-monetization-test.apk",
+      "bytes": 73760157,
+      "sha256": "afacbd8f0a4ae7c8f34a39d49117055218f98010279b8ea723fb5afdf76fe1da"
+    },
+    {
+      "name": "VOLLEYWAKE-production-local.aab",
+      "bytes": 55634147,
+      "sha256": "76e58a0bcf4ef6656803dc6deb97925e1b52cfc1c41b0464aa39669f253bce5d"
+    },
+    {
+      "name": "VOLLEYWAKE-research-debug.apk",
+      "bytes": 59492797,
+      "sha256": "33703582683dd32cc3962a08ed1d7c23fe2350877aaa26cffa7757454020e5b5"
+    },
+    {
+      "name": "VOLLEYWAKE-verification-release.aab",
+      "bytes": 61681857,
+      "sha256": "b8c373458da15ed4646b5d5ef4cc2e55a08b26fbecae2f0024b9013816efc5b4"
+    },
+    {
+      "name": "VOLLEYWAKE-verification-release.apk",
+      "bytes": 61835467,
+      "sha256": "1759d182f76fbfdfa1d4a79dd1e718eecb99f5e484a1a52ac1b31d931aef33e1"
+    }
+  ],
+  "android": {
+    "adfree_apk": {
+      "artifact": "VOLLEYWAKE-research-debug.apk",
+      "manifest_package": "package: name='com.gerigonder.arcade' versionCode='8' versionName='0.8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "manifest_permissions": [
+        "android.permission.VIBRATE"
+      ],
+      "native_abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "sdk": false,
+      "ump": false,
+      "play_billing": false,
+      "billing_library_version": null,
+      "license_checkout": false,
+      "signature_v2_v3": true,
+      "all_loads_16k": true,
+      "zipalign_16k": true
+    },
+    "adtest_apk": {
+      "artifact": "VOLLEYWAKE-monetization-test.apk",
+      "manifest_package": "package: name='com.gerigonder.arcade' versionCode='8' versionName='0.8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "manifest_permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "native_abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "sdk": true,
+      "ump": true,
+      "play_billing": true,
+      "billing_library_version": "9.1.0",
+      "license_checkout": false,
+      "signature_v2_v3": true,
+      "all_loads_16k": true,
+      "zipalign_16k": true
+    },
+    "verification_apk": {
+      "artifact": "VOLLEYWAKE-verification-release.apk",
+      "manifest_package": "package: name='com.gerigonder.arcade.verification' versionCode='8' versionName='0.8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "manifest_permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.verification.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "native_abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "sdk": true,
+      "ump": true,
+      "play_billing": true,
+      "billing_library_version": "9.1.0",
+      "license_checkout": false,
+      "signature_v2_v3": true,
+      "all_loads_16k": true,
+      "zipalign_16k": true
+    },
+    "production_bundle": {
+      "name": "VOLLEYWAKE-production-local.aab",
+      "package": "com.gerigonder.arcade",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "billing_sdk": "9.1.0",
+      "checkout_enabled": false,
+      "debuggable": false,
+      "sdk_and_ump": false,
+      "all_elf_16k": true,
+      "validated": true,
+      "abi_download": {
+        "arm64-v8a": "29405912,29405912",
+        "x86_64": "30773657,30773657"
+      }
+    },
+    "verification_bundle": {
+      "name": "VOLLEYWAKE-verification-release.aab",
+      "package": "com.gerigonder.arcade.verification",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.verification.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "billing_sdk": "9.1.0",
+      "checkout_enabled": false,
+      "debuggable": false,
+      "sdk_and_ump": true,
+      "all_elf_16k": true,
+      "validated": true,
+      "abi_download": {
+        "arm64-v8a": "35206982,35206982",
+        "x86_64": "36574744,36574744"
+      }
+    }
+  },
+  "runtime": {
+    "device16k": {
+      "abi": "x86_64",
+      "api": 36,
+      "page_bytes": 16384,
+      "screen_px": [
+        720,
+        1280
+      ],
+      "play_store_installed": true,
+      "billing_library_instrument": {
+        "billing_connection_code": 3,
+        "billing_owned_count": 0,
+        "billing_product_count": 0,
+        "billing_query_code": -1,
+        "billing_restore_code": -1
+      },
+      "variants": [
+        {
+          "file": "VOLLEYWAKE-research-debug.apk",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": true,
+          "installed_split_count": 1,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 1022,
+            "WaitTime": 1023
+          },
+          "menu_total_pss_kib": 214673
+        },
+        {
+          "file": "VOLLEYWAKE-monetization-test.apk",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": false,
+          "installed_split_count": 1,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 916,
+            "WaitTime": 923
+          },
+          "menu_total_pss_kib": 266403
+        },
+        {
+          "file": "VOLLEYWAKE-verification-release.apk",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": false,
+          "installed_split_count": 1,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 818,
+            "WaitTime": 829
+          },
+          "menu_total_pss_kib": 216952
+        },
+        {
+          "file": "VOLLEYWAKE-verification-release.aab",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": false,
+          "installed_split_count": 5,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 671,
+            "WaitTime": 673
+          },
+          "menu_total_pss_kib": 228857
+        },
+        {
+          "file": "VOLLEYWAKE-production-local.aab",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": false,
+          "installed_split_count": 5,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 1201,
+            "WaitTime": 1216
+          },
+          "menu_total_pss_kib": 179592
+        }
+      ],
+      "renderer": "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+    },
+    "device-play": {
+      "abi": "x86_64",
+      "api": 36,
+      "page_bytes": 4096,
+      "screen_px": [
+        720,
+        1280
+      ],
+      "play_store_installed": true,
+      "billing_library_instrument": {
+        "billing_connection_code": 3,
+        "billing_owned_count": 0,
+        "billing_product_count": 0,
+        "billing_query_code": -1,
+        "billing_restore_code": -1
+      },
+      "variants": [
+        {
+          "file": "VOLLEYWAKE-monetization-test.apk",
+          "market_open": true,
+          "premium_open": true,
+          "costume_open": true,
+          "offline_market_and_play": false,
+          "installed_split_count": 1,
+          "process_alive": true,
+          "am_start_cold_ms": {
+            "TotalTime": 3417,
+            "WaitTime": 3433
+          },
+          "menu_total_pss_kib": 213954
+        }
+      ]
+    }
+  },
+  "unverified": [
+    "Play license tester and real localized product prices",
+    "Publisher signing and live ads",
+    "macOS/Xcode iOS build and StoreKit Sandbox",
+    "physical mobile devices and human playtests"
+  ],
+  "real_payments": 0,
+  "store_uploads": 0,
+  "gate_checks": {
+    "--license-checkout": {
+      "refused": true,
+      "exit_code": 1,
+      "reason": "VOLLEYWAKE_PLAY_LICENSE_TESTER_CONFIRMED"
+    },
+    "--production-checkout": {
+      "refused": true,
+      "exit_code": 1,
+      "reason": "VOLLEYWAKE_PRODUCTION_CHECKOUT_CONFIRMED"
+    },
+    "--enable-live": {
+      "refused": true,
+      "exit_code": 1,
+      "reason": "Explicit opt-in"
+    }
+  }
+}

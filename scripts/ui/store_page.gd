@@ -151,27 +151,25 @@ func _details() -> void:
 		UIKit.place(gems,body,Rect2(313,10,324,273))
 	text(body,name_for(detail),Rect2(10,337,931,108),78,Ink.PAPER,Ink.DISPLAY)
 	text(body,description(detail),Rect2(12,477,927,190),42,Ink.MUTED,Ink.BODY,true)
-	var owned: bool = host.billing != null and detail in host.billing.verifier.wallet.get("entitlements",[])
+	var owned: bool = host.profile.owns(detail)
 	text(body,host.tr(&"store_permanent" if spec.kind == "permanent" else &"store_consumable"),Rect2(12,690,927,67),32,Ink.GOLD,Ink.MONO)
 	var value := host.tr(&"owned_item") if owned else _price(detail)
-	var buy := UIKit.button(body,value,Rect2(0,799,952,142),host.send.bind(&"buy_product",detail),true,49)
+	text(body,host.tr(&"store_restore_hint"),Rect2(12,765,927,210),35,Ink.MUTED,Ink.BODY,true)
+	var buy := UIKit.button(body,value,Rect2(0,1000,952,142),host.send.bind(&"buy_product",detail),true,49)
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
-	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,968,927,155),35,Ink.MUTED,Ink.BODY,true)
-	body.custom_minimum_size.y = 1140
+	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
+	body.custom_minimum_size.y = 1400
 
 func _purchases() -> void:
 	var billing := host.billing
-	var entitlements: Array = billing.verifier.wallet.get("entitlements",[]) if billing != null else []
 	for i: int in range(2):
 		var id: String = ["remove_ads","starter_pack"][i]
 		UIKit.button(body,name_for(id),Rect2(0,i*211,952,120),_select.bind(id),false,45)
-		text(body,host.tr(&"owned_item" if id in entitlements else &"store_unowned"),Rect2(12,124+i*211,928,61),34,Ink.MUTED)
+		text(body,host.tr(&"owned_item" if host.profile.owns(id) else &"store_unowned"),Rect2(12,124+i*211,928,61),34,Ink.MUTED)
 	var restore := UIKit.button(body,host.tr(&"store_restore"),Rect2(0,483,952,135),host.send.bind(&"restore_store"),true,46)
 	restore.name = "Restore"
-	restore.disabled = billing == null or not billing.active
-	text(body,host.tr(&"store_restore_hint"),Rect2(12,641,927,190),36,Ink.MUTED,Ink.BODY,true)
-	if billing != null and billing.verifier.configured and OS.has_feature("billing_license"):
-		UIKit.button(body,host.tr(&"store_recover"),Rect2(0,850,952,125),host.send.bind(&"store_identity"))
+	restore.disabled = billing == null or not billing.can_restore()
+	text(body,host.tr(&"store_restore_hint"),Rect2(12,641,927,300),36,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1010
 
