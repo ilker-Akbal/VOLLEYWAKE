@@ -31,9 +31,9 @@ def prepare(cache, target):
         entry = next(r for r in entries if r["file"].replace("\\", "/").endswith("core/config/engine.cpp"))
         args = entry.get("arguments") or shlex.split(entry["command"])
         output = entry.get("output") or args[args.index("-o") + 1]
-        # Building just this object runs SCons' actual transitive header generators.
+        # The bridge also includes class_db.h, which directly needs disabled_classes.gen.h.
         # Both full engine slices are already shipped in the official ios.zip.
-        subprocess.run([*command, output], cwd=source, check=True)
+        subprocess.run([*command, "core/disabled_classes.gen.h", output], cwd=source, check=True)
         db.write_text(json.dumps([entry]), encoding="utf-8")
         result.append(db)
     return result
