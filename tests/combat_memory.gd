@@ -37,7 +37,7 @@ func exercise() -> void:
 		var drift:=int(memory.back().bytes)-int(memory.front().bytes) if not memory.is_empty() else 0
 		failed=failed or r.elapsed<3600 or peak_enemies>RULES.enemy_limit or peak_bolts>RULES.hostile_limit+RULES.shot_limit or peak_patches>CombatSystems.LIMIT or memory.size()!=12 or absi(drift)>8388608
 		rows.append({"mode":id,"seconds":r.elapsed,"sector":r.sector,"bosses":r.boss_count,"alloc_enemies":peak_enemies,"alloc_bolts":peak_bolts,"peak_areas":peak_patches,"samples":memory,"bytes_change_after_300s":drift})
-	var out:=FileAccess.open("res://build/phase-10/qa/combat-memory.json",FileAccess.WRITE)
+	var out:=FileAccess.open("res://build/phase-10/0.10.1/qa/combat-memory.json",FileAccess.WRITE)
 	out.store_string(JSON.stringify(rows,"  "))
 	print("COMBAT MEMORY scenarios=2 failed=",int(failed))
 	quit(1 if failed else 0)

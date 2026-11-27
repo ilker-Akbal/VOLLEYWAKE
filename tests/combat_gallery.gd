@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 func capture() -> void:
 	output = OS.get_environment("VOLLEY_QA_OUT")
-	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/phase-10/qa/gallery")
+	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/phase-10/0.10.1/qa/gallery")
 	DirAccess.make_dir_recursive_absolute(output)
 	view = SubViewport.new()
 	view.size = Vector2i(1080,1920)
@@ -72,9 +72,19 @@ func capture() -> void:
 		ship.health=2000
 		ship.max_health=2000
 		r.director.spawn(WaveDirector.SHOOTER,Vector2(320,-219))
-		r.handle(OrbitInput.Action.HOLD,ship.pos)
-		for i: int in 12: r.tick(1.0/60)
-		await shot("weapon-"+id)
+		var captured:=false
+		for step: int in 210:
+			if r.state==RunSession.State.PAUSED: r.resume()
+			if not r.station.holding: r.handle(OrbitInput.Action.HOLD,ship.pos)
+			r.tick(1.0/60)
+			var live:=not r.field.shots.is_empty() or (id=="beam" and r.station.beam_target!=null) or (id=="tesla" and not game.arena.arcs.is_empty())
+			if r.station.fired>0 and r.station.firing and live and await shot("weapon-"+id,true):
+				captured=true
+				break
+		if not captured:
+			printerr("No live firing frame for ",id)
+			quit(1)
+			return
 	for locale: String in ["en","tr"]:
 		game.profile.data.language=locale
 		TranslationServer.set_locale(locale)
@@ -96,9 +106,13 @@ func capture() -> void:
 	print("SCENE captures complete")
 	quit()
 
-func shot(stem: String) -> void:
+func shot(stem: String, require_fire: bool = false) -> bool:
 	game.arena.queue_redraw()
 	await process_frame
 	await RenderingServer.frame_post_draw
+	if require_fire and (not game.run.active() or not game.run.station.firing or game.ui.overlay.visible): return false
 	var picture := view.get_texture().get_image()
-	if picture.save_png(output+"/"+stem+".png")!=OK: quit(1)
+	if picture.save_png(output+"/"+stem+".png")!=OK:
+		quit(1)
+		return false
+	return true

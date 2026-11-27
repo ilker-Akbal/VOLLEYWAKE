@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 0.10.0, Android versionCode 11, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. Arayüzün ilk dili İngilizce, ikinci dili Türkçedir.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 0.10.1, Android versionCode 12, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. Arayüzün ilk dili İngilizce, ikinci dili Türkçedir.
 
 ## Çalıştırma
 
@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\Export.ps1
 powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 ```
 
-`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/phase-10` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. [Faz 10 doğrulama ve paketler](docs/PHASE_10_REPORT.md)
+`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/phase-10/0.10.1` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. [0.10.1 savaş görüntüleri, denge ve cihaz ölçümleri](docs/PHASE_10_POLISH_UPDATE.md) · [0.10.0 teslimi](docs/PHASE_10_REPORT.md)
 
 ## Mimari
 
@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 - Dünya desteleri, rota, zorluk bantları, krediler ve 160 kalıcı kademe `resources/balance/campaign.tres` içindedir. `CampaignLevel` seviye ve yıldız hedeflerini, `Career` fiyatları, açılışları ve kazanılan krediyi çözer. Dünya haritasını 30 hücrelik sayfalar halinde tutun. [Kariyer tasarımı](docs/CAMPAIGN_DESIGN.md)
 - `StationController` basılı tutuşla ateşi, yönlendirmeyi, başlangıç ekipmanını ve geçici seçimleri yönetir. Parmak bırakıldığında, odak kaybında ve menü geçişinde ateş kesilir. Destek dronu ve bıçaklar üç ortak yükü kullanır. Yükleri aktif silah isabetleri doldurur. `WaveDirector` saldırı uyarılarını ve zayıf nokta pencerelerini, `ProjectileField` havuzları, süpürülmüş çarpışmaları ve durum etkilerini yürütür. Geçerli ilk doğrudan isabetler yük harcayan destekleri besler. Alan, zincir ve yardımcı atışlar yeniden dolum üretmez. 10 silah, 20 destek ve 10 evrimin kataloğu `resources/balance/arsenal.tres` içindedir. [Savaş tasarımı](docs/COMBAT_REDESIGN.md)
 - Yakın ve menzilli aile parametreleri `resources/enemies/` altındadır. Temas hasarını saldırı zamanlayıcısıyla, kalkan engelini yön ve dayanıklılıkla çözün. Izgara, yer ayırma, nesne havuzu ve doğum kimliklerini koruyun. Üretim sınırı 30, yalnız araştırma stresinde 150 düşmana çıkılır.
-- `OrbitInput` ilk işaretçiyi, merkez ölü bölgesini, dokunma/fare eşliğini ve odak kaybında iptali korur. Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800’dür. Mobil varsayılan 60 FPS, 120 seçimi için ölçülen yenileme en az 119 Hz olmalıdır. Görsel kalite seçeneklerini simülasyondan bağımsız tutun. Mermi atlası için `tools/bake_bolts.gd` kullanılır.
+- `OrbitInput` ilk işaretçiyi, merkez ölü bölgesini, dokunma/fare eşliğini ve odak kaybında iptali korur. Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800’dür. Mobil varsayılan 60 FPS, 120 seçimi için ölçülen yenileme en az 119 Hz olmalıdır. Görsel kalite seçeneklerini simülasyondan bağımsız tutun. Eski düşman atışları `tools/bake_bolts.gd` ile üretilir. Oyuncu mühimmatı ve sesi `tools/bake_combat.py`, savaş ortamı ve isabet atlası `tools/bake_polish.py` ile yeniden hazırlanır.
 - Görünen metinleri `resources/i18n/en.tres` ve `tr.tres` içine ekleyin. Görüntüler ve sesler savaş sinyallerini dinler. Haricî varlıkların kaynak ve lisanslarını kaydedin.
 - `ProfileStore` tek tur biletiyle yıldız, ilk ödül, kredi, kristal, rekor ve açılışları atomik olarak kaydeder. Beklenen kademeyi ve kuşanılan yuvaları işlem kilidi altında doğrulayın. Şema 4, 0.8.0 ve önceki kayıtları okur. Eski puanlar tarihçede korunur. [Kalıcı kademeler](docs/UPGRADE_SYSTEM.md) · [Ekonomi](docs/PROGRESSION_ECONOMY.md)
 - `PlaytestSession` yalnız oyuncu açıkça başlattığında `user://playtests/` altına yerel CSV yazar. Otomasyon geçici profil veya bellek kullanır. Ham oyuncu verisi, oluşan paketler, önbellekler, keystore dosyaları ve makineye özel tanımlayıcılar Git dışında tutulur.

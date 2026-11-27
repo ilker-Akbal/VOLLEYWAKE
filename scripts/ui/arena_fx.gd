@@ -20,13 +20,15 @@ var theme_count := 0
 var active: Array[Particle] = []
 var spare: Array[Particle] = []
 var rng := RandomNumberGenerator.new()
+var batch := AtlasQuads.new()
+var load_fraction := 1.0
 var cap: int = 88
 var decorative_fraction := 1.0
 
 func burst(point: Vector2, tint: Color, count: int, radius: float, detail: bool) -> void:
 	_emit(point, Vector2.ZERO, tint, 0.26, radius, true)
 	if detail:
-		for i: int in range(roundi(count * decorative_fraction)):
+		for i: int in range(roundi(count * decorative_fraction * load_fraction)):
 			var speed := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(36.0, 230.0)
 			_emit(point, speed, tint.lerp(Ink.PAPER, rng.randf() * 0.45), rng.randf_range(0.16, 0.39), rng.randf_range(2.0, 5.5), false)
 
@@ -82,10 +84,17 @@ func paint(canvas: Node2D) -> void:
 			if theme_left[i] <= 0.0: continue
 			var strength := theme_left[i]/theme_life[i]
 			PremiumArt.stamp(canvas,theme_rows[i],i+2,theme_at[i],Vector2.ONE*theme_sizes[i]*(1.5-0.55*strength),minf(1,strength*3.0)*0.9)
+	batch.begin(active.size())
 	for p: Particle in active:
-		var strength := p.left / p.life
-		var tint := Color(p.color, strength)
+		var strength := p.left/p.life
+		var tint := Color(p.color,strength)
+		var phase := clampi(int((1.0-strength)*8),0,7)
+		var cell := Rect2(phase/8.0,0,1.0/8,1.0/7)
 		if p.ring:
-			Ink.circle(canvas, p.pos, maxf(2.0, p.size * (1.0 - strength)), tint, 1.5 + strength * 3.0)
+			var r := maxf(3,p.size*(1-strength))*1.17
+			batch.add(p.pos,Vector2(r,0),Vector2(0,r),cell,tint)
 		else:
-			canvas.draw_line(p.pos, p.pos - p.speed * 0.042, tint, maxf(1.0, p.size * strength), true)
+			cell.position.y=1.0/7
+			var streak:=p.speed*0.032
+			batch.add(p.pos-streak*0.5,streak,p.speed.orthogonal().normalized()*maxf(2,p.size*strength)*2.4,cell,tint)
+	batch.paint(canvas,OrdnanceArt.IMPACTS)

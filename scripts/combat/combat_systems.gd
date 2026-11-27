@@ -164,7 +164,7 @@ func tick(dt: float, station: StationController, director: WaveDirector, field: 
 				nearest = i
 		if nearest>=0:
 			var bolt := field.hostile[nearest]
-			field.link.emit(Vector2.from_angle(station.phase)*108,bolt.pos)
+			field.paint_link(Vector2.from_angle(station.phase)*108,bolt.pos,&"escort")
 			field.pool.append(bolt)
 			field.hostile.remove_at(nearest)
 			field.intercepts += 1
@@ -172,7 +172,7 @@ func tick(dt: float, station: StationController, director: WaveDirector, field: 
 			var victim := lock_target()
 			if victim==null: victim = station.target
 			if victim==null or victim.health<=0: return
-			field.link.emit(Vector2.from_angle(station.phase)*108,victim.pos)
+			field.paint_link(Vector2.from_angle(station.phase)*108,victim.pos,&"escort")
 			director.strike(victim,8.0 if station.evolved("armada") else 4.0,false,false)
 		ready_at["intercept_pass"] = time+0.36
 		sorties -= 1

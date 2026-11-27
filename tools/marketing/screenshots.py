@@ -12,7 +12,7 @@ MARKET = ROOT / "marketing"
 CLEAN = MARKET / "screenshots"
 STORE = MARKET / "store/google"
 WEB = MARKET / "website/media"
-CAPTURE = ROOT / "build/phase-10/qa/capture"
+CAPTURE = ROOT / "build/phase-10/0.10.1/qa/capture"
 LANGUAGES = ("en", "tr")
 SIZE = (1080, 1920)
 WEB_SIZE = (648, 1152)
@@ -158,7 +158,7 @@ def generate(source):
             )
         overview(lang)
     manifest = {
-        "version": "0.10.0",
+        "version": "0.10.1",
         "source": "Godot GL Compatibility on Windows, isolated gameplay capture",
         "hardware_device_captures": False,
         "images": records,
@@ -180,7 +180,7 @@ def generate(source):
 def verify(source=None):
     manifest = json.loads((CLEAN / "sources.json").read_text(encoding="utf-8"))
     assert (
-        manifest["version"] in {"0.9.1","0.10.0"} and manifest["hardware_device_captures"] is False
+        manifest["version"] in {"0.9.1","0.10.0","0.10.1"} and manifest["hardware_device_captures"] is False
     )
     assert [(row["language"], row["shot"]) for row in manifest["images"]] == [
         (lang, shot[0]) for lang in LANGUAGES for shot in SHOTS

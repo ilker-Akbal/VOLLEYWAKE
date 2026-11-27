@@ -3,12 +3,16 @@ extends Node2D
 
 const FLEET_ATLAS: Texture2D = preload("res://assets/art/enemy_fleet.svg")
 
-const PLAY_GRID: Texture2D = preload("res://assets/art/arena_grid.png")
 const COVER_GRID: Texture2D = preload("res://assets/art/cover_grid.png")
 const BOLTS: Texture2D = preload("res://assets/art/projectiles.png")
 const STAMP := Vector2(234,90)
 const STAMP_RECT := Rect2(-123,-30,156,60)
-const HORIZONS: Texture2D = preload("res://assets/art/orbit_horizons.webp")
+const WORLDS: Texture2D = preload("res://assets/art/combat_worlds.webp")
+const FLEET_EXTENT := [46.0,36.0,56.0,90.0,48.0,46.0,43.0,91.0,37.0,26.0,38.0,49.0,46.0,41.0]
+const RECIPES := {"pulse":"tri_pulse","gatling":"vulcan_storm","railgun":"hyper_rail","missiles":"hellstorm","tesla":"thunder_vortex","plasma":"cluster_nova","frost":"absolute_zero","scatter":"shrapnel_storm","beam":"solar_lance","drone_gun":"armada"}
+var fleet := AtlasQuads.new()
+var wrecks: Array[Dictionary] = []
+var board_motif := -1
 var art_direction := 0
 var damage_numbers := false
 var reduced_motion := false
@@ -47,7 +51,11 @@ func _ready() -> void:
 
 func set_cover(on: bool) -> void:
 	cover = on
-	board.texture = COVER_GRID if on else PLAY_GRID
+	board.texture = COVER_GRID if on else WORLDS
+	board_motif = -1
+	board.region_enabled = not on
+	board.scale = Vector2.ONE if on else Vector2(2,2)
+	wrecks.clear()
 	fx.clear()
 	arcs.clear()
 	bursts.clear()
@@ -62,10 +70,13 @@ func _process(dt: float) -> void:
 		if cover_elapsed < 0.067: return
 		dt = cover_elapsed
 		cover_elapsed = 0
-	if not cover and run != null and not run.active() and fx.active.is_empty() and not fx.has_theme_effect(): return
+	if not cover and run != null and not run.active() and fx.active.is_empty() and not fx.has_theme_effect() and bursts.is_empty() and wrecks.is_empty() and arcs.is_empty() and numbers.is_empty(): return
 	if not reduced_motion: clock = fmod(clock+minf(0.07,dt),3600)
+	if not cover and run!=null and run.director!=null:
+		var actors := run.director.enemies.size()
+		fx.load_fraction = 0.34 if actors>=24 else (0.65 if actors>=14 else 1.0)
 	fx.step(dt)
-	for list: Array in [arcs,bursts,numbers]:
+	for list: Array in [arcs,bursts,numbers,wrecks]:
 		for i: int in range(list.size()-1,-1,-1):
 			list[i].left -= dt
 			if list[i].left<=0: list.remove_at(i)
@@ -96,7 +107,13 @@ func feedback(key: StringName, at: Vector2, amount: int) -> void:
 		&"support",&"summon": fx.burst(at,Ink.TEAL,5,38,detail)
 		&"fire": fx.burst(at,OrdnanceArt.COLORS[clampi(amount,0,9)],1,15,detail)
 		&"critical_hit",&"shield_contact": fx.burst(at,Ink.GOLD,5,48,detail)
-		&"destroy",&"reaction": fx.burst(at,Ink.VIOLET,7,54,detail)
+		&"destroy":
+			var boss := amount==WaveDirector.BOSS.kind or amount==WaveDirector.ARCHITECT.kind
+			if wrecks.size()>=8: wrecks.pop_front()
+			var duration := 0.56 if boss else 0.29
+			wrecks.append({"pos":at,"kind":amount,"boss":boss,"life":duration,"left":duration})
+			if boss and detail: shake=maxf(shake,3.8)
+		&"reaction": fx.burst(at,Ink.VIOLET,3,32,detail)
 		&"hurt":
 			shake = 5 if detail else 0
 			fx.burst(at,Ink.RED,5,80,detail)
@@ -105,7 +122,21 @@ func feedback(key: StringName, at: Vector2, amount: int) -> void:
 
 func draw_link(a: Vector2,b: Vector2) -> void:
 	if arcs.size()>=10: arcs.pop_front()
-	arcs.append({"a":a,"b":b,"left":0.16})
+	var source := run.field.link_ink if run!=null and run.field!=null else &"tesla"
+	var electric := source in [&"tesla",&"chain",&"vortex"]
+	var vortex := source==&"vortex" or (electric and run!=null and run.station!=null and run.station.evolved("thunder_vortex"))
+	var step := (b-a)/6.0
+	var side := step.orthogonal().normalized()
+	var points := PackedVector2Array([a])
+	for i: int in range(1,6):
+		var shift := sin(i*12.6+i*i*2.1+a.x)*minf(17,step.length()*0.60) if electric else 0.0
+		points.append(a+step*i+side*shift)
+	points.append(b)
+	var color := Ink.VIOLET if electric else Ink.TEAL
+	if vortex: color=Color("#79edff")
+	elif source==&"rail": color=OrdnanceArt.COLORS[2]
+	elif source==&"lance": color=Ink.GOLD
+	arcs.append({"points":points,"left":0.16,"color":color,"vortex":vortex,"electric":electric})
 	link_start = a
 	link_end = b
 	link_left = 0.16
@@ -114,8 +145,10 @@ func _world(world: Dictionary, center: Vector2, radius: float) -> void:
 	var tint := Color(str(world.color))
 	var motif := int(world.motif)
 	if not cover:
-		draw_texture_rect_region(HORIZONS,Rect2(-474,-529,948,1058),Rect2((motif%5)*320,floori(motif/5.0)*320,320,320),Color(1,1,1,0.87))
-	if not cover and quality=="low": return
+		if board_motif!=motif:
+			board_motif=motif
+			board.region_rect=Rect2((motif%5)*500,floori(motif/5.0)*560,500,560)
+		return
 	var sides := 3 + motif % 6
 	var count := 1 if quality=="low" or not detail else (3 if quality=="high" else 2)
 	draw_rect(Rect2(center-Vector2(476,532),Vector2(952,1064)),Color(tint,0.035+0.003*motif))
@@ -139,15 +172,20 @@ func _turret(at: Vector2, angle: float, s: float) -> void:
 	for i: int in range(4):
 		var start := i*TAU/4 + clock*0.17
 		draw_arc(at,63*s,start,start+1.06,20,Ink.LINE,3*s,true)
-	var kick := 0.0 if cover or run==null or run.station==null or not detail else run.station.muzzle_left*64
-	OrdnanceArt.hardware(self,at,angle,s,kick,art_direction,Vector2.ZERO if cover else offset)
+	var kick := 0.0 if cover or run==null or run.station==null or not detail else (run.station.muzzle_left/0.085)*(14.0 if run.station.last_source=="railgun" else 9.5)
+	var evolution_slot:=-1
+	if not cover and run!=null and run.station!=null:
+		var source:=run.station.last_source
+		if run.station.evolved(RECIPES.get(source,"")):
+			evolution_slot=ArsenalSpec.WEAPON_ORDER.find(source)
+	OrdnanceArt.hardware(self,at,angle,s,kick,art_direction,Vector2.ZERO if cover else offset,evolution_slot)
 	CollectionArt.core(self,at,29*s,look.core,clock if detail else 0.0,false)
 	if not cover and run.station.firing and run.station.muzzle_left>0:
 		var slot := ArsenalSpec.WEAPON_ORDER.find(run.station.last_source)
 		var dir := Vector2.from_angle(angle)
-		var base := at+dir*56*s
-		var side := dir.orthogonal()*6*s
-		draw_colored_polygon(PackedVector2Array([base-side,base+dir*(14+125*run.station.muzzle_left)*s,base+side]),OrdnanceArt.COLORS[maxi(0,slot)])
+		if slot>=0 and run.station.last_source!="drone_gun":
+			var base := at+dir*(69-kick)*s
+			OrdnanceArt.muzzle(self,base,dir,slot,clampf(run.station.muzzle_left/0.085,0,1),run.station.evolved(RECIPES[run.station.last_source]),offset)
 
 func _draw() -> void:
 	_reset_transform()
@@ -175,11 +213,19 @@ func _draw() -> void:
 				draw_line(muzzle+edge*16,muzzle+edge*134,Color(OrdnanceArt.COLORS[7],0.48),2.0,true)
 		if station.weapons.has("beam") and station.beam_end!=Vector2.ZERO:
 			var end := station.beam_end
-			var tint := OrdnanceArt.COLORS[8] if station.evolved("solar_lance") else Ink.AQUA
-			draw_line(station.beam_origin,end,Color(tint,0.25),12 if detail else 7,true)
-			draw_line(station.beam_origin,end,tint,5,true)
-			draw_line(station.beam_origin,end,Ink.PAPER,2,true)
-			if station.beam_target: draw_circle(end,4+absf(sin(clock*40))*3,Ink.PAPER)
+			var solar := station.evolved("solar_lance")
+			var tint := Color("#ffba5c") if solar else Color("#75deff")
+			var start := station.beam_origin
+			var focus := clampf(station.beam_focus/0.68,0,1) if solar else 0.0
+			var side := (end-start).orthogonal().normalized()
+			draw_line(start,end,Color(tint,0.46),17 if solar else 12)
+			draw_line(start,end,tint,9 if solar else 6)
+			draw_line(start,end,Ink.PAPER,3.4)
+			if solar:
+				for signum: int in [-1,1]:
+					draw_line(start+side*signum*11,end+side*signum*(3.0-2.0*focus),Ink.GOLD,2.8)
+			if station.beam_target:
+				OrdnanceArt.impact(self,end,47+12*focus,6,fmod(clock*7,1.0))
 	_patches(station)
 	_turret(Vector2.ZERO,station.barrel,1.0)
 	if station.segments()>0 and station.shield_wait<=0:
@@ -195,7 +241,12 @@ func _draw() -> void:
 			Ink.diamond(self,blade,Vector2(6,17),Ink.GOLD)
 	if station.stacks("drone") or station.weapons.has("drone_gun"):
 		var drone := Vector2.from_angle(-station.phase*1.3)*115
-		OrdnanceArt.drone(self,drone,station.aim,clock,offset)
+		OrdnanceArt.drone(self,drone,station.aim,clock,offset,station.evolved("armada"))
+	fleet.begin(run.director.enemies.size()+wrecks.size()*2)
+	for e: OrbitEnemy in run.director.enemies:
+		if e.health>0: _enemy_body(e)
+	for wreck: Dictionary in wrecks: _wreck(wreck)
+	fleet.paint(self,FLEET_ATLAS)
 	for e: OrbitEnemy in run.director.enemies:
 		if e.health<=0: continue
 		_enemy(e,station.target==e,station.firing)
@@ -210,23 +261,27 @@ func _draw() -> void:
 			if trail_row>=0: PremiumArt.trail(self,trail_row,68,quality if detail else "low",BOLTS)
 			elif detail: _stamp(53,Color(MetaCatalog.RULES.cosmetics[look.trail].color))
 			_reset_transform()
-		OrdnanceArt.round_at(self,b,pos,art_direction,detail and quality!="low",clock,offset)
+		OrdnanceArt.round_at(self,b,pos,art_direction,detail and quality!="low",clock,offset,station.evolved(RECIPES.get(b.weapon,"")))
 	for arc: Dictionary in arcs:
-		var a: Vector2 = arc.a
-		var b: Vector2 = arc.b
-		var step := (b-a)/6.0
-		var side := step.orthogonal().normalized()
-		var points := PackedVector2Array([a])
-		for i: int in range(1,6): points.append(a+step*i+side*sin(i*13.1+a.x)*minf(12,step.length()*0.35))
-		points.append(b)
-		draw_polyline(points,Color(Ink.VIOLET,minf(1,arc.left*8)),5,true)
-		draw_polyline(points,Ink.PAPER,1.7,true)
+		var points: PackedVector2Array = arc.points
+		var strength := clampf(float(arc.left)*9,0,1)
+		var color: Color = arc.color
+		draw_polyline(points,Color(color,strength),8 if arc.vortex else (6 if arc.electric else 4))
+		draw_polyline(points,Color(Ink.PAPER,strength),2)
+		if arc.vortex:
+			draw_line(points[2],points[3]+(points[4]-points[3]).orthogonal().normalized()*14,color,2.8)
 	fx.paint(self)
 	for burst: Dictionary in bursts:
 		var rail: bool = burst.get("rail",false)
 		var color: Color = OrdnanceArt.COLORS[2] if rail else (Ink.AQUA if burst.emp else OrdnanceArt.COLORS[5])
 		var radius: float = burst.radius*(1.0-float(burst.left)*2.3) if rail else burst.radius
 		draw_arc(burst.pos,radius,0,TAU,20 if rail else 32,Color(color,minf(0.8,burst.left*3)),2,true)
+		if not burst.emp:
+			var age := clampf(1.0-float(burst.left)/(0.21 if rail else 0.28),0,1)
+			OrdnanceArt.impact(self,burst.pos,float(burst.radius)*(1.75 if rail else 1.65),5 if rail else 2,age,1-age*0.48)
+	for wreck: Dictionary in wrecks:
+		var age := 1.0-float(wreck.left)/float(wreck.life)
+		OrdnanceArt.impact(self,wreck.pos,224 if wreck.boss else 79,4 if wreck.boss else 3,age,1-age*0.6)
 	for number: Dictionary in numbers:
 		var point: Vector2 = number.pos
 		if detail: point.y -= (0.42-float(number.left))*40
@@ -242,7 +297,7 @@ func _patches(station: StationController) -> void:
 	if station.systems.squad_left>0:
 		for i: int in 2:
 			var pos:=Vector2.from_angle(station.phase*2+i*PI)*128
-			OrdnanceArt.drone(self,pos,station.aim,clock,offset)
+			OrdnanceArt.drone(self,pos,station.aim,clock,offset,station.evolved("armada"))
 
 func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 	var tint := Ink.GOLD if e.elite else Ink.energy_color(e.pattern_kind)
@@ -250,6 +305,8 @@ func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 	if e.weak_left>0 and (e.spec==WaveDirector.PRISM or e.spec.boss):
 		var port := e.pos-e.pos.normalized()*(e.spec.hit_radius+3)
 		Ink.diamond(self,port,Vector2(8,12),Ink.GOLD)
+	if e.flash>0.065:
+		OrdnanceArt.impact(self,e.pos,float(FLEET_EXTENT[e.spec.kind])*0.92,6,1.0-e.flash/0.12,e.flash*6.0)
 	if e.armor>0: draw_arc(e.pos,radius+3,e.angle-1.5,e.angle+1.5,16,Ink.GOLD,4,true)
 	if e.fracture>0: draw_line(e.pos+Vector2(-12,-13),e.pos+Vector2(9,10),Ink.GOLD,3)
 	if e.marked>0: Ink.diamond(self,e.pos+Vector2(0,-radius-8),Vector2(5,7),Ink.GOLD)
@@ -285,11 +342,7 @@ func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 			draw_arc(e.pos,radius+12,a,a+0.39,7,Ink.GOLD if manual else Ink.TEAL,3,true)
 	if e.miniature: radius *= 0.65
 	if e.elite or e.weak_left>0 or e.slow_left>0: draw_arc(e.pos,radius,0,TAU,30,Ink.AQUA if e.slow_left>0 else tint,2,true)
-	var body := e.pos
-	if e.state==OrbitEnemy.State.ATTACK and e.swing_melee:
-		body -= e.pos.normalized()*sin(PI*clampf(e.attack_left/0.23,0,1))*28
 	if e.buff>0: draw_arc(e.pos,radius+3,0,TAU,14,Ink.TEAL,2)
-	_ship(body,(-e.pos).angle(),e.spec.kind,1.22 if e.elite else (0.65 if e.miniature else 1.0),e.flash)
 	if e.health < e.max_health:
 		var p := e.pos-Vector2(23,-radius-4)
 		draw_line(p,p+Vector2(46,0),Ink.LINE,4)
@@ -298,16 +351,36 @@ func _enemy(e: OrbitEnemy, selected: bool, manual: bool) -> void:
 func _reset_transform() -> void:
 	draw_set_transform(Vector2.ZERO if cover else offset)
 
+func _enemy_body(e: OrbitEnemy) -> void:
+	var forward := (-e.pos).normalized()
+	var body := e.pos
+	if detail:
+		if e.state==OrbitEnemy.State.ATTACK and e.swing_melee:
+			body += forward*sin(PI*clampf(e.attack_left/0.23,0,1))*28
+		if e.flash>0: body -= forward*clampf(e.flash/0.12,0,1)*4.5
+	var scale_factor := 1.22 if e.elite else (0.65 if e.miniature else 1.0)
+	_ship(body,forward.angle(),e.spec.kind,scale_factor,e.flash)
+
+func _fleet_cell(kind: int) -> Rect2:
+	return Rect2((kind%7)/7.0,floori(kind/7.0)*0.5+0.125,1.0/7.0,0.25)
+
 func _ship(point: Vector2, angle: float, kind: int, size_factor: float, flash: float) -> void:
-	var origin := point + (Vector2.ZERO if cover else offset)
-	draw_set_transform(origin, angle, Vector2.ONE * size_factor)
-	var extent: float = [42.0,32.0,53.0,87.0,44.0,42.0,39.0,88.0,33.0,22.0,34.0,45.0,42.0,37.0][kind]
-	if flash > 0.0:
-		Ink.glow(self, Vector2.ZERO, extent * 1.4, Color(Ink.PAPER, flash * 6.0))
-	var tint := Color(1.0 + flash * 4.0, 1.0 + flash * 5.0, 1.0 + flash * 5.0)
-	var cell := Rect2((kind%7)*96, floori(kind/7.0)*192+48, 96, 96)
-	draw_texture_rect_region(FLEET_ATLAS, Rect2(-Vector2.ONE*extent,Vector2.ONE*extent*2),cell,tint)
-	_reset_transform()
+	var axis:=Vector2.from_angle(angle)*float(FLEET_EXTENT[kind])*size_factor
+	fleet.add(point,axis,axis.orthogonal(),_fleet_cell(kind),Color.WHITE)
+
+func _wreck(wreck: Dictionary) -> void:
+	var age:=1.0-float(wreck.left)/float(wreck.life)
+	var pos: Vector2=wreck.pos
+	var axis:=(-pos).normalized()*float(FLEET_EXTENT[wreck.kind])
+	var side:=axis.orthogonal()
+	var cell:=_fleet_cell(wreck.kind)
+	cell.size.y*=0.5
+	for half: int in [-1,1]:
+		var part:=cell
+		if half>0: part.position.y+=part.size.y
+		var spread:=age*(0.65 if detail else 0.06)
+		var tilt:=half*spread*0.32
+		fleet.add(pos+side*half*(0.5+spread),axis.rotated(tilt),side.rotated(tilt)*0.5,part,Color(1,1,1,1-age))
 
 func _stamp(slot: int, tint: Color = Color.WHITE) -> void:
 	var origin := Vector2(slot % 8, floori(slot/8.0)) * STAMP

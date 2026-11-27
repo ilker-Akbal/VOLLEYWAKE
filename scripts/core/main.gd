@@ -431,6 +431,11 @@ func _state_changed() -> void:
 	elif run.state in [RunSession.State.MENU, RunSession.State.WON, RunSession.State.LOST]:
 		battle_layout_locked = false
 	_layout()
+	if run.state==RunSession.State.WON and arena.detail:
+		for wreck: Dictionary in arena.wrecks:
+			if wreck.boss and float(wreck.left)>0.29:
+				ui.overlay.reveal_after_commander()
+				break
 
 func _feedback(key: StringName, point: Vector2, amount: int) -> void:
 	playtest.combat(key)

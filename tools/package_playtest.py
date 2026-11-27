@@ -17,7 +17,7 @@ def digest(handle):
 
 def build(root, out):
     version = re.search(r'^config/version="([^"]+)"', (root/"project.godot").read_text(encoding="utf-8"), re.M)[1]
-    dist = root/"build/phase-10"
+    dist = root/"build/phase-10/0.10.1"
     files = {"Windows/VOLLEYWAKE.exe":dist/"windows/VOLLEYWAKE.exe", "Android/VOLLEYWAKE-research-debug.apk":dist/"android/VOLLEYWAKE-research-debug.apk",
              "Lisanslar/Godot.txt":out/"Godot-LICENSES.txt"}
     for name in ("KURULUM.txt", "KATILIMCI_BILGISI.txt", "GERI_BILDIRIM.txt"):

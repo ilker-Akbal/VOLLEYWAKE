@@ -32,9 +32,10 @@ def bake():
             x, y, w, h = map(float, old.get("viewBox").split())
             group = ET.SubElement(cell, "g", transform=f"scale({94 / max(w,h):.6f}) translate({-x-w/2:g} {-y-h/2:g})")
             group.extend(list(old))
+            ET.SubElement(cell,"path",d="M-13 -4 L-2 -7 11 0 -2 7 -13 4 -5 0Z",fill="#ecded1",opacity=".86")
             continue
         color, hull, panel, light = SHIPS[slot - len(BASE)]
-        ET.SubElement(cell, "path", d=hull, fill="#182433", stroke=color, **{"stroke-width":"2.6","stroke-linejoin":"round"})
+        ET.SubElement(cell, "path", d=hull, fill="#354353", stroke=color, **{"stroke-width":"3.8","stroke-linejoin":"round"})
         ET.SubElement(cell, "path", d=panel, fill=color, opacity=".76")
         ET.SubElement(cell, "path", d=light, fill="#fff5d7")
     ET.indent(atlas, space="  ")

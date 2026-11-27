@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
-QA = ROOT / "build/phase-10/qa"
+QA = ROOT / "build/phase-10/0.10.1/qa"
 MILESTONES = (10, 30, 50, 100, 200, 300)
 # First and final win probability, execution-time factor, fraction of side-mode time.
 MODELS = {

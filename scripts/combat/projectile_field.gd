@@ -93,6 +93,14 @@ func ray_end(origin: Vector2, direction: Vector2, reach: float, e: OrbitEnemy) -
 	var depth := maxf(0,offset.dot(direction)-sqrt(maxf(0.0,radius*radius-lateral*lateral)))
 	return origin+direction*minf(depth,reach)
 
+# The synchronous link signal keeps its two-point API for existing observers.
+var link_ink: StringName = &"healing"
+
+func paint_link(a: Vector2, b: Vector2, ink: StringName) -> void:
+	link_ink=ink
+	link.emit(a,b)
+	link_ink=&"healing"
+
 func vortex(source: OrbitEnemy,director: WaveDirector,power: float) -> void:
 	var previous := source
 	var visited: Array[int] = [source.id]
@@ -107,7 +115,7 @@ func vortex(source: OrbitEnemy,director: WaveDirector,power: float) -> void:
 				nearest=distance
 		if next==null: break
 		visited.append(next.id)
-		link.emit(previous.pos,next.pos)
+		paint_link(previous.pos,next.pos,&"vortex")
 		if station_systems: station_systems.proc("thunder_vortex")
 		director.strike(next,power,false,false)
 		previous=next
@@ -115,7 +123,7 @@ func vortex(source: OrbitEnemy,director: WaveDirector,power: float) -> void:
 func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float, draw_arc: bool = true, weapon: String = "tesla", contact_point: Vector2 = Vector2.INF) -> void:
 	discharges += 1
 	impacts += 1
-	if draw_arc: link.emit(origin, e.pos)
+	if draw_arc: paint_link(origin,e.pos,&"tesla")
 	direct_impacts += 1
 	primary_contact.emit(e,weapon,crit)
 	director.strike(e, power, crit, focus,false,weapon)
@@ -132,7 +140,7 @@ func chain(source: OrbitEnemy, director: WaveDirector, reach: float, power: floa
 			nearest = distance
 			next = e
 	if next:
-		link.emit(source.pos, next.pos)
+		paint_link(source.pos,next.pos,&"chain")
 		director.strike(next, power, false, focused)
 		effect.emit(&"reaction", next.pos, 1)
 	return next != null
@@ -199,7 +207,7 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 				if second:
 					if station_systems: station_systems.proc("hyper_rail")
 					director.strike(second,b.damage*0.62,false,false,true)
-					link.emit(e.pos,ray_end(e.pos,direction,210,second))
+					paint_link(e.pos,ray_end(e.pos,direction,210,second),&"rail")
 			if b.evolved=="shrapnel_storm" and b.hit_ids.size()==1:
 				if chain(e,director,75,b.damage*0.48,false) and station_systems: station_systems.proc("shrapnel_storm")
 			if b.behavior == "slow": e.slow_left = 2.0

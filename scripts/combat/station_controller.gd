@@ -289,7 +289,7 @@ func _support(dt: float, director: WaveDirector, field: ProjectileField) -> void
 		if enemy:
 			var damage := (2 + stacks("drone")) * (1.0 + int(permanent.get("drone_power",0)) * 0.035)
 			director.strike(enemy, damage, false, false)
-			field.link.emit(origin, enemy.pos)
+			field.paint_link(origin,enemy.pos,&"escort")
 			passive_hits += 1
 			support_charge -= 1
 
@@ -342,7 +342,7 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 				if behind:
 					systems.proc("solar_lance")
 					director.strike(behind,damage*0.7,false,false,true)
-					field.link.emit(beam_end,field.ray_end(beam_end,direction,155,behind))
+					field.paint_link(beam_end,field.ray_end(beam_end,direction,155,behind),&"lance")
 		else: field.discharges += 1
 	else:
 		var fan := behavior=="fan"

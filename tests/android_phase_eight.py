@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-10"
+BUILD = ROOT / "build/phase-10/0.10.1"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -33,6 +33,7 @@ def exercise(
     run_label="",
     baseline_apk=None,
     compare_crowds=None,
+    seeded_normal=False,
     offline_profile=None,
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
@@ -553,7 +554,7 @@ def exercise(
                     from android_offline_combat import exercise_offline
 
                     apk = BUILD / "android/VOLLEYWAKE-research-debug.apk"
-                    install_research(apk, "0.10.0")
+                    install_research(apk, "0.10.1")
                     output["offline_career"] = exercise_offline(
                         shell, adb, SERIAL, PACKAGE, menu, frame, tap, png, OUT, offline_profile
                     )
@@ -567,19 +568,30 @@ def exercise(
                     runs = []
                     output["crowd_comparison"] = runs
                     # Reverse the sample order in the second pair to expose warm-up and host drift.
-                    for version, apk in (("0.9.1", compare_crowds), ("0.10.0", candidate),
-                                         ("0.10.0", candidate), ("0.9.1", compare_crowds)):
+                    for version, apk in (("0.10.0", compare_crowds), ("0.10.1", candidate),
+                                         ("0.10.1", candidate), ("0.10.0", compare_crowds)):
                         digest = install_research(apk, version)
                         shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
                         menu()
                         stress = crowd_sample(PACKAGE)
+                        normal_digest = digest
+                        if seeded_normal:
+                            seeded = json.loads((BUILD/"qa/seeded-builds.json").read_text())[version]
+                            normal_digest = install_research(BUILD/f"qa/seeded-{version}.apk", version)
+                            if normal_digest != seeded["sha256"] or seeded["seed"] != 49370:
+                                raise RuntimeError("Ordinary campaign seed build mismatch")
                         quality = sample_quality(
-                            shell, tap, menu, frame, PACKAGE, qualities=("low",), combat_only=True,
+                            shell, tap, menu, frame, PACKAGE, qualities=("standard","low"), combat_only=True,
                         )
                         low = quality["low"].get("station_combat", {})
                         if low.get("windows", 0) < 2:
                             raise RuntimeError("Missing active combat comparison after the stress sample")
-                        runs.append({"version": version, "sha256": digest, "stress": stress, "low_combat": low})
+                        normal = quality["standard"].get("station_combat", {})
+                        if normal.get("windows", 0) < 2:
+                            raise RuntimeError("Missing standard-quality combat sample")
+                        runs.append({"version": version, "sha256": digest, "stress": stress,
+                                     "normal_sha256": normal_digest, "normal_seed": 49370 if seeded_normal else None,
+                                     "standard_combat": normal, "low_combat": low})
                         print(version, [round(row["fps"], 2) for row in stress["rows"]], flush=True)
                         record()
                     output["completed"] = True
@@ -726,7 +738,10 @@ if __name__ == "__main__":
         "--compare-crowds", type=Path, metavar="BASELINE_APK",
         help="Compare two rounds of the same 30/60/100/150-enemy stress on the private emulator",
     )
+    parser.add_argument("--seeded-normal", action="store_true", help="Use identical seed 49370 in the ordinary comparison battles")
     args = parser.parse_args()
+    if args.seeded_normal and not args.compare_crowds:
+        parser.error("--seeded-normal requires --compare-crowds")
     if args.compare_crowds and (args.profiles or args.profiles_only or args.bundle_splits
                                 or args.play_store or args.probe or args.baseline_apk):
         parser.error("--compare-crowds runs by itself on the private 16 KiB research emulator")
@@ -740,5 +755,6 @@ if __name__ == "__main__":
         run_label=args.run_label,
         baseline_apk=args.baseline_apk,
         compare_crowds=args.compare_crowds,
+        seeded_normal=args.seeded_normal,
         offline_profile=args.offline_profile,
     )

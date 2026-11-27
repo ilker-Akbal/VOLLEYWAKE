@@ -14,7 +14,7 @@ def check(capture=None):
     report = json.loads(
         (ROOT / "marketing/trailers/sources.json").read_text(encoding="utf-8")
     )
-    assert report["version"] in {"0.9.1","0.10.0"} and [
+    assert report["version"] in {"0.9.1","0.10.0","0.10.1"} and [
         row["language"] for row in report["takes"]
     ] == ["en", "tr"]
     for row in report["takes"]:

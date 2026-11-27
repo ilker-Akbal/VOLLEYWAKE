@@ -13,6 +13,7 @@ var combat_ads := false
 var card: Panel
 var shown: StringName
 var motion: Tween
+var commander_reveal: Tween
 var new_record: bool = false
 var test_active := false
 var test_error := false
@@ -23,6 +24,10 @@ var settings_failed := false
 var scroll: ScrollContainer
 
 func render(which: StringName, animate: bool = true) -> void:
+	if which!=&"result" and commander_reveal!=null:
+		commander_reveal.kill()
+		commander_reveal=null
+		modulate.a=1.0
 	var previous_scroll := scroll.scroll_vertical if is_instance_valid(scroll) and which == shown else 0
 	scroll = null
 	shown = which
@@ -106,6 +111,14 @@ func _pause() -> void:
 
 func _ad_settings() -> bool:
 	return ads != null and ads.native_test and not test_active and run.state == RunSession.State.MENU
+
+func reveal_after_commander() -> void:
+	if shown!=&"result": return
+	if commander_reveal!=null: commander_reveal.kill()
+	modulate.a=0.0
+	commander_reveal=create_tween()
+	commander_reveal.tween_interval(0.23)
+	commander_reveal.tween_property(self,"modulate:a",1.0,0.19)
 
 func _ad_result() -> bool:
 	return ads != null and not ads.candidate.is_empty() and ads.candidate == run.run_id
@@ -205,6 +218,6 @@ func _result() -> void:
 	career.result(self)
 
 func _about() -> void:
-	_heading("VOLLEYWAKE  ·  0.10.0", tr(&"about"))
+	_heading("VOLLEYWAKE  ·  "+str(ProjectSettings.get_setting("application/config/version")), tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 	_button(&"back",650,true)
