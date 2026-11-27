@@ -1,98 +1,55 @@
-"""Integration checks for the isolated movie maker at both supported frame rates."""
+"""Phase 9 camera and publishing regression checks independent of external accounts."""
 
 import json
-import subprocess
-import sys
+import tempfile
 import unittest
-from media_tools import BUILD, ROOT, ensure
+from pathlib import Path
 
-DRIVER = ROOT / "tools/marketing/capture.py"
+from PIL import Image, ImageChops
+from screenshots import CLEAN, ROOT, SHOTS, SIZE, read_frame, store_poster, verify
+from video import frames
 
 
 class CameraTests(unittest.TestCase):
-    def run_capture(self, *args):
-        return subprocess.run(
-            [sys.executable, "-B", DRIVER, *args],
-            cwd=ROOT,
-            capture_output=True,
-            timeout=180,
+    def test_frame_sequences_reject_a_missing_start_or_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "0001.jpg").touch()
+            with self.assertRaises(ValueError):
+                frames(folder)
+            (folder / "0000.jpg").touch()
+            self.assertEqual(len(frames(folder)), 2)
+            (folder / "0003.jpg").touch()
+            with self.assertRaises(ValueError):
+                frames(folder)
+
+    def test_poster_preserves_native_viewport_in_both_languages(self):
+        # The actual game render must appear unmodified inside each localized poster.
+        for lang in ("en", "tr"):
+            frame = read_frame(CLEAN / "phone" / lang / "01.png")
+            poster, (x, y, w, h) = store_poster(frame, SHOTS[0], lang)
+            self.assertEqual(poster.size, SIZE)
+            self.assertEqual(w * 16, h * 9)
+            self.assertIsNone(
+                ImageChops.difference(
+                    poster.crop((x, y, x + w, y + h)),
+                    frame.resize((w, h), Image.Resampling.LANCZOS),
+                ).getbbox()
+            )
+
+    def test_both_localized_campaign_deliveries_have_verified_sources(self):
+        self.assertEqual(verify(), 12)
+        video = json.loads(
+            (ROOT / "marketing/trailers/sources.json").read_text(encoding="utf-8")
         )
-
-    def test_two_frame_rates_have_identical_real_events(self):
-        proof = {}
-        _, probe = ensure()
-        for rate in (30, 60):
-            result = self.run_capture(
-                "movies",
-                "--shot",
-                "boss-counter",
-                "--seconds",
-                "2",
-                "--fps",
-                str(rate),
-                "--output",
-                f"qa/rate-{rate}",
-            )
+        self.assertEqual({take["language"] for take in video["takes"]}, {"en", "tr"})
+        for take in video["takes"]:
+            self.assertEqual(take["capture_frames"], take["clean_gameplay"]["frames"])
+            self.assertGreaterEqual(take["capture_frames"], 180)
             self.assertEqual(
-                result.returncode, 0, result.stderr.decode(errors="replace")
+                take["clean_gameplay"]["frames"] + take["title_frames"],
+                take["trailer"]["frames"],
             )
-            base = BUILD / f"qa/rate-{rate}/camera/boss-counter"
-            info = json.loads(base.with_suffix(".json").read_text())
-            meta = json.loads(
-                subprocess.check_output(
-                    [
-                        str(probe),
-                        "-v",
-                        "error",
-                        "-f",
-                        "mjpeg",
-                        "-framerate",
-                        str(rate),
-                        "-count_frames",
-                        "-show_streams",
-                        "-of",
-                        "json",
-                        str(base.with_suffix(".mjpg")),
-                    ]
-                )
-            )["streams"][0]
-            self.assertEqual(
-                (int(meta["nb_read_frames"]), meta["width"], meta["height"]),
-                (rate * 2, 1080, 1920),
-            )
-            self.assertTrue(info["capture_only"])
-            self.assertEqual(info["profile_storage"], "")
-            self.assertEqual(info["frames"], info["image_frames"])
-            self.assertIn("perfect_return", [e["event"] for e in info["events"]])
-            proof[str(rate)] = {
-                "frames": info["frames"],
-                "size": info["viewport"],
-                "end_tick": info["tick"],
-                "events": info["events"],
-            }
-        self.assertEqual(proof["30"]["events"], proof["60"]["events"])
-        self.assertEqual(proof["30"]["end_tick"], proof["60"]["end_tick"])
-        path = ROOT / "docs/media/phase7/capture-rates.json"
-        path.parent.mkdir(exist_ok=True, parents=True)
-        path.write_text(json.dumps(proof, indent=2) + "\n", encoding="utf8")
-
-    def test_unknown_catalog_item_rejected(self):
-        result = self.run_capture(
-            "scan",
-            "--shot",
-            "boss-counter",
-            "--powers",
-            "nonexistent-upgrade",
-            "--output",
-            "qa/invalid",
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse((BUILD / "qa/invalid/scan/boss-counter.json").exists())
-
-    def test_output_stays_inside_phase_directory(self):
-        result = self.run_capture("stills", "--output", "../../outside")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(b"below build/phase-7", result.stderr)
 
 
 if __name__ == "__main__":

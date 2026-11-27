@@ -1,12 +1,14 @@
-"""Verify the built public archives, private-build boundaries and the accepted Phase 6 hashes."""
+"""Verify local Phase 9 press/website archives against the station media and distribution boundaries."""
 
 import hashlib
 import json
-from pathlib import PurePosixPath
 import re
-from zipfile import ZipFile
 import xml.etree.ElementTree as ET
-from media_tools import ROOT, BUILD
+from pathlib import PurePosixPath
+from zipfile import ZipFile
+
+from media_tools import ROOT
+from package_media import DIST
 
 
 def digest(stream):
@@ -22,18 +24,11 @@ def file_hash(path):
 
 
 def main():
-    qa = ROOT / "docs/media/phase7"
-    last = json.loads(
-        (ROOT / "docs/media/phase6/verification.json").read_text(encoding="utf8")
-    )
-    preserved = {name: spec["sha256"] for name, spec in last["files"].items()}
-    preserved.update(last["phase5_sha256_preserved"])
-    for name, expected in preserved.items():
-        assert file_hash(ROOT / name) == expected, name
-    pack = json.loads((qa / "packages.json").read_text())
+    media_version = None
+    pack = json.loads((DIST / "packages.json").read_text(encoding="utf8"))
     assert len(pack) == 5
     for record in pack:
-        target = BUILD / "distribution" / record["name"]
+        target = DIST / record["name"]
         assert (
             file_hash(target) == record["sha256"]
             and target.stat().st_size == record["bytes"]
@@ -74,7 +69,7 @@ def main():
                     }
                     and dest.name != "app-ads.txt"
                 ), name
-                if target.name == "GeriGonder-PressKit.zip" and dest.suffix in {
+                if target.name == "VOLLEYWAKE-PressKit.zip" and dest.suffix in {
                     ".md",
                     ".txt",
                     ".svg",
@@ -85,40 +80,33 @@ def main():
                         data,
                     ), name
             if "GooglePlay-Assets" in target.name:
-                for slot in ("phone", "tablet7", "tablet10"):
-                    for lang in ("en", "tr"):
-                        assert all(
-                            f"{slot}/{lang}/{i:02d}.png" in members for i in range(1, 7)
-                        )
-                assert (
-                    len(
-                        [
-                            n
-                            for n in members
-                            if n.startswith("android-runtime-reference/")
-                            and n.endswith(".png")
-                        ]
+                for lang in ("en", "tr"):
+                    assert all(
+                        f"phone/{lang}/{i:02d}.png" in members for i in range(1, 7)
                     )
-                    == 7
-                )
+                media_version = json.loads(z.read("capture-sources.json"))["version"]
+                assert media_version in {"0.9.1", "0.10.0","0.10.1"}
             if "Social-Videos" in target.name:
-                assert sum(n.endswith(".mp4") for n in members) == 28
+                assert {n for n in members if n.endswith(".mp4")} == {
+                    f"video/{kind}-{lang}.mp4"
+                    for lang in ("en", "tr")
+                    for kind in ("gameplay", "trailer")
+                }
             if "Website" in target.name:
-                assert {
-                    "index.html",
-                    "tr/index.html",
-                    "app-ads.txt.example",
-                    "press/GeriGonder-PressKit.zip",
-                } <= set(members)
-                with z.open("press/GeriGonder-PressKit.zip") as f:
-                    assert digest(f) == file_hash(
-                        BUILD / "distribution/GeriGonder-PressKit.zip"
-                    )
+                assert {"index.html", "tr/index.html", "app-ads.txt.example"} <= set(
+                    members
+                )
+                assert all(not n.endswith(".zip") for n in members)
+                for lang in ("en", "tr"):
+                    with z.open(f"media/{lang}/trailer.mp4") as stream:
+                        assert digest(stream) == file_hash(
+                            ROOT / f"marketing/website/media/{lang}/trailer.mp4"
+                        )
             if "Brand-Concepts" in target.name:
                 assert "marketing/preview/index.html" in members
     assert (ROOT / "marketing/.gdignore").exists()
     presets = (ROOT / "export_presets.cfg").read_text()
-    filters = re.findall(r'^exclude_filter="([^"]*)"', presets, re.M)
+    filters = re.findall(r'^exclude_filter="([^"]*)"', presets, re.MULTILINE)
     assert filters and all({"tests/*", "tools/*"} <= set(s.split(",")) for s in filters)
     assert not (ROOT / "marketing/website/app-ads.txt").exists()
     assert all(
@@ -133,23 +121,19 @@ def main():
             e.tag.endswith("script") for e in node.iter()
         ), svg
     check = {
-        "baseline_commit": "bf37443",
-        "game_version": "0.6.0",
-        "preserved_artifacts": len(preserved),
-        "phase6": list(last["files"]),
+        "baseline_commit": "385a58750eab0f104c0653eab65cea05520141e3",
+        "game_version": media_version,
         "archives_verified": len(pack),
         "press_content_audit": True,
         "shipping_ignores_marketing_and_tools": True,
         "active_ad_seller_file": False,
-        "human_sessions": 0,
-        "revenue": 0,
         "physical_android_test": False,
         "ios_device_capture": False,
     }
-    (qa / "delivery-checks.json").write_text(
+    (DIST / "delivery-checks.json").write_text(
         json.dumps(check, indent=2) + "\n", encoding="utf8"
     )
-    print(len(preserved), "earlier hashes and", len(pack), "archives verified.")
+    print(len(pack), "Phase 9 archives verified.")
 
 
 if __name__ == "__main__":

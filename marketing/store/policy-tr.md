@@ -1,10 +1,10 @@
 # VOLLEYWAKE gizlilik bildirimi
 
-26 Kasım 2026 tarihli 0.8.0 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
+26 Kasım 2026 tarihli 0.9.1 geliştirme taslağı. Yayıncı halka açık sürümden önce yasal kimliğini, iletişim adresini, bölgeleri ve yürürlük tarihini bildirecektir.
 
 ## Oyun ve araştırma
 
-Dört mod da çevrimdışı çalışır. Dil, ses, grafik tercihleri, öğretici, skorlar, başarılar, ekipman, kazanılan kristaller ve kayıt kurtarma kopyaları cihazda tutulur. Araştırma sürümünde reklam ve ödeme SDK’sı bulunmaz. Ayarlar’dan oyuncu testi başlatırsan ayrı bir profil ve yerel oturum dosyası oluşur. Dosyayı paylaşmak ayrıca senin kararındır.
+Kariyer, Sonsuz, Boss Serisi ve antrenman görevleri çevrimdışı çalışır. Kariyer seviyeleri ve yıldızlar, krediler, kalıcı yükseltmeler, kuşanılan silah ve eklentiler, kazanılan kristaller, güncel ve geçmiş skorlar, başarılar, öğretici ilerlemesi, ayarlar ve kayıt kurtarma kopyaları cihazda tutulur. Araştırma sürümünde reklam ve ödeme SDK’sı bulunmaz. Ayarlar’dan oyuncu testi başlatırsan ayrı bir profil ve yerel oturum dosyası oluşur. Dosyayı paylaşmak ayrıca senin kararındır.
 
 ## Android reklamları
 

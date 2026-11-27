@@ -7,7 +7,7 @@ signal diagnostic(event: String, value: int)
 
 enum Inter { EMPTY, LOADING, READY, SHOWING }
 const PAGES := [&"menu", &"hangar", &"store", &"result"]
-const FAMILIES := [&"classic", &"endless", &"boss_rush", &"challenges"]
+const FAMILIES := [&"campaign", &"classic", &"endless", &"boss_rush", &"challenges"]
 const MIN_SECONDS := 12.0
 const LOAD_LIMIT := 18.0
 const READY_LIMIT := 3300.0

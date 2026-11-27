@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemySpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 8
+family = &"grunt"
+melee = true
+health = 12
+hit_radius = 22
+advance = 74
+reach = 94
+cooldown = 2.85
+warning = 0.78
+impact_damage = 6
+threat_priority = 16
+xp = 2

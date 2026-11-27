@@ -1,6 +1,6 @@
 # İlk 24 oyuncu ve fiziksel Android saha planı
 
-26 Kasım 2026 itibarıyla gerçek katılımcı, insan oturumu ve fiziksel Android ölçümü **0**. D1, D3 ve D7 geri dönüşü **ölçülemedi**. Hedef 24 ayrı gönüllüdür. 20’den az ayrı kişiyle yapılan buluşma ön prova olarak kaydedilir. Aynı kişinin ikinci turu, ikinci dili veya sonraki gün yeniden gelmesi katılımcı sayısını artırmaz.
+Bu plan hazırlandığında kayıtlı saha katılımcısı, insan oturumu ve fiziksel Android ölçümü **0** idi. Daha sonra bir oyuncunun 0.9.0’da bildirdiği kendiliğinden ilerleme sorunu ve buna yönelik 0.9.1 doğrulaması [kontrol raporunda](PHASE_09_CONTROL_UPDATE.md) yer alıyor. D1, D3 ve D7 geri dönüşü **ölçülemedi**. Hedef 24 ayrı gönüllüdür. 20’den az ayrı kişiyle yapılan buluşma ön prova olarak kaydedilir. Aynı kişinin ikinci turu, ikinci dili veya sonraki gün yeniden gelmesi katılımcı sayısını artırmaz.
 
 ## Örneklem ve düzen
 

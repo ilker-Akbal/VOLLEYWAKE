@@ -10,12 +10,12 @@ param(
     [ValidateRange(0,86400)] [int] $DurationSeconds = 0,
     [ValidateRange(1,3600)] [int] $IntervalSeconds = 10,
     [string] $DataDir = (Join-Path $PSScriptRoot '../playtest-data'),
-    [string] $OutputDir = (Join-Path $PSScriptRoot '../build/phase-8c/qa/android')
+    [string] $OutputDir = (Join-Path $PSScriptRoot '../build/phase-10/0.10.1/qa/android')
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Apk) {
-    $distributed = Join-Path $PSScriptRoot '../Android/VOLLEYWAKE-research-debug.apk'
-    $Apk = if (Test-Path -LiteralPath $distributed -PathType Leaf) { $distributed } else { Join-Path $PSScriptRoot '../build/phase-8c/android/VOLLEYWAKE-research-debug.apk' }
+    $current = Join-Path $PSScriptRoot '../build/phase-10/0.10.1/android/VOLLEYWAKE-research-debug.apk'
+    $Apk = if (Test-Path -LiteralPath $current -PathType Leaf) { $current } else { Join-Path $PSScriptRoot '../Android/VOLLEYWAKE-research-debug.apk' }
 }
 . (Join-Path $PSScriptRoot 'python.ps1')
 $opts = @((Join-Path $PSScriptRoot 'android_qa.py'), '--apk', $Apk, '--data', $DataDir, '--output', $OutputDir,

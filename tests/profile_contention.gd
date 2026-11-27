@@ -25,7 +25,7 @@ func worker(folder: String, ticket: String, name: String) -> void:
 	result.start(72, false)
 	result.run_id = ticket
 	result.elapsed = 5
-	result.caught_count = 40
+	result.field.impacts = 40
 	result.state = RunSession.State.LOST
 	marker(folder.path_join(name + ".ready"))
 	if not await wait_for([folder.path_join("release")]):
@@ -33,6 +33,7 @@ func worker(folder: String, ticket: String, name: String) -> void:
 		return
 	var settled := not store.record(result).is_empty()
 	var settle_error := store.last_error
+	var rank_purchase := store.buy_rank("core_health",0)
 	var purchase := store.buy("core_solar")
 	var purchase_error := store.last_error
 	var parallel := ProfileStore.new(folder.path_join("parallel.json"))
@@ -45,7 +46,7 @@ func worker(folder: String, ticket: String, name: String) -> void:
 		quit(1)
 		return
 	result.elapsed = 5
-	result.caught_count = 1
+	result.field.impacts = 1
 	result.state = RunSession.State.LOST
 	var separate_result := parallel.record(result)
 	if name == "left":
@@ -54,7 +55,7 @@ func worker(folder: String, ticket: String, name: String) -> void:
 		if not abandoned._begin():
 			quit(1)
 			return
-	marker(folder.path_join(name + ".done"), JSON.stringify({"settled": settled, "purchase": purchase, "settle_error": settle_error, "purchase_error": purchase_error, "separate_reward":separate_result.get("base", 0)}))
+	marker(folder.path_join(name + ".done"), JSON.stringify({"rank_purchase":rank_purchase,"settled": settled, "purchase": purchase, "settle_error": settle_error, "purchase_error": purchase_error, "separate_reward":separate_result.get("base", 0)}))
 	quit()
 
 func run_case() -> void:
@@ -69,6 +70,8 @@ func run_case() -> void:
 	# Seed only the price difference in the isolated test fixture.
 	marker(folder.path_join("profile.json"), JSON.stringify({"version":2,"crystals":MetaCatalog.price("core_solar")-12}))
 	var store := ProfileStore.new(folder.path_join("profile.json"))
+	store.data.credits=220
+	store._commit()
 	var ticket := Crypto.new().generate_random_bytes(16).hex_encode()
 	if not store.register_run(ticket):
 		quit(1)
@@ -101,17 +104,19 @@ func run_case() -> void:
 	var payouts := 0
 	var purchases := 0
 	var separate_total := 0
+	var rank_count := 0
 	for path: String in done:
 		var status: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		payouts += int(status.settled)
+		rank_count += int(status.rank_purchase=="purchased")
 		purchases += int(status.purchase == "purchased")
 		separate_total += int(status.separate_reward)
 	store = ProfileStore.new(folder.path_join("profile.json"))
-	var passed: bool = payouts == 1 and purchases == 1 and store.data.runs == 1 and store.data.crystals == 2 and store.data.owned.count("core_solar") == 1
+	var passed: bool = payouts == 1 and purchases == 1 and store.data.runs == 1 and store.data.crystals == 2+int(MetaCatalog.RULES.achievements.first_return.reward) and store.data.owned.count("core_solar") == 1
 	var parallel := ProfileStore.new(folder.path_join("parallel.json"))
 	var abandoned := ProfileStore.new(folder.path_join("abandoned.json"))
 	var recovered := abandoned.save() and not DirAccess.dir_exists_absolute(abandoned.path + ".lock")
-	passed = passed and parallel.data.runs == 2 and parallel.data.crystals == 8 and separate_total == 8 and recovered
+	passed = passed and rank_count==1 and store.data.upgrades.core_health==1 and store.data.credits==110 and parallel.data.runs == 2 and parallel.data.crystals == 8+int(MetaCatalog.RULES.achievements.first_return.reward) and separate_total == 8 and recovered
 	print("PROFILE CONTENTION payouts=%d purchases=%d runs=%d wallet=%d separate_runs=%d recovered=%s passed=%s" % [payouts, purchases, store.data.runs, store.data.crystals, parallel.data.runs, recovered, passed])
 	if not passed:
 		for path: String in done: print(FileAccess.get_file_as_string(path))

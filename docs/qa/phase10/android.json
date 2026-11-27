@@ -1,0 +1,495 @@
+{
+  "api": 36,
+  "abi": "x86_64",
+  "screen": [
+    720,
+    1280
+  ],
+  "density_dpi": 280,
+  "page_bytes": 16384,
+  "renderer": [
+    "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+    "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)"
+  ],
+  "quality": {
+    "low": {
+      "crystal_store": {
+        "n": 155,
+        "p50_ms": 17.44,
+        "p95_ms": 66.889,
+        "mean_fps": 36.18
+      },
+      "active_inferno_hangar": {
+        "n": 185,
+        "p50_ms": 17.375,
+        "p95_ms": 48.878,
+        "mean_fps": 43.53
+      },
+      "station_combat": {
+        "n": 246,
+        "windows": 4,
+        "p50_ms": 16.66,
+        "p95_ms": 18.1,
+        "mean_fps": 59.99
+      }
+    },
+    "standard": {
+      "crystal_store": {
+        "n": 245,
+        "p50_ms": 16.697,
+        "p95_ms": 19.889,
+        "mean_fps": 58.37
+      },
+      "active_inferno_hangar": {
+        "n": 251,
+        "p50_ms": 16.663,
+        "p95_ms": 18.562,
+        "mean_fps": 59.99
+      },
+      "station_combat": {
+        "n": 216,
+        "windows": 4,
+        "p50_ms": 32.29,
+        "p95_ms": 65.1,
+        "mean_fps": 52.42
+      }
+    },
+    "high": {
+      "crystal_store": {
+        "n": 240,
+        "p50_ms": 16.562,
+        "p95_ms": 20.308,
+        "mean_fps": 56.7
+      },
+      "active_inferno_hangar": {
+        "n": 211,
+        "p50_ms": 16.849,
+        "p95_ms": 35.418,
+        "mean_fps": 49.44
+      },
+      "station_combat": {
+        "n": 246,
+        "windows": 4,
+        "p50_ms": 16.76,
+        "p95_ms": 18.35,
+        "mean_fps": 59.76
+      }
+    }
+  },
+  "touch": {
+    "idle": [
+      0,
+      0
+    ],
+    "held": [
+      27,
+      0
+    ],
+    "dragged": [
+      0,
+      28
+    ],
+    "released": [
+      0,
+      0
+    ]
+  },
+  "dense_abba": [
+    {
+      "version": "0.9.1",
+      "sha256": "3943d8617a8ae624247e34dd208d2d5c3bdac9037d3b06277ebed9ea4a73834f",
+      "stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "active_salvos": 44,
+            "births": 41,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 15.1272839929737,
+            "frame_p50_ms": 47.523,
+            "frame_p95_ms": 166.013,
+            "frames": 100,
+            "minimum_roster": 30,
+            "peak_bolts": 4,
+            "physics_p95_ms": 5.226,
+            "physics_steps": 360,
+            "wall_seconds": 6.610572
+          },
+          {
+            "active_salvos": 44,
+            "births": 71,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 21.37857191466,
+            "frame_p50_ms": 36.673,
+            "frame_p95_ms": 117.702,
+            "frames": 131,
+            "minimum_roster": 60,
+            "peak_bolts": 4,
+            "physics_p95_ms": 4.523,
+            "physics_steps": 360,
+            "wall_seconds": 6.127631
+          },
+          {
+            "active_salvos": 44,
+            "births": 109,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 25.9571490730719,
+            "frame_p50_ms": 35.453,
+            "frame_p95_ms": 62.263,
+            "frames": 156,
+            "minimum_roster": 100,
+            "peak_bolts": 3,
+            "physics_p95_ms": 3.038,
+            "physics_steps": 360,
+            "wall_seconds": 6.009905
+          },
+          {
+            "active_salvos": 44,
+            "births": 161,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 15.0994733871782,
+            "frame_p50_ms": 42.418,
+            "frame_p95_ms": 188.699,
+            "frames": 101,
+            "minimum_roster": 150,
+            "peak_bolts": 4,
+            "physics_p95_ms": 9.993,
+            "physics_steps": 360,
+            "wall_seconds": 6.688975
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      },
+      "low_combat": {
+        "n": 245,
+        "windows": 4,
+        "p50_ms": 16.71,
+        "p95_ms": 18.67,
+        "mean_fps": 59.75
+      }
+    },
+    {
+      "version": "0.10.0",
+      "sha256": "86e3af6dad0482a47627a88c88bb78cb6676103ed1e2708b3082b3870c79c78d",
+      "stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "active_salvos": 44,
+            "births": 38,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 41.4752669158292,
+            "frame_p50_ms": 23.829,
+            "frame_p95_ms": 30.438,
+            "frames": 249,
+            "minimum_roster": 30,
+            "peak_bolts": 3,
+            "physics_p95_ms": 0.789,
+            "physics_steps": 360,
+            "wall_seconds": 6.003578
+          },
+          {
+            "active_salvos": 44,
+            "births": 66,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 37.5202875182953,
+            "frame_p50_ms": 26.086,
+            "frame_p95_ms": 32.396,
+            "frames": 226,
+            "minimum_roster": 60,
+            "peak_bolts": 4,
+            "physics_p95_ms": 1.458,
+            "physics_steps": 360,
+            "wall_seconds": 6.023408
+          },
+          {
+            "active_salvos": 44,
+            "births": 106,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 30.0954024256894,
+            "frame_p50_ms": 32.396,
+            "frame_p95_ms": 40.237,
+            "frames": 180,
+            "minimum_roster": 100,
+            "peak_bolts": 3,
+            "physics_p95_ms": 1.088,
+            "physics_steps": 360,
+            "wall_seconds": 5.98098
+          },
+          {
+            "active_salvos": 44,
+            "births": 158,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 26.9047340132822,
+            "frame_p50_ms": 37.142,
+            "frame_p95_ms": 43.653,
+            "frames": 161,
+            "minimum_roster": 150,
+            "peak_bolts": 5,
+            "physics_p95_ms": 1.383,
+            "physics_steps": 360,
+            "wall_seconds": 5.984077
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      },
+      "low_combat": {
+        "n": 244,
+        "windows": 4,
+        "p50_ms": 16.81,
+        "p95_ms": 29.41,
+        "mean_fps": 58.58
+      }
+    },
+    {
+      "version": "0.10.0",
+      "sha256": "86e3af6dad0482a47627a88c88bb78cb6676103ed1e2708b3082b3870c79c78d",
+      "stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "active_salvos": 44,
+            "births": 38,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 40.4228497340694,
+            "frame_p50_ms": 24.308,
+            "frame_p95_ms": 33.015,
+            "frames": 242,
+            "minimum_roster": 30,
+            "peak_bolts": 3,
+            "physics_p95_ms": 0.669,
+            "physics_steps": 360,
+            "wall_seconds": 5.986713
+          },
+          {
+            "active_salvos": 44,
+            "births": 66,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 32.4006786950329,
+            "frame_p50_ms": 28.279,
+            "frame_p95_ms": 46.238,
+            "frames": 196,
+            "minimum_roster": 60,
+            "peak_bolts": 4,
+            "physics_p95_ms": 1.269,
+            "physics_steps": 360,
+            "wall_seconds": 6.049256
+          },
+          {
+            "active_salvos": 44,
+            "births": 106,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 22.2331839562026,
+            "frame_p50_ms": 34.744,
+            "frame_p95_ms": 91.68,
+            "frames": 134,
+            "minimum_roster": 100,
+            "peak_bolts": 3,
+            "physics_p95_ms": 1.51,
+            "physics_steps": 360,
+            "wall_seconds": 6.027027
+          },
+          {
+            "active_salvos": 44,
+            "births": 158,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 19.414645102798,
+            "frame_p50_ms": 47.006,
+            "frame_p95_ms": 86.517,
+            "frames": 116,
+            "minimum_roster": 150,
+            "peak_bolts": 5,
+            "physics_p95_ms": 1.958,
+            "physics_steps": 360,
+            "wall_seconds": 5.974871
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      },
+      "low_combat": {
+        "n": 248,
+        "windows": 4,
+        "p50_ms": 16.73,
+        "p95_ms": 18.54,
+        "mean_fps": 60.0
+      }
+    },
+    {
+      "version": "0.9.1",
+      "sha256": "3943d8617a8ae624247e34dd208d2d5c3bdac9037d3b06277ebed9ea4a73834f",
+      "stress": {
+        "gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+        "platform": "Android",
+        "quality": "standard",
+        "renderer": "gl_compatibility",
+        "rows": [
+          {
+            "active_salvos": 44,
+            "births": 41,
+            "created_objects": 30,
+            "enemies": 30,
+            "fps": 52.3730999787515,
+            "frame_p50_ms": 18.497,
+            "frame_p95_ms": 23.844,
+            "frames": 315,
+            "minimum_roster": 30,
+            "peak_bolts": 4,
+            "physics_p95_ms": 0.691,
+            "physics_steps": 360,
+            "wall_seconds": 6.014538
+          },
+          {
+            "active_salvos": 44,
+            "births": 71,
+            "created_objects": 60,
+            "enemies": 60,
+            "fps": 49.0710925354385,
+            "frame_p50_ms": 20.016,
+            "frame_p95_ms": 24.289,
+            "frames": 295,
+            "minimum_roster": 60,
+            "peak_bolts": 4,
+            "physics_p95_ms": 0.939,
+            "physics_steps": 360,
+            "wall_seconds": 6.011686
+          },
+          {
+            "active_salvos": 44,
+            "births": 109,
+            "created_objects": 100,
+            "enemies": 100,
+            "fps": 52.0023921100371,
+            "frame_p50_ms": 19.098,
+            "frame_p95_ms": 23.652,
+            "frames": 312,
+            "minimum_roster": 100,
+            "peak_bolts": 3,
+            "physics_p95_ms": 1.071,
+            "physics_steps": 360,
+            "wall_seconds": 5.999724
+          },
+          {
+            "active_salvos": 44,
+            "births": 161,
+            "created_objects": 150,
+            "enemies": 150,
+            "fps": 51.4303395254015,
+            "frame_p50_ms": 19.244,
+            "frame_p95_ms": 23.424,
+            "frames": 308,
+            "minimum_roster": 150,
+            "peak_bolts": 4,
+            "physics_p95_ms": 1.189,
+            "physics_steps": 360,
+            "wall_seconds": 5.988683
+          }
+        ],
+        "screen": "(720, 1280)",
+        "target_fps": 60,
+        "viewport": "(1080.0, 1920.0)",
+        "warmup_steps": 60
+      },
+      "low_combat": {
+        "n": 247,
+        "windows": 4,
+        "p50_ms": 16.77,
+        "p95_ms": 18.23,
+        "mean_fps": 59.97
+      }
+    }
+  ],
+  "offline": {
+    "level": 30,
+    "airplane": true,
+    "free_module": "multi_shot",
+    "selected_recipe": "tri_pulse",
+    "reopened": true,
+    "os_cancel_sent": true
+  },
+  "billing16k": {
+    "billing_connection_code": 3,
+    "billing_owned_count": 0,
+    "billing_product_count": 0,
+    "billing_query_code": -1,
+    "billing_restore_code": -1
+  },
+  "signed_out_4k": {
+    "billing_connection_code": 3,
+    "billing_owned_count": 0,
+    "billing_product_count": 0,
+    "billing_query_code": -1,
+    "billing_restore_code": -1
+  },
+  "installations": [
+    {
+      "file": "VOLLEYWAKE-research-debug.apk",
+      "sha256": "86e3af6dad0482a47627a88c88bb78cb6676103ed1e2708b3082b3870c79c78d",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "process_alive": true,
+      "offline_market_and_play": true
+    },
+    {
+      "file": "VOLLEYWAKE-monetization-test.apk",
+      "sha256": "24cab5401985ad5bf334f401dcc764601747c81103a8c22803bbd726575984c3",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 1,
+      "process_alive": true,
+      "offline_market_and_play": false
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.apk",
+      "sha256": "e846fc779432e338488e963383e7f6da0f43e2213612bb361c94c62948750242",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 1,
+      "process_alive": true,
+      "offline_market_and_play": false
+    },
+    {
+      "file": "VOLLEYWAKE-verification-release.aab",
+      "sha256": "34dffdcadc52bdc3fbb8bb52095caf8039427d3580d5d0cabc84f40c0b2f9606",
+      "package": "com.gerigonder.arcade.verification",
+      "installed_split_count": 5,
+      "process_alive": true,
+      "offline_market_and_play": false
+    },
+    {
+      "file": "VOLLEYWAKE-production-local.aab",
+      "sha256": "494dd02f014f8ea5956b536e46cae641a8af66f1a6c127268162ca0cad725612",
+      "package": "com.gerigonder.arcade",
+      "installed_split_count": 5,
+      "process_alive": true,
+      "offline_market_and_play": false
+    }
+  ]
+}

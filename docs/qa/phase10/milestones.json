@@ -1,0 +1,4012 @@
+[
+  {
+    "aimed_hits": 18,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 27.88,
+    "seed": 49101,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 18,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "career",
+    "seconds": 27.88,
+    "seed": 49101,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 10,
+    "bolt_peak": 5,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 1,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 25.58,
+    "seed": 49101,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 12,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 25.58,
+    "seed": 55001,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 12,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "career",
+    "seconds": 25.58,
+    "seed": 55001,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 10,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 1,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 25.58,
+    "seed": 55001,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 20,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 26.83,
+    "seed": 61701,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 20,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 1,
+    "modules": [],
+    "profile": "career",
+    "seconds": 26.83,
+    "seed": 61701,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 10,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 1,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 25.58,
+    "seed": 61701,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 79,
+    "bolt_peak": 7,
+    "boss_seconds": 7.92,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 80,
+    "level": 10,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 34.27,
+    "seed": 49110,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 54,
+    "bolt_peak": 5,
+    "boss_seconds": 8.9,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 93,
+    "level": 10,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 35.22,
+    "seed": 49110,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 26,
+    "bolt_peak": 5,
+    "boss_seconds": 4.18,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 10,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 27.55,
+    "seed": 49110,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 54,
+    "bolt_peak": 3,
+    "boss_seconds": 12.55,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 80,
+    "level": 10,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 39.95,
+    "seed": 55010,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 69,
+    "bolt_peak": 4,
+    "boss_seconds": 8.4,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 83,
+    "level": 10,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 35.37,
+    "seed": 55010,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 26,
+    "bolt_peak": 4,
+    "boss_seconds": 3.1,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 10,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 26.93,
+    "seed": 55010,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 82,
+    "bolt_peak": 5,
+    "boss_seconds": 9.37,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 80,
+    "level": 10,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 35.9,
+    "seed": 61710,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 59,
+    "bolt_peak": 5,
+    "boss_seconds": 11.47,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 83,
+    "level": 10,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 38.03,
+    "seed": 61710,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 28,
+    "bolt_peak": 5,
+    "boss_seconds": 4.2,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 10,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 28.03,
+    "seed": 61710,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 110,
+    "bolt_peak": 5,
+    "boss_seconds": 18.98,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 64,
+    "level": 30,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 54.8,
+    "seed": 49130,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 168,
+    "bolt_peak": 6,
+    "boss_seconds": 13.63,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 88,
+    "level": 30,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 48.18,
+    "seed": 49130,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "gatling"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 39,
+    "bolt_peak": 6,
+    "boss_seconds": 6.85,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 151,
+    "level": 30,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 40.23,
+    "seed": 49130,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 162,
+    "bolt_peak": 6,
+    "boss_seconds": 16.1,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 73,
+    "level": 30,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 51.23,
+    "seed": 55030,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 159,
+    "bolt_peak": 6,
+    "boss_seconds": 14.77,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 115,
+    "level": 30,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 49.33,
+    "seed": 55030,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "gatling"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 35,
+    "bolt_peak": 6,
+    "boss_seconds": 6.85,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 151,
+    "level": 30,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 40.23,
+    "seed": 55030,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 138,
+    "bolt_peak": 5,
+    "boss_seconds": 21.62,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 64,
+    "level": 30,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 57.33,
+    "seed": 61730,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 151,
+    "bolt_peak": 5,
+    "boss_seconds": 14.47,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 88,
+    "level": 30,
+    "modules": [
+      "orbit_shield"
+    ],
+    "profile": "career",
+    "seconds": 49.05,
+    "seed": 61730,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "gatling"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 43,
+    "bolt_peak": 5,
+    "boss_seconds": 7.7,
+    "crowd_cap": 8,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 160,
+    "level": 30,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 41.08,
+    "seed": 61730,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 147,
+    "bolt_peak": 6,
+    "boss_seconds": 18.88,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 84,
+    "level": 60,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 57.63,
+    "seed": 49160,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 110,
+    "bolt_peak": 5,
+    "boss_seconds": 16.62,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 107,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 56.53,
+    "seed": 49160,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 72,
+    "bolt_peak": 5,
+    "boss_seconds": 9.3,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 150,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 45.55,
+    "seed": 49160,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 147,
+    "bolt_peak": 5,
+    "boss_seconds": 23.28,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [],
+    "hull": 76,
+    "level": 60,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 63.9,
+    "seed": 55060,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 120,
+    "bolt_peak": 5,
+    "boss_seconds": 12.27,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 117,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 50.22,
+    "seed": 55060,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 81,
+    "bolt_peak": 7,
+    "boss_seconds": 10.18,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 150,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 46.73,
+    "seed": 55060,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 136,
+    "bolt_peak": 5,
+    "boss_seconds": 19.42,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 80,
+    "level": 60,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 60.15,
+    "seed": 61760,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 117,
+    "bolt_peak": 5,
+    "boss_seconds": 16.73,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 107,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 54.5,
+    "seed": 61760,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 80,
+    "bolt_peak": 5,
+    "boss_seconds": 9.97,
+    "crowd_cap": 12,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 150,
+    "level": 60,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 47.48,
+    "seed": 61760,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 272,
+    "bolt_peak": 5,
+    "boss_seconds": 30.27,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 53,
+    "level": 120,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 78.58,
+    "seed": 49220,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 141,
+    "bolt_peak": 8,
+    "boss_seconds": 10.83,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 114,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 54.78,
+    "seed": 49220,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 135,
+    "bolt_peak": 6,
+    "boss_seconds": 11.22,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 142,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 54.72,
+    "seed": 49220,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 428,
+    "bolt_peak": 4,
+    "boss_seconds": 30.28,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [],
+    "hull": 43,
+    "level": 120,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 76.95,
+    "seed": 55120,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 167,
+    "bolt_peak": 6,
+    "boss_seconds": 19.15,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [],
+    "hull": 112,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 62.28,
+    "seed": 55120,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 114,
+    "bolt_peak": 9,
+    "boss_seconds": 11.9,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 151,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 55.15,
+    "seed": 55120,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 296,
+    "bolt_peak": 4,
+    "boss_seconds": 41.75,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 83,
+    "level": 120,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 88.58,
+    "seed": 61820,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 146,
+    "bolt_peak": 5,
+    "boss_seconds": 21.07,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [],
+    "hull": 112,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker"
+    ],
+    "profile": "career",
+    "seconds": 66.37,
+    "seed": 61820,
+    "tuning": {},
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 117,
+    "bolt_peak": 6,
+    "boss_seconds": 9.93,
+    "crowd_cap": 16,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 142,
+    "level": 120,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 51.62,
+    "seed": 61820,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 495,
+    "bolt_peak": 4,
+    "boss_seconds": 44.53,
+    "crowd_cap": 20,
+    "end": "breach",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 0,
+    "level": 180,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 99.17,
+    "seed": 49280,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 178,
+    "bolt_peak": 4,
+    "boss_seconds": 21.53,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 108,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 61.38,
+    "seed": 49280,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 171,
+    "bolt_peak": 9,
+    "boss_seconds": 14.63,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 140,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 52.12,
+    "seed": 49280,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 418,
+    "bolt_peak": 3,
+    "boss_seconds": 31.62,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 94,
+    "level": 180,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 70.88,
+    "seed": 49280,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 434,
+    "bolt_peak": 5,
+    "boss_seconds": 22.97,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "hyper_rail",
+      "solar_lance"
+    ],
+    "hull": 108,
+    "level": 180,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 60.3,
+    "seed": 49280,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 223,
+    "bolt_peak": 10,
+    "boss_seconds": 18.52,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [],
+    "hull": 148,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 56.13,
+    "seed": 49280,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 211,
+    "bolt_peak": 4,
+    "boss_seconds": 23.15,
+    "crowd_cap": 20,
+    "end": "breach",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 0,
+    "level": 180,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 85.88,
+    "seed": 55180,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 197,
+    "bolt_peak": 6,
+    "boss_seconds": 19.75,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 118,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 61.0,
+    "seed": 55180,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 159,
+    "bolt_peak": 5,
+    "boss_seconds": 18.72,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 130,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 56.43,
+    "seed": 55180,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 358,
+    "bolt_peak": 4,
+    "boss_seconds": 22.7,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 114,
+    "level": 180,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 60.07,
+    "seed": 55180,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 420,
+    "bolt_peak": 4,
+    "boss_seconds": 21.92,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 108,
+    "level": 180,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 59.22,
+    "seed": 55180,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 221,
+    "bolt_peak": 4,
+    "boss_seconds": 30.4,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [],
+    "hull": 124,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 70.23,
+    "seed": 55180,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 91,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 20,
+    "end": "breach",
+    "enemy_peak": 7,
+    "evolutions": [],
+    "hull": 0,
+    "level": 180,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 35.22,
+    "seed": 61880,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 185,
+    "bolt_peak": 4,
+    "boss_seconds": 22.0,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 128,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 62.58,
+    "seed": 61880,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 159,
+    "bolt_peak": 8,
+    "boss_seconds": 10.48,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 4,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 140,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 47.73,
+    "seed": 61880,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 451,
+    "bolt_peak": 3,
+    "boss_seconds": 34.0,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 87,
+    "level": 180,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 75.93,
+    "seed": 61880,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 429,
+    "bolt_peak": 4,
+    "boss_seconds": 21.48,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 3,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 108,
+    "level": 180,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 59.05,
+    "seed": 61880,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 233,
+    "bolt_peak": 6,
+    "boss_seconds": 20.9,
+    "crowd_cap": 20,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [],
+    "hull": 141,
+    "level": 180,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 61.53,
+    "seed": 61880,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 2.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 30,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 24,
+    "end": "breach",
+    "enemy_peak": 12,
+    "evolutions": [],
+    "hull": 0,
+    "level": 240,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 15.12,
+    "seed": 49340,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 257,
+    "bolt_peak": 6,
+    "boss_seconds": 21.15,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 94,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 62.25,
+    "seed": 49340,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 227,
+    "bolt_peak": 11,
+    "boss_seconds": 20.43,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 110,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 58.55,
+    "seed": 49340,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 530,
+    "bolt_peak": 5,
+    "boss_seconds": 30.95,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 66,
+    "level": 240,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 71.63,
+    "seed": 49340,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 654,
+    "bolt_peak": 7,
+    "boss_seconds": 30.25,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "solar_lance"
+    ],
+    "hull": 54,
+    "level": 240,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 70.5,
+    "seed": 49340,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 295,
+    "bolt_peak": 6,
+    "boss_seconds": 33.3,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 93,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 75.05,
+    "seed": 49340,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 25,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 24,
+    "end": "breach",
+    "enemy_peak": 12,
+    "evolutions": [],
+    "hull": 0,
+    "level": 240,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 14.8,
+    "seed": 55240,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 252,
+    "bolt_peak": 13,
+    "boss_seconds": 9.85,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 134,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 47.27,
+    "seed": 55240,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 239,
+    "bolt_peak": 10,
+    "boss_seconds": 12.47,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 140,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 48.75,
+    "seed": 55240,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 569,
+    "bolt_peak": 4,
+    "boss_seconds": 38.73,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "solar_lance"
+    ],
+    "hull": 34,
+    "level": 240,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 83.63,
+    "seed": 55240,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 598,
+    "bolt_peak": 8,
+    "boss_seconds": 20.42,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 5,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 84,
+    "level": 240,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 55.07,
+    "seed": 55240,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 300,
+    "bolt_peak": 6,
+    "boss_seconds": 21.75,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [],
+    "hull": 120,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 62.53,
+    "seed": 55240,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 26,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 24,
+    "end": "breach",
+    "enemy_peak": 12,
+    "evolutions": [],
+    "hull": 0,
+    "level": 240,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 15.4,
+    "seed": 61940,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 238,
+    "bolt_peak": 5,
+    "boss_seconds": 26.05,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 94,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 65.68,
+    "seed": 61940,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 213,
+    "bolt_peak": 7,
+    "boss_seconds": 24.55,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 110,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 63.58,
+    "seed": 61940,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 555,
+    "bolt_peak": 4,
+    "boss_seconds": 35.52,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 25,
+    "level": 240,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 81.5,
+    "seed": 61940,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 650,
+    "bolt_peak": 10,
+    "boss_seconds": 28.9,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 54,
+    "level": 240,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 69.98,
+    "seed": 61940,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 320,
+    "bolt_peak": 7,
+    "boss_seconds": 26.37,
+    "crowd_cap": 24,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [],
+    "hull": 112,
+    "level": 240,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 68.17,
+    "seed": 61940,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 2.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 20,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 15,
+    "evolutions": [],
+    "hull": 0,
+    "level": 270,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 11.95,
+    "seed": 49370,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 265,
+    "bolt_peak": 8,
+    "boss_seconds": 29.48,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 91,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 72.32,
+    "seed": 49370,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 278,
+    "bolt_peak": 7,
+    "boss_seconds": 17.82,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 150,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 59.45,
+    "seed": 49370,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 667,
+    "bolt_peak": 4,
+    "boss_seconds": 42.1,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 71,
+    "level": 270,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 92.05,
+    "seed": 49370,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 671,
+    "bolt_peak": 6,
+    "boss_seconds": 23.18,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "solar_lance"
+    ],
+    "hull": 111,
+    "level": 270,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 62.83,
+    "seed": 49370,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 366,
+    "bolt_peak": 7,
+    "boss_seconds": 45.38,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [],
+    "hull": 106,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 89.5,
+    "seed": 49370,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 20,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 15,
+    "evolutions": [],
+    "hull": 0,
+    "level": 270,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 11.93,
+    "seed": 55270,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 272,
+    "bolt_peak": 4,
+    "boss_seconds": 31.18,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 108,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 75.03,
+    "seed": 55270,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 265,
+    "bolt_peak": 5,
+    "boss_seconds": 29.37,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 120,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 71.08,
+    "seed": 55270,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 667,
+    "bolt_peak": 4,
+    "boss_seconds": 47.4,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [],
+    "hull": 34,
+    "level": 270,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 96.95,
+    "seed": 55270,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 747,
+    "bolt_peak": 4,
+    "boss_seconds": 36.68,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 87,
+    "level": 270,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 77.07,
+    "seed": 55270,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 344,
+    "bolt_peak": 6,
+    "boss_seconds": 28.87,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [],
+    "hull": 145,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 70.88,
+    "seed": 55270,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 21,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 15,
+    "evolutions": [],
+    "hull": 0,
+    "level": 270,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 12.13,
+    "seed": 61970,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 270,
+    "bolt_peak": 4,
+    "boss_seconds": 30.1,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 107,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 72.53,
+    "seed": 61970,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 292,
+    "bolt_peak": 8,
+    "boss_seconds": 18.53,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 150,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 59.6,
+    "seed": 61970,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 687,
+    "bolt_peak": 4,
+    "boss_seconds": 50.17,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [
+      "thunder_vortex"
+    ],
+    "hull": 51,
+    "level": 270,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 97.97,
+    "seed": 61970,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 806,
+    "bolt_peak": 10,
+    "boss_seconds": 25.12,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "solar_lance"
+    ],
+    "hull": 97,
+    "level": 270,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 62.72,
+    "seed": 61970,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 354,
+    "bolt_peak": 5,
+    "boss_seconds": 47.97,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [],
+    "hull": 106,
+    "level": 270,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 99.9,
+    "seed": 61970,
+    "tuning": {
+      "armor_breaker": 1.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 1.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 39,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 13,
+    "evolutions": [],
+    "hull": 0,
+    "level": 300,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 16.98,
+    "seed": 49400,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 312,
+    "bolt_peak": 10,
+    "boss_seconds": 18.53,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 133,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 56.75,
+    "seed": 49400,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 312,
+    "bolt_peak": 10,
+    "boss_seconds": 18.53,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 133,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 56.75,
+    "seed": 49400,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 539,
+    "bolt_peak": 4,
+    "boss_seconds": 30.12,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 10,
+    "evolutions": [
+      "solar_lance"
+    ],
+    "hull": 105,
+    "level": 300,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 75.98,
+    "seed": 49400,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 679,
+    "bolt_peak": 5,
+    "boss_seconds": 32.72,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 88,
+    "level": 300,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 73.63,
+    "seed": 49400,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 299,
+    "bolt_peak": 4,
+    "boss_seconds": 42.68,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [],
+    "hull": 154,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 86.27,
+    "seed": 49400,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 34,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 14,
+    "evolutions": [],
+    "hull": 0,
+    "level": 300,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 14.87,
+    "seed": 55300,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 247,
+    "bolt_peak": 4,
+    "boss_seconds": 29.3,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 112,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 69.72,
+    "seed": 55300,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 247,
+    "bolt_peak": 4,
+    "boss_seconds": 29.3,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 112,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 69.72,
+    "seed": 55300,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 577,
+    "bolt_peak": 4,
+    "boss_seconds": 41.93,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [
+      "solar_lance"
+    ],
+    "hull": 88,
+    "level": 300,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 82.23,
+    "seed": 55300,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 779,
+    "bolt_peak": 8,
+    "boss_seconds": 32.18,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 83,
+    "level": 300,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 74.27,
+    "seed": 55300,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 320,
+    "bolt_peak": 5,
+    "boss_seconds": 48.33,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [],
+    "hull": 132,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 92.32,
+    "seed": 55300,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 34,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 30,
+    "end": "breach",
+    "enemy_peak": 13,
+    "evolutions": [],
+    "hull": 0,
+    "level": 300,
+    "modules": [],
+    "profile": "stock",
+    "seconds": 15.77,
+    "seed": 62000,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": false
+  },
+  {
+    "aimed_hits": 253,
+    "bolt_peak": 6,
+    "boss_seconds": 27.85,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 99,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "career",
+    "seconds": 69.65,
+    "seed": 62000,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 253,
+    "bolt_peak": 6,
+    "boss_seconds": 27.85,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 8,
+    "evolutions": [
+      "hyper_rail",
+      "cluster_nova"
+    ],
+    "hull": 99,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "armor_breaker",
+      "minefield"
+    ],
+    "profile": "endgame",
+    "seconds": 69.65,
+    "seed": 62000,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "railgun",
+      "plasma"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 700,
+    "bolt_peak": 4,
+    "boss_seconds": 52.4,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 9,
+    "evolutions": [],
+    "hull": 33,
+    "level": 300,
+    "modules": [
+      "gravity_well",
+      "critical_reactor",
+      "nanobots"
+    ],
+    "profile": "control",
+    "seconds": 101.83,
+    "seed": 62000,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "tesla",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 687,
+    "bolt_peak": 8,
+    "boss_seconds": 31.47,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 6,
+    "evolutions": [
+      "hyper_rail"
+    ],
+    "hull": 88,
+    "level": 300,
+    "modules": [
+      "armor_breaker",
+      "critical_reactor",
+      "critical"
+    ],
+    "profile": "piercing",
+    "seconds": 69.72,
+    "seed": 62000,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "railgun",
+      "gatling",
+      "beam"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 313,
+    "bolt_peak": 4,
+    "boss_seconds": 43.6,
+    "crowd_cap": 30,
+    "end": "objective",
+    "enemy_peak": 7,
+    "evolutions": [],
+    "hull": 131,
+    "level": 300,
+    "modules": [
+      "orbit_shield",
+      "barrier",
+      "nanobots"
+    ],
+    "profile": "defense",
+    "seconds": 91.65,
+    "seed": 62000,
+    "tuning": {
+      "armor_breaker": 2.0,
+      "minefield": 1.0,
+      "orbit_shield": 3.0,
+      "plasma": 1.0,
+      "pulse": 3.0,
+      "railgun": 2.0
+    },
+    "weapons": [
+      "pulse",
+      "plasma",
+      "tesla"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 24,
+    "bolt_peak": 5,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 2,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 26.15,
+    "seed": 49102,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 24,
+    "bolt_peak": 5,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 2,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 24.17,
+    "seed": 55002,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 24,
+    "bolt_peak": 6,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 2,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 23.9,
+    "seed": 61702,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 22,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 3,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 37.02,
+    "seed": 49103,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 22,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 3,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 37.02,
+    "seed": 55003,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 28,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 3,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 37.02,
+    "seed": 61703,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 24,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 4,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 22.25,
+    "seed": 49104,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 23,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 4,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 21.38,
+    "seed": 55004,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 23,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 4,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 22.28,
+    "seed": 61704,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 32,
+    "bolt_peak": 3,
+    "boss_seconds": 3.07,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 5,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 22.2,
+    "seed": 49105,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 37,
+    "bolt_peak": 2,
+    "boss_seconds": 4.87,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 5,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 24.15,
+    "seed": 55005,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 32,
+    "bolt_peak": 3,
+    "boss_seconds": 2.45,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 5,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 21.65,
+    "seed": 61705,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 33,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 6,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 30.45,
+    "seed": 49106,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 26,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 6,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 31.4,
+    "seed": 55006,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 27,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 6,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 31.43,
+    "seed": 61706,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 21,
+    "bolt_peak": 6,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 1,
+    "evolutions": [],
+    "hull": 100,
+    "level": 7,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 19.12,
+    "seed": 49107,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 21,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 7,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 24.18,
+    "seed": 55007,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 21,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 7,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 22.67,
+    "seed": 61707,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 35,
+    "bolt_peak": 7,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 8,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 25.68,
+    "seed": 49108,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 32,
+    "bolt_peak": 8,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 8,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 25.68,
+    "seed": 55008,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 37,
+    "bolt_peak": 8,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 8,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 25.68,
+    "seed": 61708,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 27,
+    "bolt_peak": 2,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 9,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 33.02,
+    "seed": 49109,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 62,
+    "bolt_peak": 4,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 9,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 33.02,
+    "seed": 55009,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  },
+  {
+    "aimed_hits": 59,
+    "bolt_peak": 3,
+    "boss_seconds": 0.0,
+    "crowd_cap": 5,
+    "end": "objective",
+    "enemy_peak": 2,
+    "evolutions": [],
+    "hull": 100,
+    "level": 9,
+    "modules": [],
+    "profile": "intro",
+    "seconds": 33.02,
+    "seed": 61709,
+    "tuning": {},
+    "weapons": [
+      "pulse"
+    ],
+    "won": true
+  }
+]

@@ -14,8 +14,8 @@ from pathlib import Path
 COLUMNS = ("elapsed_ms", "attempt", "event", "detail_json")
 POWERS = ("ricochet", "split", "fusion", "overcharge", "chain", "echo", "nova", "capacitor")
 BOSSES = ("warden", "architect")
-NATURAL_LOSSES = ("standard", "heavy", "prism", "pulse", "timeout")
-FAMILIES = ("classic", "endless", "boss_rush", "challenges", "unknown")
+NATURAL_LOSSES = ("standard", "heavy", "prism", "pulse", "timeout", "breach")
+FAMILIES = ("campaign","classic", "endless", "boss_rush", "challenges", "unknown")
 TRIALS = ("heavy_rain","small_pocket","precision_trial","prism_storm","chain_master","last_stand","fusion_lab","architect_protocol")
 SOURCES = ("human", "qa", "synthetic", "unclassified")
 HELP = ("unassisted", "assisted", "unknown")
@@ -78,7 +78,7 @@ class Run:
         if self.end is None:
             return "open"
         result, reason = self.end.get("result"), self.end.get("reason")
-        if result == "won" and (reason == "boss_destroyed" or self.mode == "challenges" and reason == "objective"):
+        if result == "won" and (reason == "boss_destroyed" or self.mode in ("classic","campaign","challenges") and reason == "objective"):
             return "win"
         if result == "lost" and reason in NATURAL_LOSSES:
             return "loss"
@@ -185,7 +185,7 @@ def read_file(path, root, ref, data):
     if any(r[2] == "session_end" for r in rows[:-1]):
         raise ValueError("oturum sonundan sonra olay var")
     meta = rows[0][3]
-    if type(meta.get("schema", 1)) is not int or meta.get("schema", 1) not in (1, 2):
+    if type(meta.get("schema", 1)) is not int or meta.get("schema", 1) not in (1, 2, 3):
         raise ValueError("desteklenmeyen şema sürümü")
     token = meta.get("session_key", "")
     if not isinstance(token, str) or not re.fullmatch(r"[0-9a-f]{32}", token):
@@ -200,6 +200,24 @@ def assemble(file, source, help_type):
     s = Session(file.ref, file.rows[0][3].get("schema", 1), source, help_type)
     version = file.rows[0][3].get("game_version", "legacy-v1" if s.schema == 1 else "0.3.0")
     s.version = version if isinstance(version, str) and (re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}", version) or version == "legacy-v1") else "unknown"
+    if s.schema == 3:
+        active = None
+        for _, attempt, event, detail in file.rows[1:]:
+            if event == "run_start":
+                mode = detail.get("mode")
+                active = Run(attempt, mode=mode if mode in FAMILIES else "unknown")
+                s.runs[attempt] = active
+            elif event == "session_end":
+                s.closed = True
+            elif active and active.attempt == attempt:
+                if event == "run_end":
+                    active.end = detail
+                    active = None
+                elif event == "power_offer":
+                    active.offers.append({"items":detail.get("offered",[])})
+                elif event == "engine_frames" and positive(detail,"count",600):
+                    active.frames.append(detail)
+        return s
     tutorial, run, retry = None, None, None
     for _, attempt, key, d in file.rows[1:]:
         if key not in KNOWN:

@@ -3,7 +3,8 @@ extends RefCounted
 
 const SHEET: Texture2D = preload("res://assets/art/premium_themes.png")
 const CELL := Vector2(128,128)
-const EVENTS := {&"perfect_catch":2, &"perfect_return":3, &"reaction":4, &"victory":5}
+const EVENTS := {&"fire":2,&"shield_contact":2,&"critical_hit":3,&"destroy":4,&"reaction":4,&"victory":5,&"level_clear":5}
+const SOUND_ASSETS := {&"fire":"perfect_return",&"shield_contact":"perfect_catch",&"critical_hit":"perfect_return",&"destroy":"reaction",&"reaction":"reaction",&"victory":"victory",&"level_clear":"victory"}
 
 static func stamp(c: CanvasItem, row: int, tile: int, center: Vector2, extent: Vector2, opacity: float = 1.0, tint: Color = Color.WHITE) -> void:
 	c.draw_texture_rect_region(SHEET,Rect2(center-extent*0.5,extent),Rect2(Vector2(tile,row)*CELL,CELL),Color(tint,opacity))

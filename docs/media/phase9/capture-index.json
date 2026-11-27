@@ -1,0 +1,242 @@
+[
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "home-en.png",
+    "level": 1,
+    "page": "",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "home-tr.png",
+    "level": 1,
+    "page": "",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "map-en.png",
+    "level": 1,
+    "page": "map",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 0.0,
+    "file": "map-tr.png",
+    "level": 1,
+    "page": "map",
+    "seed": 0
+  },
+  {
+    "cleared": 0,
+    "elapsed": 5.76666666666665,
+    "file": "draft-en.png",
+    "level": 1,
+    "page": "choose",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 5.76666666666665,
+    "file": "draft-tr.png",
+    "level": 1,
+    "page": "choose",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 9.00000000000003,
+    "file": "world-01-en.png",
+    "level": 1,
+    "page": "",
+    "seed": 49201
+  },
+  {
+    "cleared": 0,
+    "elapsed": 9.00000000000003,
+    "file": "world-01-tr.png",
+    "level": 1,
+    "page": "",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 33.0499999999994,
+    "file": "upgrades-en.png",
+    "level": 1,
+    "page": "upgrades",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 33.0499999999994,
+    "file": "upgrades-tr.png",
+    "level": 1,
+    "page": "upgrades",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 33.0499999999994,
+    "file": "arsenal-en.png",
+    "level": 1,
+    "page": "arsenal",
+    "seed": 49201
+  },
+  {
+    "cleared": 1,
+    "elapsed": 33.0499999999994,
+    "file": "arsenal-tr.png",
+    "level": 1,
+    "page": "arsenal",
+    "seed": 49201
+  },
+  {
+    "cleared": 10,
+    "elapsed": 41.7166666666656,
+    "file": "unlock-10-en.png",
+    "level": 10,
+    "page": "result",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 41.7166666666656,
+    "file": "unlock-10-tr.png",
+    "level": 10,
+    "page": "result",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 41.7166666666656,
+    "file": "map-progress-en.png",
+    "level": 10,
+    "page": "map",
+    "seed": 49210
+  },
+  {
+    "cleared": 10,
+    "elapsed": 41.7166666666656,
+    "file": "map-progress-tr.png",
+    "level": 10,
+    "page": "map",
+    "seed": 49210
+  },
+  {
+    "cleared": 19,
+    "elapsed": 38.8499999999991,
+    "file": "melee-contact-en.png",
+    "level": 20,
+    "page": "",
+    "seed": 49220
+  },
+  {
+    "cleared": 19,
+    "elapsed": 38.8499999999991,
+    "file": "melee-contact-tr.png",
+    "level": 20,
+    "page": "",
+    "seed": 49220
+  },
+  {
+    "cleared": 24,
+    "elapsed": 39.599999999999,
+    "file": "artillery-en.png",
+    "level": 25,
+    "page": "",
+    "seed": 49225
+  },
+  {
+    "cleared": 24,
+    "elapsed": 39.599999999999,
+    "file": "artillery-tr.png",
+    "level": 25,
+    "page": "",
+    "seed": 49225
+  },
+  {
+    "cleared": 29,
+    "elapsed": 39.0333333333324,
+    "file": "boss-en.png",
+    "level": 30,
+    "page": "",
+    "seed": 49230
+  },
+  {
+    "cleared": 29,
+    "elapsed": 39.0333333333324,
+    "file": "boss-tr.png",
+    "level": 30,
+    "page": "",
+    "seed": 49230
+  },
+  {
+    "cleared": 30,
+    "elapsed": 46.7666666666653,
+    "file": "unlock-30-en.png",
+    "level": 30,
+    "page": "result",
+    "seed": 49230
+  },
+  {
+    "cleared": 30,
+    "elapsed": 46.7666666666653,
+    "file": "unlock-30-tr.png",
+    "level": 30,
+    "page": "result",
+    "seed": 49230
+  },
+  {
+    "cleared": 90,
+    "elapsed": 9.25000000000004,
+    "file": "world-04-en.png",
+    "level": 91,
+    "page": "",
+    "seed": 49291
+  },
+  {
+    "cleared": 90,
+    "elapsed": 9.25000000000004,
+    "file": "world-04-tr.png",
+    "level": 91,
+    "page": "",
+    "seed": 49291
+  },
+  {
+    "cleared": 180,
+    "elapsed": 10.7166666666668,
+    "file": "world-07-en.png",
+    "level": 181,
+    "page": "",
+    "seed": 49381
+  },
+  {
+    "cleared": 180,
+    "elapsed": 10.7166666666668,
+    "file": "world-07-tr.png",
+    "level": 181,
+    "page": "",
+    "seed": 49381
+  },
+  {
+    "cleared": 270,
+    "elapsed": 9.51666666666672,
+    "file": "world-10-en.png",
+    "level": 271,
+    "page": "",
+    "seed": 49471
+  },
+  {
+    "cleared": 270,
+    "elapsed": 9.51666666666672,
+    "file": "world-10-tr.png",
+    "level": 271,
+    "page": "",
+    "seed": 49471
+  }
+]

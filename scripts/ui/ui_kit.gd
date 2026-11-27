@@ -63,14 +63,3 @@ static func line(parent: Control, rect: Rect2, color: Color = Ink.LINE) -> void:
 static func clock_text(seconds: float) -> String:
 	var time := maxi(0, ceili(seconds))
 	return "%02d:%02d" % [floori(time / 60.0), time % 60]
-
-static func power_list(run: RunSession) -> String:
-	if run.loadout.ranks.is_empty():
-		return TranslationServer.translate(&"no_powers")
-	var words := PackedStringArray()
-	for spec: UpgradeSpec in Loadout.CATALOG:
-		var rank := run.loadout.rank_of(spec.key)
-		if rank > 0:
-			var word := String(TranslationServer.translate(spec.key))
-			words.append(word + (" II" if rank == 2 else ""))
-	return "  ·  ".join(words)

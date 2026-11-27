@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import socket
@@ -15,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-8c"
+BUILD = ROOT / "build/phase-10/0.10.1"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -29,6 +30,11 @@ def exercise(
     play_store=False,
     profiles=False,
     profiles_only=False,
+    run_label="",
+    baseline_apk=None,
+    compare_crowds=None,
+    seeded_normal=False,
+    offline_profile=None,
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
@@ -40,6 +46,14 @@ def exercise(
         NAME, PORT, ADB_PORT = "VolleyWake_8A_private_profiles", 5600, 5068
         SERIAL = f"127.0.0.1:{PORT + 1}"
         profiles = True
+    if baseline_apk and (not profiles or play_store):
+        raise ValueError("Use the paired baseline on the private research performance device")
+    if compare_crowds and not run_label:
+        run_label = "crowd-comparison"
+    if run_label:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", run_label):
+            raise ValueError("Use a short local evidence label")
+        OUT = OUT.with_name(OUT.name + "-" + run_label)
     page_size = "4096" if play_store else "16384"
     OUT.mkdir(parents=True, exist_ok=True)
     env = dict(
@@ -100,21 +114,19 @@ def exercise(
     def menu():
         for _ in range(35):
             current = frame()
-            ys = [
-                y
-                for y in range(HEIGHT * 3 // 4, HEIGHT)
-                if teal(current.getpixel((WIDTH * 2 // 3, y)))
-            ]
-            if len(ys) > HEIGHT * 0.023:
-                xs = [x for x in range(WIDTH) if teal(current.getpixel((x, ys[0] + 5)))]
-                if len(xs) > WIDTH * 0.55:
-                    scale = (max(xs) - min(xs) + 1) / 952
-                    return (
-                        current,
-                        (max(xs) + min(xs)) / 2,
-                        (max(ys) + min(ys)) / 2,
-                        scale,
-                    )
+            # The filled world-progress strip sits above BATTLE on earned profiles.
+            # Require one contiguous button-height band before measuring its width.
+            start = None
+            for y in range(HEIGHT // 2, HEIGHT * 4 // 5):
+                if teal(current.getpixel((WIDTH * 2 // 3, y))):
+                    if start is None:
+                        start = y
+                    continue
+                if start is not None and y - start > HEIGHT * 0.023:
+                    xs = [x for x in range(WIDTH) if teal(current.getpixel((x, start + 5)))]
+                    if len(xs) > WIDTH * 0.55:
+                        return current, (max(xs) + min(xs)) / 2, (y + start) / 2, (max(xs)-min(xs)+1)/952
+                start = None
             time.sleep(0.5)
         raise RuntimeError("Game launch button was not visible")
 
@@ -125,6 +137,78 @@ def exercise(
     def changed(before, after):
         diff = ImageChops.difference(before.resize((36, 64)), after.resize((36, 64)))
         return sum(max(rgb) > 24 for rgb in diff.getdata()) > 145
+
+    def touch_reticle():
+        # The arena draws a 13-design-unit teal ring at the owned contact. Count its
+        # circumference on the real 720px-wide surface independently of the HUD text.
+        right, lower = (542, 650), (348, 823)
+
+        def sample(label):
+            screen = frame()
+            (OUT / ("control-" + label + ".png")).write_bytes(png(screen))
+            counts = []
+            for x, y in (right, lower):
+                hits = 0
+                for i in range(32):
+                    angle = math.tau * i / 32
+                    hits += any(
+                        teal(screen.getpixel((round(x+r*math.cos(angle)),round(y+r*math.sin(angle)))))
+                        for r in (7, 8, 9, 10)
+                    )
+                counts.append(hits)
+            return counts
+
+        idle = sample("idle")
+        try:
+            shell("input", "motionevent", "DOWN", *right)
+            time.sleep(0.35)
+            held = sample("pressed")
+            shell("input", "motionevent", "MOVE", *lower)
+            time.sleep(0.35)
+            dragged = sample("dragged")
+        finally:
+            shell("input", "motionevent", "UP", *lower)
+        time.sleep(0.3)
+        lifted = sample("released")
+        rows = {"idle":idle, "held":held, "dragged":dragged, "released":lifted}
+        if not (held[0] >= 22 and dragged[1] >= 22 and held[0]-idle[0] >= 14
+                and held[0]-dragged[0] >= 14 and dragged[1]-lifted[1] >= 14):
+            raise RuntimeError("Native touch did not move and release the visible reticle: " + str(rows))
+        return rows
+
+    def install_research(apk, version):
+        guard()
+        apk = apk.resolve(strict=True)
+        digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+        if shell("pm", "path", PACKAGE, check=False).startswith("package:"):
+            if b"Success" not in adb("-s", SERIAL, "uninstall", PACKAGE):
+                raise RuntimeError("Could not replace the private research installation")
+        if b"Success" not in adb("-s", SERIAL, "install", apk):
+            raise RuntimeError("Could not install the comparison APK")
+        installed = shell("dumpsys", "package", PACKAGE)
+        if f"versionName={version}" not in installed:
+            raise RuntimeError("Unexpected comparison package version")
+        origin = shell("pm", "path", PACKAGE).splitlines()[0].removeprefix("package:")
+        if shell("sha256sum", origin).split()[0] != digest:
+            raise RuntimeError("Installed comparison bytes differ from the supplied APK")
+        return digest
+
+    def crowd_sample(package):
+        shell("am", "force-stop", package)
+        shell("run-as", package, "rm", "-f", "files/crowd-qa.json")
+        shell("run-as", package, "touch", "files/crowd-qa.request")
+        shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
+        for _ in range(90):
+            raw_stress = shell("run-as", package, "cat", "files/crowd-qa.json", check=False)
+            if raw_stress.startswith("{"):
+                stress = json.loads(raw_stress)
+                if [x["minimum_roster"] for x in stress["rows"]] != [30, 60, 100, 150]:
+                    raise RuntimeError("Android crowd populations differ from the requested matrix")
+                if not all(x["frames"] > 1 and x["physics_steps"] == 360 for x in stress["rows"]):
+                    raise RuntimeError("Missing Android crowd timing samples")
+                return stress
+            time.sleep(1)
+        raise RuntimeError("Android crowd research trace unavailable")
 
     def test_variant(suffix, package, expect_billing, use_splits=False):
         guard()
@@ -229,7 +313,7 @@ def exercise(
 
         # The OS surface is 720 x 1280 for both private images. Sample the filled tab backgrounds.
         touch_screen(
-            "store", cx, play_y - 619 * scale, lambda im: teal(im.getpixel((96, 320)))
+            "store", cx + 118 * scale, play_y + 435 * scale, lambda im: teal(im.getpixel((96, 320)))
         )
         premium = touch_screen(
             "premium", WIDTH / 2, 335, lambda im: teal(im.getpixel((295, 320)))
@@ -241,11 +325,14 @@ def exercise(
             lambda im: changed(premium, im) and not teal(im.getpixel((295, 320))),
         )
 
+        control_samples = {}
         if offline:
             shell("am", "force-stop", package)
             shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
             before, x, y, _ = menu()
             touch_screen("offline-play", x, y, lambda im: changed(before, im) and not teal(im.getpixel((round(x), round(y)))))
+            if profiles:
+                control_samples = touch_reticle()
             shell("cmd", "connectivity", "airplane-mode", "disable")
             shell("svc", "wifi", "enable")
         logs = shell(
@@ -331,6 +418,7 @@ def exercise(
             "am_start_cold_ms": timing,
             "menu_total_pss_kib": int(pss[1]),
             "offline_market_and_play": offline,
+            "touch_reticle_spokes": control_samples,
             "market_open": True,
             "premium_open": True,
             "costume_open": True,
@@ -343,6 +431,7 @@ def exercise(
             row["active_costume_by_quality"] = sample_quality(
                 shell, tap, menu, frame, package
             )
+            row["crowd_stress"] = crowd_sample(package)
         print(
             f"{suffix}: market, premium and costume screens rendered, Billing events {events}",
             flush=True,
@@ -461,6 +550,53 @@ def exercise(
                     )
 
                 output["completed"] = False
+                if offline_profile:
+                    from android_offline_combat import exercise_offline
+
+                    apk = BUILD / "android/VOLLEYWAKE-research-debug.apk"
+                    install_research(apk, "0.10.1")
+                    output["offline_career"] = exercise_offline(
+                        shell, adb, SERIAL, PACKAGE, menu, frame, tap, png, OUT, offline_profile
+                    )
+                    output["completed"] = True
+                    record()
+                    return
+                if compare_crowds:
+                    from premium_cadence import sample_quality
+
+                    candidate = BUILD / "android/VOLLEYWAKE-research-debug.apk"
+                    runs = []
+                    output["crowd_comparison"] = runs
+                    # Reverse the sample order in the second pair to expose warm-up and host drift.
+                    for version, apk in (("0.10.0", compare_crowds), ("0.10.1", candidate),
+                                         ("0.10.1", candidate), ("0.10.0", compare_crowds)):
+                        digest = install_research(apk, version)
+                        shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
+                        menu()
+                        stress = crowd_sample(PACKAGE)
+                        normal_digest = digest
+                        if seeded_normal:
+                            seeded = json.loads((BUILD/"qa/seeded-builds.json").read_text())[version]
+                            normal_digest = install_research(BUILD/f"qa/seeded-{version}.apk", version)
+                            if normal_digest != seeded["sha256"] or seeded["seed"] != 49370:
+                                raise RuntimeError("Ordinary campaign seed build mismatch")
+                        quality = sample_quality(
+                            shell, tap, menu, frame, PACKAGE, qualities=("standard","low"), combat_only=True,
+                        )
+                        low = quality["low"].get("station_combat", {})
+                        if low.get("windows", 0) < 2:
+                            raise RuntimeError("Missing active combat comparison after the stress sample")
+                        normal = quality["standard"].get("station_combat", {})
+                        if normal.get("windows", 0) < 2:
+                            raise RuntimeError("Missing standard-quality combat sample")
+                        runs.append({"version": version, "sha256": digest, "stress": stress,
+                                     "normal_sha256": normal_digest, "normal_seed": 49370 if seeded_normal else None,
+                                     "standard_combat": normal, "low_combat": low})
+                        print(version, [round(row["fps"], 2) for row in stress["rows"]], flush=True)
+                        record()
+                    output["completed"] = True
+                    record()
+                    return
                 for suffix, package, has_billing in variants:
                     output["variants"].append(
                         test_variant(suffix, package, has_billing)
@@ -512,7 +648,7 @@ def exercise(
                         isinstance(measured.get(level, {}).get(view), dict)
                         and measured[level][view].get("n", 0) > 0
                         for level in ("low", "standard", "high")
-                        for view in ("crystal_store", "active_inferno_hangar")
+                        for view in ("crystal_store", "active_inferno_hangar", "station_combat")
                     )
                     output["quality_completed"] = quality_ok
                     if not quality_ok:
@@ -520,6 +656,20 @@ def exercise(
                         raise RuntimeError(
                             "Requested SurfaceFlinger quality samples are incomplete"
                         )
+                if baseline_apk:
+                    baseline_hash = install_research(baseline_apk, "0.9.1")
+                    from premium_cadence import sample_quality
+
+                    control = sample_quality(shell, tap, menu, frame, PACKAGE)
+                    for quality in ("low", "standard", "high"):
+                        combat = control.get(quality, {}).get("station_combat", {})
+                        if combat.get("n", 0) < 1:
+                            raise RuntimeError("Paired combat samples unavailable for " + quality)
+                    output["paired_baseline"] = {
+                        "version": "0.9.1",
+                        "sha256": baseline_hash,
+                        "quality": control,
+                    }
                 output["completed"] = True
                 record()
             finally:
@@ -581,7 +731,20 @@ if __name__ == "__main__":
         action="store_true",
         help="Run only the release research APK quality comparison on a fresh 16 KiB emulator",
     )
+    parser.add_argument("--run-label", default="", help="Keep evidence from different builds in separate directories")
+    parser.add_argument("--offline-profile", type=Path, help="Exercise a legitimately equipped career profile with networking off on the disposable research AVD")
+    parser.add_argument("--baseline-apk", type=Path, help="Measure the previous research APK on the same private 16 KiB device")
+    parser.add_argument(
+        "--compare-crowds", type=Path, metavar="BASELINE_APK",
+        help="Compare two rounds of the same 30/60/100/150-enemy stress on the private emulator",
+    )
+    parser.add_argument("--seeded-normal", action="store_true", help="Use identical seed 49370 in the ordinary comparison battles")
     args = parser.parse_args()
+    if args.seeded_normal and not args.compare_crowds:
+        parser.error("--seeded-normal requires --compare-crowds")
+    if args.compare_crowds and (args.profiles or args.profiles_only or args.bundle_splits
+                                or args.play_store or args.probe or args.baseline_apk):
+        parser.error("--compare-crowds runs by itself on the private 16 KiB research emulator")
     exercise(
         args.sdk.resolve(),
         probe=args.probe,
@@ -589,4 +752,9 @@ if __name__ == "__main__":
         play_store=args.play_store,
         profiles=args.profiles,
         profiles_only=args.profiles_only,
+        run_label=args.run_label,
+        baseline_apk=args.baseline_apk,
+        compare_crowds=args.compare_crowds,
+        seeded_normal=args.seeded_normal,
+        offline_profile=args.offline_profile,
     )

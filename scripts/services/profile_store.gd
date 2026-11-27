@@ -1,11 +1,12 @@
 class_name ProfileStore
 extends RefCounted
 
-const VERSION := 3
+const VERSION := 4
 const INITIAL := {
+	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false, "hold_trained": false,
 	"commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
 	"best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
-	"quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
+	"reduced_motion": false, "damage_numbers": false, "quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
 	"achieved": [], "challenges": {}, "records": {}, "stats": {}, "boss_types": [],
 	"short_run_credit_ms": 12000, "pending": {}, "receipt": {}, "bonus_used": {}, "ad_clock": 0, "ad_transactions": {},
@@ -36,9 +37,9 @@ func _read(source: String) -> Dictionary:
 		return {}
 	var raw: Dictionary = parser.data
 	var v: Variant = raw.get("version")
-	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or float(v) not in [1.0, 2.0, float(VERSION)]:
+	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or float(v) not in [1.0, 2.0, 3.0, float(VERSION)]:
 		return {}
-	if int(v) == VERSION:
+	if int(v) >= 3:
 		var encoded: Variant = raw.get("purchase_snapshot")
 		if not encoded is String or encoded.sha256_text() != raw.get("purchase_checksum"): return {}
 		var book: Variant = JSON.parse_string(encoded)
@@ -95,7 +96,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 				out.selected[slot] = id
 	for key: String in ["records", "challenges"]:
 		if not raw.get(key) is Dictionary: continue
-		for id: String in MetaCatalog.MODES:
+		for id: String in MetaCatalog.MODES.keys()+["campaign"]:
 			var v: Variant = raw[key].get(id)
 			if key == "records" and v is Dictionary:
 				out.records[id] = {}
@@ -125,6 +126,17 @@ func _normalize(raw: Dictionary) -> Dictionary:
 			var id: Variant = row.get("run")
 			if not id is String or id.length() != 32 or not id.is_valid_hex_number(): continue
 			out.ad_transactions[tx] = {"run":id, "amount":_count(row.get("amount"),MetaCatalog.RULES.future_bonus_cap), "time":_unix(row.get("time")), "paid":row.get("paid")==true, "failed":row.get("failed")==true}
+	if not out.receipt.is_empty() and raw.receipt.get("summary") is Dictionary:
+		var summary: Dictionary = raw.receipt.summary
+		var clean := {"achievements":[],"opened":[],"best":summary.get("best")==true,"unlocked":""}
+		for field: String in ["base","total","credits","first","first_credits","stars","new_stars"]:
+			clean[field] = _count(summary.get(field))
+		if summary.get("unlocked") in ["endless","boss_rush","career_mastery"]: clean.unlocked=summary.unlocked
+		for field: String in ["achievements","opened"]:
+			if summary.get(field) is Array:
+				for id: Variant in summary[field]:
+					if id is String and (id in out.achieved if field=="achievements" else id in out.owned): clean[field].append(id)
+		out.receipt.summary=clean
 	out.ad_clock = _unix(raw.get("ad_clock"))
 	out.interstitial_time = _unix(raw.get("interstitial_time"))
 	var last: Variant = raw.get("interstitial_last_run", "")
@@ -135,6 +147,34 @@ func _normalize(raw: Dictionary) -> Dictionary:
 	if raw.get("version") == 1:
 		out.stats.bosses = out.wins
 		_award_achievements(out, false)
+	if raw.get("version",VERSION) < VERSION:
+		for key: String in ["best","runs","wins","caught","kills","best_combo","records","challenges","stats","boss_types"]:
+			out.legacy[key] = out[key]
+			out[key] = INITIAL[key].duplicate(true) if INITIAL[key] is Dictionary or INITIAL[key] is Array else INITIAL[key]
+	elif raw.get("legacy") is Dictionary:
+		out.legacy = raw.legacy.duplicate(true)
+	if raw.get("stars") is Dictionary:
+		for n: int in range(1,Career.count()+1):
+			var earned := _count(raw.stars.get(str(n)),3)
+			if earned == 0: break
+			out.stars[str(n)] = earned
+	out.cleared = out.stars.size()
+	for id: String in Career.RULES.upgrades:
+		if raw.get("upgrades") is Dictionary and raw.upgrades.has(id):
+			out.upgrades[id] = _count(raw.upgrades[id],Career.RULES.upgrades[id].cap)
+	var arsenal := StationController.CATALOG
+	for id: String in arsenal.weapons.keys()+arsenal.modules.keys():
+		if raw.get("gear") is Array and id in raw.gear and id not in out.gear: out.gear.append(id)
+		if raw.get("tuning") is Dictionary and raw.tuning.has(id) and id in out.gear:
+			out.tuning[id] = _count(raw.tuning[id],3)
+	for slot: String in ["weapons","modules"]:
+		if not raw.get(slot) is Array: continue
+		var allowed := arsenal.weapons if slot=="weapons" else arsenal.modules
+		var limit := Career.weapon_slots(out.cleared) if slot=="weapons" else Career.module_slots(out.cleared)
+		out[slot] = []
+		for id: Variant in raw[slot]:
+			if id is String and id in out.gear and allowed.has(id) and id not in out[slot] and out[slot].size()<limit: out[slot].append(id)
+	if out.weapons.is_empty(): out.weapons = ["pulse"]
 	return out
 
 static func _process_alive(pid: int) -> bool:
@@ -271,7 +311,7 @@ func save() -> bool:
 	if not _begin():
 		data = previous.duplicate(true)
 		return false
-	for key: String in ["best","music","sfx","language","trained","effects","shake","haptics","quality","frame_rate"]:
+	for key: String in ["best","music","sfx","language","trained","station_trained","hold_trained","reduced_motion","damage_numbers","effects","shake","haptics","quality","frame_rate"]:
 		if draft[key] != previous[key]:
 			data[key] = draft[key]
 	_award_achievements(data, true)
@@ -294,8 +334,8 @@ func register_run(id: String) -> bool:
 static func progress(store: Dictionary, id: String) -> int:
 	var key: String = MetaCatalog.RULES.achievements[id].stat
 	match key:
-		"trained": return int(store.trained)
-		"caught","wins","best_combo": return store[key]
+		"trained": return int(store.station_trained)
+		"caught","kills","wins","best_combo": return store[key]
 		"boss_types": return store.boss_types.size()
 		"trial_count": return store.challenges.size()
 		"masteries": return store.challenges.values().count(true)
@@ -323,6 +363,10 @@ func record(run: RunSession) -> Dictionary:
 		_unlock()
 		return {}
 	data.pending.erase(run.run_id)
+	if run.field.impacts == 0:
+		var empty_result := {"total":0, "base":0, "first":0, "achievements":[], "opened":[], "best":false, "credits":0, "first_credits":0, "stars":0, "new_stars":0, "unlocked":""}
+		data.receipt = {"id":run.run_id, "base":0, "total":0, "bonus":"", "natural":false, "summary":empty_result.duplicate(true)}
+		return empty_result if _commit() else {}
 	var won := run.state == RunSession.State.WON
 	var id := String(run.mode.id)
 	var record_data: Dictionary = data.records.get(id, {})
@@ -339,55 +383,115 @@ func record(run: RunSession) -> Dictionary:
 	if id == "classic": data.best = maxi(data.best, run.score)
 	data.runs += 1
 	data.wins += int(won)
-	data.caught += run.caught_count
-	data.kills += run.kills
-	data.best_combo = maxi(data.best_combo, run.peak_combo)
-	var completed_objective := won and run.mode.family == &"challenges" and run.challenge_progress() >= run.mode.target
-	var quote := MetaCatalog.quote(run.caught_count, run.elapsed, run.stage_number() - 1, run.boss_count, run.mode, completed_objective)
+	data.best_combo = maxi(data.best_combo,run.peak_combo)
+	var completed_objective := won and run.mode.family == &"challenges"
+	var quote := MetaCatalog.quote(run.field.impacts,run.elapsed,run.stage_number()-1,run.boss_count,run.mode,completed_objective)
 	var before := int(data.crystals)
 	var owned_before: Array = data.owned.duplicate()
-	# Accumulate active play across repeated short exits or mastered quick objectives.
-	# Natural defeats and first challenge clears always retain their ordinary reward.
 	var unit_ms := MetaCatalog.RULES.short_run_ms_per_crystal
 	var budget := MetaCatalog.RULES.participation_reward * unit_ms
-	data.short_run_credit_ms = mini(budget,int(data.short_run_credit_ms) + roundi(run.elapsed * 1000))
-	var quick_objective: bool = completed_objective and data.challenges.has(id)
-	if quote.engaged and (run.end_reason == &"abandoned" or completed_objective):
-		var participation := mini(int(quote.base), MetaCatalog.RULES.participation_reward)
-		var allowed := mini(participation, floori(float(data.short_run_credit_ms) / unit_ms))
-		if run.end_reason == &"abandoned" or quick_objective: quote.base -= participation - allowed
-		data.short_run_credit_ms -= allowed * unit_ms
+	data.short_run_credit_ms = mini(budget,int(data.short_run_credit_ms)+roundi(run.elapsed*1000))
+	if quote.engaged and (run.end_reason == &"abandoned" or (completed_objective and data.challenges.has(id))):
+		var participation := mini(int(quote.base),MetaCatalog.RULES.participation_reward)
+		var allowed := mini(participation,floori(float(data.short_run_credit_ms)/unit_ms))
+		quote.base -= participation-allowed
+		data.short_run_credit_ms -= allowed*unit_ms
+	var hundredths := int(data.crystal_fraction) % 100 + int(quote.base)*3*int(run.permanent.get("crystal_gain",0))
+	quote.base += floori(hundredths/100.0)
+	data.crystal_fraction = hundredths%100
 	data.crystals += int(quote.base)
 	var first := 0
-	if run.mode.family == &"challenges" and won:
+	if completed_objective:
 		if not data.challenges.has(id):
 			first = run.mode.first_reward
 			data.crystals += first
-		data.challenges[id] = data.challenges.get(id, false) or run.mastered()
+		data.challenges[id] = data.challenges.get(id,false) or run.mastered()
 	for boss: String in run.boss_kinds:
 		if not boss in data.boss_types: data.boss_types.append(boss)
 	var stats: Dictionary = data.stats
-	_add(stats, "meaningful", int(quote.engaged))
-	_add(stats, "hits", run.return_hits)
-	_add(stats, "heavy", run.heavy_catches)
-	_add(stats, "prism", run.prism_catches)
-	_add(stats, "chains", run.reactions)
-	_add(stats, "bosses", run.boss_count)
-	_add(stats, "full_runs", int(run.filled))
-	_add(stats, "rush_wins", int(won and id == "boss_rush"))
-	_add(stats, "clean_win", int(won and run.boss_count > 0 and run.damage_taken == 0))
-	_add(stats, "fusion_win", int(won and run.loadout.rank_of(&"fusion") > 0 and run.loadout.rank_of(&"capacitor") > 0))
-	stats.best_perfect = maxi(stats.get("best_perfect", 0), run.perfect_catches)
-	stats.best_returns = maxi(stats.get("best_returns", 0), run.perfect_returns)
-	if id == "endless" and quote.engaged:
-		stats.endless_seconds = maxi(stats.get("endless_seconds", 0), floori(run.elapsed))
+	_add(stats,"meaningful",int(quote.engaged))
+	_add(stats,"hits",run.field.impacts)
+	_add(stats,"heavy",run.armored_kills)
+	_add(stats,"prism",run.field.intercepts)
+	_add(stats,"chains",run.reactions)
+	_add(stats,"bosses",run.boss_count)
+	_add(stats,"full_runs",int(run.station.weapons.size()>=3))
+	_add(stats,"rush_wins",int(id=="boss_rush" and run.boss_count>=2))
+	_add(stats,"clean_win",int(won and run.boss_count>0 and run.damage_taken==0))
+	_add(stats,"fusion_win",int(won and run.station.rank("fusion")>0 and run.station.rank("capacitor")>0))
+	data.kills += run.kills
+	stats.best_perfect = maxi(stats.get("best_perfect",0),run.criticals)
+	stats.best_returns = maxi(stats.get("best_returns",0),run.focused_hits)
+	if id=="endless" and quote.engaged: stats.endless_seconds = maxi(stats.get("endless_seconds",0),floori(run.elapsed))
+	var career_reward := Career.settle(data,run)
 	var earned := _award_achievements(data, true)
 	var opened: Array = data.owned.filter(func(item: String) -> bool: return not item in owned_before)
-	var natural := won or run.end_reason in [&"standard",&"heavy",&"prism",&"pulse",&"timeout"]
+	var natural := won or run.end_reason in [&"breach",&"timeout"]
 	var receipt := {"id": run.run_id, "base": quote.base, "total": int(data.crystals) - before, "bonus": "", "natural":natural and quote.engaged}
 	data.receipt = receipt
 	var result := {"total": receipt.total, "base": quote.base, "first": first, "achievements": earned, "opened": opened, "best": new_best}
+	result.merge(career_reward)
+	data.receipt.summary=result.duplicate(true)
 	return result if _commit() else {}
+
+func settled_result(id: String) -> Dictionary:
+	if not _begin(): return {}
+	var summary: Dictionary = data.receipt.get("summary",{}).duplicate(true) if data.receipt.get("id")==id else {}
+	_unlock()
+	return summary
+
+func buy_rank(id: String, expected: int) -> String:
+	if not Career.RULES.upgrades.has(id) or not _begin(): return "save_error"
+	var rank := Career.rank(data,id)
+	var family: Dictionary = Career.RULES.upgrades[id]
+	var price := Career.cost(id,rank)
+	if rank != expected or rank >= int(family.cap) or data.cleared < int(family.gate) or data.credits < price:
+		_unlock()
+		return "unavailable"
+	data.credits -= price
+	data.upgrades[id] = rank+1
+	return "purchased" if _commit() else "save_error"
+
+func gear_action(id: String, action: String, expected: Variant) -> String:
+	var arsenal := StationController.CATALOG
+	var weapon := arsenal.weapons.has(id)
+	if not (weapon or arsenal.modules.has(id)) or not _begin(): return "save_error"
+	var spec: Dictionary = arsenal.weapons[id] if weapon else arsenal.modules[id]
+	var equipped: Array = data.weapons if weapon else data.modules
+	var limit := Career.weapon_slots(data.cleared) if weapon else Career.module_slots(data.cleared)
+	var tier := int(data.tuning.get(id,0))
+	match action:
+		"buy":
+			if id in data.gear or data.cleared < int(spec.gate) or data.credits < int(spec.price):
+				_unlock()
+				return "unavailable"
+			data.credits -= int(spec.price)
+			data.gear.append(id)
+		"tune":
+			var price := gear_tune_price(spec,tier)
+			if id not in data.gear or expected != tier or tier >= int(spec.tiers) or data.credits < price:
+				_unlock()
+				return "unavailable"
+			data.credits -= price
+			data.tuning[id] = tier+1
+		"equip","remove":
+			if id not in data.gear or equipped != expected:
+				_unlock()
+				return "unavailable"
+			if action == "remove" and id in equipped and (not weapon or equipped.size()>1): equipped.erase(id)
+			elif action == "equip" and id not in equipped:
+				if equipped.size() >= limit: equipped.pop_back()
+				equipped.append(id)
+			else:
+				_unlock()
+				return "unavailable"
+		_:
+			_unlock()
+			return "unavailable"
+	return "saved" if _commit() else "save_error"
+
+static func gear_tune_price(spec: Dictionary, tier: int) -> int:
+	return (maxi(100,int(spec.price))+50)*(tier+1)*(tier+1)
 
 func buy(id: String) -> String:
 	if not _begin(): return "save_error"

@@ -276,7 +276,7 @@ cosmetics = {
 }
 achievements = {
   "first_guard": {
-    "stat": "caught",
+    "stat": "kills",
     "goal": 5,
     "reward": 0
   },

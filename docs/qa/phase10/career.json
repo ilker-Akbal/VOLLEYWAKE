@@ -1,0 +1,3437 @@
+{
+  "total": 300,
+  "total_stars": 900,
+  "first_upgrade": 2,
+  "gear": [
+    {
+      "after_level": 1,
+      "balance": 22,
+      "cost": 100,
+      "id": "orbit_shield"
+    },
+    {
+      "after_level": 10,
+      "balance": 70,
+      "cost": 135,
+      "id": "gatling"
+    },
+    {
+      "after_level": 26,
+      "balance": 56,
+      "cost": 200,
+      "id": "barrier"
+    },
+    {
+      "after_level": 28,
+      "balance": 58,
+      "cost": 295,
+      "id": "multi_shot"
+    },
+    {
+      "after_level": 30,
+      "balance": 161,
+      "cost": 310,
+      "id": "railgun"
+    },
+    {
+      "after_level": 33,
+      "balance": 38,
+      "cost": 350,
+      "id": "armor_breaker"
+    },
+    {
+      "after_level": 51,
+      "balance": 22,
+      "cost": 440,
+      "id": "tesla"
+    },
+    {
+      "after_level": 75,
+      "balance": 164,
+      "cost": 265,
+      "id": "critical"
+    },
+    {
+      "after_level": 85,
+      "balance": 37,
+      "cost": 530,
+      "id": "gravity_well"
+    },
+    {
+      "after_level": 87,
+      "balance": 4,
+      "cost": 380,
+      "id": "plasma"
+    },
+    {
+      "after_level": 108,
+      "balance": 75,
+      "cost": 385,
+      "id": "minefield"
+    },
+    {
+      "after_level": 111,
+      "balance": 59,
+      "cost": 650,
+      "id": "beam"
+    },
+    {
+      "after_level": 114,
+      "balance": 21,
+      "cost": 620,
+      "id": "critical_reactor"
+    },
+    {
+      "after_level": 116,
+      "balance": 20,
+      "cost": 365,
+      "id": "nanobots"
+    }
+  ],
+  "replays": [
+    {
+      "attempts": 2,
+      "best": 3,
+      "level": 2,
+      "prior": 1
+    },
+    {
+      "attempts": 2,
+      "best": 3,
+      "level": 4,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 7,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 11,
+      "prior": 2
+    },
+    {
+      "attempts": 3,
+      "best": 3,
+      "level": 14,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 17,
+      "prior": 1
+    },
+    {
+      "attempts": 2,
+      "best": 3,
+      "level": 19,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 20,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 23,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 26,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 27,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 40,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 49,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 57,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 62,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 83,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 97,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 109,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 127,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 130,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 131,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 132,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 137,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 140,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 143,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 150,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 152,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 157,
+      "prior": 1
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 164,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 170,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 176,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 180,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 184,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 188,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 190,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 194,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 197,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 199,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 200,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 206,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 228,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 240,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 247,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 250,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 260,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 264,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 266,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 270,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 272,
+      "prior": 2
+    },
+    {
+      "attempts": 2,
+      "best": 3,
+      "level": 280,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 281,
+      "prior": 2
+    },
+    {
+      "attempts": 2,
+      "best": 3,
+      "level": 286,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 288,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 289,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 290,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 294,
+      "prior": 2
+    },
+    {
+      "attempts": 1,
+      "best": 3,
+      "level": 296,
+      "prior": 2
+    }
+  ],
+  "first_pass": [
+    {
+      "level": 1,
+      "attempts": 1,
+      "active": 27.88,
+      "stars": 3,
+      "credits": 122,
+      "health": 100,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 2,
+      "attempts": 1,
+      "active": 26.15,
+      "stars": 1,
+      "credits": 102,
+      "health": 100,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 3,
+      "attempts": 1,
+      "active": 37.02,
+      "stars": 3,
+      "credits": 135,
+      "health": 103,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 4,
+      "attempts": 1,
+      "active": 22.23,
+      "stars": 2,
+      "credits": 109,
+      "health": 103,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 5,
+      "attempts": 1,
+      "active": 22.77,
+      "stars": 3,
+      "credits": 131,
+      "health": 103,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 6,
+      "attempts": 1,
+      "active": 30.45,
+      "stars": 3,
+      "credits": 128,
+      "health": 103,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 7,
+      "attempts": 1,
+      "active": 21.13,
+      "stars": 2,
+      "credits": 102,
+      "health": 103,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 8,
+      "attempts": 1,
+      "active": 25.9,
+      "stars": 3,
+      "credits": 120,
+      "health": 103,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 9,
+      "attempts": 1,
+      "active": 33.02,
+      "stars": 3,
+      "credits": 131,
+      "health": 103,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 10,
+      "attempts": 1,
+      "active": 35.22,
+      "stars": 3,
+      "credits": 155,
+      "health": 93,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 11,
+      "attempts": 1,
+      "active": 31.33,
+      "stars": 2,
+      "credits": 125,
+      "health": 103,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 12,
+      "attempts": 1,
+      "active": 34.92,
+      "stars": 3,
+      "credits": 141,
+      "health": 103,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 13,
+      "attempts": 1,
+      "active": 43.02,
+      "stars": 3,
+      "credits": 152,
+      "health": 106,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 14,
+      "attempts": 1,
+      "active": 14.65,
+      "stars": 1,
+      "credits": 87,
+      "health": 109,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 15,
+      "attempts": 1,
+      "active": 36.98,
+      "stars": 3,
+      "credits": 157,
+      "health": 109,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 16,
+      "attempts": 1,
+      "active": 28.15,
+      "stars": 3,
+      "credits": 130,
+      "health": 109,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 17,
+      "attempts": 1,
+      "active": 29.28,
+      "stars": 1,
+      "credits": 115,
+      "health": 112,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 18,
+      "attempts": 1,
+      "active": 35.07,
+      "stars": 3,
+      "credits": 141,
+      "health": 112,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 19,
+      "attempts": 1,
+      "active": 15.23,
+      "stars": 1,
+      "credits": 88,
+      "health": 112,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 20,
+      "attempts": 1,
+      "active": 42.15,
+      "stars": 2,
+      "credits": 162,
+      "health": 82,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 21,
+      "attempts": 1,
+      "active": 43.02,
+      "stars": 3,
+      "credits": 152,
+      "health": 112,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 22,
+      "attempts": 1,
+      "active": 29.57,
+      "stars": 3,
+      "credits": 132,
+      "health": 115,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 23,
+      "attempts": 1,
+      "active": 30.25,
+      "stars": 1,
+      "credits": 116,
+      "health": 115,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 24,
+      "attempts": 1,
+      "active": 35.02,
+      "stars": 3,
+      "credits": 141,
+      "health": 115,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 25,
+      "attempts": 1,
+      "active": 31.55,
+      "stars": 3,
+      "credits": 147,
+      "health": 115,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 26,
+      "attempts": 1,
+      "active": 15.12,
+      "stars": 1,
+      "credits": 88,
+      "health": 115,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 27,
+      "attempts": 1,
+      "active": 34.88,
+      "stars": 2,
+      "credits": 133,
+      "health": 115,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 28,
+      "attempts": 1,
+      "active": 49.02,
+      "stars": 3,
+      "credits": 164,
+      "health": 115,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 29,
+      "attempts": 1,
+      "active": 29.57,
+      "stars": 3,
+      "credits": 132,
+      "health": 115,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 30,
+      "attempts": 1,
+      "active": 48.18,
+      "stars": 3,
+      "credits": 281,
+      "health": 88,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 31,
+      "attempts": 1,
+      "active": 32.28,
+      "stars": 3,
+      "credits": 154,
+      "health": 115,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 32,
+      "attempts": 1,
+      "active": 20.92,
+      "stars": 3,
+      "credits": 127,
+      "health": 115,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 33,
+      "attempts": 1,
+      "active": 64.02,
+      "stars": 3,
+      "credits": 224,
+      "health": 115,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 34,
+      "attempts": 1,
+      "active": 32.55,
+      "stars": 3,
+      "credits": 160,
+      "health": 115,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 35,
+      "attempts": 1,
+      "active": 32.92,
+      "stars": 3,
+      "credits": 169,
+      "health": 115,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 36,
+      "attempts": 1,
+      "active": 38.52,
+      "stars": 3,
+      "credits": 166,
+      "health": 115,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 37,
+      "attempts": 1,
+      "active": 21.47,
+      "stars": 3,
+      "credits": 128,
+      "health": 118,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 38,
+      "attempts": 1,
+      "active": 35.75,
+      "stars": 3,
+      "credits": 157,
+      "health": 118,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 39,
+      "attempts": 1,
+      "active": 60.02,
+      "stars": 3,
+      "credits": 217,
+      "health": 118,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 40,
+      "attempts": 1,
+      "active": 46.83,
+      "stars": 2,
+      "credits": 186,
+      "health": 81,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 41,
+      "attempts": 1,
+      "active": 31.52,
+      "stars": 3,
+      "credits": 153,
+      "health": 121,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 42,
+      "attempts": 1,
+      "active": 37.3,
+      "stars": 3,
+      "credits": 165,
+      "health": 121,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 43,
+      "attempts": 1,
+      "active": 60.02,
+      "stars": 3,
+      "credits": 217,
+      "health": 121,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 44,
+      "attempts": 1,
+      "active": 21.4,
+      "stars": 3,
+      "credits": 128,
+      "health": 121,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 45,
+      "attempts": 1,
+      "active": 38.12,
+      "stars": 3,
+      "credits": 180,
+      "health": 121,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 46,
+      "attempts": 1,
+      "active": 32.2,
+      "stars": 3,
+      "credits": 154,
+      "health": 121,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 47,
+      "attempts": 1,
+      "active": 32.9,
+      "stars": 3,
+      "credits": 155,
+      "health": 121,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 48,
+      "attempts": 1,
+      "active": 36.38,
+      "stars": 3,
+      "credits": 164,
+      "health": 121,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 49,
+      "attempts": 1,
+      "active": 21.17,
+      "stars": 2,
+      "credits": 120,
+      "health": 121,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 50,
+      "attempts": 1,
+      "active": 48.88,
+      "stars": 3,
+      "credits": 196,
+      "health": 97,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 51,
+      "attempts": 1,
+      "active": 60.02,
+      "stars": 3,
+      "credits": 217,
+      "health": 124,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 52,
+      "attempts": 1,
+      "active": 30.97,
+      "stars": 3,
+      "credits": 153,
+      "health": 124,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 53,
+      "attempts": 1,
+      "active": 33.78,
+      "stars": 3,
+      "credits": 156,
+      "health": 124,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 54,
+      "attempts": 1,
+      "active": 39.12,
+      "stars": 3,
+      "credits": 167,
+      "health": 127,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 55,
+      "attempts": 1,
+      "active": 32.2,
+      "stars": 3,
+      "credits": 168,
+      "health": 127,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 56,
+      "attempts": 1,
+      "active": 22.1,
+      "stars": 3,
+      "credits": 128,
+      "health": 127,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 57,
+      "attempts": 1,
+      "active": 38.07,
+      "stars": 2,
+      "credits": 158,
+      "health": 127,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 58,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 230,
+      "health": 127,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 59,
+      "attempts": 1,
+      "active": 31.9,
+      "stars": 3,
+      "credits": 154,
+      "health": 127,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 60,
+      "attempts": 1,
+      "active": 56.53,
+      "stars": 3,
+      "credits": 311,
+      "health": 107,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 61,
+      "attempts": 1,
+      "active": 37.8,
+      "stars": 3,
+      "credits": 183,
+      "health": 127,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 62,
+      "attempts": 1,
+      "active": 25.75,
+      "stars": 1,
+      "credits": 132,
+      "health": 127,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 63,
+      "attempts": 1,
+      "active": 70.02,
+      "stars": 3,
+      "credits": 238,
+      "health": 130,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 64,
+      "attempts": 1,
+      "active": 42.9,
+      "stars": 3,
+      "credits": 180,
+      "health": 130,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 65,
+      "attempts": 1,
+      "active": 38.47,
+      "stars": 3,
+      "credits": 198,
+      "health": 130,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 66,
+      "attempts": 1,
+      "active": 42.18,
+      "stars": 3,
+      "credits": 190,
+      "health": 133,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 67,
+      "attempts": 1,
+      "active": 25.58,
+      "stars": 3,
+      "credits": 148,
+      "health": 133,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 68,
+      "attempts": 1,
+      "active": 38.9,
+      "stars": 3,
+      "credits": 184,
+      "health": 133,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 69,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 230,
+      "health": 133,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 70,
+      "attempts": 1,
+      "active": 64.9,
+      "stars": 3,
+      "credits": 235,
+      "health": 101,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 71,
+      "attempts": 1,
+      "active": 40.07,
+      "stars": 3,
+      "credits": 178,
+      "health": 133,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 72,
+      "attempts": 1,
+      "active": 41.05,
+      "stars": 3,
+      "credits": 188,
+      "health": 136,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 73,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 230,
+      "health": 136,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 74,
+      "attempts": 1,
+      "active": 24.6,
+      "stars": 3,
+      "credits": 147,
+      "health": 136,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 75,
+      "attempts": 1,
+      "active": 44.72,
+      "stars": 3,
+      "credits": 206,
+      "health": 136,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 76,
+      "attempts": 1,
+      "active": 38.3,
+      "stars": 3,
+      "credits": 184,
+      "health": 136,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 77,
+      "attempts": 1,
+      "active": 40.15,
+      "stars": 3,
+      "credits": 178,
+      "health": 136,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 78,
+      "attempts": 1,
+      "active": 44.22,
+      "stars": 3,
+      "credits": 192,
+      "health": 136,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 79,
+      "attempts": 1,
+      "active": 24.4,
+      "stars": 3,
+      "credits": 147,
+      "health": 136,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 80,
+      "attempts": 1,
+      "active": 62.45,
+      "stars": 3,
+      "credits": 233,
+      "health": 116,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 81,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 228,
+      "health": 136,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 82,
+      "attempts": 1,
+      "active": 40.85,
+      "stars": 3,
+      "credits": 186,
+      "health": 136,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 83,
+      "attempts": 1,
+      "active": 39.32,
+      "stars": 2,
+      "credits": 169,
+      "health": 136,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 84,
+      "attempts": 1,
+      "active": 41.32,
+      "stars": 3,
+      "credits": 189,
+      "health": 136,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 85,
+      "attempts": 1,
+      "active": 39.62,
+      "stars": 3,
+      "credits": 199,
+      "health": 136,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 86,
+      "attempts": 1,
+      "active": 24.68,
+      "stars": 3,
+      "credits": 147,
+      "health": 136,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 87,
+      "attempts": 1,
+      "active": 45.68,
+      "stars": 3,
+      "credits": 200,
+      "health": 136,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 88,
+      "attempts": 1,
+      "active": 72.02,
+      "stars": 3,
+      "credits": 244,
+      "health": 136,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 89,
+      "attempts": 1,
+      "active": 37.05,
+      "stars": 3,
+      "credits": 183,
+      "health": 136,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 90,
+      "attempts": 1,
+      "active": 62.5,
+      "stars": 3,
+      "credits": 337,
+      "health": 102,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 91,
+      "attempts": 1,
+      "active": 40.68,
+      "stars": 3,
+      "credits": 190,
+      "health": 136,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 92,
+      "attempts": 1,
+      "active": 26.18,
+      "stars": 3,
+      "credits": 152,
+      "health": 136,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 93,
+      "attempts": 1,
+      "active": 70.02,
+      "stars": 3,
+      "credits": 264,
+      "health": 136,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 94,
+      "attempts": 1,
+      "active": 38.33,
+      "stars": 3,
+      "credits": 184,
+      "health": 136,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 95,
+      "attempts": 1,
+      "active": 41.95,
+      "stars": 3,
+      "credits": 205,
+      "health": 136,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 96,
+      "attempts": 1,
+      "active": 45.2,
+      "stars": 3,
+      "credits": 208,
+      "health": 136,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 97,
+      "attempts": 1,
+      "active": 28.2,
+      "stars": 2,
+      "credits": 146,
+      "health": 136,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 98,
+      "attempts": 1,
+      "active": 40.88,
+      "stars": 3,
+      "credits": 190,
+      "health": 136,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 99,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 252,
+      "health": 136,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 100,
+      "attempts": 1,
+      "active": 58.27,
+      "stars": 3,
+      "credits": 233,
+      "health": 119,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 101,
+      "attempts": 1,
+      "active": 37.32,
+      "stars": 3,
+      "credits": 183,
+      "health": 136,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 102,
+      "attempts": 1,
+      "active": 43.38,
+      "stars": 3,
+      "credits": 207,
+      "health": 139,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 103,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 254,
+      "health": 139,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 104,
+      "attempts": 1,
+      "active": 27.07,
+      "stars": 3,
+      "credits": 153,
+      "health": 139,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 105,
+      "attempts": 1,
+      "active": 45.67,
+      "stars": 3,
+      "credits": 223,
+      "health": 139,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 106,
+      "attempts": 1,
+      "active": 40.65,
+      "stars": 3,
+      "credits": 190,
+      "health": 139,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 107,
+      "attempts": 1,
+      "active": 37.5,
+      "stars": 3,
+      "credits": 183,
+      "health": 139,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 108,
+      "attempts": 1,
+      "active": 42.25,
+      "stars": 3,
+      "credits": 206,
+      "health": 139,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 109,
+      "attempts": 1,
+      "active": 26.92,
+      "stars": 2,
+      "credits": 145,
+      "health": 139,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 110,
+      "attempts": 1,
+      "active": 60.18,
+      "stars": 3,
+      "credits": 235,
+      "health": 119,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 111,
+      "attempts": 1,
+      "active": 66.02,
+      "stars": 3,
+      "credits": 254,
+      "health": 139,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 112,
+      "attempts": 1,
+      "active": 41.47,
+      "stars": 3,
+      "credits": 191,
+      "health": 139,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 113,
+      "attempts": 1,
+      "active": 38.62,
+      "stars": 3,
+      "credits": 184,
+      "health": 139,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 114,
+      "attempts": 1,
+      "active": 43.28,
+      "stars": 3,
+      "credits": 207,
+      "health": 139,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 115,
+      "attempts": 1,
+      "active": 40.32,
+      "stars": 3,
+      "credits": 204,
+      "health": 139,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 116,
+      "attempts": 1,
+      "active": 28.2,
+      "stars": 3,
+      "credits": 160,
+      "health": 139,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 117,
+      "attempts": 1,
+      "active": 42.03,
+      "stars": 3,
+      "credits": 189,
+      "health": 139,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 118,
+      "attempts": 1,
+      "active": 72.02,
+      "stars": 3,
+      "credits": 270,
+      "health": 139,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 119,
+      "attempts": 1,
+      "active": 40.73,
+      "stars": 3,
+      "credits": 190,
+      "health": 139,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 120,
+      "attempts": 1,
+      "active": 54.78,
+      "stars": 3,
+      "credits": 346,
+      "health": 114,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 121,
+      "attempts": 1,
+      "active": 41.27,
+      "stars": 3,
+      "credits": 189,
+      "health": 139,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 122,
+      "attempts": 1,
+      "active": 26.53,
+      "stars": 3,
+      "credits": 149,
+      "health": 142,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 123,
+      "attempts": 1,
+      "active": 78.02,
+      "stars": 3,
+      "credits": 272,
+      "health": 142,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 124,
+      "attempts": 1,
+      "active": 43.78,
+      "stars": 3,
+      "credits": 191,
+      "health": 142,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 125,
+      "attempts": 1,
+      "active": 43.58,
+      "stars": 3,
+      "credits": 205,
+      "health": 142,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 126,
+      "attempts": 1,
+      "active": 43.75,
+      "stars": 3,
+      "credits": 193,
+      "health": 142,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 127,
+      "attempts": 1,
+      "active": 27.98,
+      "stars": 2,
+      "credits": 142,
+      "health": 142,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 128,
+      "attempts": 1,
+      "active": 39.9,
+      "stars": 3,
+      "credits": 187,
+      "health": 142,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 129,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 258,
+      "health": 142,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 130,
+      "attempts": 1,
+      "active": 67.88,
+      "stars": 2,
+      "credits": 232,
+      "health": 82,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 131,
+      "attempts": 1,
+      "active": 38.13,
+      "stars": 2,
+      "credits": 178,
+      "health": 142,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 132,
+      "attempts": 1,
+      "active": 45.48,
+      "stars": 2,
+      "credits": 187,
+      "health": 137,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 133,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 258,
+      "health": 142,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 134,
+      "attempts": 1,
+      "active": 26.82,
+      "stars": 3,
+      "credits": 149,
+      "health": 142,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 135,
+      "attempts": 1,
+      "active": 41.77,
+      "stars": 3,
+      "credits": 205,
+      "health": 142,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 136,
+      "attempts": 1,
+      "active": 39.88,
+      "stars": 3,
+      "credits": 187,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 137,
+      "attempts": 1,
+      "active": 41.08,
+      "stars": 2,
+      "credits": 181,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 138,
+      "attempts": 1,
+      "active": 44.28,
+      "stars": 3,
+      "credits": 194,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 139,
+      "attempts": 1,
+      "active": 28.18,
+      "stars": 3,
+      "credits": 150,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 140,
+      "attempts": 1,
+      "active": 64.87,
+      "stars": 2,
+      "credits": 229,
+      "health": 100,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 141,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 260,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 142,
+      "attempts": 1,
+      "active": 38.58,
+      "stars": 3,
+      "credits": 186,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 143,
+      "attempts": 1,
+      "active": 39.88,
+      "stars": 2,
+      "credits": 179,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 144,
+      "attempts": 1,
+      "active": 42.92,
+      "stars": 3,
+      "credits": 192,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 145,
+      "attempts": 1,
+      "active": 43.82,
+      "stars": 3,
+      "credits": 205,
+      "health": 145,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 146,
+      "attempts": 1,
+      "active": 25.4,
+      "stars": 3,
+      "credits": 148,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 147,
+      "attempts": 1,
+      "active": 43.8,
+      "stars": 3,
+      "credits": 197,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 148,
+      "attempts": 1,
+      "active": 80.02,
+      "stars": 3,
+      "credits": 278,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 149,
+      "attempts": 1,
+      "active": 38.63,
+      "stars": 3,
+      "credits": 186,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 150,
+      "attempts": 1,
+      "active": 60.98,
+      "stars": 2,
+      "credits": 329,
+      "health": 95,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 151,
+      "attempts": 1,
+      "active": 35.73,
+      "stars": 3,
+      "credits": 183,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 152,
+      "attempts": 1,
+      "active": 26.05,
+      "stars": 2,
+      "credits": 140,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 153,
+      "attempts": 1,
+      "active": 78.02,
+      "stars": 3,
+      "credits": 272,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 154,
+      "attempts": 1,
+      "active": 38.03,
+      "stars": 3,
+      "credits": 186,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 155,
+      "attempts": 1,
+      "active": 39.18,
+      "stars": 3,
+      "credits": 201,
+      "health": 145,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 156,
+      "attempts": 1,
+      "active": 41.18,
+      "stars": 3,
+      "credits": 191,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 157,
+      "attempts": 1,
+      "active": 24.12,
+      "stars": 1,
+      "credits": 130,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 158,
+      "attempts": 1,
+      "active": 36.53,
+      "stars": 3,
+      "credits": 184,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 159,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 260,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 160,
+      "attempts": 1,
+      "active": 61.13,
+      "stars": 3,
+      "credits": 234,
+      "health": 109,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 161,
+      "attempts": 1,
+      "active": 37.07,
+      "stars": 3,
+      "credits": 185,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 162,
+      "attempts": 1,
+      "active": 41.95,
+      "stars": 3,
+      "credits": 191,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 163,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 260,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 164,
+      "attempts": 1,
+      "active": 26.72,
+      "stars": 2,
+      "credits": 141,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 165,
+      "attempts": 1,
+      "active": 40.18,
+      "stars": 3,
+      "credits": 204,
+      "health": 145,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 166,
+      "attempts": 1,
+      "active": 37.17,
+      "stars": 3,
+      "credits": 185,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 167,
+      "attempts": 1,
+      "active": 38.15,
+      "stars": 3,
+      "credits": 186,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 168,
+      "attempts": 1,
+      "active": 40.32,
+      "stars": 3,
+      "credits": 190,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 169,
+      "attempts": 1,
+      "active": 24.95,
+      "stars": 3,
+      "credits": 147,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 170,
+      "attempts": 1,
+      "active": 59.22,
+      "stars": 2,
+      "credits": 224,
+      "health": 105,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 171,
+      "attempts": 1,
+      "active": 74.02,
+      "stars": 3,
+      "credits": 262,
+      "health": 145,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 172,
+      "attempts": 1,
+      "active": 35.72,
+      "stars": 3,
+      "credits": 183,
+      "health": 145,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 173,
+      "attempts": 1,
+      "active": 37.27,
+      "stars": 3,
+      "credits": 185,
+      "health": 145,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 174,
+      "attempts": 1,
+      "active": 41.07,
+      "stars": 3,
+      "credits": 191,
+      "health": 145,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 175,
+      "attempts": 1,
+      "active": 38.7,
+      "stars": 3,
+      "credits": 200,
+      "health": 145,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 176,
+      "attempts": 1,
+      "active": 25.95,
+      "stars": 2,
+      "credits": 140,
+      "health": 145,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 177,
+      "attempts": 1,
+      "active": 41.43,
+      "stars": 3,
+      "credits": 195,
+      "health": 148,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 178,
+      "attempts": 1,
+      "active": 80.02,
+      "stars": 3,
+      "credits": 278,
+      "health": 148,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 179,
+      "attempts": 1,
+      "active": 37.0,
+      "stars": 3,
+      "credits": 185,
+      "health": 148,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 180,
+      "attempts": 1,
+      "active": 61.38,
+      "stars": 2,
+      "credits": 330,
+      "health": 108,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 181,
+      "attempts": 1,
+      "active": 36.13,
+      "stars": 3,
+      "credits": 198,
+      "health": 148,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 182,
+      "attempts": 1,
+      "active": 23.88,
+      "stars": 3,
+      "credits": 154,
+      "health": 148,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 183,
+      "attempts": 1,
+      "active": 85.02,
+      "stars": 3,
+      "credits": 340,
+      "health": 148,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 184,
+      "attempts": 1,
+      "active": 31.17,
+      "stars": 2,
+      "credits": 179,
+      "health": 148,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 185,
+      "attempts": 1,
+      "active": 35.85,
+      "stars": 3,
+      "credits": 212,
+      "health": 148,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 186,
+      "attempts": 1,
+      "active": 38.8,
+      "stars": 3,
+      "credits": 210,
+      "health": 148,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 187,
+      "attempts": 1,
+      "active": 27.2,
+      "stars": 3,
+      "credits": 165,
+      "health": 148,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 188,
+      "attempts": 1,
+      "active": 36.22,
+      "stars": 2,
+      "credits": 192,
+      "health": 136,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 189,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 328,
+      "health": 148,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 190,
+      "attempts": 1,
+      "active": 63.4,
+      "stars": 2,
+      "credits": 236,
+      "health": 108,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 191,
+      "attempts": 1,
+      "active": 36.58,
+      "stars": 3,
+      "credits": 192,
+      "health": 148,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 192,
+      "attempts": 1,
+      "active": 39.47,
+      "stars": 3,
+      "credits": 209,
+      "health": 148,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 193,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 328,
+      "health": 148,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 194,
+      "attempts": 1,
+      "active": 23.58,
+      "stars": 2,
+      "credits": 146,
+      "health": 148,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 195,
+      "attempts": 1,
+      "active": 41.43,
+      "stars": 3,
+      "credits": 225,
+      "health": 148,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 196,
+      "attempts": 1,
+      "active": 37.43,
+      "stars": 3,
+      "credits": 193,
+      "health": 148,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 197,
+      "attempts": 1,
+      "active": 38.88,
+      "stars": 2,
+      "credits": 184,
+      "health": 129,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 198,
+      "attempts": 1,
+      "active": 40.1,
+      "stars": 3,
+      "credits": 210,
+      "health": 148,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 199,
+      "attempts": 1,
+      "active": 24.82,
+      "stars": 2,
+      "credits": 149,
+      "health": 148,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 200,
+      "attempts": 1,
+      "active": 60.9,
+      "stars": 2,
+      "credits": 233,
+      "health": 81,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 201,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 328,
+      "health": 151,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 202,
+      "attempts": 1,
+      "active": 35.47,
+      "stars": 3,
+      "credits": 191,
+      "health": 151,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 203,
+      "attempts": 1,
+      "active": 34.2,
+      "stars": 3,
+      "credits": 190,
+      "health": 151,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 204,
+      "attempts": 1,
+      "active": 40.77,
+      "stars": 3,
+      "credits": 204,
+      "health": 151,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 205,
+      "attempts": 1,
+      "active": 38.12,
+      "stars": 3,
+      "credits": 208,
+      "health": 151,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 206,
+      "attempts": 1,
+      "active": 24.47,
+      "stars": 2,
+      "credits": 147,
+      "health": 151,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 207,
+      "attempts": 1,
+      "active": 39.22,
+      "stars": 3,
+      "credits": 199,
+      "health": 151,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 208,
+      "attempts": 1,
+      "active": 87.02,
+      "stars": 3,
+      "credits": 346,
+      "health": 151,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 209,
+      "attempts": 1,
+      "active": 36.22,
+      "stars": 3,
+      "credits": 192,
+      "health": 151,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 210,
+      "attempts": 1,
+      "active": 51.17,
+      "stars": 3,
+      "credits": 348,
+      "health": 133,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 211,
+      "attempts": 1,
+      "active": 39.68,
+      "stars": 3,
+      "credits": 201,
+      "health": 151,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 212,
+      "attempts": 1,
+      "active": 26.7,
+      "stars": 3,
+      "credits": 159,
+      "health": 151,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 213,
+      "attempts": 1,
+      "active": 85.02,
+      "stars": 3,
+      "credits": 344,
+      "health": 151,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 214,
+      "attempts": 1,
+      "active": 39.95,
+      "stars": 3,
+      "credits": 195,
+      "health": 151,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 215,
+      "attempts": 1,
+      "active": 41.25,
+      "stars": 3,
+      "credits": 217,
+      "health": 151,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 216,
+      "attempts": 1,
+      "active": 42.2,
+      "stars": 3,
+      "credits": 206,
+      "health": 151,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 217,
+      "attempts": 1,
+      "active": 28.48,
+      "stars": 3,
+      "credits": 159,
+      "health": 154,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 218,
+      "attempts": 1,
+      "active": 39.07,
+      "stars": 3,
+      "credits": 195,
+      "health": 154,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 219,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 324,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 220,
+      "attempts": 1,
+      "active": 65.18,
+      "stars": 3,
+      "credits": 245,
+      "health": 124,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 221,
+      "attempts": 1,
+      "active": 36.35,
+      "stars": 3,
+      "credits": 192,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 222,
+      "attempts": 1,
+      "active": 40.65,
+      "stars": 3,
+      "credits": 204,
+      "health": 154,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 223,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 320,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 224,
+      "attempts": 1,
+      "active": 26.77,
+      "stars": 3,
+      "credits": 157,
+      "health": 154,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 225,
+      "attempts": 1,
+      "active": 44.23,
+      "stars": 3,
+      "credits": 220,
+      "health": 154,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 226,
+      "attempts": 1,
+      "active": 39.2,
+      "stars": 3,
+      "credits": 195,
+      "health": 154,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 227,
+      "attempts": 1,
+      "active": 39.98,
+      "stars": 3,
+      "credits": 195,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 228,
+      "attempts": 1,
+      "active": 40.97,
+      "stars": 2,
+      "credits": 202,
+      "health": 144,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 229,
+      "attempts": 1,
+      "active": 24.13,
+      "stars": 3,
+      "credits": 154,
+      "health": 154,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 230,
+      "attempts": 1,
+      "active": 50.32,
+      "stars": 3,
+      "credits": 237,
+      "health": 145,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 231,
+      "attempts": 1,
+      "active": 81.02,
+      "stars": 3,
+      "credits": 324,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 232,
+      "attempts": 1,
+      "active": 42.25,
+      "stars": 3,
+      "credits": 204,
+      "health": 154,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 233,
+      "attempts": 1,
+      "active": 40.83,
+      "stars": 3,
+      "credits": 196,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 234,
+      "attempts": 1,
+      "active": 38.85,
+      "stars": 3,
+      "credits": 200,
+      "health": 154,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 235,
+      "attempts": 1,
+      "active": 43.18,
+      "stars": 3,
+      "credits": 221,
+      "health": 151,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 236,
+      "attempts": 1,
+      "active": 28.28,
+      "stars": 3,
+      "credits": 166,
+      "health": 138,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 237,
+      "attempts": 1,
+      "active": 41.17,
+      "stars": 3,
+      "credits": 199,
+      "health": 151,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 238,
+      "attempts": 1,
+      "active": 87.02,
+      "stars": 3,
+      "credits": 344,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 239,
+      "attempts": 1,
+      "active": 41.05,
+      "stars": 3,
+      "credits": 202,
+      "health": 154,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 240,
+      "attempts": 1,
+      "active": 62.25,
+      "stars": 2,
+      "credits": 345,
+      "health": 94,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 241,
+      "attempts": 1,
+      "active": 38.72,
+      "stars": 3,
+      "credits": 210,
+      "health": 154,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 242,
+      "attempts": 1,
+      "active": 27.27,
+      "stars": 3,
+      "credits": 165,
+      "health": 134,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 243,
+      "attempts": 1,
+      "active": 94.02,
+      "stars": 3,
+      "credits": 395,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 244,
+      "attempts": 1,
+      "active": 40.15,
+      "stars": 3,
+      "credits": 204,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 245,
+      "attempts": 1,
+      "active": 40.28,
+      "stars": 3,
+      "credits": 226,
+      "health": 154,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 246,
+      "attempts": 1,
+      "active": 42.25,
+      "stars": 3,
+      "credits": 216,
+      "health": 154,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 247,
+      "attempts": 1,
+      "active": 26.13,
+      "stars": 2,
+      "credits": 156,
+      "health": 154,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 248,
+      "attempts": 1,
+      "active": 35.93,
+      "stars": 3,
+      "credits": 208,
+      "health": 154,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 249,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 379,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 250,
+      "attempts": 1,
+      "active": 65.8,
+      "stars": 2,
+      "credits": 254,
+      "health": 106,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 251,
+      "attempts": 1,
+      "active": 37.48,
+      "stars": 3,
+      "credits": 201,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 252,
+      "attempts": 1,
+      "active": 42.72,
+      "stars": 3,
+      "credits": 216,
+      "health": 154,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 253,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 375,
+      "health": 154,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 254,
+      "attempts": 1,
+      "active": 24.08,
+      "stars": 3,
+      "credits": 162,
+      "health": 154,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 255,
+      "attempts": 1,
+      "active": 46.23,
+      "stars": 3,
+      "credits": 233,
+      "health": 138,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 256,
+      "attempts": 1,
+      "active": 34.63,
+      "stars": 3,
+      "credits": 206,
+      "health": 157,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 257,
+      "attempts": 1,
+      "active": 39.73,
+      "stars": 3,
+      "credits": 203,
+      "health": 150,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 258,
+      "attempts": 1,
+      "active": 43.3,
+      "stars": 3,
+      "credits": 217,
+      "health": 157,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 259,
+      "attempts": 1,
+      "active": 25.65,
+      "stars": 3,
+      "credits": 164,
+      "health": 157,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 260,
+      "attempts": 1,
+      "active": 64.53,
+      "stars": 2,
+      "credits": 253,
+      "health": 107,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 261,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 375,
+      "health": 151,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 262,
+      "attempts": 1,
+      "active": 40.03,
+      "stars": 3,
+      "credits": 212,
+      "health": 157,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 263,
+      "attempts": 1,
+      "active": 39.05,
+      "stars": 3,
+      "credits": 203,
+      "health": 157,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 264,
+      "attempts": 1,
+      "active": 44.4,
+      "stars": 2,
+      "credits": 210,
+      "health": 143,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 265,
+      "attempts": 1,
+      "active": 39.17,
+      "stars": 3,
+      "credits": 225,
+      "health": 150,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 266,
+      "attempts": 1,
+      "active": 25.67,
+      "stars": 2,
+      "credits": 156,
+      "health": 150,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 267,
+      "attempts": 1,
+      "active": 42.58,
+      "stars": 3,
+      "credits": 220,
+      "health": 154,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 268,
+      "attempts": 1,
+      "active": 96.02,
+      "stars": 3,
+      "credits": 401,
+      "health": 157,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 269,
+      "attempts": 1,
+      "active": 37.5,
+      "stars": 3,
+      "credits": 209,
+      "health": 157,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 270,
+      "attempts": 1,
+      "active": 72.32,
+      "stars": 2,
+      "credits": 364,
+      "health": 91,
+      "goal": "final",
+      "won": true
+    },
+    {
+      "level": 271,
+      "attempts": 1,
+      "active": 42.28,
+      "stars": 3,
+      "credits": 206,
+      "health": 157,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 272,
+      "attempts": 1,
+      "active": 25.15,
+      "stars": 2,
+      "credits": 151,
+      "health": 150,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 273,
+      "attempts": 1,
+      "active": 94.02,
+      "stars": 3,
+      "credits": 371,
+      "health": 157,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 274,
+      "attempts": 1,
+      "active": 43.65,
+      "stars": 3,
+      "credits": 211,
+      "health": 143,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 275,
+      "attempts": 1,
+      "active": 41.02,
+      "stars": 3,
+      "credits": 218,
+      "health": 150,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 276,
+      "attempts": 1,
+      "active": 35.9,
+      "stars": 3,
+      "credits": 214,
+      "health": 157,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 277,
+      "attempts": 1,
+      "active": 26.07,
+      "stars": 3,
+      "credits": 160,
+      "health": 157,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 278,
+      "attempts": 1,
+      "active": 39.55,
+      "stars": 3,
+      "credits": 203,
+      "health": 157,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 279,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 359,
+      "health": 157,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 280,
+      "attempts": 1,
+      "active": 71.85,
+      "stars": 2,
+      "credits": 252,
+      "health": 77,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 281,
+      "attempts": 1,
+      "active": 34.8,
+      "stars": 2,
+      "credits": 195,
+      "health": 138,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 282,
+      "attempts": 1,
+      "active": 40.63,
+      "stars": 3,
+      "credits": 218,
+      "health": 157,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 283,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 357,
+      "health": 157,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 284,
+      "attempts": 1,
+      "active": 25.88,
+      "stars": 3,
+      "credits": 160,
+      "health": 160,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 285,
+      "attempts": 1,
+      "active": 42.25,
+      "stars": 3,
+      "credits": 234,
+      "health": 160,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 286,
+      "attempts": 1,
+      "active": 40.17,
+      "stars": 2,
+      "credits": 202,
+      "health": 153,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 287,
+      "attempts": 1,
+      "active": 40.55,
+      "stars": 3,
+      "credits": 214,
+      "health": 160,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 288,
+      "attempts": 1,
+      "active": 41.45,
+      "stars": 2,
+      "credits": 211,
+      "health": 155,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 289,
+      "attempts": 1,
+      "active": 25.27,
+      "stars": 2,
+      "credits": 152,
+      "health": 160,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 290,
+      "attempts": 1,
+      "active": 71.13,
+      "stars": 2,
+      "credits": 257,
+      "health": 101,
+      "goal": "boss",
+      "won": true
+    },
+    {
+      "level": 291,
+      "attempts": 1,
+      "active": 90.02,
+      "stars": 3,
+      "credits": 359,
+      "health": 160,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 292,
+      "attempts": 1,
+      "active": 39.0,
+      "stars": 3,
+      "credits": 203,
+      "health": 160,
+      "goal": "clear",
+      "won": true
+    },
+    {
+      "level": 293,
+      "attempts": 1,
+      "active": 40.05,
+      "stars": 3,
+      "credits": 208,
+      "health": 153,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 294,
+      "attempts": 1,
+      "active": 40.0,
+      "stars": 2,
+      "credits": 209,
+      "health": 153,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 295,
+      "attempts": 1,
+      "active": 40.23,
+      "stars": 3,
+      "credits": 218,
+      "health": 160,
+      "goal": "elite",
+      "won": true
+    },
+    {
+      "level": 296,
+      "attempts": 1,
+      "active": 24.23,
+      "stars": 2,
+      "credits": 151,
+      "health": 160,
+      "goal": "hits",
+      "won": true
+    },
+    {
+      "level": 297,
+      "attempts": 1,
+      "active": 43.35,
+      "stars": 3,
+      "credits": 213,
+      "health": 160,
+      "goal": "mixed",
+      "won": true
+    },
+    {
+      "level": 298,
+      "attempts": 1,
+      "active": 96.02,
+      "stars": 3,
+      "credits": 377,
+      "health": 160,
+      "goal": "survive",
+      "won": true
+    },
+    {
+      "level": 299,
+      "attempts": 1,
+      "active": 38.92,
+      "stars": 3,
+      "credits": 202,
+      "health": 160,
+      "goal": "waves",
+      "won": true
+    },
+    {
+      "level": 300,
+      "attempts": 1,
+      "active": 56.75,
+      "stars": 3,
+      "credits": 361,
+      "health": 133,
+      "goal": "final",
+      "won": true
+    }
+  ]
+}

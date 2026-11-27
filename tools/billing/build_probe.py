@@ -30,7 +30,7 @@ def build(sdk, bt, debug):
     sdk = sdk.resolve()
     tools = sdk / "build-tools" / bt
     jar = sdk / "platforms/android-36/android.jar"
-    dest = ROOT / "build/phase-8c/qa/billing-probe.apk"
+    dest = ROOT / "build/phase-10/0.10.1/qa/billing-probe.apk"
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not debug.is_file():
         raise FileNotFoundError(

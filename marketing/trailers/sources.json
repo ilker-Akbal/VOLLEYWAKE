@@ -1,0 +1,65 @@
+{
+  "version": "0.9.1",
+  "takes": [
+    {
+      "language": "en",
+      "capture": "frames/en/%04d.jpg",
+      "capture_frames": 360,
+      "frame_sequence_sha256": "a8f77f38227c6f99c75240ca3f4afa3610b29619a224286dc4564c728a8577da",
+      "clean_gameplay": {
+        "frames": 360,
+        "size": [
+          540,
+          960
+        ],
+        "fps": 30,
+        "duration_seconds": 12.0,
+        "audio": null,
+        "sha256": "40b661a39b9cd35d8931b8739fad2cb79b45eae06577fafa34a92cbd814a6477"
+      },
+      "trailer": {
+        "frames": 414,
+        "size": [
+          540,
+          960
+        ],
+        "fps": 30,
+        "duration_seconds": 13.8,
+        "audio": "AAC",
+        "sha256": "49c35b3f5825d5dbd26979f30a89adc71e04798224040a797f2053d40964a431"
+      },
+      "title_frames": 54,
+      "music": "assets/audio/orbit.wav"
+    },
+    {
+      "language": "tr",
+      "capture": "frames/tr/%04d.jpg",
+      "capture_frames": 360,
+      "frame_sequence_sha256": "d1471292a9a60b922910bd641331ad388943c7646bed8551906b87d959fab259",
+      "clean_gameplay": {
+        "frames": 360,
+        "size": [
+          540,
+          960
+        ],
+        "fps": 30,
+        "duration_seconds": 12.0,
+        "audio": null,
+        "sha256": "88566e526b283f2cd3e89f9c06e153e06b28439d87bd760dca725fdf5bf81e44"
+      },
+      "trailer": {
+        "frames": 414,
+        "size": [
+          540,
+          960
+        ],
+        "fps": 30,
+        "duration_seconds": 13.8,
+        "audio": "AAC",
+        "sha256": "6d792679abd883fdafc9a497ec623ccca6992ba155cb81eb008b989e55f198ce"
+      },
+      "title_frames": 54,
+      "music": "assets/audio/orbit.wav"
+    }
+  ]
+}

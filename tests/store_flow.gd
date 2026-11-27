@@ -126,18 +126,18 @@ func _run() -> void:
 	touch.pressed = true
 	touch.position = band
 	game._input(touch)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"ad touch cannot take the shield")
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"ad touch cannot prioritize a threat")
 	touch.position = game.play_rect.get_center()+Vector2(100,0)
 	game._input(touch)
-	check(game.pointer.owner==0 and game.run.shield.held,"combat touch inside playfield takes the shield")
+	check(game.pointer.owner==0 and game.run.station.firing,"combat touch inside playfield prioritizes a threat")
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
 	drag.position = band
 	game._input(drag)
-	check(game.pointer.owner==OrbitInput.FREE and not game.run.shield.held,"crossing into ad buffer cancels without release")
-	var aim := game.run.shield.target
+	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"crossing into ad buffer cancels without release")
+	var aim := game.run.station.aim
 	game._banner_space(0)
-	check(game.arena.get_global_transform()==combat_transform and game.run.shield.target==aim,"fight matrix and aim stay fixed on ad collapse")
+	check(game.arena.get_global_transform()==combat_transform and game.run.station.aim==aim,"fight matrix and aim stay fixed on ad collapse")
 	game.queue_free()
 	await process_frame
 	print("STORE FLOW failed=",failed," checks=",checks," fixture=temporary")
@@ -152,7 +152,7 @@ func _disk_checks() -> void:
 	file.store_string('{"version":2,"trained":true,"crystals":8,"runs":12,"language":"tr","owned":["core_solar"]}')
 	file.close()
 	var p := ProfileStore.new(path)
-	check(p.data.trained and p.data.crystals==8 and p.owns("core_solar") and p.data.runs==12 and p.paid_balance()==0,"pre-commerce profile migration")
+	check(p.data.trained and p.data.crystals==8 and p.owns("core_solar") and p.data.legacy.runs==12 and p.paid_balance()==0,"pre-commerce profile migration")
 	var id := "purchased offline".sha256_text()
 	var service := BillingService.new()
 	var fake := Fake.new("android")

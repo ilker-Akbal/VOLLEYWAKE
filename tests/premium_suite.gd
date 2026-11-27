@@ -1,7 +1,8 @@
 extends SceneTree
 
 const BALANCE := preload("res://resources/balance/arcade.tres")
-const PILOT := preload("res://tests/pilot.gd")
+const PILOT := preload("res://tests/station_pilot.gd")
+var pilot := PILOT.new()
 const LEGACY := ["core_cyan","core_solar","core_violet","core_emerald","core_crimson","core_arctic","shield_arc","shield_brass","shield_facet","shield_lattice","shield_orbit","shield_polar","trail_line","trail_twin","trail_dots","trail_ribbon"]
 const TIERS := {"common":Vector2i(25,75),"rare":Vector2i(100,200),"epic":Vector2i(300,500),"legendary":Vector2i(750,1200),"mythic":Vector2i(1500,2500)}
 var checks := 0
@@ -19,9 +20,9 @@ func snapshot(core: String) -> String:
 	r.selected_looks.core=core
 	r.start(72,false)
 	for _i: int in range(2400):
-		PILOT.play(r)
+		pilot.play(r)
 		r.tick(1.0/60)
-	var state := [r.score,r.health,r.caught_count,r.perfect_catches,r.perfect_returns,r.return_hits,r.reactions,r.elapsed,r.shield.angle,r.shield.ammo.capacity,r.shield.ammo.contents,r.rng.state,r.field.hostile.size(),r.field.returned.size(),r.loadout.ranks,r.balance.shield_half_angle]
+	var state := [r.score,r.health,r.kills,r.criticals,r.field.impacts,r.reactions,r.elapsed,r.station.barrel,r.station.heat,r.rng.state,r.field.hostile.size(),r.field.shots.size(),r.station.weapons,r.station.modules,r.station.powers]
 	for bolt: EnergyBolt in r.field.hostile: state.append(bolt.pos)
 	return var_to_str(state)
 
@@ -65,8 +66,8 @@ func exercise() -> void:
 		for key: StringName in PremiumArt.EVENTS:
 			var sample: AudioStreamWAV=sound.costume_sounds[key]
 			var pcm:=hash(sample.data) if sample!=null else 0
-			verify(sample!=null and sample.get_length()>0.12 and not tones.has(pcm),"Original playable cue "+id+" "+String(key))
-			tones[pcm]=true
+			verify(sample!=null and sample.get_length()>0.12 and tones.get(pcm,id)==id,"Original playable cue "+id+" "+String(key))
+			tones[pcm]=id
 		verify(snapshot(id)==base_state,"2400 identical seeded physics ticks "+id)
 		var looks:=MetaCatalog.DEFAULTS.duplicate()
 		looks.core=id

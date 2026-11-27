@@ -1,308 +1,233 @@
 class_name ProjectileField
 extends RefCounted
 
-signal caught(at: Vector2, kind: int)
-signal breach(kind: int)
+signal breach(damage: float)
+signal primary_contact(enemy: OrbitEnemy, weapon: String, critical: bool)
+var station_systems: CombatSystems
 signal effect(key: StringName, at: Vector2, amount: int)
-
+signal link(start: Vector2, finish: Vector2)
 var hostile: Array[EnergyBolt] = []
-var returned: Array[EnergyBolt] = []
-var recycled: Array[EnergyBolt] = []
-signal link(from: Vector2, to: Vector2)
-var breach_from_overflow := false
-var last_catch_age := INF
-var pending_nova := 0.0
+var shots: Array[EnergyBolt] = []
+var pool: Array[EnergyBolt] = []
+var sweep: Array[OrbitEnemy] = []
+var area_hits: Array[OrbitEnemy] = []
+var arcs: Array[OrbitEnemy] = []
 var balance: GameBalance
+var direct_impacts := 0
+var impacts := 0
+var discharges := 0
+var intercepts := 0
 
 func _init(rules: GameBalance) -> void:
 	balance = rules
 
-func _take(origin: Vector2, velocity: Vector2, kind: int, damage: int) -> EnergyBolt:
-	var bolt := EnergyBolt.new() if recycled.is_empty() else recycled.pop_back() as EnergyBolt
-	bolt.reset(origin, velocity, kind, damage, balance.projectile_life)
+func _take(origin: Vector2, velocity: Vector2, damage: float, life: float) -> EnergyBolt:
+	var bolt := EnergyBolt.new() if pool.is_empty() else pool.pop_back() as EnergyBolt
+	bolt.reset(origin, velocity, damage, life)
 	return bolt
 
-func clear_hostile() -> void:
-	recycled.append_array(hostile)
+func clear_encounter() -> void:
+	pool.append_array(hostile)
+	pool.append_array(shots)
 	hostile.clear()
+	shots.clear()
+	arcs.clear()
+	sweep.clear()
+	area_hits.clear()
 
-func incoming(origin: Vector2, kind: int, speed_scale: float = 1.0) -> void:
-	if hostile.size() < balance.hostile_limit:
-		var bolt := _take(origin, -origin.normalized() * balance.inbound_speed[kind] * speed_scale, kind, balance.core_damage[kind])
-		bolt.passed_shield = origin.length_squared() < balance.shield_radius * balance.shield_radius
-		hostile.append(bolt)
+func incoming(origin: Vector2, kind: int, speed: float, damage: float) -> void:
+	if hostile.size() >= balance.hostile_limit: return
+	var b := _take(origin, -origin.normalized() * speed, damage, 4)
+	b.kind = kind
+	hostile.append(b)
 
-func fire(shield: ShieldController, loadout: Loadout) -> bool:
-	var ammo := shield.ammo
-	if ammo.units == 0 or shield.cooldown > 0.0:
-		return false
-	var volley := loadout.configure(float(ammo.units) / ammo.capacity)
-	volley.timely = last_catch_age <= balance.return_window
-	var payload: Array[int] = ammo.contents.duplicate()
-	var reserve := -1
-	if ammo.units == ammo.capacity and loadout.extra_capacity() > 0 and payload.size() > 1:
-		reserve = payload.pop_front()
-	var units := ammo.units - (balance.costs[reserve] if reserve >= 0 else 0)
-	var fused := volley.fuse_at > 0 and units >= volley.fuse_at
-	var count := 1 if fused else payload.size()
-	var fans := int(AmmoInventory.Energy.PRISM in payload) if fused else payload.count(AmmoInventory.Energy.PRISM)
-	if returned.size() + count + fans * 2 + int(volley.echo_delay > 0) > balance.return_limit:
-		return false
-	var direction := Vector2.from_angle(shield.angle)
-	var origin := direction * balance.shield_radius
-	var sound := &"fire"
-	for i: int in range(count):
-		var energy := AmmoInventory.Energy.HEAVY if fused else payload[i]
-		var power := balance.return_damage[energy]
-		if fused:
-			power = 0
-			for item: int in payload:
-				power += balance.return_damage[item]
-		var spread := float(ceili(i / 2.0)) * balance.spread_step * (1 if i % 2 == 1 else -1)
-		var bolt := _take(origin, direction.rotated(spread) * balance.outbound_speed[energy], energy, power)
-		bolt.bounces = volley.bounces
-		bolt.split_pierces = volley.split_pierces
-		bolt.fused = fused
-		bolt.pierces = volley.pierces if fused else 0
-		bolt.charge = volley if volley.pulse > 0.0 else null
-		bolt.native_pulse = energy == AmmoInventory.Energy.PULSE or (fused and AmmoInventory.Energy.PULSE in payload)
-		if bolt.native_pulse:
-			sound = &"pulse_fire"
-		_register(bolt, volley)
-		if energy == AmmoInventory.Energy.PRISM or (fused and AmmoInventory.Energy.PRISM in payload):
-			sound = &"prism_fire"
-			for side: float in [-1.0, 1.0]:
-				var wing := _take(origin, bolt.velocity.rotated(side * balance.prism_angle), AmmoInventory.Energy.PRISM, 1)
-				wing.primary = false
-				wing.fan_axis = bolt.velocity.normalized()
-				wing.shard = true
-				wing.bounces = volley.bounces
-				wing.shared_targets = bolt.shared_targets
-				_register(wing, volley)
-		if i == 0 and volley.echo_delay > 0.0:
-			var echo := _take(origin, bolt.velocity, energy, maxi(1, floori(power * volley.echo_fraction)))
-			echo.delay = volley.echo_delay
-			echo.bounces = volley.bounces
-			echo.primary = false
-			echo.shard = true
-			_register(echo, volley)
-	effect.emit(&"fusion_fire" if fused else sound, origin, units)
-	ammo.clear()
-	if reserve >= 0:
-		ammo.store(reserve)
-	last_catch_age = INF
-	shield.cooldown = balance.recovery
-	return true
+func incoming_shell(origin: Vector2, mark: Vector2, damage: float) -> void:
+	if hostile.size() >= balance.hostile_limit: return
+	var b := _take(origin,origin.direction_to(mark)*178,damage,4.5)
+	b.kind = 3
+	b.behavior = "shell"
+	b.mark = mark
+	b.radius = 78
+	hostile.append(b)
 
-func _register(bolt: EnergyBolt, volley: Loadout.Volley) -> void:
-	bolt.volley = volley
-	volley.live += 1
-	returned.append(bolt)
+func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: float, crit: bool, target: OrbitEnemy, rank: int, powers: Dictionary, secondary: bool = false, evolution: String = "") -> void:
+	if shots.size() >= balance.shot_limit: return
+	var speed := float(spec.speed)
+	var b := _take(origin, aim * speed, power, (float(spec.range) + 35) / speed)
+	b.secondary = secondary
+	b.evolved = evolution
+	b.weapon = id
+	b.behavior = str(spec.behavior)
+	b.kind = int(spec.get("tile", 0))
+	b.crit = crit
+	b.target = target if b.behavior == "seek" else null
+	b.target_serial = target.id if target else -1
+	b.pierces = int(spec.pierce) + int(powers.get("fusion", 0))
+	b.bounces = int(powers.get("ricochet", 0))
+	b.chain_range = 78.0 * int(powers.get("chain", 0))
+	b.radius = float(spec.area) + (16 * rank if b.behavior == "splash" else 0)
+	shots.append(b)
+	discharges += 1
 
-func unfinished_misses() -> int:
-	var pending: Array[Loadout.Volley] = []
-	for bolt: EnergyBolt in returned:
-		if bolt.volley != null and bolt.volley.hits == 0 and not bolt.volley in pending:
-			pending.append(bolt.volley)
-	return pending.size()
-
-func step_hostile(delta: float, shield: ShieldController) -> void:
-	last_catch_age += delta
-	for i: int in range(hostile.size() - 1, -1, -1):
-		var bolt := hostile[i]
-		bolt.previous = bolt.pos
-		var end := bolt.pos + bolt.velocity * delta
-		var spent := false
-		if not bolt.passed_shield:
-			var crossing := _crossing(bolt.pos, end, Vector2.ZERO, balance.shield_radius)
-			if crossing >= 0.0:
-				bolt.passed_shield = true
-				var point := bolt.pos.lerp(end, crossing)
-				if shield.covers(point):
-					if shield.ammo.store(bolt.kind):
-						spent = true
-						last_catch_age = (1.0 - crossing) * delta
-						caught.emit(point, bolt.kind)
-					else:
-						bolt.storage_rejected = true
-						effect.emit(&"overflow", point, balance.costs[bolt.kind])
-		if not spent and _crossing(bolt.pos, end, Vector2.ZERO, balance.core_radius) >= 0.0:
-			spent = true
-			breach_from_overflow = bolt.storage_rejected
-			breach.emit(bolt.kind)
-			breach_from_overflow = false
-		bolt.pos = end
-		bolt.life -= delta
-		if spent or bolt.life <= 0.0:
-			recycled.append(bolt)
-			hostile.remove_at(i)
-
-	if pending_nova > 0:
-		clear_area(Vector2.ZERO, pending_nova)
-		pending_nova = 0.0
-
-func step_returned(delta: float, director: WaveDirector) -> void:
-	# Only step the generation present at the start of this tick.
-	for i: int in range(returned.size() - 1, -1, -1):
-		var bolt := returned[i]
-		if bolt.delay > 0:
-			bolt.delay -= delta
-			if bolt.delay <= 0:
-				effect.emit(&"echo_fire", bolt.pos, 1)
-			continue
-		bolt.previous = bolt.pos
-		bolt.life -= delta
-		if bolt.life <= 0.0 or not _travel(bolt, delta, director):
-			if bolt.volley != null:
-				bolt.volley.live -= 1
-				if bolt.volley.live == 0 and bolt.volley.hits == 0:
-					effect.emit(&"missed_return", bolt.pos, 1)
-			bolt.volley = null
-			bolt.charge = null
-			recycled.append(bolt)
-			returned.remove_at(i)
-
-func _travel(bolt: EnergyBolt, delta: float, director: WaveDirector) -> bool:
-	var remaining := delta
-	while remaining > 0.00001:
-		var step := bolt.velocity * remaining
-		var wall := GameBalance.ARENA
-		var tx := _wall_fraction(bolt.pos.x, step.x, wall.position.x, wall.end.x)
-		var ty := _wall_fraction(bolt.pos.y, step.y, wall.position.y, wall.end.y)
-		var stop := minf(1.0, minf(tx, ty))
-		var end := bolt.pos + step * stop
-		if not _collide(bolt, end, director):
-			return false
-		bolt.pos = end
-		if minf(tx, ty) > 1.0:
-			return true
-		if bolt.bounces <= 0:
-			return false
-		bolt.bounces -= 1
-		bolt.fan_axis = Vector2.ZERO
-		if tx <= ty + 0.00001:
-			bolt.velocity.x *= -1.0
-		if ty <= tx + 0.00001:
-			bolt.velocity.y *= -1.0
-		effect.emit(&"bounce", end, 1)
-		remaining *= 1.0 - stop
-	return true
-
-func _wall_fraction(point: float, travel: float, low: float, high: float) -> float:
-	if absf(travel) < 0.00001:
-		return INF
-	return maxf(0.0, ((high if travel > 0.0 else low) - point) / travel)
-
-func _collide(bolt: EnergyBolt, end: Vector2, director: WaveDirector) -> bool:
-	while true:
-		var victim: OrbitEnemy = null
-		var nearest := INF
-		for enemy: OrbitEnemy in director.enemies:
-			if enemy.health <= 0 or enemy.id in bolt.hit_ids or enemy.id in bolt.shared_targets:
-				continue
-			var reach := enemy.spec.hit_radius + (13.0 if bolt.fused else 5.0)
-			if bolt.fan_axis != Vector2.ZERO:
-				# The central lane belongs to the main lance, even on a large boss.
-				var offset := enemy.pos - bolt.fan_origin
-				if offset.dot(bolt.fan_axis) > 0 and absf(offset.cross(bolt.fan_axis)) <= reach:
-					continue
-			var fraction := _crossing(bolt.pos, end, enemy.pos, reach)
-			if fraction >= 0.0 and fraction < nearest:
-				nearest = fraction
-				victim = enemy
-		if victim == null:
-			return true
-		var impact := bolt.pos.lerp(end, nearest)
-		bolt.hit_ids.append(victim.id)
-		bolt.shared_targets.append(victim.id)
-		var volley := bolt.volley
-		if volley != null:
-			volley.hits += 1
-			if volley.hits == 1:
-				if bolt.fused:
-					effect.emit(&"fused_hit", bolt.pos, 1)
-				effect.emit(&"return_hit", impact, 1)
-			if bolt.primary and volley.timely and not volley.awarded:
-				volley.awarded = true
-				effect.emit(&"perfect_return", impact, 1)
-		_strike(victim, bolt.damage, director, volley)
-		var radius := balance.pulse_radius if bolt.native_pulse else 0.0
-		var effect_key := &"pulse_impact"
-		bolt.native_pulse = false
-		if bolt.charge != null and bolt.charge.pulse > 0.0:
-			radius = maxf(radius, bolt.charge.pulse)
-			bolt.charge.pulse = 0.0
-			effect_key = &"pulse"
-		if radius > 0:
-			_pulse(impact, radius, bolt.damage, victim.id, director, volley)
-			effect.emit(effect_key, impact, roundi(radius))
-		if bolt.primary and volley != null and volley.jump_range > 0:
-			_jump(victim, bolt, director)
-		if bolt.split_pierces >= 0:
-			_split(impact, bolt)
-			bolt.split_pierces = -1
-		if bolt.pierces == 0:
-			return false
-		bolt.pierces -= 1
-	return true
-
-func _split(point: Vector2, source: EnergyBolt) -> void:
-	for sign_value: float in [-1.0, 1.0]:
-		if returned.size() >= balance.return_limit:
-			break
-		var child := _take(point, source.velocity.rotated(sign_value * 0.44), source.kind, maxi(1, ceili(source.damage * 0.5)))
-		child.shard = true
-		child.bounces = source.bounces
-		child.pierces = source.split_pierces
-		child.life = source.life
-		child.hit_ids.assign(source.hit_ids)
-		_register(child, source.volley)
-	effect.emit(&"split", point, 2)
-
-func _strike(enemy: OrbitEnemy, damage: int, director: WaveDirector, volley: Loadout.Volley) -> void:
-	if enemy.health <= 0:
-		return
-	if volley != null:
-		if volley.first_target < 0:
-			volley.first_target = enemy.id
-		elif enemy.id != volley.first_target and not volley.multi_hit:
-			volley.multi_hit = true
-			effect.emit(&"multi_hit", enemy.pos, 2)
-	director.strike(enemy, damage)
-	if enemy.health == 0 and volley != null:
-		volley.deaths += 1
-		if volley.deaths == 2:
-			effect.emit(&"reaction", enemy.pos, 2)
-
-func _jump(from: OrbitEnemy, bolt: EnergyBolt, director: WaveDirector) -> void:
-	var nearest := bolt.volley.jump_range * bolt.volley.jump_range
-	var next: OrbitEnemy = null
+func ray_target(origin: Vector2, direction: Vector2, reach: float, director: WaveDirector, ignore: OrbitEnemy = null) -> OrbitEnemy:
+	var nearest := reach
+	var first: OrbitEnemy
 	for enemy: OrbitEnemy in director.enemies:
-		var distance := enemy.pos.distance_squared_to(from.pos)
-		if enemy != from and enemy.health > 0 and distance <= nearest:
-			next = enemy
+		if enemy==ignore or enemy.health <= 0: continue
+		var offset := enemy.pos - origin
+		var radius := enemy.spec.hit_radius + 6.0
+		var depth := offset.dot(direction)
+		var lateral := absf(offset.cross(direction))
+		if depth < 0 or lateral > radius: continue
+		var entry := maxf(0, depth - sqrt(radius * radius - lateral * lateral))
+		if entry < nearest:
+			first = enemy
+			nearest = entry
+	return first
+
+func ray_end(origin: Vector2, direction: Vector2, reach: float, e: OrbitEnemy) -> Vector2:
+	if e==null: return origin+direction*reach
+	var offset := e.pos-origin
+	var radius := e.spec.hit_radius+6
+	var lateral := offset.cross(direction)
+	var depth := maxf(0,offset.dot(direction)-sqrt(maxf(0.0,radius*radius-lateral*lateral)))
+	return origin+direction*minf(depth,reach)
+
+# The synchronous link signal keeps its two-point API for existing observers.
+var link_ink: StringName = &"healing"
+
+func paint_link(a: Vector2, b: Vector2, ink: StringName) -> void:
+	link_ink=ink
+	link.emit(a,b)
+	link_ink=&"healing"
+
+func vortex(source: OrbitEnemy,director: WaveDirector,power: float) -> void:
+	var previous := source
+	var visited: Array[int] = [source.id]
+	for i: int in 2:
+		director.grid.around(previous.pos,150,arcs)
+		var next: OrbitEnemy
+		var nearest := 150.0**2
+		for e: OrbitEnemy in arcs:
+			var distance := e.pos.distance_squared_to(previous.pos)
+			if e.health>0 and e.id not in visited and distance<nearest:
+				next=e
+				nearest=distance
+		if next==null: break
+		visited.append(next.id)
+		paint_link(previous.pos,next.pos,&"vortex")
+		if station_systems: station_systems.proc("thunder_vortex")
+		director.strike(next,power,false,false)
+		previous=next
+
+func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float, draw_arc: bool = true, weapon: String = "tesla", contact_point: Vector2 = Vector2.INF) -> void:
+	discharges += 1
+	impacts += 1
+	if draw_arc: paint_link(origin,e.pos,&"tesla")
+	direct_impacts += 1
+	primary_contact.emit(e,weapon,crit)
+	director.strike(e, power, crit, focus,false,weapon)
+	effect.emit(&"ordnance_hit",e.pos if contact_point==Vector2.INF else contact_point,ArsenalSpec.WEAPON_ORDER.find(weapon))
+	if reach > 0: chain(e, director, reach, power * 0.65, focus)
+
+func chain(source: OrbitEnemy, director: WaveDirector, reach: float, power: float, focused: bool) -> bool:
+	var next: OrbitEnemy
+	var nearest := reach * reach
+	director.grid.around(source.pos,reach,arcs)
+	for e: OrbitEnemy in arcs:
+		var distance := e.pos.distance_squared_to(source.pos)
+		if e != source and e.health > 0 and distance < nearest:
 			nearest = distance
-	if next != null:
-		bolt.volley.jump_range = 0
-		link.emit(from.pos, next.pos)
-		effect.emit(&"jump", next.pos, 1)
-		_strike(next, maxi(1, ceili(bolt.damage * 0.5)), director, bolt.volley)
+			next = e
+	if next:
+		paint_link(source.pos,next.pos,&"chain")
+		director.strike(next, power, false, focused)
+		effect.emit(&"reaction", next.pos, 1)
+	return next != null
 
-func _pulse(point: Vector2, radius: float, damage: int, direct_id: int, director: WaveDirector, volley: Loadout.Volley) -> void:
-	var radius_squared := radius * radius
-	for enemy: OrbitEnemy in director.enemies:
-		if enemy.id != direct_id and enemy.pos.distance_squared_to(point) <= radius_squared:
-			_strike(enemy, maxi(1, ceili(damage * 0.5)), director, volley)
-	clear_area(point, radius)
-
-func clear_area(point: Vector2, radius: float) -> void:
-	var radius_squared := radius * radius
+func step(dt: float, station: StationController, director: WaveDirector) -> void:
 	for i: int in range(hostile.size() - 1, -1, -1):
-		if hostile[i].pos.distance_squared_to(point) <= radius_squared:
-			recycled.append(hostile[i])
+		var b := hostile[i]
+		b.previous = b.pos
+		b.pos += b.velocity * dt
+		b.life -= dt
+		var radius := b.pos.length()
+		var stopped := false
+		if radius <= 168 and radius >= 94 and station.intercept(b.pos):
+			intercepts += 1
+			effect.emit(&"shield_contact", b.pos, b.kind)
+			stopped = true
+		elif b.behavior == "shell":
+			if (b.pos-b.mark).dot(b.velocity) >= 0:
+				if b.mark.length() <= b.radius+14: breach.emit(b.damage)
+				effect.emit(&"blast",b.mark,roundi(b.radius))
+				stopped = true
+		elif radius <= 48:
+			breach.emit(b.damage)
+			stopped = true
+		if stopped or b.life <= 0:
+			pool.append(b)
 			hostile.remove_at(i)
-
-static func _crossing(start: Vector2, end: Vector2, center: Vector2, radius: float) -> float:
-	if start.distance_squared_to(center) <= radius * radius:
-		return 0.0
-	return Geometry2D.segment_intersects_circle(start, end, center, radius)
+	for i: int in range(shots.size() - 1, -1, -1):
+		var b := shots[i]
+		b.previous = b.pos
+		if b.target != null and b.target.id == b.target_serial and b.target.health > 0:
+			var turn := rotate_toward(b.velocity.angle(), b.pos.angle_to_point(b.target.pos), dt * 5.7)
+			b.velocity = Vector2.from_angle(turn) * b.speed
+		if b.behavior=="seek":
+			b.trail_clock -= dt
+			if b.trail_clock<=0:
+				b.trail_clock=0.045
+				b.trail.append(b.pos)
+				if b.trail.size()>6: b.trail.remove_at(0)
+		var end := b.pos + b.velocity * dt
+		b.life -= dt
+		if b.bounces > 0 and (absf(end.x) >= 465 or absf(end.y) >= 507):
+			if absf(end.x) >= 465: b.velocity.x *= -1
+			if absf(end.y) >= 507: b.velocity.y *= -1
+			b.bounces -= 1
+			b.life += 0.8
+			end = b.pos + b.velocity * dt
+		director.grid.around((b.pos+end)*0.5,72.0+b.pos.distance_to(end)*0.5,sweep)
+		for e: OrbitEnemy in sweep:
+			if e.health <= 0 or e.id in b.hit_ids: continue
+			var closest := Geometry2D.get_closest_point_to_segment(e.pos, b.pos, end)
+			if closest.distance_squared_to(e.pos) > pow(e.spec.hit_radius + 6.0, 2): continue
+			b.hit_ids.append(e.id)
+			if b.hit_ids.size() == 1: impacts += 1
+			var focus := b.target_serial == e.id
+			if not b.secondary and b.hit_ids.size()==1:
+				direct_impacts += 1
+				primary_contact.emit(e,b.weapon,b.crit)
+			director.strike(e,b.damage,b.crit,focus,b.behavior=="line" or b.pierces>0,b.weapon)
+			effect.emit(&"ordnance_hit",closest,ArsenalSpec.WEAPON_ORDER.find(b.weapon))
+			if b.evolved=="hyper_rail" and b.hit_ids.size()==1 and e.fracture>0:
+				var direction:=b.velocity.normalized()
+				var second:=ray_target(e.pos,direction,210,director,e)
+				if second:
+					if station_systems: station_systems.proc("hyper_rail")
+					director.strike(second,b.damage*0.62,false,false,true)
+					paint_link(e.pos,ray_end(e.pos,direction,210,second),&"rail")
+			if b.evolved=="shrapnel_storm" and b.hit_ids.size()==1:
+				if chain(e,director,75,b.damage*0.48,false) and station_systems: station_systems.proc("shrapnel_storm")
+			if b.behavior == "slow": e.slow_left = 2.0
+			if b.radius > 0:
+				director.grid.around(e.pos,b.radius,area_hits)
+				for nearby: OrbitEnemy in area_hits:
+					if nearby != e and nearby.health > 0 and e.pos.distance_squared_to(nearby.pos) <= b.radius * b.radius:
+						director.strike(nearby, b.damage * 0.65, false, false)
+				effect.emit(&"blast", e.pos, roundi(b.radius))
+				if b.evolved=="cluster_nova" and station_systems:
+					station_systems.proc("cluster_nova")
+					for side: int in [-1,1]:
+						station_systems.area("cluster",e.pos+b.velocity.normalized().rotated(side*0.9)*51,56,0.23+0.05*side,b.damage*0.39,4)
+			if b.chain_range > 0: chain(e, director, b.chain_range, b.damage * 0.5, focus)
+			if b.pierces <= 0:
+				b.life = 0
+				break
+			b.pierces -= 1
+		b.pos = end
+		if b.life <= 0:
+			b.target = null
+			pool.append(b)
+			shots.remove_at(i)

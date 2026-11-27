@@ -1,0 +1,35 @@
+[
+  {
+    "active": 150.449999999995,
+    "active_cpm": 152.741774675977,
+    "attempts": 3,
+    "credits": 383,
+    "drafts": 11,
+    "id": "campaign",
+    "losses": 0,
+    "wall": 180.008579,
+    "wall_cpm": 127.660582221473
+  },
+  {
+    "active": 160.783333333353,
+    "active_cpm": 229.501399398748,
+    "attempts": 1,
+    "credits": 615,
+    "drafts": 9,
+    "id": "endless",
+    "losses": 0,
+    "wall": 180.008579,
+    "wall_cpm": 204.990229937874
+  },
+  {
+    "active": 146.349999999994,
+    "active_cpm": 305.432183122663,
+    "attempts": 2,
+    "credits": 745,
+    "drafts": 14,
+    "id": "boss_rush",
+    "losses": 1,
+    "wall": 180.008579,
+    "wall_cpm": 248.321498054823
+  }
+]

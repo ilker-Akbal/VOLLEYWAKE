@@ -1,10 +1,10 @@
 # VOLLEYWAKE privacy notice
 
-Development draft for 0.8.0, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
+Development draft for 0.9.1, 26 November 2026. The publisher must supply its legal identity, contact, territories and effective date before a public launch.
 
 ## Playing and research
 
-All four modes run offline. The app stores language, sound, graphical settings, tutorial, scores, achievements, equipment, earned crystals and save recovery copies on the device. The research edition contains no advertising or billing SDK. Starting a playtest in Settings creates an isolated profile and a local session file. Sharing it is a separate player decision.
+Campaign, Endless, Boss Rush and the training missions run offline. Your device stores campaign levels and stars, Credits, permanent upgrades, equipped weapons and attachments, earned Crystals, current and historical scores, achievements, tutorial progress, settings and recovery copies of your profile. The research edition contains no advertising or billing SDK. Starting a playtest in Settings creates an isolated profile and a local session file. Sharing it is a separate player decision.
 
 ## Advertising on Android
 

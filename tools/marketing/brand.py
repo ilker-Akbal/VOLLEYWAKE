@@ -19,17 +19,17 @@ PRIVATE_RENDERER = ROOT / "build/phase-7/brand-renderer"
 if PRIVATE_RENDERER.is_dir():
     sys.path.insert(0, str(PRIVATE_RENDERER))
 import resvg_py
-from PIL import Image, ImageChops
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
+from PIL import Image, ImageChops
 
 MARKET = ROOT / "marketing"
 INK, DEEP, TEAL = "#0b1420", "#102d38", "#55e8d0"
 GOLD, CORAL, PAPER = "#ffd071", "#ff716a", "#f5f2e8"
 ICE, STEEL, FADE = "#d1fff3", "#376171", "#8aabb1"
 MOTIFS = (
-    ("catch-shield", "Catch shield", "Yakalama kalkanı"),
-    ("turn-salvo", "Turn salvo", "Ters salvo"),
+    ("catch-shield", "Orbital shield", "Yörünge kalkanı"),
+    ("turn-salvo", "Twin salvo", "Çift salvo"),
     ("wake-core", "Wake core", "İz çekirdeği"),
 )
 SMALL = (32, 48, 64, 128, 192)
@@ -224,7 +224,7 @@ def symbol(kind, mode="flat", ink=None):
         if not ink:
             base += band(50, 50, 39, 37.7, 172, 273, light, 0)
             base += band(50, 50, 29.5, 27.5, 41, 104, darkmint, 1)
-        # One stored bolt is a kite; the spent return has a notched, directional tail.
+        # The inner core and emitter share the forward bearing.
         base += path("M33 54 48 41 63 48 49 65Z", mint)
         if not ink:
             base += path("M33 54 48 41 49 54Z", light)
@@ -234,7 +234,7 @@ def symbol(kind, mode="flat", ink=None):
             base += path("M65 28 89 12 67 25 63 23Z", warm)
         return base
     if kind == "turn-salvo":
-        # Incoming and rebounding projectiles meet at a padded bend; retain a clean gap.
+        # Separate the two salvos with an open bend.
         base = path("M10 20 26 21 49 50 40 63 23 42 27 41Z", red)
         if not ink:
             base += path("M10 20 26 21 43 43 36 41Z", coral_light)
@@ -315,7 +315,8 @@ def lockup(title, kind, ground="ink", solid=False, mono=False):
     body = rect(0, 0, 980, 230, PAPER if paper else INK) if solid else ""
     body += group(symbol(kind, "paper" if paper else "flat", ink), 19, 7, 2.12)
     body += wordmark(title, 259, 72, 684, letters)
-    return svg(980, 230, body, f"{title} · {kind} · {ground}")
+    name = next(en for slug, en, _ in MOTIFS if slug == kind)
+    return svg(980, 230, body, f"{title} · {name} · {ground}")
 
 
 def icon_sheet(title):
@@ -400,14 +401,23 @@ def feature(title, language):
     b += line("M423 500C508 449 538 412 579 358L658 264", TEAL, 0.7, 0.55)
     b += line("M834 163 990 44 M840 172 997 53 M833 188 972 80", GOLD, 1.1, 0.37)
     b += line("M-8 26 122 26 M893 470 1064 470", STEEL, 0.8, 0.45)
-    # Incoming enemy fire, the thick shield and the outbound gold shard.
-    b += path("M438 489 575 382 556 392 622 336 584 394 583 383Z", "#bd5e57")
-    b += path("M549 407 620 337 607 367 583 383 590 370Z", CORAL)
-    b += path("M615 324 631 309 626 321 614 332Z", CORAL)
+    # A coral attacker crosses the orbital track while the emitter fires along its own axis.
+    b += group(
+        path("M0 -18 18 13 5 7 0 16 -5 7 -18 13Z", CORAL)
+        + path("M0 -12 5 3 0 0 -5 3Z", "#f9ccb0"),
+        548,
+        365,
+        1.15,
+        "rotate(30)",
+    )
+    b += line("M516 403l-24 24 M523 410l-18 19", CORAL, 2.0, 0.60)
     b += group(symbol("catch-shield", "full"), 557, 71, 3.57)
-    b += path("M872 120 927 75 901 106 896 106 879 117Z", GOLD)
-    b += path("M918 86 961 53 931 82Z", "#ffe7a0")
-    b += line("M536 388 509 408 M553 395 527 415", CORAL, 1.6, 0.75)
+    for xx, yy, scale in ((860, 159, 1.0), (892, 128, 0.82), (919, 102, 0.62)):
+        b += group(path("M-4 11 6 -13 10 -14 -1 12Z", GOLD), xx, yy, scale)
+    drone = path("M0 -14 14 -3 10 9 2 5 -7 12 -15 4 -9 -3Z", "#84e6d1")
+    drone += path("M-4 -3 4 -6 8 -1 0 5Z", "#e6fff2")
+    b += group(drone, 870, 356, 1.12, "rotate(18)")
+    b += line("M894 353l14 -4 M915 347l11 -3", TEAL, 2.5, 0.84)
     for xx, yy, color, s in (
         (639, 103, TEAL, 3),
         (963, 221, GOLD, 3),
@@ -419,15 +429,14 @@ def feature(title, language):
     ):
         b += path(f"M{xx} {yy - s}l{s} {s} -{s} {s} -{s} -{s}Z", color)
     if language:
-        b += wordmark(title, 72, 118 if language == "en" else 91, 267, PAPER)
-        if language == "en":
-            words = ("THEIR AMMO.", "YOUR WEAPON.")
-            y = (238, 314)
-            size = (87, 87)
-        else:
-            words = ("ONLARIN", "MÜHİMMATI.", "SENİN SİLAHIN.")
-            y = (205, 282, 359)
-            size = (67, 69, 71)
+        b += wordmark(title, 72, 77, 267, PAPER)
+        words = (
+            ("BUILD.", "DEFEND.", "DOMINATE.")
+            if language == "en"
+            else ("GELİŞTİR.", "SAVUN.", "HÜKMET.")
+        )
+        y = (192, 275, 358)
+        size = (89, 89, 89)
         for i, word in enumerate(words):
             b += caption(
                 word,
@@ -444,8 +453,8 @@ def feature(title, language):
         f"{title} · "
         + (
             {
-                "en": "Their ammo. Your weapon.",
-                "tr": "Onların mühimmatı. Senin silahın.",
+                "en": "BUILD. DEFEND. DOMINATE.",
+                "tr": "GELİŞTİR. SAVUN. HÜKMET.",
                 None: "orbital key art",
             }[language]
         ),
