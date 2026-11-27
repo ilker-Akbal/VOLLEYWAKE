@@ -1,0 +1,381 @@
+{
+  "evolutions": {
+    "absolute_zero": {
+      "activations": {
+        "absolute_zero": 8,
+        "emp": 2
+      },
+      "after_release": 0,
+      "primary_hits": 24,
+      "shots": 24
+    },
+    "armada": {
+      "activations": {
+        "armada": 3,
+        "interceptors": 3
+      },
+      "after_release": 0,
+      "primary_hits": 30,
+      "shots": 50
+    },
+    "cluster_nova": {
+      "activations": {
+        "cluster_nova": 13,
+        "minefield": 2
+      },
+      "after_release": 0,
+      "primary_hits": 13,
+      "shots": 13
+    },
+    "hellstorm": {
+      "activations": {
+        "hellstorm": 14,
+        "targeting": 15
+      },
+      "after_release": 0,
+      "primary_hits": 15,
+      "shots": 15
+    },
+    "hyper_rail": {
+      "activations": {
+        "armor_breaker": 4,
+        "hyper_rail": 11
+      },
+      "after_release": 0,
+      "primary_hits": 13,
+      "shots": 13
+    },
+    "shrapnel_storm": {
+      "activations": {
+        "multi_shot": 9,
+        "shrapnel_storm": 90
+      },
+      "after_release": 0,
+      "primary_hits": 90,
+      "shots": 18
+    },
+    "solar_lance": {
+      "activations": {
+        "critical_reactor": 1,
+        "solar_lance": 71
+      },
+      "after_release": 0,
+      "primary_hits": 75,
+      "shots": 75
+    },
+    "thunder_vortex": {
+      "activations": {
+        "gravity_well": 2,
+        "thunder_vortex": 10
+      },
+      "after_release": 0,
+      "primary_hits": 17,
+      "shots": 17
+    },
+    "tri_pulse": {
+      "activations": {
+        "tri_pulse": 33
+      },
+      "after_release": 0,
+      "primary_hits": 33,
+      "shots": 33
+    },
+    "vulcan_storm": {
+      "activations": {
+        "vulcan_storm": 20
+      },
+      "after_release": 0,
+      "primary_hits": 68,
+      "shots": 68
+    }
+  },
+  "ladders": [
+    {
+      "active_seconds": 3600.01666666658,
+      "allocated_bolts": 11,
+      "allocated_enemies": 5,
+      "attempts": 92,
+      "bosses": 9,
+      "credits": 15525,
+      "deaths": 0,
+      "longest_run": 73.1833333333305,
+      "max_areas": 1,
+      "max_enemies": 5,
+      "mode": "campaign",
+      "peak_projectiles": 11,
+      "ticks": 224921
+    },
+    {
+      "active_seconds": 3600.00000001823,
+      "allocated_bolts": 46,
+      "allocated_enemies": 10,
+      "attempts": 1,
+      "bosses": 81,
+      "credits": 18663,
+      "deaths": 0,
+      "longest_run": 3600.00000001823,
+      "max_areas": 0,
+      "max_enemies": 10,
+      "mode": "endless",
+      "peak_projectiles": 46,
+      "ticks": 216720
+    },
+    {
+      "active_seconds": 3600.01666666658,
+      "allocated_bolts": 12,
+      "allocated_enemies": 2,
+      "attempts": 41,
+      "bosses": 130,
+      "credits": 8689,
+      "deaths": 40,
+      "longest_run": 184.450000000039,
+      "max_areas": 3,
+      "max_enemies": 2,
+      "mode": "boss_rush",
+      "peak_projectiles": 12,
+      "ticks": 219421
+    }
+  ],
+  "retention": [
+    {
+      "alloc_bolts": 32,
+      "alloc_enemies": 10,
+      "bosses": 86,
+      "bytes_change_after_300s": 77708,
+      "mode": "endless",
+      "peak_areas": 8,
+      "samples": [
+        {
+          "bytes": 112917907,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1717,
+          "patches": 2,
+          "seconds": 300,
+          "shots": 5
+        },
+        {
+          "bytes": 112940859,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1724,
+          "patches": 1,
+          "seconds": 600,
+          "shots": 8
+        },
+        {
+          "bytes": 112980531,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1741,
+          "patches": 4,
+          "seconds": 900,
+          "shots": 14
+        },
+        {
+          "bytes": 112984691,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1742,
+          "patches": 3,
+          "seconds": 1200,
+          "shots": 14
+        },
+        {
+          "bytes": 112989259,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1745,
+          "patches": 6,
+          "seconds": 1500,
+          "shots": 24
+        },
+        {
+          "bytes": 112986431,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1741,
+          "patches": 2,
+          "seconds": 1800,
+          "shots": 15
+        },
+        {
+          "bytes": 112987675,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1741,
+          "patches": 2,
+          "seconds": 2100,
+          "shots": 22
+        },
+        {
+          "bytes": 112988235,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1742,
+          "patches": 3,
+          "seconds": 2400,
+          "shots": 14
+        },
+        {
+          "bytes": 112994343,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1744,
+          "patches": 3,
+          "seconds": 2700,
+          "shots": 17
+        },
+        {
+          "bytes": 112996343,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1745,
+          "patches": 4,
+          "seconds": 3000,
+          "shots": 23
+        },
+        {
+          "bytes": 112997371,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1745,
+          "patches": 4,
+          "seconds": 3300,
+          "shots": 21
+        },
+        {
+          "bytes": 112995615,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1743,
+          "patches": 2,
+          "seconds": 3600,
+          "shots": 14
+        }
+      ],
+      "seconds": 3600.00000001823,
+      "sector": 433
+    },
+    {
+      "alloc_bolts": 31,
+      "alloc_enemies": 3,
+      "bosses": 354,
+      "bytes_change_after_300s": 48356,
+      "mode": "boss_rush",
+      "peak_areas": 8,
+      "samples": [
+        {
+          "bytes": 112923191,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1719,
+          "patches": 3,
+          "seconds": 300,
+          "shots": 7
+        },
+        {
+          "bytes": 112965131,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1735,
+          "patches": 3,
+          "seconds": 600,
+          "shots": 24
+        },
+        {
+          "bytes": 112962195,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1732,
+          "patches": 0,
+          "seconds": 900,
+          "shots": 19
+        },
+        {
+          "bytes": 112966703,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1734,
+          "patches": 1,
+          "seconds": 1200,
+          "shots": 18
+        },
+        {
+          "bytes": 112967339,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1734,
+          "patches": 1,
+          "seconds": 1500,
+          "shots": 4
+        },
+        {
+          "bytes": 112968023,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1734,
+          "patches": 1,
+          "seconds": 1800,
+          "shots": 7
+        },
+        {
+          "bytes": 112972147,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1736,
+          "patches": 3,
+          "seconds": 2100,
+          "shots": 28
+        },
+        {
+          "bytes": 112975023,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1738,
+          "patches": 5,
+          "seconds": 2400,
+          "shots": 21
+        },
+        {
+          "bytes": 112974679,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1737,
+          "patches": 4,
+          "seconds": 2700,
+          "shots": 18
+        },
+        {
+          "bytes": 112975491,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1737,
+          "patches": 4,
+          "seconds": 3000,
+          "shots": 17
+        },
+        {
+          "bytes": 112976543,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1737,
+          "patches": 4,
+          "seconds": 3300,
+          "shots": 17
+        },
+        {
+          "bytes": 112971547,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1733,
+          "patches": 0,
+          "seconds": 3600,
+          "shots": 0
+        }
+      ],
+      "seconds": 3600.00000001823,
+      "sector": 355
+    }
+  ]
+}

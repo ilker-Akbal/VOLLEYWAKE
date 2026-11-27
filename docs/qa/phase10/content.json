@@ -1,0 +1,59 @@
+{
+  "weapons": {
+    "pulse": {
+      "pcm_sha256": "96901e8a5528bebe3aceab5fc02f122c3911c99ac9c851a1fd9f362aa3525187",
+      "seconds": 0.19,
+      "scene_png_sha256": "17ada6af0c5e9e692e13118afa87db43e9df81b26e026909e25c37bdb218b5c2"
+    },
+    "gatling": {
+      "pcm_sha256": "712270525d2ceb3218f819b18bd5786dc7a64ae344e665600f84f8980c4d956a",
+      "seconds": 0.1,
+      "scene_png_sha256": "be865cf064c08081b620b6bed691651b2b1eeb44565aeaf7bfa4f10a1773d415"
+    },
+    "railgun": {
+      "pcm_sha256": "f698d23ed7246fe24e79db879ced047752789682d774dce9a02705c32d43c677",
+      "seconds": 0.3,
+      "scene_png_sha256": "b7d348f39a71e842414fe492bceee27b58d483bf414f55950dbc7e74dbc67e75"
+    },
+    "plasma": {
+      "pcm_sha256": "4758b3b8a99164575662081b3d840e8d4300fbd064579a69e33cc714fd13beb2",
+      "seconds": 0.35,
+      "scene_png_sha256": "e6f4b90784800242c390033174b7a64bcbf78b3dac3d3466c5ab502c1ae86258"
+    },
+    "tesla": {
+      "pcm_sha256": "7e363d6ddf336059841c7feeed8b3a4b1e9253e55f10d06eb73da31b10146426",
+      "seconds": 0.24,
+      "scene_png_sha256": "ce47bfe2fec6526926c9a494f2d655b0b9dca9f8a595803c91ff8b4c403d6027"
+    },
+    "missiles": {
+      "pcm_sha256": "d16b12c71d00f1f228e1326744944aac3598ea3fe72bc68302c0d5ae85bffde9",
+      "seconds": 0.34,
+      "scene_png_sha256": "d19bed35b4be568c2c0aa6bed6b3f3429a5f3851885b2658509a05631ecc0ec5"
+    },
+    "beam": {
+      "pcm_sha256": "d457c0e17d39943437d6bfc38afdb39c0ad13b2de11a0254594969a0ee542a30",
+      "seconds": 0.16,
+      "scene_png_sha256": "a3c0bb88444e259ec6950f6d3b754e34da3b7d8647b28811eb1136adcb7fd0fb"
+    },
+    "frost": {
+      "pcm_sha256": "ea20bfc80b9943cb3a1265c55b944f78b1cb8c894c030dcc4e725b1873e5b9f2",
+      "seconds": 0.28,
+      "scene_png_sha256": "b90b0a22dd372bba0f21ed7daa0aecb0e7b7f315af232b52792f44aafba6673a"
+    },
+    "scatter": {
+      "pcm_sha256": "707446606138f1132d1072801c65610bf2fe56f03d2cf0581319b1b60e2a1438",
+      "seconds": 0.19,
+      "scene_png_sha256": "19eb442f496847eb9740b7bf07ea8d07434b67bd4c081d502c22e0897c18e31e"
+    },
+    "drone_gun": {
+      "pcm_sha256": "57577a9bdf652bcf781c531782c85ebba881ebc2e63ba6d0d0cf5857d7420ffe",
+      "seconds": 0.16,
+      "scene_png_sha256": "fe6c3187e77940d4e1646c9bff94306fdf47506a29a3722abfbdca1d6bd9e2cd"
+    }
+  },
+  "art": {
+    "ordnance.svg": "914a7e8e1208b62baba5318af7e046b1075e10024c80aba2993630802f6a297f",
+    "station_hardware.svg": "636dcd0c6e46e9b1749d5bd4b0307bf3562e299f8b9dac787f5689301dea8dee",
+    "orbit_horizons.webp": "3d52a35517ab903e2d927f2f65126a7c8615822b5d732b960b44d32375393ac2"
+  }
+}
