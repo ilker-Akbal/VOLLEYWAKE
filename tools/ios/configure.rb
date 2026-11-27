@@ -1,0 +1,73 @@
+# Attach application source and the official pinned SwiftPM products to the exported target.
+require 'xcodeproj'
+require 'json'
+require 'pathname'
+
+project_path, mode, shared_path, settings_path = ARGV
+settings = JSON.parse(File.read(settings_path))
+project = Xcodeproj::Project.open(project_path)
+target = project.targets.find { |item| item.product_type == 'com.apple.product-type.application' } or abort 'No application target'
+objects = Xcodeproj::Project::Object
+group = project.main_group.new_group('VOLLEYWAKE Publisher', 'PublisherSources')
+ads = settings.fetch('enable_ads')
+shared = Pathname.new(shared_path)
+ads_source = group.new_file('VolleyAds.mm')
+file = target.source_build_phase.add_file_reference(ads_source)
+file.settings = {'COMPILER_FLAGS' => ads ? '-fobjc-arc -DVOLLEY_ADS=1' : '-fobjc-arc'}
+target.source_build_phase.add_file_reference(group.new_file('Runtime.swift'))
+# InfoPlist.strings belongs to an Xcode localized variant group.
+localized = project.new(Xcodeproj::Project::Object::PBXVariantGroup)
+localized.name = 'InfoPlist.strings'
+localized.source_tree = '<group>'
+group.children << localized
+['en','tr'].each do |lang|
+  ref = localized.new_file("#{lang}.lproj/InfoPlist.strings")
+  ref.name = lang
+  project.root_object.known_regions << lang unless project.root_object.known_regions.include?(lang)
+end
+target.resources_build_phase.add_file_reference(localized)
+if ads
+  [['GoogleMobileAds','https://github.com/googleads/swift-package-manager-google-mobile-ads.git','13.13.0'],
+   ['GoogleUserMessagingPlatform','https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git','3.1.0']].each do |name,url,version|
+    package = project.new(objects::XCRemoteSwiftPackageReference)
+    package.repositoryURL = url
+    package.requirement = {'kind' => 'exactVersion','version' => version}
+    project.root_object.package_references << package
+    dep = project.new(objects::XCSwiftPackageProductDependency)
+    dep.package = package
+    dep.product_name = name
+    target.package_product_dependencies << dep
+    linked = project.new(objects::PBXBuildFile)
+    linked.product_ref = dep
+    target.frameworks_build_phase.files << linked
+  end
+  target.add_system_framework('AppTrackingTransparency')
+end
+target.build_configurations.each do |config|
+  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+  config.build_settings['SWIFT_VERSION'] = '5.0'
+  config.build_settings['CLANG_ENABLE_MODULES'] = 'YES'
+  config.build_settings['ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES'] = 'YES'
+  config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = settings.fetch('bundle_id')
+  config.build_settings['DEVELOPMENT_TEAM'] = settings.fetch('team_id','')
+  config.build_settings['MARKETING_VERSION'] = '1.0.0'
+  config.build_settings['CURRENT_PROJECT_VERSION'] = settings.fetch('build_number').to_s
+  config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+end
+if mode != 'distribution'
+  check = target.new_shell_script_build_phase('Development scheme archive guard')
+  check.shell_script = 'if [ "$ACTION" = install ] || [ "$CONFIGURATION" = Release ]; then echo "Use the distribution project for archiving" >&2; exit 1; fi'
+end
+project.save
+scheme = Xcodeproj::XCScheme.new
+scheme.add_build_target(target)
+scheme.set_launch_target(target)
+scheme.save_as(project.path, target.name, true)
+if mode == 'simulator' && settings.fetch('enable_billing')
+  require 'rexml/document'
+  path = project.path + "xcshareddata/xcschemes/#{target.name}.xcscheme"
+  doc = REXML::Document.new(File.read(path))
+  doc.elements['Scheme/LaunchAction'].add_element('StoreKitConfigurationFileReference', {'identifier'=>'../../PublisherSources/VolleyWake.storekit'})
+  File.open(path,'w') { |f| doc.write(f) }
+end
+puts target.name

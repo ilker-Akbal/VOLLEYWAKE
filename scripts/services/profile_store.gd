@@ -19,9 +19,25 @@ var last_error: Error = OK
 var lock_owner := ""
 func _init(location: String = "user://profile.json") -> void:
 	path = location
+	data.language = initial_language(OS.get_locale_language())
 	if not path.is_empty():
 		data = _latest()
 	previous = data.duplicate(true)
+
+static func apple_path(lane: String) -> String:
+	match lane:
+		"sandbox": return "user://storekit-sandbox.json"
+		"xcode": return "user://storekit-xcode.json"
+	return "user://profile.json"
+
+static func player_path() -> String:
+	if OS.get_name() == "iOS" and Engine.has_singleton("VolleyStoreKit"):
+		var lane := int(Engine.get_singleton("VolleyStoreKit").call("profileLane"))
+		return apple_path("sandbox" if lane == 1 else ("xcode" if lane == 2 else "production"))
+	return "user://profile.json"
+
+static func initial_language(locale: String) -> String:
+	return "tr" if locale.to_lower().replace("-","_").get_slice("_",0) == "tr" else "en"
 
 static func _count(value: Variant, maximum: int = 2000000000) -> int:
 	return clampi(int(value), 0, maximum) if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)) else 0
@@ -66,6 +82,7 @@ func _latest() -> Dictionary:
 
 func _normalize(raw: Dictionary) -> Dictionary:
 	var out := INITIAL.duplicate(true)
+	out.language = initial_language(OS.get_locale_language())
 	for key: String in INITIAL:
 		if not raw.has(key):
 			continue

@@ -48,7 +48,7 @@ func setup(store: ProfileStore, skip: bool, test_double: RewardedProvider = null
 		if not store.path.is_empty() and not store.path.replace("\\","/").begins_with(OS.get_temp_dir().replace("\\","/")+"/"): return
 		provider = test_double
 	elif AdPolicy.native_build():
-		provider = AdMobRewardedProvider.new()
+		provider = IOSAdsProvider.new() if OS.get_name() == "iOS" else AdMobRewardedProvider.new()
 	if not provider.available(): return
 	native_test = true
 	provider.consent.connect(_consent)

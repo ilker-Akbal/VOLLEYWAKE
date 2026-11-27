@@ -247,11 +247,17 @@ func _bridge_checks() -> void:
 	bridge.billing_event.emit("final",JSON.stringify({"digest":key,"code":0}))
 	await process_frame
 	check(p.data.commerce.entries[key].final=="done","native settlement completes durable row")
+	service.restore()
+	check(service.presenting() and not service.can_pay("crystals_100"),"manual Play restore reserves presentation")
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","requested":true,"code":0,"items":[],"complete":true}))
+	await process_frame
+	check(service.state=="No restorable" and not service.presenting() and p.paid_balance()==100,"empty explicit restore preserves paid balance")
+	service.restore()
 	var permanent := "existing-store-order".sha256_text()
 	row = {"product_id":"remove_ads","digest":permanent,"quantity":1,"verified":true,"state":"purchased","acknowledged":true}
-	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":0,"items":[row]}))
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","requested":true,"complete":true,"code":0,"items":[row]}))
 	await process_frame
-	check(p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
+	check(service.state=="Restored" and p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
 	service.free()
 	var apple := Fake.new("ios")
 	service = BillingService.new()

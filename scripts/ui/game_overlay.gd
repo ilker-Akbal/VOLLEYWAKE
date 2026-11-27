@@ -47,6 +47,9 @@ func render(which: StringName, animate: bool = true) -> void:
 	dim.color = Color(0.012, 0.031, 0.056, 0.85)
 	UIKit.place(dim, self, Rect2(-4000, -4000, 9080, size.y + 8000))
 	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 1000.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
+	if which == &"about":
+		for action: String in ["privacy_link","support_link"]:
+			if not publisher_link(action).is_empty(): height += 132.0
 	if which == &"settings" and run.state == RunSession.State.MENU: height = 2060.0 if _ad_settings() else 1750.0
 	if which == &"result" and run.reward.is_empty() and profile.last_error != OK: height += 140
 	if which == &"result" and _ad_result(): height += 150.0
@@ -220,4 +223,16 @@ func _result() -> void:
 func _about() -> void:
 	_heading("VOLLEYWAKE  ·  "+str(ProjectSettings.get_setting("application/config/version")), tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
-	_button(&"back",650,true)
+	var y := 650
+	for action: String in ["privacy_link","support_link"]:
+		if not publisher_link(action).is_empty():
+			_button(StringName(action),y)
+			y += 132
+	_button(&"back",y,true)
+
+static func publisher_link(action: String) -> String:
+	var values: JSON = preload("res://resources/store/publisher_links.json")
+	var key := "privacy" if action == "privacy_link" else "support"
+	var link := str(values.data.get(key,"")).strip_edges()
+	if link.begins_with("https://") or (key == "support" and link.begins_with("mailto:")): return link
+	return ""

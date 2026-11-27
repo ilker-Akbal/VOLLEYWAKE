@@ -1,0 +1,176 @@
+{
+  "identifier": "e1966191-ab98-5df8-8b7d-07b371fd8776",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "10cf37f8-b6e9-55a2-b91a-436d84f1063c",
+      "localizations": [
+        {
+          "description": "Adds 100 crystals to your wallet. Crystals do not expire.",
+          "displayName": "100 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 100 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "100 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_100",
+      "referenceName": "100 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "1b3a34b7-52fc-50e7-99c5-94037be29558",
+      "localizations": [
+        {
+          "description": "Adds 550 crystals to your wallet. Crystals do not expire.",
+          "displayName": "550 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 550 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "550 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_550",
+      "referenceName": "550 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "c46d924b-8eab-5e6b-99d8-66046f15e810",
+      "localizations": [
+        {
+          "description": "Adds 1200 crystals to your wallet. Crystals do not expire.",
+          "displayName": "1200 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 1200 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "1200 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_1200",
+      "referenceName": "1200 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "1e5c9a7f-01cb-5171-bb04-d9118f3f6330",
+      "localizations": [
+        {
+          "description": "Adds 2500 crystals to your wallet. Crystals do not expire.",
+          "displayName": "2500 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 2500 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "2500 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_2500",
+      "referenceName": "2500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "5c7b2749-5f7a-560b-8e1d-6e1efb73f8c7",
+      "localizations": [
+        {
+          "description": "Adds 5500 crystals to your wallet. Crystals do not expire.",
+          "displayName": "5500 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 5500 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "5500 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_5500",
+      "referenceName": "5500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "8ca1334a-358f-5e85-a912-69b43e784bd3",
+      "localizations": [
+        {
+          "description": "Adds 12000 crystals to your wallet. Crystals do not expire.",
+          "displayName": "12000 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cüzdanına 12000 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "displayName": "12000 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_12000",
+      "referenceName": "12000 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "b0d8ae84-c3d8-510b-b049-a655769b1f81",
+      "localizations": [
+        {
+          "description": "Permanently removes banners and interstitial ads. Rewarded ads remain optional.",
+          "displayName": "Remove Ads",
+          "locale": "en_US"
+        },
+        {
+          "description": "Şerit ve zorunlu geçiş reklamlarını kalıcı olarak kaldırır. Ödüllü reklamlar isteğe bağlıdır.",
+          "displayName": "Reklamları Kaldır",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "remove_ads",
+      "referenceName": "Remove Ads",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "1ce457c6-22ae-5335-b6fa-4c0107df0fe9",
+      "localizations": [
+        {
+          "description": "Permanently unlocks the Launch Kite core and Twin Pennant trail.",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "Fırlatma Uçurtması çekirdeğini ve Çifte Flama izini kalıcı olarak açar.",
+          "displayName": "Başlangıç Paketi",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "starter_pack",
+      "referenceName": "Starter Pack",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_failTransactionsEnabled": false
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

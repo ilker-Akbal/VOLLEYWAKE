@@ -31,3 +31,10 @@ local.properties
 *.private
 *.p8
 *.pkcs12
+
+*.mobileprovision
+*.provisionprofile
+*.ipa
+*.xcarchive/
+*.p7b
+*.publisher.local.json

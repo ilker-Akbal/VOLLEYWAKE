@@ -1,0 +1,144 @@
+"""Generate a simulator app or a publisher-signable iOS Xcode project on macOS."""
+import argparse
+import json
+import os
+import platform
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools/release"))
+from publisher_config import validate_links
+from prepare_headers import GODOT_COMMIT, prepare
+
+DEMO = {"app_id":"ca-app-pub-3940256099942544~1458002511","banner":"ca-app-pub-3940256099942544/2435281174",
+        "interstitial":"ca-app-pub-3940256099942544/4411468910","rewarded":"ca-app-pub-3940256099942544/1712485313"}
+
+
+def inputs(cfg, mode):
+    if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+",cfg.get("bundle_id","")):
+        raise ValueError("Supply your registered Apple bundle ID")
+    if mode != "simulator" and not re.fullmatch(r"[A-Z0-9]{10}", cfg.get("team_id","")):
+        raise ValueError("Device export requires your Apple Team ID")
+    if type(cfg.get("build_number")) is not int or not 13 <= cfg["build_number"] <= 9999:
+        raise ValueError("Choose a build number from 13 to 9999 above any existing 1.0.0 upload")
+    for key in ("enable_billing","enable_ads","uses_tracking"):
+        if type(cfg.get(key)) is not bool: raise ValueError("Choose "+key)
+    if cfg["uses_tracking"] and not cfg["enable_ads"]: raise ValueError("Tracking requires an enabled ads configuration")
+    if cfg["uses_tracking"] and mode == "distribution":
+        domains = cfg.get("tracking_domains",[])
+        if not domains or not all(isinstance(x,str) and re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+",x) for x in domains):
+            raise ValueError("Supply the tracking domains actually used by your publisher configuration")
+    links = validate_links(cfg["privacy_url"],cfg["support_email"]) if mode == "distribution" or cfg.get("privacy_url") else {"privacy":"","support":""}
+    ids = cfg.get("admob",{}) if mode == "distribution" else DEMO
+    if cfg["enable_ads"] and mode == "distribution":
+        owner = ""
+        for name in DEMO:
+            match = re.fullmatch(r"(ca-app-pub-[0-9]{16})"+("~" if name=="app_id" else "/")+r"[0-9]{10}",ids.get(name,""))
+            if not match or "3940256099942544" in ids[name] or (owner and match[1]!=owner):
+                raise ValueError("Invalid live iOS AdMob identifier: "+name)
+            owner = match[1]
+    return links, ids
+
+
+def invoke(*args, **kwargs):
+    return subprocess.run([str(a) for a in args],check=True,**kwargs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path.home()/".config/volleywake/ios.json")
+    parser.add_argument("--mode",choices=["simulator","sandbox","distribution"],default="simulator")
+    parser.add_argument("--output",type=Path,help="New empty output directory for this generated project")
+    args=parser.parse_args()
+    if platform.system()!="Darwin": parser.error("macOS and Xcode 26+ required")
+    if not args.config.is_file(): parser.error("Copy tools/ios/publisher.example.json to "+str(args.config))
+    cfg=json.loads(args.config.read_text(encoding="utf-8-sig"))
+    links, ids=inputs(cfg,args.mode)
+    godot=os.getenv("GODOT_BIN","godot")
+    for command in (godot,"xcodebuild","xcrun","scons","git","bundle","ruby"):
+        if not shutil.which(command): parser.error("Missing tool: "+command)
+    version=subprocess.check_output([godot,"--version"],text=True).strip()
+    if not version.startswith("4.7.2.stable.official."+GODOT_COMMIT[:9]): parser.error("Use the official Godot 4.7.2 and its iOS export templates")
+    for output in (subprocess.check_output(["xcodebuild","-version"],text=True).split()[1],subprocess.check_output(["xcrun","--sdk","iphoneos","--show-sdk-version"],text=True).strip()):
+        if int(output.split(".")[0])<26: parser.error("Xcode and the iOS SDK must both be 26 or later")
+    dest=(args.output or ROOT/"build/release/1.0.0/ios"/args.mode).resolve()
+    dest.mkdir(parents=True,exist_ok=True)
+    if any(dest.iterdir()): parser.error("Output must be empty. Supply a new --output path for the next build.")
+    env=dict(os.environ,BUNDLE_GEMFILE=str(HERE/"Gemfile"),BUNDLE_PATH=str(ROOT/"build/ios-cache/gems"))
+    invoke("bundle","install",env=env)
+    target="release" if args.mode=="distribution" else "debug"
+    cache=ROOT/"build/ios-cache"
+    device,sim=prepare(cache,target)
+    with tempfile.TemporaryDirectory(prefix="volley-ios-") as scratch:
+        stage=Path(scratch)/"project"; stage.mkdir()
+        zipped=Path(scratch)/"source.zip"
+        invoke("git","-C",ROOT,"archive","--format=zip","--output",zipped,"HEAD")
+        with zipfile.ZipFile(zipped) as z: z.extractall(stage)
+        preset=stage/"export_presets.cfg"
+        text=preset.read_text()
+        # Godot requires a nonempty team string even for project-only export. In
+        # unsigned simulator projects this Xcode variable intentionally resolves to empty.
+        team=cfg.get("team_id") or "$(VOLLEY_UNSIGNED_TEAM)"
+        text=text.replace('application/app_store_team_id=""','application/app_store_team_id='+json.dumps(team))
+        text=text.replace('application/bundle_identifier=""','application/bundle_identifier='+json.dumps(cfg["bundle_id"]))
+        text=text.replace('application/version="13"','application/version="'+str(cfg["build_number"])+'"')
+        preset.write_text(text)
+        (stage/"resources/store/publisher_links.json").write_text(json.dumps(links))
+        cmd=[sys.executable,stage/"tools/billing/ios/build_plugin.py","--device-commands",device,
+             "--simulator-commands",sim,"--target",target,"--destination",stage/"ios/plugins/VolleyStoreKit"]
+        if args.mode=="simulator" and cfg["enable_billing"]: cmd.append("--local-store")
+        invoke(*cmd)
+        invoke(godot,"--headless","--path",stage,"--editor","--import")
+        project=dest/"VOLLEYWAKE.xcodeproj"
+        invoke(godot,"--headless","--path",stage,"--export-"+target,"iOS",project)
+    if not (project/"project.pbxproj").is_file(): raise RuntimeError("Godot did not generate the Xcode project")
+    app_plist=next(p for p in dest.rglob("*.plist") if "xcframework" not in str(p) and "CFBundleExecutable" in plistlib.loads(p.read_bytes()) and "UILaunchStoryboardName" in plistlib.loads(p.read_bytes()))
+    info=plistlib.loads(app_plist.read_bytes())
+    info.update(CFBundleShortVersionString="1.0.0",CFBundleVersion=str(cfg["build_number"]),CFBundleLocalizations=["en","tr"],
+                UISupportedInterfaceOrientations=["UIInterfaceOrientationPortrait"],VolleyStoreEnvironment=({"simulator":"xcode","sandbox":"sandbox","distribution":"distribution"}[args.mode] if cfg["enable_billing"] else "closed"),
+                VolleyAdsEnabled=cfg["enable_ads"],VolleyUsesTracking=cfg["uses_tracking"],GADDelayAppMeasurementInit=True)
+    info["UISupportedInterfaceOrientations~ipad"]=["UIInterfaceOrientationPortrait"]
+    info["UIRequiresFullScreen"]=True
+    if cfg["enable_ads"]:
+        info.update(GADApplicationIdentifier=ids["app_id"],VolleyBanner=ids["banner"],VolleyInterstitial=ids["interstitial"],VolleyRewarded=ids["rewarded"])
+        info["SKAdNetworkItems"]=[{"SKAdNetworkIdentifier":i} for i in json.loads((HERE/"skadnetworks.json").read_text())]
+    if cfg["uses_tracking"]: info["NSUserTrackingUsageDescription"]="With your permission, ads may use your activity across apps to personalize advertising."
+    else: info.pop("NSUserTrackingUsageDescription",None)
+    app_plist.write_bytes(plistlib.dumps(info))
+    generated=next(p for p in dest.rglob("PrivacyInfo.xcprivacy") if not any(s.endswith((".xcframework",".framework",".bundle")) for s in p.parts))
+    priv=plistlib.loads((HERE/"PrivacyInfo.xcprivacy").read_bytes())
+    assert plistlib.loads(generated.read_bytes())["NSPrivacyAccessedAPITypes"]==priv["NSPrivacyAccessedAPITypes"] or {r["NSPrivacyAccessedAPIType"]:r["NSPrivacyAccessedAPITypeReasons"] for r in plistlib.loads(generated.read_bytes())["NSPrivacyAccessedAPITypes"]}=={r["NSPrivacyAccessedAPIType"]:r["NSPrivacyAccessedAPITypeReasons"] for r in priv["NSPrivacyAccessedAPITypes"]}
+    priv["NSPrivacyTracking"]=cfg["uses_tracking"]
+    priv["NSPrivacyTrackingDomains"]=cfg.get("tracking_domains",[]) if cfg["uses_tracking"] else []
+    generated.write_bytes(plistlib.dumps(priv))
+    shared=dest/"PublisherSources";shared.mkdir()
+    shutil.copyfile(ROOT/"tools/billing/ios/VolleyAds.mm",shared/"VolleyAds.mm")
+    (shared/"Runtime.swift").write_text("import Foundation\n")  # Link the Swift runtime for the static StoreKit implementation.
+    for lang in ("en","tr"):
+        folder=shared/(lang+".lproj");folder.mkdir()
+        text=(HERE/folder.name/"InfoPlist.strings").read_text()
+        if cfg["uses_tracking"]:text+=(HERE/folder.name/"Tracking.strings").read_text()
+        (folder/"InfoPlist.strings").write_text(text)
+    if args.mode=="simulator" and cfg["enable_billing"]:shutil.copyfile(HERE/"VolleyWake.storekit",shared/"VolleyWake.storekit")
+    configured=invoke("bundle","exec","ruby",HERE/"configure.rb",project,args.mode,shared,args.config.resolve(),env=env,capture_output=True,text=True)
+    scheme=configured.stdout.strip().splitlines()[-1]
+    if not (project/"xcshareddata/xcschemes"/(scheme+".xcscheme")).is_file(): raise RuntimeError("Shared scheme missing")
+    cmd=["xcodebuild","-project",str(project),"-scheme",scheme,"-derivedDataPath",str(dest/"DerivedData")]
+    if cfg["enable_ads"]:invoke(*cmd,"-resolvePackageDependencies")
+    if args.mode=="simulator":
+        invoke(*cmd,"-sdk","iphonesimulator","-destination","generic/platform=iOS Simulator","-configuration","Debug","CODE_SIGNING_ALLOWED=NO","build")
+    else:
+        # Compile sources and link even before publisher signing/provisioning is configured.
+        invoke(*cmd,"-sdk","iphoneos","-destination","generic/platform=iOS","-configuration",target.capitalize(),"CODE_SIGNING_ALLOWED=NO","build")
+    print(project)
+
+
+if __name__=="__main__": main()

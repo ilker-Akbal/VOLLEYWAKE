@@ -2,6 +2,7 @@ class_name BillingService
 extends Node
 
 signal changed
+signal store_profile_changed
 const PRODUCTS: JSON = PurchaseLedger.PRODUCTS
 var provider: BillingProvider
 var profile: ProfileStore
@@ -11,6 +12,9 @@ var connected := false
 var active := false
 var flow_product := ""
 var sync_open := false
+var manual_restore := false
+var restore_wait := 0.0
+var restore_notice := ""
 var presentation_allowed: Callable
 var retry_in := 0.0
 var retry_delay := 3.0
@@ -53,6 +57,12 @@ func _retry() -> void:
 
 func _process(delta: float) -> void:
 	if not get_window().has_focus(): return
+	if sync_open and provider.platform == "android":
+		restore_wait += delta
+		if restore_wait > 45.0:
+			manual_restore = false
+			sync_open = false
+			_status("Retry")
 	if not flow_product.is_empty():
 		flow_foreground += delta
 		if flow_foreground > 120.0:
@@ -82,11 +92,15 @@ func can_restore() -> bool:
 func restore() -> void:
 	if not can_restore(): return
 	if not connected:
+		_status("Unavailable")
 		refresh()
 		return
 	inventory_time = -1
 	price_time = -1
-	sync_open = provider.platform == "ios"
+	manual_restore = true
+	restore_wait = 0.0
+	restore_notice = ""
+	sync_open = true
 	_status("Verifying")
 	provider.restore(true)
 	provider.query(PRODUCTS.data.keys())
@@ -96,6 +110,7 @@ func can_pay(id: String) -> bool:
 
 func purchase(id: String) -> void:
 	if not can_pay(id): return
+	restore_notice = ""
 	flow_product = id
 	flow_foreground = 0.0
 	_status("Purchasing")
@@ -103,6 +118,8 @@ func purchase(id: String) -> void:
 
 func _event(kind: String, data: Dictionary) -> void:
 	match kind:
+		"profile_changed":
+			if provider is NativeStoreProvider and provider.platform == "ios": store_profile_changed.emit()
 		"connection":
 			connected = data.get("state") == "ready"
 			products.clear()
@@ -120,7 +137,7 @@ func _event(kind: String, data: Dictionary) -> void:
 						products[row.id] = row
 			price_time = Time.get_ticks_msec()
 			_reconcile_play()
-			if presenting(): return
+			if presenting() or not restore_notice.is_empty(): return
 			_status("Ready" if not products.is_empty() else "Unavailable")
 		"flow":
 			if data.get("state") == "launched": return
@@ -133,10 +150,11 @@ func _event(kind: String, data: Dictionary) -> void:
 			var digest := str(data.get("digest",""))
 			if not inflight.has(digest): return
 			var action := str(inflight[digest].action)
+			var target: ProfileStore = inflight[digest].ledger
 			inflight.erase(digest)
-			if data.get("code") == 0 and profile.purchase_final(digest,"done"):
+			if data.get("code") == 0 and target.purchase_final(digest,"done"):
 				retry_delay = 3.0
-				_status("Consumed" if action == "consume" else "Acknowledged")
+				_status(restore_notice if not restore_notice.is_empty() else ("Consumed" if action == "consume" else "Acknowledged"))
 			else:
 				_status("Retry")
 				_retry()
@@ -148,12 +166,18 @@ func _event(kind: String, data: Dictionary) -> void:
 
 func _purchases(data: Dictionary) -> void:
 	var update: bool = data.get("source") == "update"
+	var requested: bool = data.get("requested",false)
 	if data.get("code") != 0:
+		if requested and manual_restore:
+			manual_restore = false
+			sync_open = false
 		if update: flow_product = ""
 		if not presenting(): _status("Cancelled" if data.get("code") == 1 else "Retry")
 		_retry()
 		return
 	var seen: Dictionary = {}
+	var restored := false
+	var bad_row := false
 	for row: Dictionary in data.get("items", []):
 		var id := str(row.get("product_id",""))
 		var digest := str(row.get("digest",""))
@@ -164,20 +188,29 @@ func _purchases(data: Dictionary) -> void:
 			_status("Pending")
 			continue
 		if not provider.can_launch() or row.get("verified") != true or row.get("state") not in ["purchased","revoked"]:
+			bad_row = true
 			_status("Failed")
 			continue
 		if not PurchaseLedger.whole(row.get("quantity"),2147483647): continue
 		var revoked: bool = row.state == "revoked"
-		if not profile.record_purchase(provider.platform,id,digest,int(row.quantity),revoked):
+		var ledger := profile
+		if provider is NativeStoreProvider and provider.platform == "ios":
+			var lane := str(row.get("environment",""))
+			if lane not in ["production","sandbox","xcode"]: continue
+			var destination := ProfileStore.apple_path(lane)
+			if destination != profile.path: ledger = ProfileStore.new(destination)
+		if not ledger.record_purchase(provider.platform,id,digest,int(row.quantity),revoked):
+			bad_row = true
 			_status("Retry")
 			_retry()
 			continue
-		var entry: Dictionary = profile.data.commerce.entries[digest]
+		if not revoked and PRODUCTS.data[id].kind == "permanent" and (ledger == profile or requested): restored = true
+		var entry: Dictionary = ledger.data.commerce.entries[digest]
 		if row.get("acknowledged") == true and entry.action == "acknowledge":
-			if not profile.purchase_final(digest,"done"): _retry()
-		elif entry.final != "done" and row.get("needs_finish",true) and not inflight.has(digest):
+			if not ledger.purchase_final(digest,"done"): _retry()
+		elif (entry.final != "done" or (provider.platform == "ios" and row.has("environment"))) and row.get("needs_finish",true) and not inflight.has(digest):
 			# A verified re-delivery can also follow a revoked or previously finished transaction.
-			inflight[digest] = {"action":entry.action, "started":Time.get_ticks_msec()}
+			inflight[digest] = {"action":entry.action, "started":Time.get_ticks_msec(), "ledger":ledger}
 			provider.finalize(digest,entry.action)
 		_status("Revoked" if revoked else "Granted")
 	# Disappearance after a possibly successful consume/finish is informational.
@@ -191,6 +224,11 @@ func _purchases(data: Dictionary) -> void:
 			var entry: Dictionary = profile.data.commerce.entries[key]
 			if entry.platform == provider.platform and entry.final == "pending" and entry.action in ["consume","finish"] and not seen.has(key) and not inflight.has(key):
 				profile.purchase_final(key,"unobserved")
+	if manual_restore and requested:
+		manual_restore = false
+		if provider.platform == "android": sync_open = false
+		restore_notice = "Retry" if bad_row or not data.get("complete",false) else ("Restored" if restored else "No restorable")
+		_status(restore_notice)
 	changed.emit()
 
 func _reconcile_play() -> void:

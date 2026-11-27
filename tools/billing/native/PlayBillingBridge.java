@@ -251,6 +251,10 @@ public final class PlayBillingBridge extends GodotPlugin {
     }
 
     private void sendPurchases(String source, int code, List<Purchase> purchases) {
+        sendPurchases(source, code, purchases, false);
+    }
+
+    private void sendPurchases(String source, int code, List<Purchase> purchases, boolean requested) {
         JSONArray items = new JSONArray();
         Activity activity = getActivity();
         boolean complete = code == OK && purchases != null && activity != null && source.equals("restore");
@@ -285,16 +289,16 @@ public final class PlayBillingBridge extends GodotPlugin {
                         "acknowledged", purchase.isAcknowledged()));
             }
         }
-        event("purchases", object("code", code, "source", source, "items", items, "complete", complete, "online", complete && online(activity)));
+        event("purchases", object("code", code, "source", source, "requested", requested, "items", items, "complete", complete, "online", complete && online(activity)));
     }
 
     @UsedByGodot public void restorePurchases(boolean userRequested) {
         main.post(() -> {
             BillingClient active = client;
-            if (active == null || !active.isReady()) { sendPurchases("restore", UNAVAILABLE, null); return; }
+            if (active == null || !active.isReady()) { sendPurchases("restore", UNAVAILABLE, null, userRequested); return; }
             active.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP)
                     .build(), (result, purchases) -> main.post(() -> {
-                        if (active == client) sendPurchases("restore", result.getResponseCode(), purchases);
+                        if (active == client) sendPurchases("restore", result.getResponseCode(), purchases, userRequested);
                     }));
         });
     }

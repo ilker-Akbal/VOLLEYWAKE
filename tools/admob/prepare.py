@@ -12,8 +12,8 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-10/0.10.1"
-CACHED_VENDOR = ROOT / "build/phase-6/vendor"
+BASE = ROOT / "build/release/1.0.0"
+CACHED_VENDOR = Path(os.getenv("VOLLEYWAKE_VENDOR_CACHE", ROOT / "build/phase-6/vendor"))
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
 TEMPLATE_SHA = "a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3"
@@ -250,6 +250,14 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
                 'android:allowBackup="false"',
                 'android:allowBackup="false" android:fullBackupContent="@xml/volley_backup_rules" android:dataExtractionRules="@xml/volley_data_rules"',
             )
+        lang_xml = app / "src/main/res/xml/volley_locales.xml"
+        lang_xml.parent.mkdir(parents=True, exist_ok=True)
+        lang_xml.write_text('<locale-config xmlns:android="http://schemas.android.com/apk/res/android"><locale android:name="en"/><locale android:name="tr"/></locale-config>',encoding="utf8")
+        manifest = manifest.replace("<application\n", '<application android:localeConfig="@xml/volley_locales"\n', 1)
+        if flavor == "release":
+            import re
+            manifest = re.sub(r'\s+android:usesCleartextTraffic="[^"]*"', "", manifest)
+            manifest = manifest.replace("<application ", '<application android:usesCleartextTraffic="false" ', 1)
         write("src/main/AndroidManifest.xml", manifest)
     notice = app / f"src/{flavor}/resources/META-INF/Poing-Studios-LICENSE.txt"
     java_dir = app / f"src/{flavor}/java/com/gerigonder/privacy"

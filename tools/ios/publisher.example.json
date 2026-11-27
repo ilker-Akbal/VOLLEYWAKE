@@ -1,0 +1,12 @@
+{
+  "bundle_id": "",
+  "team_id": "",
+  "build_number": 13,
+  "enable_billing": null,
+  "enable_ads": null,
+  "uses_tracking": false,
+  "tracking_domains": [],
+  "privacy_url": "",
+  "support_email": "",
+  "admob": {"app_id":"","banner":"","interstitial":"","rewarded":""}
+}

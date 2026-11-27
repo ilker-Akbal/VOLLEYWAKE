@@ -183,7 +183,7 @@ func exercise() -> void:
 	check(app.arena.clock==stamp and not app.arena.shake_enabled and app.arena.damage_numbers,"reduced motion preserves impact labels")
 	app.queue_free()
 	await process_frame
-	var out:=FileAccess.open("res://build/phase-10/0.10.1/qa/evolutions.json",FileAccess.WRITE)
+	var out:=FileAccess.open("res://build/release/1.0.0/qa/evolutions.json",FileAccess.WRITE)
 	if out: out.store_string(JSON.stringify(measured,"  "))
 	print("PHASE TEN checks=%d failed=%d"%[checks,failures])
 	quit(1 if failures else 0)

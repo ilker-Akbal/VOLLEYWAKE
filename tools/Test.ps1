@@ -1,7 +1,7 @@
 param([ValidateSet('all','unit','smoke','full','soak')] [string] $Suite = 'all', [switch] $Visual)
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
-$qa = Get-BuildDirectory 'phase-10/0.10.1/qa'
+$qa = Get-BuildDirectory 'release/1.0.0/qa'
 Invoke-ProjectImport
 $entries = switch ($Suite) {
     'unit' { 'station_suite'; 'enemy_ai'; 'phase_ten' }

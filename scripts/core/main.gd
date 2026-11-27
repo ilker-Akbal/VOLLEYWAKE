@@ -38,7 +38,7 @@ func _ready() -> void:
 	if developer_preview and (profile == null or not profile.path.is_empty()):
 		profile = ProfileStore.new("")
 	elif profile == null:
-		profile = ProfileStore.new()
+		profile = ProfileStore.new(ProfileStore.player_path())
 	for catalog: Translation in LANGUAGES:
 		TranslationServer.add_translation(catalog)
 	TranslationServer.set_locale(profile.data.language)
@@ -76,6 +76,7 @@ func _ready() -> void:
 	ads.banner_space_changed.connect(_banner_space)
 	billing.presentation_allowed = func() -> bool: return app_focused and ui.overlay.shown == &"store" and not ad_overlay_active and ads.can_open_payment()
 	billing.changed.connect(_wallet_changed)
+	billing.store_profile_changed.connect(_switch_store_profile)
 	billing.setup(profile, not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
 	ads.setup(regular_profile,developer_preview or playtest.enabled())
 	set_process(playtest.enabled())
@@ -177,6 +178,9 @@ func _command(key: StringName, value: Variant = null) -> void:
 				ui.overlay.collection.open(&"hangar",profile)
 				ui.overlay.collection.preview_item(str(value))
 				ui.overlay.render(&"hangar",false)
+		&"privacy_link",&"support_link":
+			var link := GameOverlay.publisher_link(String(key))
+			if ui.overlay.shown == &"about" and not link.is_empty(): OS.shell_open(link)
 		&"about": ui.overlay.render(&"about",false)
 		&"combat_ads":
 			if AdPolicy.developer_ads() and not playtest.enabled():
@@ -529,6 +533,10 @@ func _ad_surface() -> void:
 func _banner_space(pixels: int) -> void:
 	banner_pixels = maxi(0,pixels)
 	_layout()
+
+func _switch_store_profile() -> void:
+	if profile.path != ProfileStore.player_path():
+		get_tree().call_deferred("reload_current_scene")
 
 func _wallet_changed() -> void:
 	if billing.presenting(): run.cancel_fire()

@@ -2,7 +2,7 @@ extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
 const RULES := preload("res://resources/balance/arcade.tres")
-const OUT := "res://build/phase-10/0.10.1/qa/"
+const OUT := "res://build/release/1.0.0/qa/"
 var rows: Array[Dictionary]=[]
 var failures := 0
 var checks := 0

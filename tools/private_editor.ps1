@@ -23,8 +23,10 @@ function Get-AndroidExportEditor {
         }
     }
     $settings = @('[gd_resource type="EditorSettings" format=3]', '', '[resource]')
-    $settings += Get-Content -Encoding UTF8 -LiteralPath (Join-Path $sharedData 'editor_settings-4.7.tres') |
-        Where-Object { $_ -match '^export/android/(debug_keystore|debug_keystore_user|debug_keystore_pass|java_sdk_path) = ' }
+    $userSettings = Join-Path $sharedData 'editor_settings-4.7.tres'
+    if (Test-Path -LiteralPath $userSettings) {
+        $settings += Get-Content -Encoding UTF8 -LiteralPath $userSettings | Where-Object { $_ -match '^export/android/(debug_keystore|debug_keystore_user|debug_keystore_pass|java_sdk_path) = ' }
+    }
     $settings += 'export/android/android_sdk_path = "' + $SdkPath.Replace('\','/') + '"'
     $settings | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $data 'editor_settings-4.7.tres')
     return (Join-Path $localEditor (Split-Path $EnginePath -Leaf))

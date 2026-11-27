@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-10/0.10.1"
+BUILD = ROOT / "build/release/1.0.0"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -35,6 +35,7 @@ def exercise(
     compare_crowds=None,
     seeded_normal=False,
     offline_profile=None,
+    languages=False,
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
@@ -335,8 +336,12 @@ def exercise(
                 control_samples = touch_reticle()
             shell("cmd", "connectivity", "airplane-mode", "disable")
             shell("svc", "wifi", "enable")
+        uid_list = shell("cmd","package","list","packages","-U",package)
+        uid = re.search(r"^package:"+re.escape(package)+r"\s+uid:(\d+)\s*$",uid_list,re.M)
+        if not uid: raise RuntimeError("Cannot identify installed application UID")
         logs = shell(
             "logcat",
+            "--uid="+uid.group(1),
             "-d",
             "-v",
             "brief",
@@ -550,11 +555,19 @@ def exercise(
                     )
 
                 output["completed"] = False
+                if languages:
+                    from android_release_locales import check_languages
+                    apk=BUILD/"android/VOLLEYWAKE-research-debug.apk"
+                    output["installed_sha256"]=install_research(apk,"1.0.0")
+                    output["languages"]=check_languages(shell,PACKAGE,menu,frame,tap,OUT)
+                    output["completed"]=True
+                    record()
+                    return
                 if offline_profile:
                     from android_offline_combat import exercise_offline
 
                     apk = BUILD / "android/VOLLEYWAKE-research-debug.apk"
-                    install_research(apk, "0.10.1")
+                    install_research(apk, "1.0.0")
                     output["offline_career"] = exercise_offline(
                         shell, adb, SERIAL, PACKAGE, menu, frame, tap, png, OUT, offline_profile
                     )
@@ -568,8 +581,8 @@ def exercise(
                     runs = []
                     output["crowd_comparison"] = runs
                     # Reverse the sample order in the second pair to expose warm-up and host drift.
-                    for version, apk in (("0.10.0", compare_crowds), ("0.10.1", candidate),
-                                         ("0.10.1", candidate), ("0.10.0", compare_crowds)):
+                    for version, apk in (("0.10.1", compare_crowds), ("1.0.0", candidate),
+                                         ("1.0.0", candidate), ("0.10.1", compare_crowds)):
                         digest = install_research(apk, version)
                         shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
                         menu()
@@ -739,6 +752,7 @@ if __name__ == "__main__":
         help="Compare two rounds of the same 30/60/100/150-enemy stress on the private emulator",
     )
     parser.add_argument("--seeded-normal", action="store_true", help="Use identical seed 49370 in the ordinary comparison battles")
+    parser.add_argument("--languages",action="store_true",help="Verify fresh OS locales, in-game switching and persisted preference")
     args = parser.parse_args()
     if args.seeded_normal and not args.compare_crowds:
         parser.error("--seeded-normal requires --compare-crowds")
@@ -757,4 +771,5 @@ if __name__ == "__main__":
         compare_crowds=args.compare_crowds,
         seeded_normal=args.seeded_normal,
         offline_profile=args.offline_profile,
+        languages=args.languages,
     )

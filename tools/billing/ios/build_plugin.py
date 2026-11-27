@@ -15,7 +15,7 @@ def run(*args, **kwargs):
     subprocess.run([str(x) for x in args], check=True, **kwargs)
 
 
-def build_slice(database, sdk, triple, output):
+def build_slice(database, sdk, triple, output, local_store=False):
     entries = json.loads(database.read_text())
     entry = next(
         item
@@ -70,6 +70,7 @@ def build_slice(database, sdk, triple, output):
         "5",
         "-parse-as-library",
         "-O",
+        *(["-D", "VOLLEY_XCODE_STORE"] if local_store else []),
         "-sdk",
         sdkpath,
         "-target",
@@ -99,10 +100,13 @@ def main():
     parser.add_argument("--device-commands", required=True, type=Path)
     parser.add_argument("--simulator-commands", required=True, type=Path)
     parser.add_argument("--target", choices=("release", "debug"), required=True)
+    parser.add_argument("--destination",type=Path,required=True)
+    parser.add_argument("--local-store",action="store_true")
     args = parser.parse_args()
-    dest = PROJECT / "ios/plugins/VolleyStoreKit"
+    if args.local_store and args.target != "debug": parser.error("Local StoreKit requires a debug template")
+    dest = args.destination
     dest.mkdir(parents=True, exist_ok=True)
-    product = dest / f"VolleyStoreKit.{args.target}.xcframework"
+    product = dest / "VolleyStoreKit.xcframework"
     if product.exists():
         parser.error(
             f"Existing framework at {product}. Move it aside before rebuilding."
@@ -110,13 +114,13 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         device = build_slice(
-            args.device_commands, "iphoneos", "arm64-apple-ios16.0", work / "device"
+            args.device_commands, "iphoneos", "arm64-apple-ios16.0", work / "device", args.local_store
         )
         sim = build_slice(
             args.simulator_commands,
             "iphonesimulator",
             "arm64-apple-ios16.0-simulator",
-            work / "sim",
+            work / "sim", args.local_store,
         )
         run(
             "xcodebuild",
