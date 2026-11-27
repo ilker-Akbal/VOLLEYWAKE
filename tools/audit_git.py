@@ -82,6 +82,7 @@ PATTERNS = {
     "service account": rb'"type"\s*:\s*"service_account"',
     "GitHub credential": rb"(?:gh[pousr]_[A-Za-z0-9]{32,}|github_pat_[A-Za-z0-9_]{40,})",
     "Google key": rb"AIza[0-9A-Za-z_-]{35}",
+    "purchase token literal": rb'(?i)"(?:purchaseToken|purchase_token)"\s*:\s*"[A-Za-z0-9_.:-]{32,}"',
     "OAuth bearer": rb"ya29\.[a-zA-Z0-9_-]{30,}",
     "AWS cloud key": rb"(?:AKIA|ASIA)[A-Z0-9]{16}",
     "Slack token": rb"xox[baprs]-[A-Za-z0-9-]{20,}",

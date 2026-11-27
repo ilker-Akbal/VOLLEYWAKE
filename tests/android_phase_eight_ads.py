@@ -17,8 +17,8 @@ import android_phase_four as device
 import android_phase_six as mobile
 
 AVD = "GeriGonder_P8A_Ads16"
-OUT = device.ROOT / "build/phase-8c/qa/ads-device"
-APK = device.ROOT / "build/phase-8c/android/VOLLEYWAKE-monetization-test.apk"
+OUT = device.ROOT / "build/release/1.0.0/qa/ads-device"
+APK = device.ROOT / "build/release/1.0.0/android/VOLLEYWAKE-monetization-test.apk"
 
 
 def frame(p):
@@ -67,14 +67,22 @@ def teal(r, g, b):
     return g > 180 and g-r > 60 and b > 140
 
 
+def battle_band(im):
+    return band(im, im.width//2-155, im.height//2, im.height*82//100, teal)
+
+
 def mark(p, name, report):
     frame(p).save(OUT / (name + ".png"))
     report["stages"][name] = stages(p)
 
 
 def menu_check(p, report):
-    if not ads.wait_event(p, "banner_space", 40):
-        raise RuntimeError("No demo banner loaded before timeout")
+    for attempt in range(3):
+        if ads.wait_event(p, "banner_space", 40): break
+        if attempt < 2:
+            p.sh("am","force-stop",device.PKG)
+            p.launch()
+    else: raise RuntimeError("No demo banner loaded in three foreground sessions")
     # This fixture is 1080×2400 at 2 px per dp with a 24 dp navigation inset.
     reserve = next(value for _at, event, value in reversed(events(p)) if event == "banner_space")
     height = reserve - 48 - 48
@@ -88,17 +96,18 @@ def menu_check(p, report):
             break
         time.sleep(1)
     if not visible:
+        frame(p).save(OUT / "banner-visibility-failure.png")
         raise RuntimeError("The demo creative was not visible in the screenshot")
     report["banner"] = {"reserved_px": reserve, "creative_rect_px": bounds,
                         "accessibility_webview_rects": web_bounds(p)}
     online = frame(p)
-    report["banner"]["online_launch_y"] = band(online, 720, 1650, 2180, teal)
+    report["banner"]["online_launch_y"] = battle_band(online)
     mark(p, "online-menu-banner", report)
     gear = band(online, 925, 5, 465, lambda r,g,b: abs(r-21) + abs(g-43) + abs(b-58) < 18)
     if gear[1]-gear[0] < 75:
         raise RuntimeError("The Settings button could not be located")
     p.tap(955, sum(gear)//2, 1)
-    if web_bounds(p):
+    if web_bounds(p) or bright_fraction(frame(p),bounds)>0.1:
         raise AssertionError("Settings retained an ad view")
     mark(p, "settings-no-banner", report)
     try:
@@ -112,62 +121,74 @@ def menu_check(p, report):
         offline = frame(p)
         if bright_fraction(offline, bounds) > 0.1:
             raise AssertionError("The offline menu still shows a creative in the previous slot")
-        report["banner"]["offline_launch_y"] = band(offline, 720, 1650, 2180, teal)
+        report["banner"]["offline_launch_y"] = battle_band(offline)
         mark(p, "offline-menu-no-banner", report)
     finally:
         mobile.network(p, True)
 
 
 def launch_run(p):
-    menu = mobile.ReferenceInput(p.serial)
-    menu.calibrate()
-    for _ in range(3):
-        menu.tap(520, 2140, 0.6)
-        if not menu._read_button():
+    for _ in range(12):
+        im = frame(p)
+        top, bottom = battle_band(im)
+        if 64 <= bottom-top <= 180:
+            p.tap(im.width//2,(top+bottom)//2,0.8)
             return
-    raise RuntimeError("Launch did not enter the playfield")
+        time.sleep(0.4)
+    raise RuntimeError("The career Battle button was not visible")
+
+
+def play_until(p, predicate, seconds):
+    from android_offline_combat import contact, draft_visible
+    # The centered portrait playfield in this 1080 x 2400 fixture is 1080 x 1920.
+    def point(x,y): return round(x*1.5),240+round(y*1.5)
+    held = False
+    release_at = time.monotonic()+2.0
+    end = time.monotonic()+seconds
+    try:
+        while time.monotonic()<end:
+            profile = p.profile()
+            if predicate(profile): return profile
+            im = frame(p).crop((0,240,1080,2160)).resize((720,1280))
+            if draft_visible(im):
+                if held: p.sh("input","motionevent","UP",*point(420,410))
+                held = False
+                p.tap(*point(265,552),0.35)
+                continue
+            x,y = contact(im)
+            p.sh("input","motionevent","MOVE" if held else "DOWN",*point(x,y))
+            held = True
+            if time.monotonic() >= release_at:
+                dx,dy=x-360,y-640
+                turned=point(round(360+.94*dx-.34*dy),round(640+.34*dx+.94*dy))
+                p.sh("input","motionevent","MOVE",*turned)
+                p.sh("input","motionevent","UP",*turned)
+                held=False
+                release_at=time.monotonic()+2.0
+            time.sleep(0.13)
+    finally:
+        if held: p.sh("input","motionevent","UP",*point(420,410))
+    frame(p).save(OUT / "combat-input-timeout.png")
+    raise RuntimeError("The requested organic battle state was not reached")
 
 
 def train_if_needed(p):
-    if p.profile().get("trained"):
-        return
+    if p.profile().get("hold_trained"): return
     launch_run(p)
-    for _ in range(3):
-        p.sh("input", "motionevent", "DOWN", 540, 775)
-        time.sleep(4.2)
-        p.sh("input", "motionevent", "MOVE", 822, 907)
-        time.sleep(0.5)
-        p.sh("input", "motionevent", "UP", 822, 907)
-        time.sleep(1.4)
-        if p.profile().get("trained"):
-            p.sh("am", "force-stop", device.PKG)
-            p.launch()
-            return
-    raise RuntimeError("Tutorial did not complete through real touch input")
+    play_until(p,lambda profile:profile.get("hold_trained",False),130)
+    p.sh("am","force-stop",device.PKG)
+    p.launch()
 
 
 def natural(p):
-    before = p.profile().get("runs", 0)
+    before = p.profile().get("runs",0)
     start = time.monotonic()
     launch_run(p)
-    # Touches point north in the playfield after the (default disabled) combat banner disappears.
-    p.sh("input", "motionevent", "DOWN", 540, 775)
-    time.sleep(4.1)
-    p.sh("input", "motionevent", "UP", 540, 775)
-    until = time.monotonic() + 130
-    while time.monotonic() < until:
-        prof = p.profile()
-        if prof.get("runs", 0) > before:
-            receipt = prof["receipt"]
-            return {"eligible_count": prof["interstitial_count"], "natural": receipt["natural"],
-                    "base_crystals": receipt["base"], "total_crystals": receipt["total"],
-                    "balance": prof["crystals"], "wall_seconds": round(time.monotonic()-start, 2)}
-        im = frame(p)
-        samples = [im.getpixel((190, 678 + dy)) for dy in (335, 579, 823)]
-        if all(sum(abs(c-v) for c, v in zip(pixel, (21, 43, 58))) < 24 for pixel in samples):
-            p.tap(540, 1002)
-        time.sleep(1.3)
-    raise RuntimeError("The real round did not settle")
+    profile=play_until(p,lambda current:current.get("runs",0)>before,150)
+    receipt=profile["receipt"]
+    return {"eligible_count":profile["interstitial_count"],"natural":receipt["natural"],
+            "base_crystals":receipt["base"],"total_crystals":receipt["total"],
+            "balance":profile["crystals"],"wall_seconds":round(time.monotonic()-start,2)}
 
 
 def close(p, event):
@@ -247,6 +268,7 @@ def main():
         raise RuntimeError("QA input fixture needs 1080×2400 and density 320")
     OUT.mkdir(parents=True, exist_ok=True)
     device.OUT = ads.OUT = OUT
+    p.sh("settings","put","secure","immersive_mode_confirmations","confirmed")
     assert b"Success" in p.adb("install", "-r", APK)
     p.sh("am", "force-stop", device.PKG)
     p.sh("logcat", "-c")

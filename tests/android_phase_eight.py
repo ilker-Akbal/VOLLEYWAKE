@@ -270,7 +270,7 @@ def exercise(
             raise RuntimeError("Installed APK bytes differ")
         if shell("pm", "clear", package) != "Success":
             raise RuntimeError("Fresh private QA data was unavailable")
-        offline = suffix == "research-debug"
+        offline = suffix in ("research-debug", "production-local")
         if offline:
             shell("cmd", "connectivity", "airplane-mode", "enable")
             shell("svc", "wifi", "disable")
@@ -332,7 +332,7 @@ def exercise(
             shell("am", "start", "-W", "-n", package + "/com.godot.game.GodotAppLauncher")
             before, x, y, _ = menu()
             touch_screen("offline-play", x, y, lambda im: changed(before, im) and not teal(im.getpixel((round(x), round(y)))))
-            if profiles:
+            if profiles and suffix == "research-debug":
                 control_samples = touch_reticle()
             shell("cmd", "connectivity", "airplane-mode", "disable")
             shell("svc", "wifi", "enable")

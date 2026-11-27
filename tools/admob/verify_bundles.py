@@ -89,6 +89,9 @@ def verify(file, jar, qa, sign, bt, *, live=False, pay=False):
     assert app.get(ANDROID + "debuggable", "false") == "false"
     assert root.find("instrumentation") is None and app.get(ANDROID + "testOnly","false") == "false"
     assert app.get(ANDROID + "usesCleartextTraffic") == "false"
+    assert app.get(ANDROID + "allowBackup") == "false"
+    assert app.get(ANDROID + "localeConfig") == "@xml/volley_locales"
+    assert app.get(ANDROID + "dataExtractionRules") == "@xml/volley_data_rules"
     metadata = {e.get(ANDROID+"name"):e.get(ANDROID+"value") for e in app.findall("meta-data")}
     assert metadata.get("com.google.android.play.billingclient.version") == "9.1.0"
     if live:

@@ -1,0 +1,424 @@
+{
+  "product": "VOLLEYWAKE",
+  "version": "1.0.0",
+  "android_code": 13,
+  "ios_build_default": 13,
+  "android_application": "com.gerigonder.arcade",
+  "baseline": "df791b38869233c8c49bf3143f5b570bd66aebd6",
+  "artifact_source": "8ae5c533cb07af871559d96636a5e985110205cd",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "packages": [
+    {
+      "path": "windows/VOLLEYWAKE.exe",
+      "bytes": 113356560,
+      "sha256": "e173b7604d88679aca6f9fe6f2209e824ff6b3d9d4bef1ef633683854960f26e"
+    },
+    {
+      "path": "android/VOLLEYWAKE-monetization-test.apk",
+      "bytes": 75353179,
+      "sha256": "89d98f13d6e0d48eb6d23c120febc2627234a52ae521d64f304e5e11983b7854"
+    },
+    {
+      "path": "android/VOLLEYWAKE-research-debug.apk",
+      "bytes": 61112978,
+      "sha256": "731160bbd1fe24c25cdc197e30bf4c8ca46c9cfff6a5404108868d033cb07258"
+    },
+    {
+      "path": "android/VOLLEYWAKE-verification-release.apk",
+      "bytes": 63424841,
+      "sha256": "df197b47031db6eab474fb832fd1b44ea37bcde38a5659b8f9ed991a44909c57"
+    },
+    {
+      "path": "android/VOLLEYWAKE-production-local.aab",
+      "bytes": 57231865,
+      "sha256": "04c34d58201cf9618f17937514eb488d32bb304bf5a941a2ccaecefc185ebae0"
+    },
+    {
+      "path": "android/VOLLEYWAKE-verification-release.aab",
+      "bytes": 63280331,
+      "sha256": "b439636b798c5a2b5e3d6a3b6fd3115bf3db67cf63c6425f6da4102d2d7d67ee"
+    }
+  ],
+  "reproducibility": [
+    {
+      "file": "windows/VOLLEYWAKE.exe",
+      "first_sha256": "e173b7604d88679aca6f9fe6f2209e824ff6b3d9d4bef1ef633683854960f26e",
+      "second_sha256": "e173b7604d88679aca6f9fe6f2209e824ff6b3d9d4bef1ef633683854960f26e",
+      "compared_entries": 2,
+      "different_entries": [],
+      "dex_checksum_metadata_only": []
+    },
+    {
+      "file": "android/VOLLEYWAKE-research-debug.apk",
+      "first_sha256": "731160bbd1fe24c25cdc197e30bf4c8ca46c9cfff6a5404108868d033cb07258",
+      "second_sha256": "44c931c6bb1ee95650bf48ca3d445399422d75b19eb43a61932c1e40e77cb166",
+      "compared_entries": 538,
+      "different_entries": [],
+      "dex_checksum_metadata_only": []
+    },
+    {
+      "file": "android/VOLLEYWAKE-monetization-test.apk",
+      "first_sha256": "89d98f13d6e0d48eb6d23c120febc2627234a52ae521d64f304e5e11983b7854",
+      "second_sha256": "0aa409bab48f842dff5653812425568eeac12372f66ba58843142329bfdf967b",
+      "compared_entries": 1048,
+      "different_entries": [
+        "classes3.dex"
+      ],
+      "dex_checksum_metadata_only": [
+        "classes3.dex"
+      ]
+    },
+    {
+      "file": "android/VOLLEYWAKE-verification-release.apk",
+      "first_sha256": "df197b47031db6eab474fb832fd1b44ea37bcde38a5659b8f9ed991a44909c57",
+      "second_sha256": "bb4a82477a6bc9f0eed3eaea2d147f4c7b85ba88df77db4513e62d5345b89832",
+      "compared_entries": 1048,
+      "different_entries": [],
+      "dex_checksum_metadata_only": []
+    },
+    {
+      "file": "android/VOLLEYWAKE-verification-release.aab",
+      "first_sha256": "b439636b798c5a2b5e3d6a3b6fd3115bf3db67cf63c6425f6da4102d2d7d67ee",
+      "second_sha256": "887db2eaac1eb625629c06d40513b6c860205bcb681c733a1a3da71c2c979c39",
+      "compared_entries": 1055,
+      "different_entries": [],
+      "dex_checksum_metadata_only": []
+    },
+    {
+      "file": "android/VOLLEYWAKE-production-local.aab",
+      "first_sha256": "04c34d58201cf9618f17937514eb488d32bb304bf5a941a2ccaecefc185ebae0",
+      "second_sha256": "039b00002a0b13ba941b19d8aee528e22be17471707ab5b22493522ceed8bf85",
+      "compared_entries": 633,
+      "different_entries": [],
+      "dex_checksum_metadata_only": []
+    }
+  ],
+  "game": {
+    "worlds": 10,
+    "levels_completed": 300,
+    "stars": 900,
+    "upgrade_tiers": 160,
+    "weapons": 10,
+    "modules": 20,
+    "evolutions": [
+      "absolute_zero",
+      "armada",
+      "cluster_nova",
+      "hellstorm",
+      "hyper_rail",
+      "shrapnel_storm",
+      "solar_lance",
+      "thunder_vortex",
+      "tri_pulse",
+      "vulcan_storm"
+    ],
+    "deterministic_cases_equal": 141,
+    "unpaid_loadouts": {
+      "endgame": 3,
+      "control": 3,
+      "piercing": 3,
+      "defense": 3
+    },
+    "simulated_time": [
+      {
+        "mode": "campaign",
+        "active_seconds": 3600.01666666658,
+        "attempts": 92,
+        "deaths": 0
+      },
+      {
+        "mode": "endless",
+        "active_seconds": 3600.00000001823,
+        "attempts": 1,
+        "deaths": 0
+      },
+      {
+        "mode": "boss_rush",
+        "active_seconds": 3600.01666666658,
+        "attempts": 41,
+        "deaths": 40
+      }
+    ],
+    "old_profile": "0.10.1 writer, 12 levels -> 13, Turkish and commerce persisted"
+  },
+  "regressions": {
+    "station": 669,
+    "enemy_ai": 30,
+    "phase_ten": 168,
+    "career": 1093,
+    "premium": 193,
+    "store": 52,
+    "ad_placements": 23,
+    "apple_wallet_fixtures": 15,
+    "python": 57,
+    "marketing_python": 9,
+    "render_scenes": 9,
+    "crowd_scenes": 4,
+    "extra_memory_soaks": 2
+  },
+  "locales": {
+    "checks": 1643,
+    "failures": [],
+    "keys": 519,
+    "screens": {
+      "en/about": 4,
+      "en/achievements": 21,
+      "en/arsenal": 19,
+      "en/battle": 0,
+      "en/challenges": 15,
+      "en/display_options": 7,
+      "en/draft": 12,
+      "en/hangar": 16,
+      "en/history": 14,
+      "en/map": 67,
+      "en/menu": 21,
+      "en/missions": 13,
+      "en/modes": 14,
+      "en/remove_ads": 12,
+      "en/restore": 14,
+      "en/result": 12,
+      "en/settings": 23,
+      "en/store": 23,
+      "en/upgrades": 28,
+      "tr/about": 4,
+      "tr/achievements": 21,
+      "tr/arsenal": 19,
+      "tr/battle": 0,
+      "tr/challenges": 15,
+      "tr/display_options": 7,
+      "tr/draft": 12,
+      "tr/hangar": 16,
+      "tr/history": 14,
+      "tr/map": 67,
+      "tr/menu": 21,
+      "tr/missions": 13,
+      "tr/modes": 14,
+      "tr/remove_ads": 12,
+      "tr/restore": 14,
+      "tr/result": 12,
+      "tr/settings": 23,
+      "tr/store": 23,
+      "tr/upgrades": 28
+    },
+    "android": [
+      {
+        "system": "tr-TR",
+        "first": "tr",
+        "toggled_and_reopened": "en"
+      },
+      {
+        "system": "en-US",
+        "first": "en",
+        "toggled_and_reopened": "tr"
+      },
+      {
+        "system": "de-DE",
+        "first": "en",
+        "toggled_and_reopened": "tr"
+      }
+    ]
+  },
+  "android": {
+    "runtime": "Android Emulator",
+    "api": 36,
+    "architecture": "x86_64",
+    "page_bytes": 16384,
+    "screen_px": [
+      720,
+      1280
+    ],
+    "density_dpi": 280,
+    "renderer": "OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 617.42) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2)",
+    "variants": [
+      {
+        "file": "VOLLEYWAKE-research-debug.apk",
+        "sha256": "731160bbd1fe24c25cdc197e30bf4c8ca46c9cfff6a5404108868d033cb07258",
+        "installed_split_count": 1,
+        "market_open": true,
+        "premium_open": true,
+        "costume_open": true,
+        "offline_market_and_play": true,
+        "process_alive": true
+      },
+      {
+        "file": "VOLLEYWAKE-monetization-test.apk",
+        "sha256": "89d98f13d6e0d48eb6d23c120febc2627234a52ae521d64f304e5e11983b7854",
+        "installed_split_count": 1,
+        "market_open": true,
+        "premium_open": true,
+        "costume_open": true,
+        "offline_market_and_play": false,
+        "process_alive": true
+      },
+      {
+        "file": "VOLLEYWAKE-verification-release.apk",
+        "sha256": "df197b47031db6eab474fb832fd1b44ea37bcde38a5659b8f9ed991a44909c57",
+        "installed_split_count": 1,
+        "market_open": true,
+        "premium_open": true,
+        "costume_open": true,
+        "offline_market_and_play": false,
+        "process_alive": true
+      },
+      {
+        "file": "VOLLEYWAKE-verification-release.aab",
+        "sha256": "b439636b798c5a2b5e3d6a3b6fd3115bf3db67cf63c6425f6da4102d2d7d67ee",
+        "installed_split_count": 5,
+        "market_open": true,
+        "premium_open": true,
+        "costume_open": true,
+        "offline_market_and_play": false,
+        "process_alive": true
+      },
+      {
+        "file": "VOLLEYWAKE-production-local.aab",
+        "sha256": "04c34d58201cf9618f17937514eb488d32bb304bf5a941a2ccaecefc185ebae0",
+        "installed_split_count": 5,
+        "market_open": true,
+        "premium_open": true,
+        "costume_open": true,
+        "offline_market_and_play": true,
+        "process_alive": true
+      }
+    ],
+    "bundle_permissions": {
+      "verification": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.verification.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "production": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "com.android.vending.BILLING",
+        "com.gerigonder.arcade.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    "offline_career": {
+      "level": 30,
+      "airplane": true,
+      "free_module": "multi_shot",
+      "selected_recipe": "tri_pulse",
+      "reopened": true,
+      "os_cancel_sent": true
+    },
+    "billing_license_account": false,
+    "real_purchases": 0,
+    "billing_probe_16k": {
+      "billing_connection_code": 3,
+      "billing_owned_count": 0,
+      "billing_product_count": 0,
+      "billing_query_code": -1,
+      "billing_restore_code": -1
+    },
+    "billing_probe_play_store_4k": {
+      "billing_connection_code": 3,
+      "billing_owned_count": 0,
+      "billing_product_count": 0,
+      "billing_query_code": -1,
+      "billing_restore_code": -1
+    },
+    "real_device_tested": false,
+    "local_signer_certificate_sha256": "734faf738b6304653aa764e4a4e9ae776b33540df9c9f2724af1a0ca67b40581",
+    "official_demo_ads": {
+      "apk_sha256": "89d98f13d6e0d48eb6d23c120febc2627234a52ae521d64f304e5e11983b7854",
+      "api": 36,
+      "page_bytes": 16384,
+      "screen_px": [
+        1080,
+        2400
+      ],
+      "density_dpi": 320,
+      "banner": {
+        "reserved_px": 234,
+        "creative_rect_px": [
+          0,
+          2214,
+          1080,
+          2352
+        ],
+        "accessibility_webview_rects": [],
+        "online_launch_y": [
+          1457,
+          1595
+        ],
+        "offline_launch_y": [
+          1457,
+          1595
+        ]
+      },
+      "screenshot_stages": [
+        "online-menu-banner",
+        "settings-no-banner",
+        "offline-menu-no-banner",
+        "interstitial",
+        "after-interstitial",
+        "rewarded",
+        "after-rewarded"
+      ],
+      "eligible_results": [
+        1,
+        2,
+        3
+      ],
+      "interstitial_count_at_show": 3,
+      "interstitial_close_to_rewarded_show_seconds": 155.033,
+      "rewarded_grant": 4,
+      "actual_events": [
+        {
+          "elapsed_s": 131.299,
+          "event": "interstitial_reserved",
+          "value": 3
+        },
+        {
+          "elapsed_s": 131.413,
+          "event": "interstitial_shown",
+          "value": 3
+        },
+        {
+          "elapsed_s": 144.982,
+          "event": "interstitial_closed",
+          "value": 3
+        },
+        {
+          "elapsed_s": 300.015,
+          "event": "ad_shown",
+          "value": 0
+        },
+        {
+          "elapsed_s": 307.85,
+          "event": "reward_committed",
+          "value": 4
+        },
+        {
+          "elapsed_s": 311.067,
+          "event": "ad_closed",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "ios": {
+    "compiled_on_macos": false,
+    "physical_device": false,
+    "ipa_exported": false,
+    "project_postprocessor_real_gem": "xcodeproj 1.27.0 / simulator, sandbox, distribution",
+    "wallet_fixtures": 15,
+    "minimum_ios": "16.0",
+    "sdk_minimum": "26.0",
+    "gma": "13.13.0",
+    "ump": "3.1.0",
+    "skadnetworks": 50
+  },
+  "publisher": {
+    "has_upload_key": false,
+    "live_ads": false,
+    "real_checkout": false,
+    "local_wrapper_verified": true
+  }
+}

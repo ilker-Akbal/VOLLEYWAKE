@@ -100,10 +100,11 @@ def main():
     parser.add_argument("--device-commands", required=True, type=Path)
     parser.add_argument("--simulator-commands", required=True, type=Path)
     parser.add_argument("--target", choices=("release", "debug"), required=True)
-    parser.add_argument("--destination",type=Path,required=True)
-    parser.add_argument("--local-store",action="store_true")
+    parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--local-store", action="store_true")
     args = parser.parse_args()
-    if args.local_store and args.target != "debug": parser.error("Local StoreKit requires a debug template")
+    if args.local_store and args.target != "debug":
+        parser.error("Local StoreKit requires a debug template")
     dest = args.destination
     dest.mkdir(parents=True, exist_ok=True)
     product = dest / "VolleyStoreKit.xcframework"
@@ -114,13 +115,18 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         device = build_slice(
-            args.device_commands, "iphoneos", "arm64-apple-ios16.0", work / "device", args.local_store
+            args.device_commands,
+            "iphoneos",
+            "arm64-apple-ios16.0",
+            work / "device",
+            args.local_store,
         )
         sim = build_slice(
             args.simulator_commands,
             "iphonesimulator",
             "arm64-apple-ios16.0-simulator",
-            work / "sim", args.local_store,
+            work / "sim",
+            args.local_store,
         )
         run(
             "xcodebuild",

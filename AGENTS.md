@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 0.10.1, Android versionCode 12, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. Arayüzün ilk dili İngilizce, ikinci dili Türkçedir.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 13, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
 
 ## Çalıştırma
 
@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\Export.ps1
 powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 ```
 
-`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/phase-10/0.10.1` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. [0.10.1 savaş görüntüleri, denge ve cihaz ölçümleri](docs/PHASE_10_POLISH_UPDATE.md) · [0.10.0 teslimi](docs/PHASE_10_REPORT.md)
+`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/release/1.0.0` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. Yayıncı imzası için `tools/Build-Release.ps1 -Config`, Mac derlemesi için `bash tools/build-ios.sh` kullanın. [Yayıncıya devir](docs/PUBLISHER_HANDOVER_TR.md) · [1.0.0 doğrulaması](docs/PHASE_11_RELEASE_REPORT.md)
 
 ## Mimari
 
@@ -43,8 +43,8 @@ Araştırma paketinde reklam ve Billing SDK’sı bulunmaz. Test varyantı UMP i
 
 300 karşılaşmanın kazanma rotalarını, 10/30 açılışlarını, eski profilin taşınmasını, yinelenen işlemleri ve üç modun birer saatlik simülasyonlarını çalıştırın. Başarısız komut sıfırdan farklı çıkmalıdır. Cihaz ölçümünü donanımı, çiziciyi, örnek süresini ve yöntemini belirterek raporlayın. İnsan davranışını veya fiziksel cihaz performansını emülatör ve sentetik pilot sonuçlarından çıkarmayın.
 
-Kabul edilen 0.8.0 geri dönüş noktası `385a58750eab0f104c0653eab65cea05520141e3`, dalı `phase-8c-serverless`. Önceki savaşın 709 kontrolü ve o dönemin 18 rotası bu ref’te çalışır. `phase-10-combat-polish` dalının tabanı 0.9.1 `90e6b14c2644ff83e3d78fbf4e7bcccd4279f4c7` ve PR #3 `phase-9-campaign` dalıdır. Faz 10'u bu dal üzerine ayrı PR ile sunun. Gönderilecek ref’i önce denetleyin. Kullanıcı onayı olmadan birleştirme yapmayın.
+Kabul edilen 0.8.0 geri dönüş noktası `385a58750eab0f104c0653eab65cea05520141e3`, dalı `phase-8c-serverless`. Önceki savaşın 709 kontrolü ve o dönemin 18 rotası bu ref’te çalışır. 1.0.0 için doğrulanmış main tabanı `df791b38869233c8c49bf3143f5b570bd66aebd6`, dal `phase-11-release`. PR hedefi main. Gönderilecek ref’i önce denetleyin. Kullanıcı onayı olmadan birleştirme yapmayın.
 
 ```powershell
-python -B tools/audit_git.py phase-10-combat-polish
+python -B tools/audit_git.py phase-11-release
 ```

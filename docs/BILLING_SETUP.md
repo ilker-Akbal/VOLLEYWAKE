@@ -1,4 +1,4 @@
-# VOLLEYWAKE 0.8.0 satın alma akışı
+# VOLLEYWAKE 1.0.0 satın alma akışı
 
 Oyuncu oyuna doğrudan girer. Ödeme ekranını ve bölgesel fiyatı Android’de Google Play, iOS kaynağında StoreKit 2 sağlar. Teslim edilen paketlerde tahsilat kapalıdır. Kurulum için yayıncıya ait bir web hizmeti gerekmez.
 

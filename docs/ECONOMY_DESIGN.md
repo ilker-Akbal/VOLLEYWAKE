@@ -1,4 +1,4 @@
-# VOLLEYWAKE 0.8.0 · Kristaller ve kozmetikler
+# VOLLEYWAKE 1.0.0 · Kristaller ve kozmetikler
 
 Oyuncu dört modun tamamına ücretsiz erişebilir. **25 kristallik Güneş Ocağı**, sıfır bakiyeden başlayan yeni oyuncu modelinde dördüncü, düzenli Classic modelinde ikinci anlamlı turda karşılanır. Kazanılmış bakiyeler ve daha önce açılmış 16 görünümün kimlikleri korunur. 12 yeni kostümün tamamının kristal fiyatı vardır. Başlangıç paketinin iki özel görünümü ayrı hakla açılır. [Gerçek içerik kataloğu](../resources/balance/economy.tres) · [Ürün kayıtları](../resources/store/products.json)
 

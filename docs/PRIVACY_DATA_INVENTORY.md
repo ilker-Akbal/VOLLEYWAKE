@@ -1,15 +1,37 @@
-# VOLLEYWAKE 0.8.0 veri envanteri
+# VOLLEYWAKE 1.0.0 veri envanteri
 
-| İşlem | Veri ve saklama | Cihaz dışındaki alıcı |
-| --- | --- | --- |
-| Çevrimdışı oyun | Ayarlar, skor, seçili ekipman, başarı, kazanılan kristal, tur ve reklam sıklığı. Uygulamanın özel profil dizini ve kurtarma kopyaları. | Oyuncu paylaşmadıkça yok. |
-| İsteğe bağlı araştırma | Açıkça başlatılan ayrı testin yerel CSV dosyası. | Davetli oyuncu paylaşmayı seçerse araştırmayı yürüten kişi. |
-| Mağaza | Platform ürün ve yerelleştirilmiş fiyat bilgisi sağlar. Uygulamanın ödeme penceresi mağaza hesabıyla çalışır. | Android’de Google Play, iOS adayında Apple App Store. Kart ve mağaza parolası uygulamaya gelmez. |
-| İçerik teslimi | Profilde platform, ürün, tek yönlü işlem özeti, miktar ve içerik, grant ve sonlandırma durumu, ücretli harcama toplamı. Ham makbuz ve token yalnız native bellekte. | Yayıncının bir doğrulama veya analiz uç noktası yoktur. |
-| Android reklamları | Resmî demo yapılandırmasında rıza güncellemesi ve desteklenen reklam istekleri. SDK ayarına göre IP’den türetilen yaklaşık konum, uygulama/cihaz tanımlayıcıları, reklam etkileşimleri ve tanı verileri işlenebilir. | Google UMP ve AdMob. [Google veri beyanı](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure) |
+27 Kasım 2026. Bu envanter yayıncının Google Data Safety ve Apple App Privacy yanıtları için teknik girdidir. Son yanıtlar yayımlanan varyanta, gerçek izin mesajlarına, destek ve gizlilik sayfasına, reklam hesabı ayarlarına ve mağazaların tanımlarına bağlıdır.
 
-Araştırma APK’sında ağ izni ve ticari SDK yoktur. Yerel production AAB, Play Billing içerir. Yayıncı reklam yapılandırması teslimde kapalıdır. Reklamlı test varyantında Google’ın izin istemi başlatılır, uygun yüzey ve izin sonrası reklam istenir. Gerektiğinde Ayarlar’dan gizlilik seçenekleri yeniden açılır.
+| İşlev / veri | Saklama ve aktarım | Yayıncının değerlendireceği konu |
+|---|---|---|
+| Kariyer, yıldız, kredi, ayar, dil ve kozmetik | Cihazdaki uygulama profilinde ve yerel yedeğinde. Özel oyun sunucusu veya bulut eşleme yoktur. | Cihazda kalan veri ile dışarıya gönderilen veriyi ayrı değerlendirin. |
+| Ücretli kristal, hak ve harcama | Cihazdaki atomik işlem defteri platformla adlandırılmış SHA-256 işlem özeti, SKU, adet, hak ve sonlandırma durumu içerir. Google ham tokenı / Apple işlem nesnesi köprünün çalışma belleğinde tutulur. | Satın alma geçmişi ve mağaza tarafından gerçekleştirilen sorgular. Yerel bakiye kurtarma sınırını politika ve destek metninde açıklayın. |
+| Ödeme | Google Play veya Apple’ın kendi ödeme ekranı. Oyun kart, banka, ödeme adresi ve mağaza hesap parolası almaz. | Billing/StoreKit, işlem doğrulama, tüketme/onaylama ve geri yükleme. |
+| Android GMA ve UMP, yalnız reklamlı derleme | Reklam ağı IP üzerinden yaklaşık konum, cihaz/uygulama hakkında bilgi, reklam etkileşimi, tanı ve performans sinyalleri işleyebilir. İzin kararı UMP üzerinden yönetilir. Trafik şifrelidir. | Reklam, analiz, kötüye kullanım önleme ve sağlayıcıyla paylaşım. Birleştirilmiş manifestte AD_ID ve AD_SERVICES izinleri kaldırılmıştır. Bu tek başına bütün tanımlayıcıların yokluğunu göstermez. [Google Next-Gen veri açıklaması](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure) |
+| iOS GoogleMobileAds 13.13.0 | İndirilen sürümün manifestinde yaklaşık konum, reklam verisi ve ürün etkileşimi bağlantılıdır. Device ID bağlantılı ve takip amaçlı olarak işaretlenir. Performans, çökme ve diğer tanı verileri bağlantısız olarak listelenir. | SDK beyanını, gerçek ayarları ve ATT kararını Xcode Privacy Report ile birlikte inceleyin. [Google iOS veri açıklaması](https://developers.google.com/admob/ios/privacy/data-disclosure) |
+| iOS UMP 3.1.0 | Sağlayıcı manifesti yaklaşık konum, performans ve ürün etkileşimi beyan eder. Bu üç kayıt bağlantısız ve takip dışı olarak işaretlidir. | Kullanılan izin formu, bölge, reklam seçenekleri ve üçüncü taraf alıcıları. [Google iOS UMP](https://developers.google.com/admob/ios/privacy) |
+| Araştırma / destek | Araştırma kaydı açık bir oyuncu eylemiyle yerel CSV üretir. Üretim paketinde araştırma girişi yoktur. Destek düğmesi yapılandırılmış e-posta uygulamasını açar. | Kullanıcının ayrı olarak göndermeyi seçtiği e-posta, ekran görüntüleri ve destek saklama süresini yayıncı belirler. |
 
-Uygulama verisini silmek yerel profil, yedek, işlem işareti ve araştırma kayıtlarını kaldırır. Mağazanın kendi işlem geçmişi platform hesabına bağlıdır. Aynı mağaza hesabında kalıcı haklar geri yüklenebilir. Tüketilen bakiyenin veya harcamaların yeni kuruluma aktarılması garanti edilemez. Android yedekleme kuralları uygulama verisinin bulut ve cihaz transferini dışlar.
+## iOS gerekçe ve SDK denetimi
 
-Halka açık destek iletişimi, veri sorumlusunun kimliği, ülkeler, yaş grubu, SDK yapılandırması, mağaza gizlilik formu ve Apple’da imzalı paketin Privacy Manifest/ATT değerlendirmesi yayından önce yayıncıya aittir. [Mağaza matrisi](STORE_PRIVACY_MATRIX.md) · [İngilizce bildirim](../marketing/store/policy-en.md) · [Türkçe bildirim](../marketing/store/policy-tr.md) · [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/)
+| Uygulama manifestindeki API | Gerekçe | Kodda kullanım |
+|---|---|---|
+| FileTimestamp | C617.1 | Godot FileAccess/DirAccess uygulamanın eriştiği dosyaların zamanlarını okur. Kapsam uygulama kapsayıcısıdır. |
+| SystemBootTime | 35F9.1 | Godot monoton saatinden kare, girdi ve oturumlar içindeki süre farkları ölçülür. |
+| DiskSpace | E174.1 | Godot’un dosya yazma ve alan uygunluğu yolu. |
+
+Google SDK manifestleri uygulama manifestinden ayrıdır. İncelenen GMA ayrıca SystemBootTime 35F9.1, UserDefaults CA92.1 ve DiskSpace E174.1 bildirir. UMP, UserDefaults CA92.1 bildirir. Uygulama düzeyinde kendi toplama dizisi boş, takip varsayılanı kapalıdır. Takip etkin bir yapılandırmada yayıncı gerçek takip alanlarını verir. Godot’un oluşturduğu gerekçeler karşılaştırılır, paketlerin kendi manifestleri korunur. Arşivi `audit_archive.py` ile doğrulayın, Xcode’un birleşik raporunu üretin ve Organizer Validate App sonucunu kaydedin. [Apple manifestleri](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files) · [Apple üçüncü taraf SDK imzaları](https://developer.apple.com/support/third-party-SDK-requirements/)
+
+## Sürümler ve lisanslar
+
+| Bileşen | Sürüm / lisans veya kullanım koşulu |
+|---|---|
+| Godot | 4.7.2 Stable, MIT. Barlow ve Space Mono OFL lisansları Android paketlerinde doğrulanır. [Godot lisansı](https://godotengine.org/license/) |
+| Google Play Billing | 9.1.0, Google Android SDK / Play koşulları. İndirilen AAR’ın SHA-256 değeri hazırlama betiğinde sabittir. [Play Billing](https://developer.android.com/google/play/billing) |
+| Android reklam | Poing Studios şablonu v5.1.0 MIT bildirimi paketlenir. Google Next-Gen Ads 1.4.0 ve UMP 4.0.0, Google SDK/AdMob koşulları. [Android köprüsü](https://github.com/poingstudios/godot-admob-plugin) · [AdMob koşulları](https://developers.google.com/admob/terms) |
+| iOS reklam | GoogleMobileAds 13.13.0, UserMessagingPlatform 3.1.0. SwiftPM tanımları Apache-2.0 lisanslıdır. Google’ın indirdiği ikili SDK’lar kendi koşullarına tabidir. İki manifest ve SDK başlıkları bu sürümlerin arşivlerinden incelendi. [Mobile Ads paketi](https://github.com/googleads/swift-package-manager-google-mobile-ads) · [UMP paketi](https://github.com/googleads/swift-package-manager-google-user-messaging-platform) |
+| StoreKit, CryptoKit, UIKit, ATT | İşletim sistemi framework’leri, Apple SDK anlaşmaları. Xcodeproj 1.27.0 MIT yalnız derleme aracıdır. [Apple anlaşmaları](https://developer.apple.com/support/terms/) · [Xcodeproj](https://github.com/CocoaPods/Xcodeproj) |
+
+Yayıncı son SDK ve imza raporlarını, cihaz ağ davranışını, seçilen AdMob bölgelerini ve web sayfalarının uygulamalarını inceleyerek beyanı tamamlar. Depodaki şablonlarda gerçek yayıncı iletişim bilgisi yoktur. [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/) · [Google Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469)
+
+SwiftPM dağıtım arşivlerinin yayınlanan SHA-256 değerleri GMA için `9721b8258709181c07ccb886f1acb60d2675e56992f70ef0780161ef2cee555b`, UMP için `90fe6bf3b0f4ce0d0199628c0871de58b6f673375148b98d52348aecc86db231`. Bu özetlerle kaynak arşivleri doğrulandı. Apple imza doğrulaması Mac’te ayrıca yapılır.
