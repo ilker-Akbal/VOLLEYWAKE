@@ -15,17 +15,20 @@ ads_source = group.new_file('VolleyAds.mm')
 file = target.source_build_phase.add_file_reference(ads_source)
 file.settings = {'COMPILER_FLAGS' => ads ? '-fobjc-arc -DVOLLEY_ADS=1' : '-fobjc-arc'}
 target.source_build_phase.add_file_reference(group.new_file('Runtime.swift'))
-# InfoPlist.strings belongs to an Xcode localized variant group.
-localized = project.new(Xcodeproj::Project::Object::PBXVariantGroup)
-localized.name = 'InfoPlist.strings'
-localized.source_tree = '<group>'
-group.children << localized
+# Godot already links InfoPlist.strings. Reuse that variant group, including
+# its real path in the generated app, to avoid duplicate resource outputs.
+localized = target.resources_build_phase.files_references.find do |ref|
+  ref.is_a?(objects::PBXVariantGroup) && ref.name == 'InfoPlist.strings'
+end
+abort 'Godot localization resource missing' unless localized
 ['en','tr'].each do |lang|
-  ref = localized.new_file("#{lang}.lproj/InfoPlist.strings")
+  ref = localized.children.find { |child| child.name == lang }
+  ref ||= localized.new_file("#{lang}.lproj/InfoPlist.strings")
   ref.name = lang
+  ref.real_path.dirname.mkpath
+  ref.real_path.binwrite((shared + "#{lang}.lproj/InfoPlist.strings").binread)
   project.root_object.known_regions << lang unless project.root_object.known_regions.include?(lang)
 end
-target.resources_build_phase.add_file_reference(localized)
 if ads
   [['GoogleMobileAds','https://github.com/googleads/swift-package-manager-google-mobile-ads.git','13.13.0'],
    ['GoogleUserMessagingPlatform','https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git','3.1.0']].each do |name,url,version|

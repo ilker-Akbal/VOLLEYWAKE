@@ -8,12 +8,12 @@
       "internalID": "10cf37f8-b6e9-55a2-b91a-436d84f1063c",
       "localizations": [
         {
-          "description": "Adds 100 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 100 crystals with no expiry.",
           "displayName": "100 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 100 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "100 kristal ekler. Süre sınırı yoktur.",
           "displayName": "100 Kristal",
           "locale": "tr_TR"
         }
@@ -28,12 +28,12 @@
       "internalID": "1b3a34b7-52fc-50e7-99c5-94037be29558",
       "localizations": [
         {
-          "description": "Adds 550 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 550 crystals with no expiry.",
           "displayName": "550 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 550 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "550 kristal ekler. Süre sınırı yoktur.",
           "displayName": "550 Kristal",
           "locale": "tr_TR"
         }
@@ -48,12 +48,12 @@
       "internalID": "c46d924b-8eab-5e6b-99d8-66046f15e810",
       "localizations": [
         {
-          "description": "Adds 1200 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 1200 crystals with no expiry.",
           "displayName": "1200 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 1200 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "1200 kristal ekler. Süre sınırı yoktur.",
           "displayName": "1200 Kristal",
           "locale": "tr_TR"
         }
@@ -68,12 +68,12 @@
       "internalID": "1e5c9a7f-01cb-5171-bb04-d9118f3f6330",
       "localizations": [
         {
-          "description": "Adds 2500 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 2500 crystals with no expiry.",
           "displayName": "2500 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 2500 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "2500 kristal ekler. Süre sınırı yoktur.",
           "displayName": "2500 Kristal",
           "locale": "tr_TR"
         }
@@ -88,12 +88,12 @@
       "internalID": "5c7b2749-5f7a-560b-8e1d-6e1efb73f8c7",
       "localizations": [
         {
-          "description": "Adds 5500 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 5500 crystals with no expiry.",
           "displayName": "5500 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 5500 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "5500 kristal ekler. Süre sınırı yoktur.",
           "displayName": "5500 Kristal",
           "locale": "tr_TR"
         }
@@ -108,12 +108,12 @@
       "internalID": "8ca1334a-358f-5e85-a912-69b43e784bd3",
       "localizations": [
         {
-          "description": "Adds 12000 crystals to your wallet. Crystals do not expire.",
+          "description": "Adds 12000 crystals with no expiry.",
           "displayName": "12000 Crystals",
           "locale": "en_US"
         },
         {
-          "description": "Cüzdanına 12000 kristal ekler. Kristallerin kullanım süresi dolmaz.",
+          "description": "12000 kristal ekler. Süre sınırı yoktur.",
           "displayName": "12000 Kristal",
           "locale": "tr_TR"
         }
@@ -128,12 +128,12 @@
       "internalID": "b0d8ae84-c3d8-510b-b049-a655769b1f81",
       "localizations": [
         {
-          "description": "Permanently removes banners and interstitial ads. Rewarded ads remain optional.",
+          "description": "No banners or forced ads. Rewards optional.",
           "displayName": "Remove Ads",
           "locale": "en_US"
         },
         {
-          "description": "Şerit ve zorunlu geçiş reklamlarını kalıcı olarak kaldırır. Ödüllü reklamlar isteğe bağlıdır.",
+          "description": "Şerit ve geçiş kapalı. Ödüllü isteğe bağlı.",
           "displayName": "Reklamları Kaldır",
           "locale": "tr_TR"
         }
@@ -148,12 +148,12 @@
       "internalID": "1ce457c6-22ae-5335-b6fa-4c0107df0fe9",
       "localizations": [
         {
-          "description": "Permanently unlocks the Launch Kite core and Twin Pennant trail.",
+          "description": "Unlocks the Launch Kite and Twin Pennant.",
           "displayName": "Starter Pack",
           "locale": "en_US"
         },
         {
-          "description": "Fırlatma Uçurtması çekirdeğini ve Çifte Flama izini kalıcı olarak açar.",
+          "description": "Fırlatma Uçurtması ve Çifte Flama açılır.",
           "displayName": "Başlangıç Paketi",
           "locale": "tr_TR"
         }

@@ -1,0 +1,71 @@
+"""Inspect a signed publisher Xcode archive and its resolved Google SDKs on macOS."""
+import argparse
+import json
+import plistlib
+import subprocess
+from pathlib import Path
+
+from build import HERE, inputs
+
+
+def read_plist(path):
+    return plistlib.loads(path.read_bytes())
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def audit(archive, config, packages):
+    inputs(config, "distribution")
+    applications = list((archive / "Products/Applications").glob("*.app"))
+    require(len(applications) == 1, "Expected one archived application")
+    app = applications[0]
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+    info = read_plist(app / "Info.plist")
+    for key, value in {
+        "CFBundleIdentifier": config["bundle_id"], "CFBundleShortVersionString": "1.0.0",
+        "CFBundleVersion": str(config["build_number"]), "MinimumOSVersion": "16.0",
+        "VolleyStoreEnvironment": "distribution" if config["enable_billing"] else "closed",
+        "VolleyAdsEnabled": config["enable_ads"], "VolleyUsesTracking": config["uses_tracking"],
+    }.items():
+        require(info.get(key) == value, "Unexpected " + key)
+    require(int(info["DTSDKName"].removeprefix("iphoneos").split(".")[0]) >= 26, "iOS SDK < 26")
+    require(info.get("UISupportedInterfaceOrientations") == ["UIInterfaceOrientationPortrait"], "Orientation mismatch")
+    require(bool(list(app.rglob("*.storyboardc"))) and info.get("UILaunchStoryboardName"), "Missing launch storyboard")
+    require(all((app / (lang + ".lproj") / "InfoPlist.strings").is_file() for lang in ("en", "tr")), "Native localization missing")
+    require(not list(app.rglob("*.storekit")), "Development StoreKit configuration inside application")
+    require(bool(info.get("NSUserTrackingUsageDescription")) == config["uses_tracking"], "ATT text mismatch")
+    actual = read_plist(app / "PrivacyInfo.xcprivacy")
+    expected = read_plist(HERE / "PrivacyInfo.xcprivacy")
+    def reasons(manifest):
+        return {r["NSPrivacyAccessedAPIType"]: set(r["NSPrivacyAccessedAPITypeReasons"]) for r in manifest["NSPrivacyAccessedAPITypes"]}
+    require(reasons(actual) == reasons(expected), "Unexpected first-party API reasons")
+    require(actual["NSPrivacyTracking"] == config["uses_tracking"], "Tracking declaration mismatch")
+    require(set(actual["NSPrivacyTrackingDomains"]) == set(config.get("tracking_domains", []) if config["uses_tracking"] else []), "Tracking domain mismatch")
+    manifests = [str(p.relative_to(app)) for p in app.rglob("PrivacyInfo.xcprivacy")]
+    for sdk in ("GoogleMobileAds", "UserMessagingPlatform"):
+        present = any(sdk.lower() in name.lower() for name in manifests)
+        require(present == config["enable_ads"], "SDK privacy manifest mismatch: " + sdk)
+        if present:
+            require(packages and packages.is_dir(), "Pass the Xcode SourcePackages/artifacts directory")
+            vendors = list(packages.rglob(sdk + ".xcframework"))
+            require(bool(vendors), "Missing resolved SDK: " + sdk)
+            for vendor in vendors:
+                subprocess.run(["codesign", "--verify", "--strict", str(vendor)], check=True)
+    if config["enable_ads"]:
+        require(info.get("GADApplicationIdentifier") == config["admob"]["app_id"], "Wrong AdMob application")
+        for key, field in (("VolleyBanner","banner"),("VolleyInterstitial","interstitial"),("VolleyRewarded","rewarded")):
+            require(info.get(key) == config["admob"][field], "Wrong ad unit: " + key)
+        require({x["SKAdNetworkIdentifier"] for x in info["SKAdNetworkItems"]} == set(json.loads((HERE/"skadnetworks.json").read_text())), "SKAdNetwork list mismatch")
+    print(json.dumps({"bundle": info["CFBundleIdentifier"], "build": info["CFBundleVersion"], "sdk": info["DTSDKName"], "privacy_manifests": manifests}, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--packages", type=Path, help="Resolved SourcePackages/artifacts when ads are enabled")
+    args = parser.parse_args()
+    audit(args.archive, json.loads(args.config.read_text(encoding="utf-8-sig")), args.packages)

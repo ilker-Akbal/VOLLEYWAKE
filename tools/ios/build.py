@@ -100,13 +100,18 @@ def main():
         project=dest/"VOLLEYWAKE.xcodeproj"
         invoke(godot,"--headless","--path",stage,"--export-"+target,"iOS",project)
     if not (project/"project.pbxproj").is_file(): raise RuntimeError("Godot did not generate the Xcode project")
-    app_plist=next(p for p in dest.rglob("*.plist") if "xcframework" not in str(p) and "CFBundleExecutable" in plistlib.loads(p.read_bytes()) and "UILaunchStoryboardName" in plistlib.loads(p.read_bytes()))
+    plists = [p for p in dest.rglob("*-Info.plist") if plistlib.loads(p.read_bytes()).get("CFBundlePackageType") == "APPL"]
+    if len(plists) != 1: raise RuntimeError("Expected one Godot application Info.plist")
+    app_plist = plists[0]
     info=plistlib.loads(app_plist.read_bytes())
     info.update(CFBundleShortVersionString="1.0.0",CFBundleVersion=str(cfg["build_number"]),CFBundleLocalizations=["en","tr"],
                 UISupportedInterfaceOrientations=["UIInterfaceOrientationPortrait"],VolleyStoreEnvironment=({"simulator":"xcode","sandbox":"sandbox","distribution":"distribution"}[args.mode] if cfg["enable_billing"] else "closed"),
                 VolleyAdsEnabled=cfg["enable_ads"],VolleyUsesTracking=cfg["uses_tracking"],GADDelayAppMeasurementInit=True)
     info["UISupportedInterfaceOrientations~ipad"]=["UIInterfaceOrientationPortrait"]
     info["UIRequiresFullScreen"]=True
+    for key in ("NSCameraUsageDescription","NSPhotoLibraryUsageDescription","NSMicrophoneUsageDescription"):
+        info.pop(key,None)
+    if not info.get("UILaunchStoryboardName"): raise RuntimeError("Godot launch storyboard missing")
     if cfg["enable_ads"]:
         info.update(GADApplicationIdentifier=ids["app_id"],VolleyBanner=ids["banner"],VolleyInterstitial=ids["interstitial"],VolleyRewarded=ids["rewarded"])
         info["SKAdNetworkItems"]=[{"SKAdNetworkIdentifier":i} for i in json.loads((HERE/"skadnetworks.json").read_text())]
