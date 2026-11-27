@@ -39,6 +39,8 @@ Emülatör GL Compatibility / OpenGL ES Translator kullandı. Ana makinede NVIDI
 
 ## Derleme ve güvenlik
 
+Kaynak taraması `9c601f7` üzerinde 39 commit, 1.173 dosya yolu ve 1.971 blob inceledi. Bu geçmiş uzak deponun beş dalını da kapsıyordu. Tarayıcı yasaklı dosya veya tanımlı bir gizli bilgi imzası bulmadı. Önceki 0.10.1 tesliminin altı paketinin boyutu ve SHA-256 değeri kendi teslim kaydıyla eşleşti. [Kaynak denetim aracı](../tools/audit_git.py) · [Önceki teslim kaydı](qa/phase10-polish/delivery.json)
+
 İlk iki temiz export arasında karşılaştırma, Godot’un başlangıç sahnesine atadığı beş iç düğüm kimliğini ve bunların sparse pack özetini ayırdı. Kaynak sahnesine sabit kimlikler yazıldı. Geçici imza dosyaları her koşuda bağımsız üretildi. Bir soğuk import Windows’ta `0xC0000374` ile kapandı. Yeni, boş worktree’de işlemci yakınlığı sınırlandırılarak tekrar çalıştırıldı.
 
 İki temiz 1.0.0 export’unda Windows EXE bayt bayt aynıydı. İki AAB’nin ve release doğrulama APK’sının imza dışındaki bütün girdileri eşleşti. Araştırma APK’sının uygulama içeriği de eşleşti. Monetizasyon debug APK’sında yalnız `classes3.dex` içindeki D8 sınıf sağlama bilgisi ile ona bağlı DEX başlık özetleri farklıydı. Yöntem ve kaynak tabloları dahil kalan DEX baytları aynıydı. Denetim bu farkı ayrı alanda saklar. Yerel doğrulama komutu ayrıca yeni bir kısa ömürlü imzayla başarıyla çalıştırıldı. [D8 sınıf sağlama bilgisi](https://r8.googlesource.com/r8/+/refs/heads/main/src/main/java/com/android/tools/r8/dex/ClassesChecksum.java)

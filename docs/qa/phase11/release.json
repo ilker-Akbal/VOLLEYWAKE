@@ -420,5 +420,28 @@
     "live_ads": false,
     "real_checkout": false,
     "local_wrapper_verified": true
+  },
+  "source_audit": {
+    "reviewed_commit": "9c601f72101cb857e70501a7185438414f03f5b5",
+    "commits": 39,
+    "paths": 1173,
+    "objects": 2549,
+    "blobs": 1971,
+    "forbidden": [],
+    "findings": [],
+    "remote_heads_in_reviewed_history": [
+      "main",
+      "phase-10-combat-polish",
+      "phase-8a-monetization",
+      "phase-8c-serverless",
+      "phase-9-campaign"
+    ],
+    "scanner": "tools/audit_git.py"
+  },
+  "previous_release_packages": {
+    "version": "0.10.1",
+    "count": 6,
+    "retained_bytes_and_sha256_match": true,
+    "reference": "docs/qa/phase10-polish/delivery.json"
   }
 }
