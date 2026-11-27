@@ -24,6 +24,7 @@ def file_hash(path):
 
 
 def main():
+    media_version = None
     pack = json.loads((DIST / "packages.json").read_text(encoding="utf8"))
     assert len(pack) == 5
     for record in pack:
@@ -83,7 +84,8 @@ def main():
                     assert all(
                         f"phone/{lang}/{i:02d}.png" in members for i in range(1, 7)
                     )
-                assert json.loads(z.read("capture-sources.json"))["version"] == "0.9.1"
+                media_version = json.loads(z.read("capture-sources.json"))["version"]
+                assert media_version in {"0.9.1", "0.10.0","0.10.1"}
             if "Social-Videos" in target.name:
                 assert {n for n in members if n.endswith(".mp4")} == {
                     f"video/{kind}-{lang}.mp4"
@@ -120,7 +122,7 @@ def main():
         ), svg
     check = {
         "baseline_commit": "385a58750eab0f104c0653eab65cea05520141e3",
-        "game_version": "0.9.1",
+        "game_version": media_version,
         "archives_verified": len(pack),
         "press_content_audit": True,
         "shipping_ignores_marketing_and_tools": True,

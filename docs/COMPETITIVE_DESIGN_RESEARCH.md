@@ -1,0 +1,12 @@
+# VOLLEYWAKE 0.10.0 savaş tasarımı
+
+| Kaynak | Gözlem | Uygulanan karar |
+| --- | --- | --- |
+| [Nova Drift, geliştirici mağaza sayfası](https://store.steampowered.com/app/858210/Nova_Drift/) | Oyuncu tek oturumda yükseltmelerle atış biçimini değiştiriyor. | On tarif silah II ve modül I ile açılıyor. Seçim savaş boyunca kalıyor. Örneğin Hyper Rail aynı hedefteki zırh kırığını arkasındaki gemiye taşıyor. |
+| [Galaxy Defense, Google Play](https://play.google.com/store/apps/details?id=com.cyberjoy.galaxydefense) | Taret ve çip seçimi farklı tehditlere karşı uzmanlaşma sağlıyor. | Önleyiciler normal mermilere, mayınlar iç halkaya, EMP saldırı hazırlığına müdahale ediyor. Oyuncu sarı işareti, ateş konisini ve yaklaşma hattını görebiliyor. |
+| [Brotato](https://store.steampowered.com/app/1942280/Brotato/) · [geliştirici denge notları](https://store.steampowered.com/news/app/1942280/view/719048067771270289) · [silah kataloğu](https://brotato.wiki.spellsandguns.com/Weapons) · [Danger kademeleri](https://brotato.wiki.spellsandguns.com/Danger_Levels) | Silahların kademeleri ve kombinasyonları farklı düzenler oluşturuyor. Dalga bileşimi, mermi yoğunluğu ve bazı düşmanların hızı ayrı ayrı ayarlanabiliyor. | Yedi kariyer bandı, karışık saldırı kolları, ayrı gemi ve mermi havuzları ve en çok iki eşzamanlı yüksek maliyetli hazırlık kullanılıyor. |
+| [Dome Keeper, geliştirici mağaza sayfası](https://store.steampowered.com/app/1637320/Dome_Keeper/) | Merkezi savunmada farklı yönden gelen saldırılar oyuncuyu seçim yapmaya zorluyor. | Arka hat şifacısı bağlantıyla, muhafız boss'a kesikli bağla, bombardıman yere düşen işaretle okunuyor. |
+| [The Tower, Google Play](https://play.google.com/store/apps/details?id=com.TechTreeGames.TheTower) | Oturumdan oturuma taşınan atölye kararları uzun vadeli güç sağlıyor. | Mevcut 160 kademeye ek olarak ücretsiz kariyer kredisiyle teçhizat alınıp ayarlanabiliyor. Üçüncü silah yuvası 90. bölümden sonra açılıyor. |
+| [Lin ve çalışma arkadaşları, 2022](https://arxiv.org/abs/2208.06155) | Çalışma, vuruş anında ses ve hareket gibi birden fazla geri bildirim özelliğini inceliyor. | Ateş sesi silah ailesini, isabet sesi darbenin ağırlığını anlatıyor. Zırh kırılmaları ve zayıf noktalar ayrı sesler kullanıyor. Kamera tepkisi isteğe bağlı. Fizik ve dokunma saati kesintisiz işliyor. |
+
+VOLLEYWAKE için çizim ve sesler özgün olarak üretildi. Referans oyunların kodu, kaplaması, sesi veya marka varlığı paketlenmedi.

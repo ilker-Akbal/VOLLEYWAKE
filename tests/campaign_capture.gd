@@ -2,7 +2,7 @@ extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
 var pilot := PILOT.new()
-const OUT := "res://build/phase-9/0.9.1/qa/capture/"
+const OUT := "res://build/phase-10/0.10.1/qa/capture/"
 var view: SubViewport
 var game: OrbitGame
 var index: Array[Dictionary] = []

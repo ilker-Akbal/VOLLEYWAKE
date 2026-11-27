@@ -1,0 +1,934 @@
+{
+  "captures": [
+    {
+      "enemies": 1,
+      "health": 100,
+      "level": 1,
+      "rng": "-4838185937750260309",
+      "salvos": 3,
+      "seed": 49101,
+      "shots": 1,
+      "tick": 190
+    },
+    {
+      "enemies": 4,
+      "health": 100,
+      "level": 120,
+      "rng": "4568249990104086118",
+      "salvos": 26,
+      "seed": 49220,
+      "shots": 3,
+      "tick": 501
+    },
+    {
+      "enemies": 10,
+      "health": 77,
+      "level": 270,
+      "rng": "3013163107798764735",
+      "salvos": 28,
+      "seed": 49370,
+      "shots": 1,
+      "tick": 519
+    }
+  ],
+  "films": [
+    {
+      "id": "pulse",
+      "activation_delta": 9,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 9,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 106.0,
+        "ticks": 300.0,
+        "weapon": "pulse",
+        "witness_tick": 196.0
+      }
+    },
+    {
+      "id": "gatling",
+      "activation_delta": 21,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 21,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 96.0,
+        "ticks": 300.0,
+        "weapon": "gatling",
+        "witness_tick": 186.0
+      }
+    },
+    {
+      "id": "railgun",
+      "activation_delta": 4,
+      "firing_frames": 138,
+      "frames": 150,
+      "main_salvos": 4,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 166.0,
+        "ticks": 300.0,
+        "weapon": "railgun",
+        "witness_tick": 256.0
+      }
+    },
+    {
+      "id": "missiles",
+      "activation_delta": 5,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 118.0,
+        "ticks": 300.0,
+        "weapon": "missiles",
+        "witness_tick": 208.0
+      }
+    },
+    {
+      "id": "tesla",
+      "activation_delta": 5,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 105.0,
+        "ticks": 300.0,
+        "weapon": "tesla",
+        "witness_tick": 195.0
+      }
+    },
+    {
+      "id": "plasma",
+      "activation_delta": 4,
+      "firing_frames": 138,
+      "frames": 150,
+      "main_salvos": 4,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 163.0,
+        "ticks": 300.0,
+        "weapon": "plasma",
+        "witness_tick": 253.0
+      }
+    },
+    {
+      "id": "frost",
+      "activation_delta": 7,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 7,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 89.0,
+        "ticks": 300.0,
+        "weapon": "frost",
+        "witness_tick": 179.0
+      }
+    },
+    {
+      "id": "scatter",
+      "activation_delta": 5,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 85.0,
+        "ticks": 300.0,
+        "weapon": "scatter",
+        "witness_tick": 175.0
+      }
+    },
+    {
+      "id": "beam",
+      "activation_delta": 22,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 22,
+      "max_contact_beam": 280.920043945313,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 92.0,
+        "ticks": 300.0,
+        "weapon": "beam",
+        "witness_tick": 182.0
+      }
+    },
+    {
+      "id": "drone_gun",
+      "activation_delta": 6,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 6,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "",
+        "seed": 49370.0,
+        "start_tick": 105.0,
+        "ticks": 300.0,
+        "weapon": "drone_gun",
+        "witness_tick": 195.0
+      }
+    },
+    {
+      "id": "tri_pulse",
+      "activation_delta": 9,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 9,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "tri_pulse",
+        "seed": 49370.0,
+        "start_tick": 95.0,
+        "ticks": 300.0,
+        "weapon": "pulse",
+        "witness_tick": 185.0
+      }
+    },
+    {
+      "id": "vulcan_storm",
+      "activation_delta": 5,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 22,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "vulcan_storm",
+        "seed": 49370.0,
+        "start_tick": 116.0,
+        "ticks": 300.0,
+        "weapon": "gatling",
+        "witness_tick": 206.0
+      }
+    },
+    {
+      "id": "hyper_rail",
+      "activation_delta": 1,
+      "firing_frames": 150,
+      "frames": 150,
+      "main_salvos": 18,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "hyper_rail",
+        "seed": 49370.0,
+        "start_tick": 390.0,
+        "ticks": 300.0,
+        "weapon": "railgun",
+        "witness_tick": 480.0
+      }
+    },
+    {
+      "id": "hellstorm",
+      "activation_delta": 3,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "hellstorm",
+        "seed": 49370.0,
+        "start_tick": 138.0,
+        "ticks": 300.0,
+        "weapon": "missiles",
+        "witness_tick": 228.0
+      }
+    },
+    {
+      "id": "thunder_vortex",
+      "activation_delta": 2,
+      "firing_frames": 138,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "thunder_vortex",
+        "seed": 49370.0,
+        "start_tick": 308.0,
+        "ticks": 300.0,
+        "weapon": "tesla",
+        "witness_tick": 398.0
+      }
+    },
+    {
+      "id": "cluster_nova",
+      "activation_delta": 4,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 3,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "cluster_nova",
+        "seed": 49370.0,
+        "start_tick": 123.0,
+        "ticks": 300.0,
+        "weapon": "plasma",
+        "witness_tick": 213.0
+      }
+    },
+    {
+      "id": "absolute_zero",
+      "activation_delta": 2,
+      "firing_frames": 137,
+      "frames": 150,
+      "main_salvos": 7,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "absolute_zero",
+        "seed": 49370.0,
+        "start_tick": 89.0,
+        "ticks": 300.0,
+        "weapon": "frost",
+        "witness_tick": 179.0
+      }
+    },
+    {
+      "id": "shrapnel_storm",
+      "activation_delta": 15,
+      "firing_frames": 132,
+      "frames": 150,
+      "main_salvos": 5,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "shrapnel_storm",
+        "seed": 49370.0,
+        "start_tick": 273.0,
+        "ticks": 300.0,
+        "weapon": "scatter",
+        "witness_tick": 363.0
+      }
+    },
+    {
+      "id": "solar_lance",
+      "activation_delta": 1,
+      "firing_frames": 130,
+      "frames": 150,
+      "main_salvos": 36,
+      "max_contact_beam": 317.802093505859,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 120.0,
+        "recipe": "solar_lance",
+        "seed": 49220.0,
+        "start_tick": 2914.0,
+        "ticks": 300.0,
+        "weapon": "beam",
+        "witness_tick": 3004.0
+      }
+    },
+    {
+      "id": "armada",
+      "activation_delta": 1,
+      "firing_frames": 136,
+      "frames": 150,
+      "main_salvos": 15,
+      "max_contact_beam": 0.0,
+      "movie_start": 0,
+      "passed": true,
+      "state": "playing",
+      "take": {
+        "level": 270.0,
+        "recipe": "armada",
+        "seed": 49370.0,
+        "start_tick": 142.0,
+        "ticks": 300.0,
+        "weapon": "drone_gun",
+        "witness_tick": 232.0
+      }
+    }
+  ],
+  "commander": {
+    "events": [
+      {
+        "bosses": 0,
+        "frame": 40,
+        "image": "boss-40.png",
+        "panel_alpha": 1.0,
+        "state": 1,
+        "wrecks": 0
+      },
+      {
+        "bosses": 1,
+        "frame": 45,
+        "image": "boss-45.png",
+        "panel_alpha": 0.0,
+        "state": 4,
+        "wrecks": 1
+      },
+      {
+        "bosses": 1,
+        "frame": 50,
+        "image": "boss-50.png",
+        "panel_alpha": 0.0175438597798347,
+        "state": 4,
+        "wrecks": 1
+      },
+      {
+        "bosses": 1,
+        "frame": 54,
+        "image": "boss-54.png",
+        "panel_alpha": 0.719298303127289,
+        "state": 4,
+        "wrecks": 1
+      },
+      {
+        "bosses": 1,
+        "frame": 58,
+        "image": "boss-58.png",
+        "panel_alpha": 1.0,
+        "state": 4,
+        "wrecks": 1
+      },
+      {
+        "bosses": 1,
+        "frame": 66,
+        "image": "boss-66.png",
+        "panel_alpha": 1.0,
+        "state": 4,
+        "wrecks": 0
+      }
+    ],
+    "kill_tick": 2295,
+    "level": 10,
+    "seed": 49110,
+    "sound_duration": 0.64,
+    "sound_playing_frames": 25
+  },
+  "milestones_identical": 141,
+  "quality_matrix": {
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "physics_steps": 420,
+    "rows": [
+      {
+        "cap": 30,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 181,
+        "interrupted_windows": 0,
+        "observed_cap": 30,
+        "p50_ms": 33.332,
+        "p95_ms": 33.503,
+        "presses": 3,
+        "quality": "low",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 60,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 361,
+        "interrupted_windows": 0,
+        "observed_cap": 60,
+        "p50_ms": 16.662,
+        "p95_ms": 16.82,
+        "presses": 3,
+        "quality": "low",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 120,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 721,
+        "interrupted_windows": 0,
+        "observed_cap": 120,
+        "p50_ms": 8.338,
+        "p95_ms": 8.5,
+        "presses": 3,
+        "quality": "low",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 30,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 181,
+        "interrupted_windows": 0,
+        "observed_cap": 30,
+        "p50_ms": 33.329,
+        "p95_ms": 33.515,
+        "presses": 3,
+        "quality": "standard",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 60,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 361,
+        "interrupted_windows": 0,
+        "observed_cap": 60,
+        "p50_ms": 16.667,
+        "p95_ms": 16.786,
+        "presses": 3,
+        "quality": "standard",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 120,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 721,
+        "interrupted_windows": 0,
+        "observed_cap": 120,
+        "p50_ms": 8.329,
+        "p95_ms": 8.508,
+        "presses": 3,
+        "quality": "standard",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 30,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 181,
+        "interrupted_windows": 0,
+        "observed_cap": 30,
+        "p50_ms": 33.328,
+        "p95_ms": 33.508,
+        "presses": 3,
+        "quality": "high",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 60,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 361,
+        "interrupted_windows": 0,
+        "observed_cap": 60,
+        "p50_ms": 16.666,
+        "p95_ms": 16.791,
+        "presses": 3,
+        "quality": "high",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      },
+      {
+        "cap": 120,
+        "digest": "46b243ce5d4a791b3d024d1cdf15f59de7043acedeea5fe5fec37bedd4af761d",
+        "drags": 54,
+        "elapsed": 6.58333333333332,
+        "frames": 721,
+        "interrupted_windows": 0,
+        "observed_cap": 120,
+        "p50_ms": 8.324,
+        "p95_ms": 8.566,
+        "presses": 3,
+        "quality": "high",
+        "releases": 2,
+        "salvos": 41,
+        "state": 1
+      }
+    ],
+    "window": "(450, 800)"
+  },
+  "memory": [
+    {
+      "alloc_bolts": 32,
+      "alloc_enemies": 10,
+      "bosses": 86,
+      "bytes_change_after_300s": 77708,
+      "mode": "endless",
+      "peak_areas": 8,
+      "samples": [
+        {
+          "bytes": 119978784,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1719,
+          "patches": 2,
+          "seconds": 300,
+          "shots": 5
+        },
+        {
+          "bytes": 120001736,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1726,
+          "patches": 1,
+          "seconds": 600,
+          "shots": 8
+        },
+        {
+          "bytes": 120041408,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1743,
+          "patches": 4,
+          "seconds": 900,
+          "shots": 14
+        },
+        {
+          "bytes": 120045568,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1744,
+          "patches": 3,
+          "seconds": 1200,
+          "shots": 14
+        },
+        {
+          "bytes": 120050136,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1747,
+          "patches": 6,
+          "seconds": 1500,
+          "shots": 24
+        },
+        {
+          "bytes": 120047308,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1743,
+          "patches": 2,
+          "seconds": 1800,
+          "shots": 15
+        },
+        {
+          "bytes": 120048552,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1743,
+          "patches": 2,
+          "seconds": 2100,
+          "shots": 22
+        },
+        {
+          "bytes": 120049112,
+          "enemies": 3,
+          "hostile": 0,
+          "objects": 1744,
+          "patches": 3,
+          "seconds": 2400,
+          "shots": 14
+        },
+        {
+          "bytes": 120055220,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1746,
+          "patches": 3,
+          "seconds": 2700,
+          "shots": 17
+        },
+        {
+          "bytes": 120057220,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1747,
+          "patches": 4,
+          "seconds": 3000,
+          "shots": 23
+        },
+        {
+          "bytes": 120058248,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1747,
+          "patches": 4,
+          "seconds": 3300,
+          "shots": 21
+        },
+        {
+          "bytes": 120056492,
+          "enemies": 0,
+          "hostile": 0,
+          "objects": 1745,
+          "patches": 2,
+          "seconds": 3600,
+          "shots": 14
+        }
+      ],
+      "seconds": 3600.00000001823,
+      "sector": 433
+    },
+    {
+      "alloc_bolts": 31,
+      "alloc_enemies": 3,
+      "bosses": 354,
+      "bytes_change_after_300s": 48356,
+      "mode": "boss_rush",
+      "peak_areas": 8,
+      "samples": [
+        {
+          "bytes": 119984068,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1721,
+          "patches": 3,
+          "seconds": 300,
+          "shots": 7
+        },
+        {
+          "bytes": 120026008,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1737,
+          "patches": 3,
+          "seconds": 600,
+          "shots": 24
+        },
+        {
+          "bytes": 120023072,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1734,
+          "patches": 0,
+          "seconds": 900,
+          "shots": 19
+        },
+        {
+          "bytes": 120027580,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1736,
+          "patches": 1,
+          "seconds": 1200,
+          "shots": 18
+        },
+        {
+          "bytes": 120028216,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1736,
+          "patches": 1,
+          "seconds": 1500,
+          "shots": 4
+        },
+        {
+          "bytes": 120028900,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1736,
+          "patches": 1,
+          "seconds": 1800,
+          "shots": 7
+        },
+        {
+          "bytes": 120033024,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1738,
+          "patches": 3,
+          "seconds": 2100,
+          "shots": 28
+        },
+        {
+          "bytes": 120035900,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1740,
+          "patches": 5,
+          "seconds": 2400,
+          "shots": 21
+        },
+        {
+          "bytes": 120035556,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1739,
+          "patches": 4,
+          "seconds": 2700,
+          "shots": 18
+        },
+        {
+          "bytes": 120036368,
+          "enemies": 1,
+          "hostile": 1,
+          "objects": 1739,
+          "patches": 4,
+          "seconds": 3000,
+          "shots": 17
+        },
+        {
+          "bytes": 120037420,
+          "enemies": 2,
+          "hostile": 0,
+          "objects": 1739,
+          "patches": 4,
+          "seconds": 3300,
+          "shots": 17
+        },
+        {
+          "bytes": 120032424,
+          "enemies": 1,
+          "hostile": 0,
+          "objects": 1735,
+          "patches": 0,
+          "seconds": 3600,
+          "shots": 0
+        }
+      ],
+      "seconds": 3600.00000001823,
+      "sector": 355
+    }
+  ],
+  "ladders": [
+    {
+      "active_seconds": 3600.01666666658,
+      "allocated_bolts": 11,
+      "allocated_enemies": 5,
+      "attempts": 92,
+      "bosses": 9,
+      "credits": 15525,
+      "deaths": 0,
+      "longest_run": 73.1833333333305,
+      "max_areas": 1,
+      "max_enemies": 5,
+      "mode": "campaign",
+      "peak_projectiles": 11,
+      "ticks": 224921
+    },
+    {
+      "active_seconds": 3600.00000001823,
+      "allocated_bolts": 46,
+      "allocated_enemies": 10,
+      "attempts": 1,
+      "bosses": 81,
+      "credits": 18663,
+      "deaths": 0,
+      "longest_run": 3600.00000001823,
+      "max_areas": 0,
+      "max_enemies": 10,
+      "mode": "endless",
+      "peak_projectiles": 46,
+      "ticks": 216720
+    },
+    {
+      "active_seconds": 3600.01666666658,
+      "allocated_bolts": 12,
+      "allocated_enemies": 2,
+      "attempts": 41,
+      "bosses": 130,
+      "credits": 8689,
+      "deaths": 40,
+      "longest_run": 184.450000000039,
+      "max_areas": 3,
+      "max_enemies": 2,
+      "mode": "boss_rush",
+      "peak_projectiles": 12,
+      "ticks": 219421
+    }
+  ]
+}

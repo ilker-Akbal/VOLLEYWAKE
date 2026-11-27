@@ -59,7 +59,7 @@ func _physics_process(dt: float) -> bool:
 			row.active_cpm=60.0*float(row.credits)/float(row.active)
 			row.wall_cpm=60.0*float(row.credits)/seconds
 			result.append(row)
-		var file:=FileAccess.open("res://build/phase-9/0.9.1/qa/credit-clock.json",FileAccess.WRITE)
+		var file:=FileAccess.open("res://build/phase-10/0.10.1/qa/credit-clock.json",FileAccess.WRITE)
 		file.store_string(JSON.stringify(result,"  "))
 		file.close()
 		print("CREDIT CLOCK ",JSON.stringify(result))

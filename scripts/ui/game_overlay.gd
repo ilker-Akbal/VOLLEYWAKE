@@ -13,6 +13,7 @@ var combat_ads := false
 var card: Panel
 var shown: StringName
 var motion: Tween
+var commander_reveal: Tween
 var new_record: bool = false
 var test_active := false
 var test_error := false
@@ -23,6 +24,10 @@ var settings_failed := false
 var scroll: ScrollContainer
 
 func render(which: StringName, animate: bool = true) -> void:
+	if which!=&"result" and commander_reveal!=null:
+		commander_reveal.kill()
+		commander_reveal=null
+		modulate.a=1.0
 	var previous_scroll := scroll.scroll_vertical if is_instance_valid(scroll) and which == shown else 0
 	scroll = null
 	shown = which
@@ -41,7 +46,7 @@ func render(which: StringName, animate: bool = true) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.012, 0.031, 0.056, 0.85)
 	UIKit.place(dim, self, Rect2(-4000, -4000, 9080, size.y + 8000))
-	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 720.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
+	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 1000.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
 	if which == &"settings" and run.state == RunSession.State.MENU: height = 2060.0 if _ad_settings() else 1750.0
 	if which == &"result" and run.reward.is_empty() and profile.last_error != OK: height += 140
 	if which == &"result" and _ad_result(): height += 150.0
@@ -107,6 +112,14 @@ func _pause() -> void:
 func _ad_settings() -> bool:
 	return ads != null and ads.native_test and not test_active and run.state == RunSession.State.MENU
 
+func reveal_after_commander() -> void:
+	if shown!=&"result": return
+	if commander_reveal!=null: commander_reveal.kill()
+	modulate.a=0.0
+	commander_reveal=create_tween()
+	commander_reveal.tween_interval(0.23)
+	commander_reveal.tween_property(self,"modulate:a",1.0,0.19)
+
 func _ad_result() -> bool:
 	return ads != null and not ads.candidate.is_empty() and ads.candidate == run.run_id
 
@@ -158,8 +171,12 @@ func _display_options() -> void:
 	if rate == "120" and refresh_hz < 119.0: rate = "60"
 	var fps := _button(&"frame_rate",358)
 	fps.text = "%s  ·  %s" % [tr(&"frame_rate"),tr(&"fps_auto") if rate == "auto" else rate]
-	if settings_failed: UIKit.label(card,tr(&"save_error"),Rect2(56,478,832,54),Ink.BODY,28,Ink.RED)
-	_button(&"back",552,true)
+	var hits := _button(&"damage_numbers",488)
+	hits.text = tr(&"damage_numbers")+"  ·  "+tr(&"on" if profile.data.damage_numbers else &"off")
+	var motion := _button(&"reduced_motion",618)
+	motion.text = tr(&"reduced_motion")+"  ·  "+tr(&"on" if profile.data.reduced_motion else &"off")
+	if settings_failed: UIKit.label(card,tr(&"save_error"),Rect2(56,747,832,50),Ink.BODY,28,Ink.RED)
+	_button(&"back",805,true)
 
 func _volume(key: StringName, y: float) -> void:
 	UIKit.label(card, tr(key), Rect2(56, y, 385, 116), Ink.BODY, 42, Ink.PAPER)
@@ -180,14 +197,27 @@ func _choices() -> void:
 		var tint: Color = [Ink.TEAL,Ink.GOLD,Ink.VIOLET][i]
 		UIKit.line(button,Rect2(0,15,5,188),tint)
 		UIKit.label(button,tr("item_"+id),Rect2(33,12,630,77),Ink.DISPLAY,54,Ink.PAPER)
-		UIKit.label(button,"+%d" % (run.station.rank(id)+1),Rect2(680,12,118,77),Ink.MONO,32,tint,HORIZONTAL_ALIGNMENT_RIGHT)
-		UIKit.label(button,tr("desc_"+id),Rect2(36,90,760,115),Ink.BODY,34,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var recipe: Dictionary = StationController.CATALOG.evolutions.get(id,{})
+		UIKit.label(button,"✦" if not recipe.is_empty() else "+%d" % (run.station.rank(id)+1),Rect2(680,12,118,77),Ink.MONO,32,tint,HORIZONTAL_ALIGNMENT_RIGHT)
+		var desc := tr("desc_"+id)
+		if not recipe.is_empty():
+			desc = tr("recipe_pair")%[tr("item_"+recipe.weapon),tr("item_"+recipe.module)] + "  ·  " + desc
+		elif run.station.systems.charges.has(id):
+			var goal := maxi(2,int(StationController.CATALOG.modules[id].hits)-run.station.stacks(id)+1)
+			desc += "  ·  "+tr("charge_status")%[run.station.systems.charges[id],goal]
+		if recipe.is_empty():
+			var matches := PackedStringArray()
+			for key: String in StationController.CATALOG.evolutions:
+				var pair: Dictionary=StationController.CATALOG.evolutions[key]
+				if id==pair.weapon or id==pair.module: matches.append(tr("item_"+key))
+			if not matches.is_empty(): desc+="  →  "+" / ".join(matches)
+		UIKit.label(button,desc,Rect2(36,86,760,125),Ink.BODY,29,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
 		button.accessibility_name = tr("item_"+id)+" · "+tr("desc_"+id)
 
 func _result() -> void:
 	career.result(self)
 
 func _about() -> void:
-	_heading("VOLLEYWAKE  ·  0.9.1", tr(&"about"))
+	_heading("VOLLEYWAKE  ·  "+str(ProjectSettings.get_setting("application/config/version")), tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 	_button(&"back",650,true)

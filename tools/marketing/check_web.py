@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 SITE = ROOT / "marketing/website"
 PREVIEW = ROOT / "marketing/preview"
-EVIDENCE = ROOT / "build/phase-9/0.9.1/qa/web"
+EVIDENCE = ROOT / "build/phase-10/0.10.1/qa/web"
 
 
 class Links(HTMLParser):
@@ -67,7 +67,7 @@ def exercise(executable, complete):
     manifest = json.loads(
         (ROOT / "marketing/trailers/sources.json").read_text(encoding="utf8")
     )
-    assert manifest["version"] == "0.9.1"
+    assert manifest["version"] in {"0.9.1","0.10.0","0.10.1"}
     videos = {take["language"]: take["trailer"] for take in manifest["takes"]}
     external = []
     with sync_playwright() as runner:

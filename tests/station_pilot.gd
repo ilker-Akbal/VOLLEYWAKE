@@ -42,6 +42,10 @@ func play(r: RunSession, strategy: String = "priority", game: OrbitGame = null) 
 	if r.state == RunSession.State.CHOOSING:
 		var preference := ["gatling","railgun","tesla","plasma","amplifier","barrier","repair","booster","chain","orbit_shield"]
 		if strategy == "precision": preference = ["critical","beam","tesla","barrier","repair","cooling","amplifier","booster","orbit_shield","collector"]
+		for recipe: String in r.choices:
+			if r.station.has_method("evolved") and StationController.CATALOG.get("evolutions").has(recipe):
+				r.select(r.choices.find(recipe))
+				return
 		for id: String in preference:
 			var index := r.choices.find(id)
 			if index >= 0:

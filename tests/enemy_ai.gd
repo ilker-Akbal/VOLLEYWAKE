@@ -91,6 +91,7 @@ func exercise() -> void:
 	var replacement := d.spawn(WaveDirector.GRUNT,Vector2.UP*430)
 	check(d.allocations==24 and replacement.id!=serial,"enemy pool reuses an object with a new generation")
 	d=director()
+	d.crowd = 5
 	var summon := d.spawn(WaveDirector.SUMMONER,Vector2.RIGHT*318)
 	advance(d,52)
 	check(summon.summons==summon.spec.summon_limit and d.enemies.size()==1+summon.summons,"summoner obeys lifetime and wave budgets")

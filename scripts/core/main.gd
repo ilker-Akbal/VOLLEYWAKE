@@ -322,7 +322,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 			profile.data.language = "tr" if profile.data.language == "en" else "en"
 			TranslationServer.set_locale(profile.data.language)
 			_save_settings()
-		&"shake", &"haptics", &"effects":
+		&"shake", &"haptics", &"effects", &"damage_numbers", &"reduced_motion":
 			profile.data[key] = not bool(profile.data[key])
 			_save_settings()
 
@@ -343,7 +343,7 @@ func _toggle_playtest() -> void:
 			ui.refresh(false)
 			return
 		profile = ProfileStore.new("")
-		for k: String in ["language", "music", "sfx", "shake", "effects", "haptics", "quality", "frame_rate"]:
+		for k: String in ["language", "music", "sfx", "shake", "effects", "haptics", "damage_numbers", "reduced_motion", "quality", "frame_rate"]:
 			profile.data[k] = regular_profile.data[k]
 	ads.suspend(playtest.enabled())
 	set_process(playtest.enabled())
@@ -372,8 +372,10 @@ func _apply_settings() -> void:
 	arena.fx.cap = 40 if arena.quality == "low" else RULES.effect_limit
 	ui.overlay.refresh_hz = DisplayServer.screen_get_refresh_rate() if DisplayServer.get_name() != "headless" else -1.0
 	Engine.max_fps = DisplaySettings.target(profile.data.frame_rate, arena.quality, ui.overlay.refresh_hz, OS.has_feature("mobile"), desktop_cap)
-	arena.detail = profile.data.effects
-	arena.shake_enabled = profile.data.shake
+	arena.damage_numbers = profile.data.damage_numbers
+	arena.reduced_motion = profile.data.reduced_motion
+	arena.detail = profile.data.effects and not profile.data.reduced_motion
+	arena.shake_enabled = profile.data.shake and not profile.data.reduced_motion
 
 func _segment_started(tutorial: bool) -> void:
 	if not tutorial and not developer_preview:
@@ -429,6 +431,11 @@ func _state_changed() -> void:
 	elif run.state in [RunSession.State.MENU, RunSession.State.WON, RunSession.State.LOST]:
 		battle_layout_locked = false
 	_layout()
+	if run.state==RunSession.State.WON and arena.detail:
+		for wreck: Dictionary in arena.wrecks:
+			if wreck.boss and float(wreck.left)>0.29:
+				ui.overlay.reveal_after_commander()
+				break
 
 func _feedback(key: StringName, point: Vector2, amount: int) -> void:
 	playtest.combat(key)
@@ -437,7 +444,7 @@ func _feedback(key: StringName, point: Vector2, amount: int) -> void:
 
 	if OS.has_feature("mobile") and profile.data.haptics:
 		match key:
-			&"shield_contact", &"hurt": Input.vibrate_handheld(32, 0.42)
+			&"shield_contact", &"hurt", &"armor_break": Input.vibrate_handheld(32, 0.42)
 			&"critical_hit", &"victory": Input.vibrate_handheld(13, 0.28)
 
 func _ad_changed() -> void:

@@ -26,6 +26,28 @@ modules = {
 "booster":{"price":235,"gate":4,"tiers":3},
 "critical":{"price":265,"gate":6,"tiers":3},
 "cooling":{"price":275,"gate":7,"tiers":3},
-"collector":{"price":230,"gate":4,"tiers":3}
+"collector":{"price":230,"gate":4,"tiers":3},
+"gravity_well":{"price":530,"gate":18,"tiers":3,"hits":7,"radius":115,"seconds":2.3,"cap":1,"cooldown":2.3},
+"minefield":{"price":385,"gate":8,"tiers":3,"hits":5,"radius":72,"seconds":5.0,"cap":3,"cooldown":1.1},
+"emp":{"price":480,"gate":14,"tiers":3,"hits":7,"radius":120,"seconds":1.1,"cooldown":3.2},
+"interceptors":{"price":600,"gate":25,"tiers":3,"hits":6,"seconds":2.4,"cap":3,"cooldown":3.2},
+"nanobots":{"price":365,"gate":7,"tiers":3,"hits":8,"cooldown":6.0},
+"reactive_armor":{"price":400,"gate":10,"tiers":3,"threshold":9,"cooldown":6.5},
+"armor_breaker":{"price":350,"gate":6,"tiers":3,"hits":3,"seconds":2.6,"cap":2},
+"targeting":{"price":250,"gate":3,"tiers":3,"seconds":2.7},
+"multi_shot":{"price":295,"gate":4,"tiers":3,"cooldown":1.2},
+"critical_reactor":{"price":620,"gate":20,"tiers":3,"hits":3,"cooldown":0.45}
+}
+evolutions = {
+"tri_pulse":{"weapon":"pulse","module":"multi_shot","weapon_rank":2,"module_rank":1},
+"vulcan_storm":{"weapon":"gatling","module":"cooling","weapon_rank":2,"module_rank":1},
+"hyper_rail":{"weapon":"railgun","module":"armor_breaker","weapon_rank":2,"module_rank":1},
+"thunder_vortex":{"weapon":"tesla","module":"gravity_well","weapon_rank":2,"module_rank":1},
+"cluster_nova":{"weapon":"plasma","module":"minefield","weapon_rank":2,"module_rank":1},
+"absolute_zero":{"weapon":"frost","module":"emp","weapon_rank":2,"module_rank":1},
+"solar_lance":{"weapon":"beam","module":"critical_reactor","weapon_rank":2,"module_rank":1},
+"hellstorm":{"weapon":"missiles","module":"targeting","weapon_rank":2,"module_rank":1},
+"shrapnel_storm":{"weapon":"scatter","module":"multi_shot","weapon_rank":2,"module_rank":1},
+"armada":{"weapon":"drone_gun","module":"interceptors","weapon_rank":2,"module_rank":1}
 }
 powers = PackedStringArray("fusion","echo","chain","split","ricochet","nova","overcharge","capacitor")
