@@ -73,7 +73,8 @@ def write(kind, members):
 
 def current_media():
     manifest = json.loads((MARKET / "trailers/sources.json").read_text(encoding="utf8"))
-    if manifest["version"] not in {"0.9.1","0.10.0"}:
+    screens_version = json.loads((MARKET / "screenshots/sources.json").read_text(encoding="utf8"))["version"]
+    if manifest["version"] != screens_version or screens_version not in {"0.9.1", "0.10.0"}:
         raise ValueError("Recreate the station trailer with tools/marketing/video.py.")
     verify_screens()
     trailers, gameplay, screens, posters = {}, {}, {}, {}

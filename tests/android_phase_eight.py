@@ -113,21 +113,19 @@ def exercise(
     def menu():
         for _ in range(35):
             current = frame()
-            ys = [
-                y
-                for y in range(HEIGHT // 2, HEIGHT * 4 // 5)
-                if teal(current.getpixel((WIDTH * 2 // 3, y)))
-            ]
-            if len(ys) > HEIGHT * 0.023:
-                xs = [x for x in range(WIDTH) if teal(current.getpixel((x, ys[0] + 5)))]
-                if len(xs) > WIDTH * 0.55:
-                    scale = (max(xs) - min(xs) + 1) / 952
-                    return (
-                        current,
-                        (max(xs) + min(xs)) / 2,
-                        (max(ys) + min(ys)) / 2,
-                        scale,
-                    )
+            # The filled world-progress strip sits above BATTLE on earned profiles.
+            # Require one contiguous button-height band before measuring its width.
+            start = None
+            for y in range(HEIGHT // 2, HEIGHT * 4 // 5):
+                if teal(current.getpixel((WIDTH * 2 // 3, y))):
+                    if start is None:
+                        start = y
+                    continue
+                if start is not None and y - start > HEIGHT * 0.023:
+                    xs = [x for x in range(WIDTH) if teal(current.getpixel((x, start + 5)))]
+                    if len(xs) > WIDTH * 0.55:
+                        return current, (max(xs) + min(xs)) / 2, (y + start) / 2, (max(xs)-min(xs)+1)/952
+                start = None
             time.sleep(0.5)
         raise RuntimeError("Game launch button was not visible")
 

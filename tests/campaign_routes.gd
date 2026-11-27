@@ -161,7 +161,7 @@ func exercise() -> void:
 		r.tuning=p.data.tuning.duplicate()
 		if n in [1,10,30,60,120,180,240,270,300]:
 			snapshots[str(n)] = p.data.duplicate(true)
-		r.equipment=MetaCatalog.EQUIPMENT[MetaCatalog.EQUIPMENT.keys()[(n-1)%4]]
+		r.equipment=MetaCatalog.EQUIPMENT[p.data.selected.equipment]
 		r.start(49100+n,false)
 		p.register_run(r.run_id)
 		var row := drive(r,"priority",r.course.deadline+1)

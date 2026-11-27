@@ -22,7 +22,7 @@ func capture() -> void:
 	view.add_child(game)
 	game.set_physics_process(false)
 	game._command(&"play")
-	var baseline := ProjectSettings.get_setting("application/config/version")=="0.9.1"
+	var baseline: bool = ProjectSettings.get_setting("application/config/version")=="0.9.1"
 	for n: int in [1,270]:
 		var r := game.run
 		r.course = Career.encounter(n)
