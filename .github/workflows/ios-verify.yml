@@ -1,12 +1,30 @@
 name: iOS Build Verification
-run-name: Select phase-11-release in Use workflow from until PR 5 lands
 on:
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
+concurrency:
+  group: volley-ios-macos
+  cancel-in-progress: false
 jobs:
-  select-release-branch:
-    # Registration on the default branch. The release ref contains the implementation.
-    if: ${{ false }}
+  verify:
+    if: github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main'
     runs-on: macos-26
+    timeout-minutes: 30
     steps:
-      - run: echo "Select phase-11-release in Use workflow from."
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ios-toolchain
+        with:
+          target: debug
+      - name: Build and inspect the Simulator and unsigned device apps
+        run: python tools/ios/ci/verify.py
+      - name: Retain verification logs and report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-verify-evidence/
+          if-no-files-found: ignore
+          retention-days: 1

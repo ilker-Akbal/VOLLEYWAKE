@@ -1,0 +1,25 @@
+name: VOLLEYWAKE iOS toolchain
+description: Install the pinned editor, iOS templates, SCons and Ruby tooling on Apple Silicon.
+inputs:
+  target:
+    description: Godot template ABI (debug or release)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      with:
+        python-version: '3.12'
+    - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1
+      with:
+        ruby-version: '3.3'
+        bundler: '4.0.20'
+    - name: Install verified editor and iOS templates
+      id: sdk
+      shell: bash
+      run: bash tools/ios/ci/setup.sh
+    - name: Reuse matching SCons objects
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: build/ios-cache/scons-objects
+        key: ios-abi-${{ runner.arch }}-${{ steps.sdk.outputs.toolchain }}-${{ inputs.target }}-${{ hashFiles('tools/ios/prepare_headers.py', 'tools/ios/ci/setup.sh', 'tools/ios/ci/requirements.txt') }}

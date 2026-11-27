@@ -30,7 +30,7 @@ DEMO = {
 def inputs(cfg, mode):
     if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", cfg.get("bundle_id", "")):
         raise ValueError("Supply your registered Apple bundle ID")
-    if mode != "simulator" and not re.fullmatch(
+    if mode in ("sandbox", "distribution") and not re.fullmatch(
         r"[A-Z0-9]{10}", cfg.get("team_id", "")
     ):
         raise ValueError("Device export requires your Apple Team ID")
@@ -92,14 +92,18 @@ def main():
         "--config", type=Path, default=Path.home() / ".config/volleywake/ios.json"
     )
     parser.add_argument(
-        "--mode", choices=["simulator", "sandbox", "distribution"], default="simulator"
+        "--mode", choices=["simulator", "unsigned-device", "sandbox", "distribution"], default="simulator"
     )
     parser.add_argument(
         "--output",
         type=Path,
         help="New empty output directory for this generated project",
     )
+    parser.add_argument("--project-only", action="store_true",
+                        help="Prepare the project for a subsequent signed distribution archive")
     args = parser.parse_args()
+    if args.project_only and args.mode != "distribution":
+        parser.error("--project-only requires distribution mode")
     if platform.system() != "Darwin":
         parser.error("macOS and Xcode 26+ required")
     if not args.config.is_file():
@@ -202,6 +206,7 @@ def main():
         VolleyStoreEnvironment=(
             {
                 "simulator": "xcode",
+                "unsigned-device": "sandbox",
                 "sandbox": "sandbox",
                 "distribution": "distribution",
             }[args.mode]
@@ -287,7 +292,7 @@ def main():
         shared,
         args.config.resolve(),
         env=env,
-        capture_output=True,
+        stdout=subprocess.PIPE,
         text=True,
     )
     scheme = configured.stdout.strip().splitlines()[-1]
@@ -304,6 +309,9 @@ def main():
     ]
     if cfg["enable_ads"]:
         invoke(*cmd, "-resolvePackageDependencies")
+    if args.project_only:
+        print(project)
+        return
     if args.mode == "simulator":
         invoke(
             *cmd,
