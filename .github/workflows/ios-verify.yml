@@ -1,0 +1,12 @@
+name: iOS Build Verification
+run-name: Select phase-11-release in Use workflow from until PR 5 lands
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  select-release-branch:
+    # Registration on the default branch. The release ref contains the implementation.
+    if: ${{ false }}
+    runs-on: macos-26
+    steps:
+      - run: echo "Select phase-11-release in Use workflow from."
