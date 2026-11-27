@@ -14,6 +14,8 @@
 
 Üç gövde ve mühimmat yönü aynı karşılaşmada karşılaştırıldı. Beyaz çekirdeğin uç ve iz ayrımı telefon ölçeğinde daha iyi seçildiği için varsayılan olarak kullanıldı. Renk ve görünüş hakkındaki bu karar geliştirici incelemesine dayanır. [Üç oyun içi deneme](qa/phase10/directions.webp) · [Standart ve düşük kalite](qa/phase10/quality.webp) · [Silahlar 1–5](qa/phase10/weapons-1.webp) · [Silahlar 6–10](qa/phase10/weapons-2.webp) · [Özgün kaynaklar](COMBAT_ART.md) · [10 sesin PCM ve savaş görüntüsü parmak izleri](qa/phase10/content.json) · [Tasarım araştırması](COMPETITIVE_DESIGN_RESEARCH.md)
 
+0.10.1 düzeltmesinde bu galerinin Beam Laser karesi, 0.10.0 kaynağında lazer bir gövdeye temas ederken yeniden çekildi. [Yeni savaş kayıtları ve ölçümler](PHASE_10_POLISH_UPDATE.md)
+
 ## Ekipman ve kontrol
 
 On ana silah ve yirmi destek katalogda. Her destek iki dilde bulunup normal alım ve kuşanma yollarından geçirildi. Tri-Pulse, Vulcan Storm, Hyper Rail, Thunder Vortex, Cluster Nova, Absolute Zero, Solar Lance, Hellstorm, Shrapnel Storm ve Armada için test, önce gerçek seçim kartını açtı, sonra beklenen atış, alan, sekme, donma, önleme veya ikincil teması gözledi. On reçetenin her biri silah II + destek I ister. Uygun tarifler turla öncelik alır. Cooling System'in önceki `cooling` kimliği kullanıldı. Her evrimde fare bırakıldıktan sonra **0 yeni ana salvo** üretildi. Işının ek hasarı da bırakıldığı anda kesildi. Fare, dokunma, sürükleme, ikinci parmak, merkez, odak ve duraklatmadan dönüş mevcut kontrol testlerine dahil. [TR/EN ekipman ve kartlar](qa/phase10/equipment.webp) · [Etkinleşme sayaçları](qa/phase10/simulation.json)

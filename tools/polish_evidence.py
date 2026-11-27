@@ -154,6 +154,7 @@ def main(desktop_only=False):
         boss["events"][1]["bosses"] != 1
         or boss["events"][1]["panel_alpha"] > 0.05
         or boss["events"][-1]["panel_alpha"] < 0.95
+        or boss["sound_playing_frames"] < 1
     ):
         raise ValueError("Commander reveal missed")
     layout(
@@ -225,8 +226,18 @@ def main(desktop_only=False):
     if base != candidate or len(candidate) != 141:
         raise ValueError("Combat outcomes differ")
     matrix = read(QA / "render-matrix.json")
-    if len({r["digest"] for r in matrix["rows"]}) != 1:
-        raise ValueError("Quality-dependent replay")
+    released = read(ROOT / "docs/qa/phase10/desktop.json")["matrix"]
+
+    def replay_digests(source):
+        return {(r["quality"], r["cap"]): r["digest"] for r in source["rows"]}
+
+    digests = replay_digests(matrix)
+    if (
+        len(digests) != 9
+        or len(set(digests.values())) != 1
+        or digests != replay_digests(released)
+    ):
+        raise ValueError("Quality-dependent or changed replay")
     write(
         OUT / "replays.json",
         {
@@ -254,6 +265,22 @@ def main(desktop_only=False):
     offline = read(QA / "device16k-delivery-offline/runtime.json")
     if not all(r["completed"] for r in [pair, native, offline]):
         raise ValueError("Device runs incomplete")
+    offline_frames = QA / "device16k-delivery-offline"
+    layout(
+        [
+            (label, offline_frames / ("offline-" + name + ".png"))
+            for label, name in [
+                ("Choose Tri-Pulse", "first-choice"),
+                ("Hold to fire", "evolved-volley"),
+                ("Cancel", "cancel"),
+                ("Resume", "resume"),
+            ]
+        ],
+        OUT / "android-offline.webp",
+        4,
+        225,
+        400,
+    )
     for r in native["variants"]:
         if (
             packages["android/" + r["file"]]["sha256"] != r["sha256"]
@@ -264,7 +291,21 @@ def main(desktop_only=False):
     arms = pair["crowd_comparison"]
     if [r["version"] for r in arms] != ["0.10.0", "0.10.1", "0.10.1", "0.10.0"]:
         raise ValueError("Pair order")
+    counters = (
+        "enemies",
+        "minimum_roster",
+        "physics_steps",
+        "active_salvos",
+        "births",
+        "peak_bolts",
+    )
+
+    def stress_outcomes(arm):
+        return [tuple(row[k] for k in counters) for row in arm["stress"]["rows"]]
+
     for arm in arms:
+        if stress_outcomes(arm) != stress_outcomes(arms[0]):
+            raise ValueError("Stress workload changed")
         hashes = old if arm["version"] == "0.10.0" else packages
         if arm["sha256"] != hashes["android/VOLLEYWAKE-research-debug.apk"]["sha256"]:
             raise ValueError("Stress build mismatch")
@@ -284,6 +325,7 @@ def main(desktop_only=False):
             "renderer": native["variants"][0]["renderer"],
             "paired_runs": arms,
             "final_native_quality": native["variants"][0]["active_costume_by_quality"],
+            "final_native_crowd": native["variants"][0]["crowd_stress"],
             "installs": [
                 {
                     k: v[k]
@@ -293,6 +335,7 @@ def main(desktop_only=False):
                         "package",
                         "installed_split_count",
                         "process_alive",
+                        "gles_cache_recompiles",
                     )
                 }
                 for v in native["variants"]

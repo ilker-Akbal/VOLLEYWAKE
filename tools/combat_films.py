@@ -184,6 +184,62 @@ def film(engine, project, ffmpeg, probe, take, folder):
     print(key, trace["main_salvos"], trace["activation_delta"], flush=True)
 
 
+def compile_takes(ffmpeg, probe, folder, name, members):
+    paths = [DEST / (key + ".mp4") for key in members]
+    manifest = folder / "inputs.txt"
+    manifest.write_text(
+        "".join(f"file '{path.as_posix()}'\n" for path in paths), encoding="utf8"
+    )
+    # Keep the encoded pictures intact. Each AAC take has encoder priming, so
+    # join the decoded five-second tracks before encoding a continuous soundtrack.
+    audio_inputs = []
+    filters = []
+    for i, path in enumerate(paths, start=1):
+        audio_inputs.extend(["-i", path])
+        filters.append(f"[{i}:a]atrim=duration=5,asetpts=PTS-STARTPTS[a{i}]")
+    labels = "".join(f"[a{i}]" for i in range(1, len(paths) + 1))
+    filters.append(f"{labels}concat=n={len(paths)}:v=0:a=1[audio]")
+    output = folder / (name + ".mp4")
+    invoke(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            manifest,
+            *audio_inputs,
+            "-filter_complex",
+            ";".join(filters),
+            "-map",
+            "0:v:0",
+            "-map",
+            "[audio]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "144k",
+            "-movflags",
+            "+faststart",
+            output,
+        ]
+    )
+    streams = stream_info(probe, output)
+    if (
+        int(streams[0]["nb_frames"]) != len(paths) * 150
+        or abs(float(streams[1]["duration"]) - len(paths) * 5) > 0.01
+    ):
+        raise ValueError(name)
+    invoke([ffmpeg, "-v", "error", "-xerror", "-i", output, "-f", "null", "-"])
+    output.replace(DEST / (name + ".mp4"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -248,36 +304,7 @@ def main():
                 for take in takes
                 if bool(take["recipe"]) == evolved
             ]
-            manifest = folder / "inputs.txt"
-            manifest.write_text(
-                "".join(
-                    f"file '{(DEST/(key+'.mp4')).as_posix()}'\n" for key in members
-                ),
-                encoding="utf8",
-            )
-            dest = DEST / (name + ".mp4")
-            invoke(
-                [
-                    ffmpeg,
-                    "-v",
-                    "error",
-                    "-y",
-                    "-f",
-                    "concat",
-                    "-safe",
-                    "0",
-                    "-i",
-                    manifest,
-                    "-c",
-                    "copy",
-                    "-movflags",
-                    "+faststart",
-                    dest,
-                ]
-            )
-            if int(stream_info(probe, dest)[0]["nb_frames"]) != 1500:
-                raise ValueError(name)
-            invoke([ffmpeg, "-v", "error", "-xerror", "-i", dest, "-f", "null", "-"])
+            compile_takes(ffmpeg, probe, folder, name, members)
 
 
 if __name__ == "__main__":

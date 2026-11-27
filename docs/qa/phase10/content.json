@@ -33,7 +33,7 @@
     "beam": {
       "pcm_sha256": "d457c0e17d39943437d6bfc38afdb39c0ad13b2de11a0254594969a0ee542a30",
       "seconds": 0.16,
-      "scene_png_sha256": "a3c0bb88444e259ec6950f6d3b754e34da3b7d8647b28811eb1136adcb7fd0fb"
+      "scene_png_sha256": "3d4f61be0e441bd9b156ca1e740d0574fab8eb0029b60cad66d55a53df33fd4e"
     },
     "frost": {
       "pcm_sha256": "ea20bfc80b9943cb3a1265c55b944f78b1cb8c894c030dcc4e725b1873e5b9f2",
