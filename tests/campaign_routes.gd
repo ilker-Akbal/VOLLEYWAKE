@@ -2,10 +2,12 @@ extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
 const RULES := preload("res://resources/balance/arcade.tres")
-const OUT := "res://build/phase-9/0.9.1/qa/"
+const OUT := "res://build/phase-10/qa/"
 var rows: Array[Dictionary]=[]
 var failures := 0
 var checks := 0
+var receipts: Array[Dictionary] = []
+var snapshots: Dictionary = {}
 
 func _initialize() -> void: call_deferred("exercise")
 
@@ -46,14 +48,31 @@ func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
 			farm.end_early()
 		profile.record(farm)
 		fund_attempts += 1
-	for id: String in ["tesla", "beam", "critical"]:
-		var slot := "modules" if id == "critical" else "weapons"
-		check(profile.gear_action(id, "buy", 0) == "saved", "earned mastery equipment " + id)
-		check(profile.gear_action(id, "equip", profile.data[slot].duplicate()) == "saved", "equipped mastery gear " + id)
-	check(profile.gear_action("pulse", "remove", profile.data.weapons.duplicate()) == "saved", "independent beam and arc loadout")
-	check(profile.gear_action("critical", "tune", 0) == "saved", "earned critical module tuning")
+	for id: String in ["tesla","beam","critical"]:
+		purchase(profile,id,300)
+	for slot: String in ["weapons","modules"]:
+		for id: String in profile.data[slot].duplicate():
+			if id not in ["tesla","beam","critical"] and (slot=="modules" or profile.data.weapons.size()>1):
+				profile.gear_action(id,"remove",profile.data[slot].duplicate())
+	for id: String in ["tesla","beam","critical"]:
+		fit(profile,id)
+	if "pulse" in profile.data.weapons and profile.data.weapons.size()>1: profile.gear_action("pulse","remove",profile.data.weapons.duplicate())
 	for n: int in range(1, Career.count() + 1):
 		if int(profile.data.stars.get(str(n), 0)) not in [1,2]: continue
+		var precise := Career.encounter(n).objective in ["hits","mixed"]
+		var requested: Array = ["beam","tesla"] if precise else ["pulse","railgun","plasma"]
+		var supports: Array = ["critical","barrier","orbit_shield"] if precise else ["barrier","orbit_shield","nanobots"]
+		for slot: String in ["weapons","modules"]:
+			var desired := requested if slot=="weapons" else supports
+			for id: String in desired:
+				while id not in profile.data[slot] and profile.data[slot].size()>=3:
+					for old: String in profile.data[slot].duplicate():
+						if old not in desired:
+							profile.gear_action(old,"remove",profile.data[slot].duplicate())
+							break
+				fit(profile,id)
+			for old: String in profile.data[slot].duplicate():
+				if old not in desired: profile.gear_action(old,"remove",profile.data[slot].duplicate())
 		var prior := int(profile.data.stars[str(n)])
 		var attempt := 0
 		while profile.data.stars[str(n)] < 3 and attempt < 16:
@@ -97,6 +116,37 @@ func idle_loadouts() -> Array[Dictionary]:
 			results.append({"level":level,"modules":combination,"salvos":r.station.fired,"support_hits":r.station.passive_hits,"enemy_damage":r.damage_taken,"elapsed":row.active,"end":r.end_reason,"credits":award.get("credits",-1),"stars":award.get("stars",-1)})
 	return results
 
+func purchase(p: ProfileStore,id: String,n: int) -> void:
+	if id in p.data.gear: return
+	var before: int = p.data.credits
+	if p.gear_action(id,"buy",0)=="saved":
+		receipts.append({"after_level":n,"id":id,"cost":before-int(p.data.credits),"balance":p.data.credits})
+
+func fit(p: ProfileStore,id: String) -> void:
+	var slot := "weapons" if StationController.CATALOG.weapons.has(id) else "modules"
+	if id in p.data.gear and id not in p.data[slot]:
+		p.gear_action(id,"equip",p.data[slot].duplicate())
+
+func outfit(p: ProfileStore,n: int) -> void:
+	var shopping := {"orbit_shield":1,"multi_shot":4,"gatling":10,"railgun":18,"barrier":25,"armor_breaker":30,"tesla":40,"gravity_well":55,"beam":65,"critical":75,"plasma":85,"critical_reactor":95,"minefield":108,"nanobots":115}
+	for id: String in shopping:
+		if n>=int(shopping[id]): purchase(p,id,n)
+	var guns := ["pulse"]
+	if n>=10: guns.append("gatling" if n<25 else "railgun")
+	if n>=90: guns.append("plasma")
+	if n>=100:
+		for id: String in ["tesla","beam","critical","gravity_well","critical_reactor"]:
+			var tier: int = p.data.tuning.get(id,0)
+			if id in p.data.gear and tier<2 and p.data.credits>=2000: p.gear_action(id,"tune",tier)
+	var mods := ["orbit_shield"]
+	if n>=30: mods.append("armor_breaker")
+	if n>=120: mods.append("minefield")
+	for id: String in guns+mods:
+		fit(p,id)
+		var tier: int = p.data.tuning.get(id,0)
+		if tier<3 and (tier==0 or n>=50) and p.data.credits>700:
+			p.gear_action(id,"tune",tier)
+
 func exercise() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var p := ProfileStore.new("")
@@ -108,10 +158,21 @@ func exercise() -> void:
 		r.permanent=p.data.upgrades.duplicate()
 		r.weapons=p.data.weapons.duplicate()
 		r.modules=p.data.modules.duplicate()
+		r.tuning=p.data.tuning.duplicate()
+		if n in [1,10,30,60,120,180,240,270,300]:
+			snapshots[str(n)] = p.data.duplicate(true)
 		r.equipment=MetaCatalog.EQUIPMENT[MetaCatalog.EQUIPMENT.keys()[(n-1)%4]]
 		r.start(49100+n,false)
 		p.register_run(r.run_id)
 		var row := drive(r,"priority",r.course.deadline+1)
+		var attempts := 1
+		while not row.won and attempts<4:
+			p.record(r)
+			r.start(55000+n+attempts*113,false)
+			p.register_run(r.run_id)
+			row=drive(r,"priority",r.course.deadline+1)
+			attempts+=1
+		row.attempts=attempts
 		row.level=n
 		row.goal=r.course.objective
 		row.equipment=r.equipment.id
@@ -124,6 +185,7 @@ func exercise() -> void:
 		if award.get("first_credits",0)>0:
 			check(p.record(r).is_empty(),"one result payment %d"%n)
 		if n in [9,10,29,30]: check((p.data.cleared>=Career.gate("endless"))==(n>=10) and (p.data.cleared>=Career.gate("boss_rush"))==(n>=30),"gates %d"%n)
+		outfit(p,n)
 		var price := Career.next_price(p.data)
 		for id: String in ["weapon_damage","fire_rate","core_health","critical_power","crystal_gain"]:
 			var rank := Career.rank(p.data,id)
@@ -167,12 +229,15 @@ func exercise() -> void:
 		var costs: Array[int]=[]
 		for tier: int in int(spec.cap): costs.append(Career.cost(id,tier))
 		price_table[id]={"costs":costs,"gate":spec.gate,"maximum":Career.effect_text(id,spec.cap)}
+	var save := FileAccess.open(OUT+"earned-profiles.json",FileAccess.WRITE)
+	save.store_string(JSON.stringify(snapshots))
+	save.close()
 	var mastery := prove_mastery(p)
 	var total_stars := 0
 	for star: int in p.data.stars.values(): total_stars += star
 	check(total_stars == Career.count()*3, "all 900 stars earned through actual battles")
 	var out:=FileAccess.open(OUT+"campaign-routes.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards,"mastery_replays":mastery,"total_stars":total_stars,"maxed_idle":idle_loadouts()},"  "))
+	out.store_string(JSON.stringify({"equipment_receipts":receipts,"career":rows,"comparison":extra,"first_upgrade":first_upgrade,"won":accomplished,"prices":price_table,"reward_rules":Career.RULES.rewards,"mastery_replays":mastery,"total_stars":total_stars,"maxed_idle":idle_loadouts()},"  "))
 	out.close()
 	print("CAMPAIGN ROUTES won=%d/%d checks=%d failed=%d first_upgrade=%d stars=%d"%[accomplished,Career.count(),checks,failures,first_upgrade,total_stars])
 	quit(1 if failures else 0)

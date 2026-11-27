@@ -6,6 +6,20 @@ enum State { SPAWN, APPROACH, REPOSITION, WINDUP, ATTACK, RECOVERY, STUNNED, DEA
 var spec: EnemySpec
 var id: int
 var pos := Vector2.ZERO
+var fracture := 0
+var fracture_left := 0.0
+var plated := false
+var armor := 0.0
+var chilled := 0
+var marked := 0.0
+var adaptive := false
+var adapted_weapon := ""
+var adaptation := 0.0
+var splitter := false
+var split_warning := 0.0
+var miniature := false
+var command_aura := false
+var heal_budget := 15.0
 var health := 0.0
 var max_health := 0.0
 var guard: OrbitEnemy
@@ -39,6 +53,20 @@ var separation := 0.0
 var ground_mark := Vector2.ZERO
 
 func reset(definition: EnemySpec, serial: int, location: Vector2, arrival: float) -> void:
+	fracture = 0
+	fracture_left = 0.0
+	armor = 0.0
+	plated = false
+	chilled = 0
+	marked = 0.0
+	adaptive = false
+	adapted_weapon = ""
+	adaptation = 0.0
+	splitter = false
+	split_warning = 0.0
+	miniature = false
+	command_aura = false
+	heal_budget = 15.0
 	spec = definition
 	id = serial
 	pos = location

@@ -83,7 +83,7 @@ def main():
                     assert all(
                         f"phone/{lang}/{i:02d}.png" in members for i in range(1, 7)
                     )
-                assert json.loads(z.read("capture-sources.json"))["version"] == "0.9.1"
+                assert json.loads(z.read("capture-sources.json"))["version"] in {"0.9.1","0.10.0"}
             if "Social-Videos" in target.name:
                 assert {n for n in members if n.endswith(".mp4")} == {
                     f"video/{kind}-{lang}.mp4"

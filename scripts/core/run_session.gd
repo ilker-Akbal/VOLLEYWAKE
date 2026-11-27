@@ -77,9 +77,12 @@ func start(run_seed: int, tutorial: bool) -> void:
 	station = StationController.new(permanent,weapons,modules,tuning,equipment)
 	director = WaveDirector.new(balance,rng)
 	field = ProjectileField.new(balance)
+	field.station_systems = station.systems
+	field.primary_contact.connect(_primary_contact)
 	director.spawn_bolt.connect(field.incoming)
 	director.shell_fired.connect(field.incoming_shell)
 	director.melee_attack.connect(_melee_attack)
+	director.support_link.connect(_arc)
 	director.spent.connect(_bomber_spent)
 	director.cue.connect(_feedback)
 	director.hit.connect(_hit)
@@ -210,10 +213,13 @@ func _formation() -> void:
 	champion_stage = false
 	sector_started = elapsed
 	if mode.family == &"campaign":
+		director.campaign_boss_scale = 1.0 + maxf(0.0, course.pressure-2.0)*0.36
 		var roster: Array = course.roster.duplicate()
 		if course.objective == "mixed": roster.append(5 if course.number > 30 else 1)
 		if sector % 2 == 0: roster.reverse()
 		var spacing := course.spacing
+		if course.objective=="survive" and course.pressure>=3:
+			spacing *= 1.32
 		director.formation(roster,course.quota,course.crowd,course.pressure,spacing,course.speed,int(course.world.style)+sector+course.slot%3)
 		if course.objective=="survive" or (course.objective=="hits" and sector>=course.groups): director.quota = 1000000
 		if course.objective in ["elite","boss","final"] and sector == course.groups+1:
@@ -232,7 +238,7 @@ func _formation() -> void:
 	elif mode.family == &"endless":
 		var band := mini(13,1+floori(sector/3.0))
 		var deck: Array = Career.RULES.worlds[(sector-1)%Career.RULES.worlds.size()].deck
-		director.formation(deck,8+mini(5,band),mini(5,2+floori(band/2.0)),band,maxf(1.4,2.7-band*0.09),1+band*0.012,sector%5)
+		director.formation(deck,8+mini(5,band),mini(24,4+band),band,maxf(1.4,2.7-band*0.09),1+band*0.012,sector%5)
 		if sector%5==0: director.champion(WaveDirector.BOSS if sector%10==5 else WaveDirector.ARCHITECT,false)
 		elif sector%3==0: director.champion(WaveDirector.HEAVY,true)
 	else:
@@ -304,7 +310,14 @@ func tick(dt: float) -> void:
 	if mode.family not in [&"endless",&"boss_rush"] and elapsed >= balance.duration:
 		_finish(false,&"timeout")
 		return
-	if director.completed():
+	var rush_clear := mode.family==&"boss_rush" and boss_count>=sector
+	if rush_clear:
+		field.clear_encounter()
+		director.clear_encounter()
+		station.systems.reset_encounter()
+		station.end_channel()
+		station.target = null
+	if director.completed() or rush_clear:
 		sector += 1
 		_formation()
 		_feedback(&"wave",Vector2.ZERO,sector)
@@ -329,7 +342,7 @@ func _melee_attack(enemy: OrbitEnemy) -> void:
 		_feedback(&"shield_contact",Vector2.from_angle(enemy.angle)*146,1)
 		director.knock_back(enemy)
 	else:
-		_damage(enemy.spec.impact_damage*(1.35 if enemy.elite else 1.0))
+		_damage(enemy.spec.impact_damage*(0.55 if enemy.miniature else (1.35 if enemy.elite else 1.0)))
 
 func _damage(raw: float) -> void:
 	if not active(): return
@@ -342,9 +355,16 @@ func _damage(raw: float) -> void:
 	_feedback(&"hurt",Vector2.ZERO,loss)
 	if health == 0: _finish(false,&"breach")
 
+func _primary_contact(enemy: OrbitEnemy, weapon: String, crit: bool) -> void:
+	station.systems.contact(station,enemy,weapon,crit,director,field)
+
 func _hit(e: OrbitEnemy, damage: float, crit: bool) -> void:
 	if not active(): return
-	if station.firing and station.target == e: focused_hits += 1
+	if station.firing and station.target == e:
+		focused_hits += 1
+		if e.spec.boss and e.weak_left>0 and elapsed>=station.systems.ready_at.get("weak_feedback",0.0):
+			station.systems.ready_at["weak_feedback"] = elapsed+0.38
+			_feedback(&"weak_contact",e.pos,roundi(damage))
 	if crit: criticals += 1
 	_feedback(&"critical_hit" if crit else &"hit", e.pos, roundi(damage))
 

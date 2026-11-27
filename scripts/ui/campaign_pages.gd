@@ -132,7 +132,7 @@ func _arsenal() -> void:
 		button("Item_"+id,host.tr("item_"+id)+("  ✓" if id in slots_used else ""),Rect2(55+(i%2)*422,412+floori((i%4)/2.0)*124,411,112),choose.bind(id),selected==id,37)
 	var spec: Dictionary = _catalog()[selected]
 	label(host.tr("item_"+selected),55,682,832,82,65,Ink.PAPER,true)
-	label(host.tr("desc_"+selected),55,778,832,107,39,Ink.MUTED)
+	label(host.tr("desc_"+selected),55,772,832,122,31,Ink.MUTED)
 	var owned: bool = selected in data.gear
 	var tier := int(data.tuning.get(selected,0))
 	var status := host.tr("tuning")%[tier,int(spec.tiers)]
@@ -150,7 +150,12 @@ func _arsenal() -> void:
 		var gate := int(spec.gate)
 		var wording := host.tr("clear_to_unlock")%gate if data.cleared<gate else host.tr("unlock_cost")%int(spec.price)
 		button("Acquire",wording,Rect2(55,979,832,121),host.send.bind(&"gear",[selected,"buy",0]),true).disabled=data.credits<int(spec.price) or data.cleared<gate
-	label(host.tr("slots_hint"),55,1260,832,91,32,Ink.MUTED)
+	var recipes := PackedStringArray()
+	for id: String in StationController.CATALOG.evolutions:
+		var pair: Dictionary = StationController.CATALOG.evolutions[id]
+		if selected==pair.weapon or selected==pair.module:
+			recipes.append(host.tr("item_"+id)+"  ·  "+host.tr("recipe_pair")%[host.tr("item_"+pair.weapon),host.tr("item_"+pair.module)])
+	label("\n".join(recipes) if not recipes.is_empty() else host.tr("slots_hint"),55,1244,832,145,29,Ink.MUTED)
 	pager(1420,gear_page,ceili(ids.size()/4.0))
 
 func _missions() -> void:

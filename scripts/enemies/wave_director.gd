@@ -7,6 +7,7 @@ signal hit(enemy: OrbitEnemy, damage: float, critical: bool)
 signal destroyed(enemy: OrbitEnemy)
 signal melee_attack(enemy: OrbitEnemy)
 signal shell_fired(origin: Vector2, mark: Vector2, damage: float)
+signal support_link(start: Vector2, end: Vector2)
 signal spent
 
 const SHOOTER: EnemySpec = preload("res://resources/enemies/shooter.tres")
@@ -34,6 +35,7 @@ var rng: RandomNumberGenerator
 var limit: int
 var wave := 0
 var pressure := 0
+var campaign_boss_scale := 1.0
 var boss_spec: EnemySpec = BOSS
 var style := 0
 var crowd := 3
@@ -48,6 +50,8 @@ var lane := 0.0
 var elite_group := false
 var reserved := 0.0
 var frame := 0
+var pending_splits: Array[Dictionary] = []
+var heavy_warnings := 0
 var summons_in_wave := 0
 var natural_melee := 0
 var natural_ranged := 0
@@ -97,7 +101,14 @@ func spawn(spec: EnemySpec, point: Vector2, elite: bool = false) -> OrbitEnemy:
 	else: e = pool.pop_back()
 	e.reset(spec, serial, point, 0.35)
 	e.elite = elite
-	e.max_health = spec.health * (1.0 + minf(0.80,pressure * 0.085)) * (2.05 if elite else 1.0)
+	var hull_scale := 1.0 + minf(2.2, pressure * 0.24)
+	if spec.boss: hull_scale = (1.40 + minf(12.0,pressure * 1.48)) * campaign_boss_scale
+	e.max_health = spec.health * hull_scale * (1.42 if elite and spec.boss else (2.05 if elite else 1.0))
+	e.plated = spec==HEAVY and pressure>=2
+	if e.plated: e.armor = 10.0 + pressure*4.5
+	e.splitter = spec==SWARM and pressure>=3 and serial%3==0
+	e.command_aura = (elite or spec==PULSE and serial%3==0) and pressure>=4
+	e.adaptive = spec==PRISM and pressure>=4
 	e.health = e.max_health
 	e.rest = rng.randf_range(0.2,0.65)
 	if spec.melee: _place(e)
@@ -113,24 +124,50 @@ func champion(spec: EnemySpec, elite: bool) -> void:
 	if champion_ship: cue.emit(&"boss_entry", champion_ship.pos, spec.kind)
 
 func completed() -> bool:
-	return spawned >= quota and enemies.is_empty()
+	return spawned >= quota and enemies.is_empty() and pending_splits.is_empty()
 
 func _next_group() -> void:
 	if spawned >= quota or enemies.size() >= crowd or delay > 0 or deck.is_empty(): return
-	var spec := FLEET[int(deck[spawned % deck.size()])]
-	var angle := lane + spawned * (0.52 if style in [1,3] else 2.39996) + rng.randf_range(-0.12,0.12)
+	var first := FLEET[int(deck[spawned % deck.size()])]
+	var space := crowd-enemies.size()-mini(2,pending_splits.size()*2)
+	if space<=0: return
 	var count := 1
-	if spec == SWARM:
-		var maximum := mini(3, mini(quota-spawned,crowd-enemies.size()))
-		while count < maximum and FLEET[int(deck[(spawned+count)%deck.size()])].melee:
-			count += 1
+	if pressure>=2: count = 2 + int(pressure>=5 and spawned%3==0)
+	elif first==SWARM: count = 2
+	count = mini(count,mini(space,quota-spawned))
+	var angle := lane + spawned*(0.55 if style in [1,3] else 2.40)
 	for i: int in count:
-		var e := spawn(spec,Vector2.from_angle(angle + 0.13*i) * (435 + 14*(spawned%3)))
-		if e == null: break
+		var spec := FLEET[int(deck[spawned%deck.size()])]
+		var flank := 0.20*i if spec.melee==first.melee else (1.15+0.22*style)*i
+		var bearing := angle+flank+rng.randf_range(-0.12,0.12)
+		var e := spawn(spec,Vector2.from_angle(bearing)*(435+14*(spawned%3)))
+		if e==null: break
 		spawned += 1
 		if spec.melee: natural_melee += 1
 		else: natural_ranged += 1
-	delay = cadence * (1.0 + 0.68*(count-1)) * (0.7 if style == 3 and spawned % 3 else 1.0)
+	delay = cadence*(1.0+0.26*(count-1))
+
+func clear_encounter() -> void:
+	for i: int in range(enemies.size()-1,-1,-1): _retire(i,enemies[i])
+	pending_splits.clear()
+	neighbors.clear()
+	reserved = 0
+
+func _split_pairs(dt: float) -> void:
+	for index: int in range(pending_splits.size()-1,-1,-1):
+		var hatch := pending_splits[index]
+		hatch.left = float(hatch.left)-dt
+		if hatch.left>0 or enemies.size()+2>crowd: continue
+		var point: Vector2 = hatch.point
+		for side: int in [-1,1]:
+			var child := spawn(SWARM,point.rotated(side*0.10))
+			if child:
+				child.miniature = true
+				child.splitter = false
+				child.max_health *= 0.38
+				child.health = child.max_health
+		pending_splits.remove_at(index)
+
 
 func _retire(index: int, e: OrbitEnemy) -> void:
 	grid.erase(e)
@@ -144,12 +181,26 @@ func tick(dt: float) -> void:
 	frame += 1
 	delay -= dt
 	reserved = maxf(0,reserved-dt)
+	_split_pairs(dt)
 	_next_group()
+	heavy_warnings = 0
+	for ship: OrbitEnemy in enemies:
+		if ship.state==OrbitEnemy.State.WINDUP and ship.spec.threat_cost>=3: heavy_warnings += 1
 	for i: int in range(enemies.size()-1,-1,-1):
 		var e := enemies[i]
 		if e.health <= 0:
 			_retire(i,e)
 			continue
+		e.split_warning = maxf(0,e.split_warning-dt)
+		if e.command_aura and (frame+e.id)%24==0:
+			grid.around(e.pos,108,neighbors)
+			for ally: OrbitEnemy in neighbors:
+				if ally!=e and ally.health>0 and e.pos.distance_squared_to(ally.pos)<=108*108:
+					ally.buff = maxf(ally.buff,0.55)
+		e.marked = maxf(0,e.marked-dt)
+		e.adaptation = maxf(0,e.adaptation-dt)
+		e.fracture_left = maxf(0,e.fracture_left-dt)
+		if e.fracture_left<=0: e.fracture=0
 		e.flash = maxf(0,e.flash-dt)
 		e.weak_left = maxf(0,e.weak_left-dt)
 		e.slow_left = maxf(0,e.slow_left-dt)
@@ -206,6 +257,9 @@ func _move_or_prepare(e: OrbitEnemy, dt: float) -> void:
 		return
 	e.state = OrbitEnemy.State.RECOVERY
 	if e.rest>0 or reserved>0: return
+	if e.spec.threat_cost>=3:
+		if heavy_warnings>=2: return
+		heavy_warnings += 1
 	e.swing_melee = melee
 	e.warning_length = maxf(0.57,e.spec.warning-e.phase*0.055)
 	e.warning = e.warning_length
@@ -232,13 +286,16 @@ func _support(e: OrbitEnemy) -> void:
 	var ally: OrbitEnemy
 	var lowest := INF
 	for other: OrbitEnemy in neighbors:
-		if other==e or other.spec.boss or other.pos.distance_squared_to(e.pos)>e.spec.support_radius*e.spec.support_radius: continue
+		if other==e or other.health<=0 or other.spec.boss or other.pos.distance_squared_to(e.pos)>e.spec.support_radius*e.spec.support_radius: continue
 		var ratio := other.health/other.max_health + (0.5 if other.buff>0 else 0.0)
 		if ratio<lowest:
 			ally = other
 			lowest = ratio
 	if ally:
-		ally.health = minf(ally.max_health, ally.health+5)
+		var transfer := minf(e.heal_budget,minf(5.0,ally.max_health-ally.health))
+		ally.health += transfer
+		e.heal_budget -= transfer
+		support_link.emit(e.pos,ally.pos)
 		ally.buff = 3.4
 		cue.emit(&"support",ally.pos,1)
 	else: spawn_bolt.emit(e.pos,2,235*speed,e.spec.impact_damage)
@@ -258,7 +315,7 @@ func _attack(e: OrbitEnemy) -> void:
 			spent.emit()
 	elif e.spec==SUPPORT:
 		_support(e)
-	elif e.spec==SUMMONER and e.summons<e.spec.summon_limit and summons_in_wave<5 and enemies.size()<limit-1:
+	elif e.spec==SUMMONER and e.summons<e.spec.summon_limit and summons_in_wave<5 and enemies.size()<mini(crowd,limit):
 		var minion := spawn(SWARM,Vector2.from_angle(e.angle + 0.2*(1 if e.attacks%2 else -1))*(e.radius+38))
 		if minion:
 			e.summons += 1
@@ -276,24 +333,37 @@ func _attack(e: OrbitEnemy) -> void:
 		e.goal_angle = e.angle+(0.42 if e.id%2 else -0.42)
 		e.state = OrbitEnemy.State.REPOSITION
 
-func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: bool = false) -> void:
+func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: bool = false, family: String = "") -> void:
 	if e == null or e.health <= 0: return
 	var multiplier := 1.0
 	if e.spec == HEAVY and not piercing: multiplier = 0.72
 	if e.spec == PRISM or e.spec.boss:
 		multiplier = (1.55 if focused else 1.15) if e.weak_left > 0 else (0.8 if piercing or focused else 0.58)
 	if e.spec.boss and e.guarded(): multiplier *= 0.12
+	if e.fracture>0: multiplier *= 1.0+(0.10 if e.spec.boss else 0.16)*e.fracture
+	if e.spec.boss and campaign_boss_scale>1 and e.weak_left<=0 and family=="plasma": multiplier *= 0.86
+	if e.adaptive and family!="" and family==e.adapted_weapon and e.adaptation>0: multiplier *= 0.82
+	if e.armor>0:
+		e.armor = maxf(0.0,e.armor-raw*(1.5 if piercing or e.fracture else 0.55))
+		if e.armor>0: multiplier *= 0.83 if piercing else 0.65
+		else: cue.emit(&"armor_break",e.pos,1)
 	var damage := raw * multiplier
 	if e.spec.boss:
 		# The next phase requires its telegraphed exposure. Escorts can be targeted during the wind-up.
 		var boundary := [0.66,0.32,0.0]
 		var floor_hp := e.max_health*float(boundary[e.phase])
-		if e.weak_left<=0.0 or (e.guarded()):
+		if e.guarded():
 			damage=minf(damage,maxf(0,e.health-floor_hp-0.1))
 		elif e.phase<2:
 			damage=minf(damage,maxf(0,e.health-floor_hp+0.1))
 	if damage<=0.0001: return
 	e.health = maxf(0, e.health - damage)
+	if e.splitter and e.health <= e.max_health*0.60:
+		e.splitter = false
+		e.split_warning = 0.65
+		if pending_splits.size()<3:
+			pending_splits.append({"point":e.pos,"left":e.split_warning})
+			cue.emit(&"split_warning",e.pos,2)
 	e.flash = 0.12
 	hit.emit(e, damage, critical)
 	if e.health <= 0:

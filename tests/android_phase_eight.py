@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/phase-9/0.9.1"
+BUILD = ROOT / "build/phase-10"
 PACKAGE = "com.gerigonder.arcade"
 WIDTH, HEIGHT = 720, 1280
 DENSITY = 280
@@ -33,6 +33,7 @@ def exercise(
     run_label="",
     baseline_apk=None,
     compare_crowds=None,
+    offline_profile=None,
 ):
     OUT = BUILD / ("qa/device-play" if play_store else "qa/device16k")
     NAME = "VolleyWake_8A_private_play" if play_store else "VolleyWake_8A_private_16k"
@@ -550,6 +551,17 @@ def exercise(
                     )
 
                 output["completed"] = False
+                if offline_profile:
+                    from android_offline_combat import exercise_offline
+
+                    apk = BUILD / "android/VOLLEYWAKE-research-debug.apk"
+                    install_research(apk, "0.10.0")
+                    output["offline_career"] = exercise_offline(
+                        shell, adb, SERIAL, PACKAGE, menu, frame, tap, png, OUT, offline_profile
+                    )
+                    output["completed"] = True
+                    record()
+                    return
                 if compare_crowds:
                     from premium_cadence import sample_quality
 
@@ -557,8 +569,8 @@ def exercise(
                     runs = []
                     output["crowd_comparison"] = runs
                     # Reverse the sample order in the second pair to expose warm-up and host drift.
-                    for version, apk in (("0.9.0", compare_crowds), ("0.9.1", candidate),
-                                         ("0.9.1", candidate), ("0.9.0", compare_crowds)):
+                    for version, apk in (("0.9.1", compare_crowds), ("0.10.0", candidate),
+                                         ("0.10.0", candidate), ("0.9.1", compare_crowds)):
                         digest = install_research(apk, version)
                         shell("am", "start", "-W", "-n", PACKAGE + "/com.godot.game.GodotAppLauncher")
                         menu()
@@ -635,7 +647,7 @@ def exercise(
                             "Requested SurfaceFlinger quality samples are incomplete"
                         )
                 if baseline_apk:
-                    baseline_hash = install_research(baseline_apk, "0.9.0")
+                    baseline_hash = install_research(baseline_apk, "0.9.1")
                     from premium_cadence import sample_quality
 
                     control = sample_quality(shell, tap, menu, frame, PACKAGE)
@@ -644,7 +656,7 @@ def exercise(
                         if combat.get("n", 0) < 1:
                             raise RuntimeError("Paired combat samples unavailable for " + quality)
                     output["paired_baseline"] = {
-                        "version": "0.9.0",
+                        "version": "0.9.1",
                         "sha256": baseline_hash,
                         "quality": control,
                     }
@@ -710,6 +722,7 @@ if __name__ == "__main__":
         help="Run only the release research APK quality comparison on a fresh 16 KiB emulator",
     )
     parser.add_argument("--run-label", default="", help="Keep evidence from different builds in separate directories")
+    parser.add_argument("--offline-profile", type=Path, help="Exercise a legitimately equipped career profile with networking off on the disposable research AVD")
     parser.add_argument("--baseline-apk", type=Path, help="Measure the previous research APK on the same private 16 KiB device")
     parser.add_argument(
         "--compare-crowds", type=Path, metavar="BASELINE_APK",
@@ -729,4 +742,5 @@ if __name__ == "__main__":
         run_label=args.run_label,
         baseline_apk=args.baseline_apk,
         compare_crowds=args.compare_crowds,
+        offline_profile=args.offline_profile,
     )

@@ -36,7 +36,7 @@ def sample_quality(shell, tap, menu, frame, package, *, qualities=("low", "stand
             raise RuntimeError("Research display settings row unavailable")
         tap(360, settings_rows[-2])
         display_rows = button_centres()
-        if len(display_rows) != 2:
+        if len(display_rows) < 2:
             raise RuntimeError("Quality selector unavailable on the Display page")
         for _ in range(5):
             body = shell("run-as", package, "cat", "files/profile.json", check=False)

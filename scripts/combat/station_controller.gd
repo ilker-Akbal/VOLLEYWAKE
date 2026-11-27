@@ -14,6 +14,10 @@ const DEAD_ZONE := 44.0
 const ASSIST_ANGLE := PI / 24.0
 const ASSIST_PULL := PI / 48.0
 const SUPPORT_CAPACITY := 3
+const SCATTER_STEP := 0.09
+var fan_direction := Vector2.ZERO
+var fan_half_angle := 0.0
+var fan_left := 0.0
 
 var holding := false
 var firing := false
@@ -25,6 +29,7 @@ var passive_hits := 0
 var active_seconds := 0.0
 var nearby: Array[OrbitEnemy] = []
 var aim := Vector2.UP
+var draft_cursor := 0
 var barrel := -PI / 2
 var retarget := 0.0
 var scan_count := 0
@@ -39,6 +44,16 @@ var nova_wait := 0.0
 var heat := 0.0
 var fired := 0
 var repair_due := 0
+var systems := CombatSystems.new()
+var evolutions: Dictionary[String,bool] = {}
+var sustained := 0.0
+var beam_focus := 0.0
+var beam_id := -1
+var beam_end := Vector2.ZERO
+var beam_target: OrbitEnemy
+var muzzle_left := 0.0
+var beam_origin := Vector2.ZERO
+var beam_direction := Vector2.UP
 var last_source := "pulse"
 
 func _init(ranks: Dictionary, items: Array, mods: Array, tuning: Dictionary, shield_profile: EquipmentSpec) -> void:
@@ -83,11 +98,33 @@ func receive(damage: float) -> int:
 	if stacks("barrier") > 0 and barrier_wait <= 0:
 		barrier_wait = maxf(4, 12 - stacks("barrier") * 1.5)
 		return 0
+	if stacks("reactive_armor") and damage>=float(CATALOG.modules.reactive_armor.threshold) and systems.time>=systems.ready_at.get("reactive_armor",0.0):
+		systems.ready_at["reactive_armor"] = systems.time+float(CATALOG.modules.reactive_armor.cooldown)
+		systems.proc("reactive_armor")
+		damage *= maxf(0.42,0.63-0.035*stacks("reactive_armor"))
 	return maxi(1, roundi(damage))
+
+func evolved(id: String) -> bool:
+	return evolutions.has(id)
+
+func qualifies(id: String) -> bool:
+	if not CATALOG.evolutions.has(id) or evolved(id): return false
+	var recipe: Dictionary = CATALOG.evolutions[id]
+	return rank(recipe.weapon)>=int(recipe.weapon_rank) and stacks(recipe.module)>=int(recipe.module_rank)
+
+func end_channel() -> void:
+	sustained = 0.0
+	beam_focus = 0.0
+	beam_id = -1
+	beam_target = null
+	fan_left = 0.0
+	beam_end = Vector2.ZERO
+	muzzle_left = 0.0
 
 func input(action: OrbitInput.Action, point: Vector2) -> void:
 	match action:
 		OrbitInput.Action.CANCEL, OrbitInput.Action.RELEASE:
+			end_channel()
 			holding = false
 			firing = false
 			target = null
@@ -104,6 +141,7 @@ func input(action: OrbitInput.Action, point: Vector2) -> void:
 	contact = point
 	firing = contact.length_squared() > DEAD_ZONE * DEAD_ZONE
 	if not firing:
+		end_channel()
 		target = null
 		target_serial = -1
 		retarget = 0.0
@@ -143,18 +181,24 @@ func _nearby_enemy(director: WaveDirector, origin: Vector2, reach: float, forwar
 	return best
 
 func rank(id: String) -> int:
-	return int(weapons.get(id, modules.get(id, powers.get(id, 0))))
+	return 1 if evolved(id) else int(weapons.get(id, modules.get(id, powers.get(id, 0))))
 
 func draft(rng: RandomNumberGenerator, preferred: String) -> Array[String]:
 	var pool: Array[String] = []
 	for id: String in CATALOG.weapons:
-		if id != "drone_gun" and rank(id) < 4 and (weapons.has(id) or weapons.size() < 3): pool.append(id)
+		if rank(id) < 4 and (weapons.has(id) or weapons.size() < 3): pool.append(id)
 	for id: String in CATALOG.modules:
 		if rank(id) < 4 and (modules.has(id) or modules.size() < 3): pool.append(id)
 	for id: String in CATALOG.powers:
 		if rank(id) < 2: pool.append(id)
 	var result: Array[String] = []
-	if preferred in pool:
+	var eligible: Array[String] = []
+	for id: String in CATALOG.evolutions:
+		if qualifies(id): eligible.append(id)
+	for index: int in mini(2,eligible.size()):
+		result.append(eligible[(draft_cursor+index)%eligible.size()])
+	if eligible.size()>2: draft_cursor = (draft_cursor+2)%eligible.size()
+	if preferred in pool and result.size()<3:
 		result.append(preferred)
 		pool.erase(preferred)
 	while not pool.is_empty() and result.size() < 3:
@@ -163,11 +207,13 @@ func draft(rng: RandomNumberGenerator, preferred: String) -> Array[String]:
 	return result
 
 func install(id: String) -> void:
-	if CATALOG.weapons.has(id): weapons[id] = mini(4,rank(id)+1)
+	if CATALOG.evolutions.has(id):
+		if qualifies(id): evolutions[id] = true
+	elif CATALOG.weapons.has(id): weapons[id] = mini(4,rank(id)+1)
 	elif CATALOG.modules.has(id):
 		modules[id] = mini(4,rank(id)+1)
 		if id == "orbit_shield": shield_hp = shield_durability()
-	else: powers[id] = mini(2,rank(id)+1)
+	elif id in CATALOG.powers: powers[id] = mini(2,rank(id)+1)
 
 func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: RandomNumberGenerator) -> void:
 	phase = fmod(phase + dt * (0.94 + 0.034 * int(permanent.get("shield_drive",0)) + (0.22 if profile.id == &"phantom" else 0.0)), TAU)
@@ -184,9 +230,14 @@ func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: Random
 		repair_due += stacks("repair") + 1
 		repair_wait = 7.0
 	heat = maxf(0, heat - dt * (0.8 + stacks("cooling") * 0.24))
-	if field.impacts > previous_impacts:
-		support_charge = mini(SUPPORT_CAPACITY, support_charge + field.impacts - previous_impacts)
-		previous_impacts = field.impacts
+	if field.direct_impacts > previous_impacts:
+		support_charge = mini(SUPPORT_CAPACITY, support_charge + field.direct_impacts - previous_impacts)
+		previous_impacts = field.direct_impacts
+	systems.tick(dt,self,director,field)
+	repair_due += systems.repair
+	systems.repair = 0
+	muzzle_left = maxf(0.0,muzzle_left-dt)
+	fan_left = maxf(0.0,fan_left-dt)
 	_support(dt, director, field)
 	if firing:
 		active_seconds += dt
@@ -197,6 +248,18 @@ func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: Random
 			target = _aim_target(director.enemies)
 			target_serial = target.id if target else -1
 			retarget = 0.12
+		sustained += dt
+		if weapons.has("beam"):
+			beam_origin = aim*56
+			beam_direction = aim
+			if target and target.pos.distance_squared_to(beam_origin)>1.0:
+				beam_direction = Vector2.from_angle(rotate_toward(barrel,beam_origin.angle_to_point(target.pos),ASSIST_PULL))
+			var reach := float(CATALOG.weapons.beam.range)
+			beam_target = field.ray_target(beam_origin,beam_direction,reach,director)
+			beam_end = field.ray_end(beam_origin,beam_direction,reach,beam_target)
+			if beam_target and beam_id==beam_target.id: beam_focus += dt
+			else: beam_focus = 0.0
+			beam_id = beam_target.id if beam_target else -1
 	for id: String in weapons:
 		clocks[id] = maxf(0.0, float(clocks.get(id, 0.0)) - dt)
 		if firing and float(clocks[id]) <= 0.0:
@@ -246,28 +309,73 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 			e = null
 		else:
 			direction = Vector2.from_angle(rotate_toward(barrel, origin.angle_to_point(e.pos), ASSIST_PULL))
-	if behavior == "beam": e = field.ray_target(origin, direction, reach, director)
+	if behavior=="seek" and systems.lock_target():
+		var mark := systems.lock_target()
+		if aim.dot(mark.pos.normalized())>0.84 and origin.distance_to(mark.pos)<=reach: e=mark
+	if behavior == "beam":
+		e = beam_target
+		direction = beam_direction
 	var damage := float(spec.damage) * (1.0 + (tier-1)*0.20 + int(permanent.get("weapon_damage",0))*0.015 + stacks("amplifier")*0.10)
+	if id=="beam" and evolved("solar_lance") and beam_focus>=0.68: damage *= 1.45
 	if drone: damage *= 1.0 + int(permanent.get("drone_power",0))*0.035 + (0.10*stacks("drone") if weapons.has(id) else 0.0)
 	if e != null and not drone: damage *= 1.18
 	var crit := rng.randf() < float(spec.crit) + stacks("critical")*0.045
 	if crit: damage *= 1.6 + int(permanent.get("critical_power",0))*0.035
 	if fired % 5 == 4: damage *= 1.0 + int(powers.get("overcharge",0))*0.45
 	var interval := float(spec.interval) / (1.0 + int(permanent.get("fire_rate",0))*0.016 + stacks("booster")*0.09 + (tier-1)*0.035)
+	if systems.reactor_ready and not drone:
+		damage *= 1.38
+		systems.reactor_ready = false
+		field.effect.emit(&"reactor",origin,1)
 	clocks[id] = interval * (1.22 if heat > 3.8 else 1.0)
 	heat = minf(5, heat + 0.36)
 	fired += 1
 	last_source = id
+	muzzle_left = 0.085
 	if behavior in ["arc","beam"]:
 		if e:
-			field.beam(origin,e,director,damage,crit,true,float(spec.area) + int(powers.get("chain",0))*70, behavior == "arc")
-		else:
-			field.discharges += 1
+			field.beam(origin,e,director,damage,crit,true,float(spec.area)+int(powers.get("chain",0))*70,behavior=="arc",id,beam_end if behavior=="beam" else e.pos)
+			if id=="tesla" and evolved("thunder_vortex") and systems.in_well(e.pos):
+				field.vortex(e,director,damage*0.55)
+			if id=="beam" and evolved("solar_lance") and beam_focus>=0.68:
+				var behind := field.ray_target(beam_end+direction*2,direction,155,director,e)
+				if behind:
+					systems.proc("solar_lance")
+					director.strike(behind,damage*0.7,false,false,true)
+					field.link.emit(beam_end,field.ray_end(beam_end,direction,155,behind))
+		else: field.discharges += 1
 	else:
-		var pellets := (5 if behavior == "fan" else 1) + int(powers.get("split",0))
-		for i: int in range(pellets):
-			var offset := (i - (pellets-1)*0.5) * (0.09 if behavior == "fan" else 0.065)
-			field.launch(origin,direction.rotated(offset),spec,id,damage,crit,e,tier,powers)
-		if int(powers.get("echo",0)) > 0 and fired % (4-int(powers.echo)) == 0:
-			field.launch(origin,direction,spec,id,damage*0.62,false,e,tier,powers)
-	field.effect.emit(&"fire",origin,1)
+		var fan := behavior=="fan"
+		var pellets := (5 if fan else 1) + int(powers.get("split",0))
+		if fan:
+			fan_direction = direction
+			fan_half_angle = (pellets-1)*0.5*SCATTER_STEP
+			fan_left = 0.12
+		var evolution := ""
+		for key: String in evolutions:
+			if CATALOG.evolutions[key].weapon==id: evolution=key
+		for i: int in pellets:
+			var offset := (i-(pellets-1)*0.5)*(SCATTER_STEP if fan else 0.065)
+			field.launch(origin,direction.rotated(offset),spec,id,damage,crit,e,tier,powers,drone,evolution)
+		var spread := 0.0
+		var fraction := 0.42
+		if evolution=="tri_pulse":
+			spread=0.15
+			fraction=0.62
+		elif evolution=="vulcan_storm" and sustained>=0.75 and systems.time>=systems.ready_at.get("vulcan",0.0):
+			spread=0.045
+			systems.ready_at["vulcan"]=systems.time+0.7
+		elif evolution=="hellstorm" and e!=null and e==systems.lock_target():
+			spread=0.32
+			fraction=0.60
+		elif not drone and stacks("multi_shot") and systems.time>=systems.ready_at.get("multi_shot",0.0):
+			spread=0.12
+			systems.ready_at["multi_shot"]=systems.time+float(CATALOG.modules.multi_shot.cooldown)
+			systems.proc("multi_shot")
+		if spread>0:
+			if evolution in ["tri_pulse","vulcan_storm","hellstorm"]: systems.proc(evolution)
+			for side: int in [-1,1]:
+				field.launch(origin,direction.rotated(side*spread),spec,id,damage*fraction,false,e,tier,{},true)
+		if int(powers.get("echo",0)) > 0 and fired % (4-int(powers.echo))==0:
+			field.launch(origin,direction,spec,id,damage*0.62,false,e,tier,powers,true)
+	field.effect.emit(&"fire",origin,ArsenalSpec.WEAPON_ORDER.find(id))

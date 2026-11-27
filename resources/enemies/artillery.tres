@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+threat_cost = 3
 kind = 11
 family = &"artillery"
 melee = false
