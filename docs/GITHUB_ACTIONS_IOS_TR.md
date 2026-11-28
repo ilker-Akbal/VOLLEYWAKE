@@ -25,7 +25,7 @@ Yeni koşudan önce depo sahibinin **Settings → Billing and licensing → Over
 
 Apple Developer’da kayıtlı explicit Bundle ID, App Store Connect’teki VOLLEYWAKE uygulama kaydı ve App Store Connect dağıtım profili aynı uygulamaya ait olmalıdır. Profili oluştururken P12’ye karşılık gelen **Apple Distribution** sertifikasını seçin. App Store Connect **Users and Access → Integrations → App Store Connect API → Team Keys** bölümünden yükleme yetkisi olan bir takım anahtarı oluşturun. Apple yükleme için Developer rolünü de destekler. Bir defa indirilebilen özel anahtarı güvenli yerde saklayın. [Apple dağıtım profili](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile) · [App Store Connect API anahtarları](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [Apple yükleme yetkileri](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
 
-Depoda **Settings → Secrets and variables → Actions → New repository secret** bölümüne şu sekiz adı ekleyin. [Depo Secrets ekranı](https://github.com/ilker-Akbal/VOLLEYWAKE/settings/secrets/actions)
+Depoda **Settings → Secrets and variables → Actions → New repository secret** bölümünde build 14 için aşağıdaki on ad kullanılır. [Depo Secrets ekranı](https://github.com/ilker-Akbal/VOLLEYWAKE/settings/secrets/actions)
 
 | GitHub Secret | Güvenli olarak eklenecek değer |
 |---|---|
@@ -37,6 +37,8 @@ Depoda **Settings → Secrets and variables → Actions → New repository secre
 | `ASC_ISSUER_ID` | App Store Connect’te Team Keys bölümündeki Issuer ID (UUID) |
 | `ASC_API_KEY_P8_BASE64` | Aynı Key ID için indirilen `AuthKey_….p8` dosyasının Base64 içeriği |
 | `IOS_PUBLISHER_CONFIG` | Aşağıdaki yayıncı yapılandırmasının doldurulmuş JSON metni |
+| `IOS_FIREBASE_CONFIG_B64` | Kayıtlı iOS uygulamasına ait GoogleService-Info.plist dosyasının Base64 içeriği |
+| `IOS_RELEASE_SERVICES_JSON` | Sürüme ait reklam ve satın alma anahtarları, gerçek iOS reklam birimleri, takip tercihi, yayıncı bağlantıları ve `cloud_transactions`. Bu katman takım, sertifika, profil veya bundle seçimini değiştiremez. |
 
 Windows’ta GitHub CLI ile dosya içeriğini ekrana yazdırmadan üç dosya secret’ını aktarabilirsiniz. Komutları dosyaların güvenle saklandığı, Git dışında bir klasörde çalıştırın. Parolayı `gh secret set IOS_DISTRIBUTION_P12_PASSWORD --repo ilker-Akbal/VOLLEYWAKE` komutunun gizli girişinde yazabilirsiniz.
 
@@ -86,3 +88,9 @@ openssl pkcs12 -export -inkey distribution.key -in distribution.pem -out distrib
 Yüklemede bağlantı kesilirse tekrar çalıştırmadan önce App Store Connect’te build numarasını kontrol edin. Apple teslimi işlemişse aynı numara tekrar kullanılamaz. [Apple build teslimi ve işleme](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
 
 Build 14 için salt okunur sorgu uygulama kimliğinin **Sign in with Apple** yetkisini de denetler. Takım API anahtarı yetki listesini okuyamazsa sonuç bunu bildirir. İmzalama aşaması arşivde ve IPA içinde hem gömülü profili hem de uygulamanın gerçek kod imzasındaki yetkiyi, takım ve paket kimliğiyle kontrol eder. [Apple yetki sorgusu](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-bundleids-_id_-bundleidcapabilities) · [Apple imza ve profil doğrulaması](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)
+
+İmzalı IPA, Apple teslimi kabul ettikten sonra özel deponun bir günlük imzalı iOS artifact’ine kopyalanır. Geçici keychain ve çalışma alanı temizlenir. Standart Ubuntu işi Apple’ın yüklenen build için bildirdiği işleme durumunu okur. Sürüm gönderimi, beta grubu ataması ve mağaza inceleme başvurusu ayrı yayıncı işlemleridir.
+
+## Spark dağıtımı ve uygulama durumu
+
+1.0.0 build 16’nın arşivi ve IPA’sı Apple Distribution sertifikasıyla imzalandı. Gömülü profil hem arşivde hem de IPA’da yetkili profille eşleşti. Sign in with Apple yetkisi gerçek uygulama imzasında kontrol edildi. Birinci taraf gizlilik manifesti kullanıcı kimliği, sağlayıcının e-postası ve kariyer yedeğini kapsar. Google dönüş şeması, bundle kimliği, iOS 16 alt sınırı ve Türkçe/İngilizce uygulama kaynakları denetlendi. App Store Connect, ayrı salt okunur sorguda build 16’yı `VALID` bildirdi. İç test grubunu yayıncı seçer. [İmzalama ve gönderme](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46197211327/attempts/1) · [Apple işleme sonucu](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46197211327/attempts/2)

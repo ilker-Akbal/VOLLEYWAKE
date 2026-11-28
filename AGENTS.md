@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 14, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 14, TestFlight build 16, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
 
 ## Çalıştırma
 
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 
 ## Ticari sınırlar
 
-Misafir oyun çevrimdışı başlar, yerel otomatik kayıt sürer. İsteğe bağlı hesap hizmeti resmî Firebase Authentication, Firestore ve doğrulama işlevlerini kullanır. UID sağlayıcı bağlaması ile korunur. Yayıncı yapılandırılmış sürümlerde mağaza işlemi önce sunucuda doğrulanır, cihaza kalıcı kaydedilir ve sonra Billing consume/acknowledge veya StoreKit finish çağrılır. Eski tüketilmiş makbuz özetleri yerel kalır. Sekiz SKU ve sandbox cüzdan ayrımı korunur. [Hesap ve veri işlemleri](docs/ACCOUNTS_RELEASE_TR.md)
+Misafir oyun çevrimdışı başlar, yerel otomatik kayıt sürer. Spark yapılandırmasında isteğe bağlı anonim, Google veya Apple kimliğiyle yalnız sahibine açık Firestore kariyer yedeği vardır. Yıldız, krediyle alınan donanım ve kalıcı yükseltmeler öğe bazında birleşir. İstemcinin yazdığı `sparkProgress` belgesinden bakiye, ücretli hak veya makbuz içe aktarmayın. Oyun kotadan ve bağlantıdan bağımsız çalışır. Kalıcı ürün geri yüklemesi mağazanın kriptografik doğrulamasını gerektirir. Yeni ticari işlemler için güvenilir sunucu koşulu korunur. `cloud_transactions` kapalıdır. Sekiz SKU ile sandbox cüzdan ayrımı sürer. [Hesap ve veri işlemleri](docs/ACCOUNTS_RELEASE_TR.md)
 
 Araştırma paketinde reklam ve Billing SDK’sı bulunmaz. Test varyantı UMP izni ve uygun yüzey sonrasında resmî demo reklamları kullanır. Üç uygun doğal bitişte bir interstitial fırsatı vardır. Tam ekranlar arasında en az 120 saniye geçer. Savaş banner’ı varsayılan kapalıdır. Geçerli `remove_ads` hakkı banner ve interstitial yüklemelerini durdurur. Bu fazda gerçek satış ve canlı reklam kapalıdır.
 

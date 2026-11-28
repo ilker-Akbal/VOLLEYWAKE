@@ -1,5 +1,11 @@
 # VOLLEYWAKE 1.0.0 · yayıncıya devir
 
+## Güncel yayın adayı
+
+Android 1.0.0 (14) ve iOS 1.0.0 (16) aynı oyun kaynağından üretildi. App Store Connect, TestFlight build 16’yı `VALID` olarak bildirdi. Firebase Spark, ücretsiz kariyer yedeği ve isteğe bağlı Google/Apple/misafir kimliği etkindir. Son paket yolları, SHA-256 özetleri, fiziksel kabul ve mağaza sınırları güncel rapordadır. [Paketler ve kabul raporu](PRELAUNCH_BUILD_14_REPORT_TR.md) · [Spark ve geri yükleme](ACCOUNTS_RELEASE_TR.md)
+
+## İlk 1.0.0 teslimi, build 13
+
 Android paket kimliği **com.gerigonder.arcade**, sürüm kodu **13**. iOS marketing version **1.0.0**, varsayılan build **13**, minimum cihaz sürümü **iOS 16**. Yayıncı mevcut App Store Connect uygulamasıyla eşleşen Bundle ID ve takımı seçer. Oyuncunun kariyeri, kristalleri, kozmetikleri ve tercihleri cihazda saklanır.
 
 ## Teslimi açma
