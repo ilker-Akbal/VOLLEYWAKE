@@ -61,7 +61,7 @@ private enum StoreLane {
     }
 
     nonisolated static func lane(_ environment: AppStore.Environment) -> String? {
-        if mode == "distribution" {
+        if mode == "distribution" || mode == "closed" {
             if environment == .production { return "production" }
             if environment == .sandbox { return "sandbox" }
         }

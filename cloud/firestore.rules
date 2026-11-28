@@ -1,7 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Clients use the authenticated callable. The server derives the owner from the ID token.
+    match /sparkProgress/{owner} {
+      function mine() {
+        return request.auth != null && request.auth.uid == owner;
+      }
+      function career() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['schema','revision','stars','gear','upgrades'])
+          && d.schema == 1 && d.revision is int && d.revision > 0 && d.revision <= 2147483647
+          && d.stars is string && d.stars.matches('^[1-3]{0,300}$')
+          && d.gear is string && d.gear.matches('^[0-4]{30}$')
+          && d.upgrades is string && d.upgrades.matches('^[0-9A-K][0-9A-U][0-9A][0-9A-K][0-9A-K][0-9A][0-9A-K][0-9A-U]$');
+      }
+      function closing() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['closed','deletedAt']) && d.closed == true && d.deletedAt == request.time;
+      }
+      allow get: if mine();
+      allow create: if mine() && (closing() || (career() && request.resource.data.revision == 1));
+      allow update: if mine() && !('closed' in resource.data)
+        && (closing() || (career() && request.resource.data.revision == resource.data.revision+1));
+      // Leaving a content-free marker blocks writes from still-valid tokens after Auth deletion.
+    }
+    // Wallets, receipts, grants, notifications and all other documents are server-only.
     match /{document=**} { allow read, write: if false; }
   }
 }

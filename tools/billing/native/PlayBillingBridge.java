@@ -84,9 +84,11 @@ public final class PlayBillingBridge extends GodotPlugin {
     }
 
     @UsedByGodot public boolean canLaunch() {
-        Bundle meta = settings();
-        return meta.getBoolean("com.gerigonder.STORE_CHECKOUT", false)
-                && !meta.getString("com.gerigonder.PLAY_PUBLIC_KEY", "").isEmpty();
+        return settings().getBoolean("com.gerigonder.STORE_CHECKOUT", false) && canVerifyRestore();
+    }
+
+    @UsedByGodot public boolean canVerifyRestore() {
+        return !settings().getString("com.gerigonder.PLAY_PUBLIC_KEY", "").isEmpty();
     }
 
     @UsedByGodot public void connectStore() {
@@ -271,7 +273,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                     String original = purchase.getOriginalJson();
                     JSONObject signedData = new JSONObject(original);
                     String publicKey = settings().getString("com.gerigonder.PLAY_PUBLIC_KEY", "");
-                    authentic = canLaunch() && PlayReceipt.verifies(Base64.decode(publicKey, Base64.DEFAULT),
+                    authentic = canVerifyRestore() && PlayReceipt.verifies(Base64.decode(publicKey, Base64.DEFAULT),
                             original, Base64.decode(purchase.getSignature(), Base64.DEFAULT));
                     int raw = signedData.optInt("purchaseState", -1);
                     if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) state = "pending";
@@ -308,11 +310,14 @@ public final class PlayBillingBridge extends GodotPlugin {
         main.post(() -> {
             Purchase purchase = verified.get(digest);
             BillingClient active = client;
-            if (!canLaunch() || purchase == null || active == null || !active.isReady()) {
+            if (!canVerifyRestore() || purchase == null || active == null || !active.isReady()) {
                 event("final", object("digest", digest, "code", UNAVAILABLE)); return;
             }
             String id = purchase.getProducts().get(0);
             boolean permanent = "remove_ads".equals(id) || "starter_pack".equals(id);
+            if (!permanent && !canLaunch()) {
+                event("final", object("digest", digest, "code", UNAVAILABLE)); return;
+            }
             if (!(permanent ? "acknowledge" : "consume").equals(action)) {
                 event("final", object("digest", digest, "code", ERROR)); return;
             }

@@ -200,7 +200,7 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 		if row.get("state") == "pending":
 			_status("Pending")
 			continue
-		if not provider.can_launch() or row.get("verified") != true or row.get("state") not in ["purchased","revoked"]:
+		if not provider.can_verify_restore() or row.get("verified") != true or row.get("state") not in ["purchased","revoked"]:
 			bad_row = true
 			_status("Failed")
 			continue
@@ -214,8 +214,16 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 			if destination != profile.path: ledger = ProfileStore.new(destination)
 		var old: Dictionary = ledger.data.commerce.entries.get(digest,{})
 		var legacy_consumable: bool = not old.is_empty() and not old.get("cloud_managed",false) and PRODUCTS.data[id].kind=="consumable"
-		if provider is NativeStoreProvider and account and account.bridge and not legacy_consumable and digest != checked_digest:
-			if not account.server_enabled: _status("Retry"); continue
+		var native_restore: bool = provider is NativeStoreProvider and PRODUCTS.data[id].kind=="permanent" and not str(row.get("evidence","")).is_empty() and (account==null or not account.server_enabled)
+		if provider is NativeStoreProvider and not provider.can_launch() and not (native_restore or legacy_consumable):
+			bad_row = true
+			_status("Retry")
+			continue
+		if provider is NativeStoreProvider and not native_restore and not legacy_consumable and digest != checked_digest:
+			if account==null or account.bridge==null or not account.server_enabled:
+				bad_row = true
+				_status("Retry")
+				continue
 			if str(row.get("evidence","")).is_empty(): bad_row=true; _status("Retry"); continue
 			waiting[digest]=row.duplicate()
 			account.verify_purchase(provider.platform,row)
@@ -224,7 +232,7 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 		if digest==checked_digest and provider.platform=="android" and not ledger.data.commerce.entries.has(digest):
 			var sandbox := ProfileStore.new("user://play-test-wallet.json")
 			if sandbox.data.commerce.entries.has(digest): ledger = sandbox
-		if not ledger.record_purchase(provider.platform,id,digest,int(row.quantity),revoked):
+		if not ledger.record_purchase(provider.platform,id,digest,int(row.quantity),revoked,native_restore):
 			bad_row = true
 			_status("Retry")
 			_retry()
@@ -240,7 +248,7 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 		_status("Revoked" if revoked else "Granted")
 	# Disappearance after a possibly successful consume/finish is informational.
 	# An empty or failed ownership response never removes a balance or permanent right.
-	if data.get("complete") == true and not update and provider.can_launch():
+	if data.get("complete") == true and not update and provider.can_verify_restore():
 		if provider.platform == "android" and data.get("online") == true:
 			inventory_seen = seen
 			inventory_time = Time.get_ticks_msec()

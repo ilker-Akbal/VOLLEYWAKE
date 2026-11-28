@@ -13,6 +13,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     var callback: AccountCallback?
     var nonce: String?
     var deleting = false
+    var deletingUID: String?
     var controller: ASAuthorizationController?
     var window: UIWindow? {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first(where: \.isKeyWindow)
@@ -37,10 +38,8 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     func failure(_ error:Error) { emit("error",[17012,17025,17007].contains((error as NSError).code) ? "account_conflict":"account_unavailable") }
     var cloudEnabled:Bool { Bundle.main.object(forInfoDictionaryKey:"VolleyCloudTransactionsEnabled") as? Bool == true }
     func finishDeletion(_ user:FirebaseAuth.User) async throws {
-        if cloudEnabled { emit("delete_ready",user.uid); return }
-        try await user.delete()
-        GIDSignIn.sharedInstance.signOut()
-        emit("signed_out")
+        deletingUID = user.uid
+        emit("delete_ready",user.uid)
     }
     func finish(_ credential:AuthCredential,code:String?=nil) async throws {
         let auth=Auth.auth()
@@ -65,7 +64,13 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
                 guard let user=auth.currentUser else { emit("error","account_unavailable"); return }
                 emit("ticket",try await user.getIDToken())
             case "sign_out":
-                try auth.signOut(); GIDSignIn.sharedInstance.signOut(); emit("signed_out")
+                deletingUID=nil; try auth.signOut(); GIDSignIn.sharedInstance.signOut(); emit("signed_out")
+            case "delete_auth":
+                guard !cloudEnabled, let user=auth.currentUser, user.uid==deletingUID else { emit("error","account_unavailable"); return }
+                deletingUID=nil
+                try await user.delete()
+                GIDSignIn.sharedInstance.signOut()
+                emit("deleted")
             case "guest":
                 if let user=auth.currentUser { emit("signed_in",user.uid) }
                 else { let r=try await auth.signInAnonymously(); emit("signed_in",r.user.uid) }

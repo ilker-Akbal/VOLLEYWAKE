@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+BUILD_NUMBER = 15
 
 
 def output(*args):
@@ -27,7 +28,7 @@ def inspect_app(folder, mode):
     app = apps[0]
     info = plistlib.loads((app / "Info.plist").read_bytes())
     expected = {"MinimumOSVersion": "16.0", "CFBundleShortVersionString": "1.0.0",
-                "CFBundleVersion": "14", "VolleyAdsEnabled": True,
+                "CFBundleVersion": str(BUILD_NUMBER), "VolleyAdsEnabled": True,
                 "VolleyStoreEnvironment": "xcode" if mode == "simulator" else "sandbox"}
     if any(info.get(k) != v for k, v in expected.items()):
         raise ValueError("Unexpected product configuration: " + repr({k: info.get(k) for k in expected}))
@@ -63,7 +64,7 @@ def main():
     reports.mkdir(exist_ok=True)
     cfg = json.loads((ROOT / "tools/ios/publisher.example.json").read_text())
     cfg.update(bundle_id="com.gerigonder.arcade.verification", team_id="",
-               enable_ads=True, enable_billing=True, uses_tracking=False, build_number=14)
+               enable_ads=True, enable_billing=True, uses_tracking=False, build_number=BUILD_NUMBER)
     config_path = temp / "unsigned-ios.json"
     config_path.write_text(json.dumps(cfg))
     report = {"source": output("git", "rev-parse", "HEAD").strip(),

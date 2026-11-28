@@ -194,7 +194,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if run.state == RunSession.State.MENU:
 				if ui.overlay.shown != &"store": ui.overlay.store.open()
 				_open_page(&"store",false)
-		&"save_progress",&"google",&"apple",&"delete_account",&"clear_device",&"sign_out",&"confirm_clear_device",&"confirm_sign_out",&"confirm_delete_account",&"cancel_account":
+		&"save_progress",&"google",&"apple",&"guest_backup",&"delete_account",&"clear_device",&"sign_out",&"confirm_clear_device",&"confirm_sign_out",&"confirm_delete_account",&"cancel_account":
 			if ui.overlay.shown == &"account_options": account.action(String(key))
 		&"dismiss_save":
 			profile.data.remind_after = int(Time.get_unix_time_from_system()) + 604800

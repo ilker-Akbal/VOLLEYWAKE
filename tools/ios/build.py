@@ -84,7 +84,7 @@ def inputs(cfg, mode):
 
 
 def account_data_types(cloud_transactions):
-    return ["UserID", "EmailAddress"] + (["GameplayContent", "PurchaseHistory"] if cloud_transactions else [])
+    return ["UserID", "EmailAddress", "GameplayContent"] + (["PurchaseHistory"] if cloud_transactions else [])
 
 
 def invoke(*args, **kwargs):

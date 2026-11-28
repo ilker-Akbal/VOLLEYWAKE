@@ -221,7 +221,9 @@ func _details() -> void:
 	var buy := UIKit.button(body,value,Rect2(0,1000,952,142),host.send.bind(&"buy_product",detail),true,49)
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
-	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
+	var hint := &"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"
+	if host.account and host.account.backup_enabled: hint = &"store_checkout_closed"
+	text(body,host.tr(hint),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1400
 
 func _purchases() -> void:
@@ -233,6 +235,10 @@ func _purchases() -> void:
 	var restore := UIKit.button(body,host.tr(&"store_restore"),Rect2(0,483,952,135),host.send.bind(&"restore_store"),true,46)
 	restore.name = "Restore"
 	restore.disabled = billing == null or not billing.can_restore()
-	text(body,host.tr(&"store_restore_hint"),Rect2(12,641,927,300),36,Ink.MUTED,Ink.BODY,true)
+	var hint := &"store_restore_hint"
+	if billing and billing.provider is NativeStoreProvider and not billing.provider.can_verify_restore():
+		hint = &"store_restore_unconfigured"
+		restore.disabled = true
+	text(body,host.tr(hint),Rect2(12,641,927,300),36,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1010
 

@@ -161,6 +161,37 @@ func old_profile() -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+name)
 	DirAccess.remove_absolute(folder)
 
+class RestoreBridge extends RefCounted:
+	signal billing_event(kind: String, payload: String)
+	func canLaunch() -> bool: return false
+	func canVerifyRestore() -> bool: return true
+	func releaseStore() -> void: pass
+
+func restore_with_checkout_closed() -> void:
+	var service := BillingService.new()
+	var simulator := RestoreBridge.new()
+	service.profile = ProfileStore.new("")
+	service.provider = NativeStoreProvider.new(simulator,"android")
+	var row := {"product_id":"remove_ads","digest":"restore-permanent".sha256_text(),"quantity":1,
+		"state":"purchased","verified":false,"evidence":"fixture","acknowledged":true}
+	var response := {"code":0,"source":"restore","items":[row]}
+	service._purchases(response)
+	check(not service.profile.owns("remove_ads"),"unsigned restore cannot grant a right")
+	row.verified=true
+	service._purchases(response)
+	service._purchases(response)
+	check(service.profile.owns("remove_ads") and service.profile.data.commerce.entries.size()==1,"verified permanent restore is idempotent with checkout closed")
+	row.state="revoked"
+	service._purchases(response)
+	check(not service.profile.owns("remove_ads"),"verified refund removes the restored right")
+	row.state="purchased"
+	row.product_id="crystals_100"
+	row.digest="restore-consumable".sha256_text()
+	service._purchases(response)
+	check(service.profile.crystal_balance()==0 and not service.profile.data.commerce.entries.has(row.digest),"unreconciled consumable cannot grant currency from restore")
+	service.provider.release()
+	service.free()
+
 func account_without_cloud() -> void:
 	var account := CloudAccount.new()
 	account.setup(ProfileStore.new(""),false)
@@ -176,6 +207,7 @@ func account_without_cloud() -> void:
 	account.free()
 
 func _initialize()->void:
+	restore_with_checkout_closed()
 	account_without_cloud()
 	old_profile()
 	input_and_time()

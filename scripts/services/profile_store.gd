@@ -2,9 +2,10 @@ class_name ProfileStore
 extends RefCounted
 
 const VERSION := 5
+const CareerBackup = preload("res://scripts/services/spark_backup.gd")
 const INITIAL := {
 	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false, "hold_trained": false,
-	"cloud": {"owner":"","revision":0,"state":{},"outbox":[]}, "commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
+	"backup_owner":"", "cloud": {"owner":"","revision":0,"state":{},"outbox":[]}, "commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
 	"sensitivity": 1, "left_hand": false, "remind_after": 0, "best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
 	"reduced_motion": false, "damage_numbers": false, "quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
@@ -102,6 +103,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 				elif key == "frame_rate" and value in ["default","auto","30","60","120"]: out[key] = value
 	out.sensitivity = clampi(out.sensitivity, 0, 2)
 	out.version = VERSION
+	if raw.get("backup_owner") is String and raw.backup_owner.length()<=128: out.backup_owner = raw.backup_owner
 	if raw.get("cloud") is Dictionary and raw.cloud.get("owner") is String and raw.cloud.get("state") is Dictionary and raw.cloud.get("outbox") is Array:
 		out.cloud = raw.cloud.duplicate(true)
 	out.commerce = raw.get("commerce", PurchaseLedger.EMPTY).duplicate(true)
@@ -766,6 +768,27 @@ func cloud_snapshot(owner: String, state: Dictionary, completed_id: String = "",
 			for slot: String in data.selected:
 				var choice := str(layout.get("selected",{}).get(slot,""))
 				if MetaCatalog.slot_of(choice)==slot and owns(choice): data.selected[slot]=choice
+	return _commit()
+
+func merge_career_backup(owner: String, fields: Dictionary) -> bool:
+	var state := CareerBackup.decode(fields)
+	if owner.is_empty() or state.is_empty() or not _begin(): return false
+	if data.backup_owner not in ["",owner] or data.cloud.owner not in ["",owner]:
+		_unlock()
+		return false
+	if data.backup_owner==owner and CareerBackup.snapshot(data)==state:
+		_unlock()
+		return true
+	data.backup_owner = owner
+	CareerBackup.merge_into(data,state)
+	return _commit()
+
+func release_backup_owner(owner: String) -> bool:
+	if not _begin(): return false
+	if data.backup_owner!=owner:
+		_unlock()
+		return true
+	data.backup_owner = ""
 	return _commit()
 
 func cloud_funds() -> int:

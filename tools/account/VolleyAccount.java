@@ -23,6 +23,7 @@ import org.godotengine.godot.plugin.*;
 public final class VolleyAccount extends GodotPlugin {
     private FirebaseAuth auth;
     private boolean cloudTransactions;
+    private String deletingUid = "";
     private String webClient = "", project = "";
     private final Activity activity;
     public VolleyAccount(Godot godot) {
@@ -59,8 +60,8 @@ public final class VolleyAccount extends GodotPlugin {
     private void finishDeletion() {
         FirebaseUser current=auth.getCurrentUser();
         if (current==null) { event("error","account_unavailable"); return; }
-        if (cloudTransactions) { event("delete_ready",current.getUid()); return; }
-        current.delete().addOnSuccessListener(unused -> event("signed_out","")).addOnFailureListener(this::failure);
+        deletingUid = current.getUid();
+        event("delete_ready",deletingUid);
     }
     private void complete(Task<AuthResult> task,boolean deleting) {
         task.addOnSuccessListener(result -> {
@@ -98,7 +99,11 @@ public final class VolleyAccount extends GodotPlugin {
             if ("ticket".equals(action)) {
                 if(current==null) { event("error","account_unavailable"); return; }
                 current.getIdToken(false).addOnSuccessListener(t -> event("ticket",t.getToken())).addOnFailureListener(this::failure);
-            } else if ("sign_out".equals(action)) { auth.signOut(); event("signed_out",""); }
+            } else if ("delete_auth".equals(action)) {
+                if (cloudTransactions || current==null || !current.getUid().equals(deletingUid)) { event("error","account_unavailable"); return; }
+                deletingUid = "";
+                current.delete().addOnSuccessListener(unused -> event("deleted","")).addOnFailureListener(this::failure);
+            } else if ("sign_out".equals(action)) { deletingUid=""; auth.signOut(); event("signed_out",""); }
             else if ("guest".equals(action)) {
                 if(current!=null) event("signed_in",current.getUid()); else complete(auth.signInAnonymously(),false);
             } else {

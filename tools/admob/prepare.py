@@ -52,6 +52,10 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         sys.path.insert(0, str(ROOT / "tools/billing"))
         from export_gate import checkout_key
         public_key = checkout_key("license" if license_checkout else "production")
+    elif variant in ("adtest","production") and os.getenv("VOLLEYWAKE_PLAY_PUBLIC_KEY"):
+        sys.path.insert(0, str(ROOT / "tools/billing"))
+        from export_gate import receipt_public_key
+        public_key = receipt_public_key()
     has_billing = variant in ("adtest", "verification", "production")
     flavor = "debug" if variant == "adtest" else "release"
     ids = settings.get("test" if mode == "demo-only" else "production", {})
@@ -203,7 +207,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
             meta += [
                  '<meta-data android:name="org.godotengine.plugin.v2.VolleyAccount" android:value="com.gerigonder.account.VolleyAccount"/>',
                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyPlayBilling" android:value="com.gerigonder.billing.PlayBillingBridge"/>',
-                f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(public_key)).lower()}"/>',
+                f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(license_checkout or production_checkout)).lower()}"/>',
             ]
             if public_key:
                 meta.append(f'<meta-data android:name="com.gerigonder.PLAY_PUBLIC_KEY" android:value="{public_key}"/>')

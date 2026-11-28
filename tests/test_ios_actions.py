@@ -63,9 +63,9 @@ class TestFlightInputs(unittest.TestCase):
                                                   ["codesign", "--display", "--entitlements", "-", "--xml", app],
                                                   private=True)
 
-    def test_spark_manifest_only_declares_identity_data(self):
+    def test_spark_manifest_declares_identity_and_career_backup(self):
         from build import account_data_types
-        self.assertEqual(set(account_data_types(False)), {"UserID", "EmailAddress"})
+        self.assertEqual(set(account_data_types(False)), {"UserID", "EmailAddress", "GameplayContent"})
         self.assertEqual(set(account_data_types(True)), {"UserID", "EmailAddress", "GameplayContent", "PurchaseHistory"})
 
     def test_services_override_cannot_change_the_signing_identity(self):

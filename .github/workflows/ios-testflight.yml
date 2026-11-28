@@ -7,7 +7,7 @@ on:
         description: Unused App Store Connect build number (14 to 9999)
         required: true
         type: string
-        default: '14'
+        default: '15'
       check_only:
         description: Only check build availability and the registered Apple sign-in capability
         required: false
