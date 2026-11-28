@@ -7,7 +7,7 @@ import subprocess
 GODOT_COMMIT = "ed1daf0bf001b61586d9930840f2f1394092c079"
 
 
-def prepare(cache, target):
+def checkout(cache):
     source = cache / "godot"
     cache.mkdir(parents=True, exist_ok=True)
     if not source.exists():
@@ -18,6 +18,11 @@ def prepare(cache, target):
     head = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
     if head != GODOT_COMMIT:
         raise ValueError("The iOS binding requires the official 4.7.2 engine revision")
+    return source
+
+
+def prepare(cache, target):
+    source = checkout(cache)
     result = []
     for sdk, simulator in (("device", "no"), ("simulator", "yes")):
         db = cache / (target + "-" + sdk + ".json")

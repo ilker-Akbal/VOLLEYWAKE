@@ -1,0 +1,58 @@
+"""Publisher signing input checks that do not require Apple account material."""
+
+import base64
+import json
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+IOS = Path(__file__).resolve().parents[1] / "tools/ios"
+sys.path.insert(0, str(IOS / "ci"))
+import testflight
+
+
+class TestFlightInputs(unittest.TestCase):
+    def setUp(self):
+        self.config = json.loads((IOS / "publisher.example.json").read_text())
+        self.config.update(bundle_id="app.fixture.volley", enable_ads=False, enable_billing=True,
+                           privacy_url="https://release-fixture.dev/privacy", support_email="qa@release-fixture.dev")
+        self.team = "F" * 10
+        self.cfg = testflight.config_for(json.dumps(self.config), self.team, "13")
+        self.profile = {
+            "TeamIdentifier": [self.team], "ApplicationIdentifierPrefix": ["LEGACYTEST"],
+            "Entitlements": {"com.apple.developer.team-identifier": self.team, "get-task-allow": False,
+                             "beta-reports-active": True, "application-identifier": "LEGACYTEST.app.fixture.volley"},
+            "DeveloperCertificates": [b"fixture"], "UUID": "12345678-0000-0000-0000-123456789abc",
+            "ExpirationDate": datetime.now(timezone.utc) + timedelta(days=2),
+        }
+
+    def test_build_number_and_unsigned_team(self):
+        for n in ("0", "12", "013", "10000", "13.0", "13\n"):
+            with self.subTest(n=n), self.assertRaises(ValueError):
+                testflight.config_for(json.dumps(self.config), self.team, n)
+        self.assertEqual(13, self.cfg["build_number"])
+        self.assertEqual(self.team, self.cfg["team_id"])
+
+    def test_distribution_profile(self):
+        self.assertEqual(self.profile["UUID"].upper(), testflight.profile_id(self.profile, self.cfg))
+        for update in ({"TeamIdentifier": ["OTHER"]}, {"ProvisionedDevices": []},
+                       {"ProvisionsAllDevices": True}, {"DeveloperCertificates": []},
+                       {"ExpirationDate": datetime.now(timezone.utc) - timedelta(seconds=10)}):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                testflight.profile_id(dict(self.profile, **update), self.cfg)
+        for update in ({"get-task-allow": True}, {"application-identifier": "LEGACYTEST.*"},
+                       {"beta-reports-active": False}, {"com.apple.developer.team-identifier": "OTHER"}):
+            profile = dict(self.profile, Entitlements=dict(self.profile["Entitlements"], **update))
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                testflight.profile_id(profile, self.cfg)
+
+    def test_binary_input_and_private_child_errors(self):
+        data = bytes(range(150))
+        self.assertEqual(testflight.decode(base64.encodebytes(data).decode(), "FIXTURE"), data)
+        for value in ("", "==="):
+            with self.assertRaises(ValueError):
+                testflight.decode(value, "FIXTURE")
+        with self.assertRaises(RuntimeError) as failure:
+            testflight.call("Fixture", [sys.executable, "-c", "raise SystemExit(2)", "private-argument"], private=True)
+        self.assertNotIn("private-argument", str(failure.exception))

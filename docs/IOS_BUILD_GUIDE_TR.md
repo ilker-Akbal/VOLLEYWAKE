@@ -4,7 +4,7 @@
 
 ## İlk hazırlık
 
-Apple Silicon Mac, Xcode 26+, iOS 26+ SDK ve Simulator runtime, Git, Python 3.10+, SCons 4, Ruby 3.2+ ve Bundler 4.0.20 gerekir. Kilit dosyası taşınabilir Ruby ve Apple Silicon macOS platformlarını kapsar. Gerekirse seçtiğiniz Ruby ortamında `gem install bundler -v 4.0.20` çalıştırın. Godot 4.7.2 Stable ile tam eşleşen standart iOS export şablonlarını Godot’tan kurun. Godot çalıştırılabilir dosyası PATH’te `godot` adıyla bulunabilir veya `GODOT_BIN` ile seçilebilir. Xcode’un ilk çalıştırma ve lisans adımlarını tamamlayın. İlk çalıştırmada kaynaktan iki Godot hedefi derlendiği için disk ve süre ayırın.
+Apple Silicon Mac, Xcode 26+, iOS 26+ SDK ve Simulator runtime, Git, Python 3.10+, SCons 4, Ruby 3.2+ ve Bundler 4.0.20 gerekir. Kilit dosyası taşınabilir Ruby ve Apple Silicon macOS platformlarını kapsar. Gerekirse seçtiğiniz Ruby ortamında `gem install bundler -v 4.0.20` çalıştırın. Godot 4.7.2 Stable ile tam eşleşen standart iOS export şablonlarını Godot’tan kurun. Godot çalıştırılabilir dosyası PATH’te `godot` adıyla bulunabilir veya `GODOT_BIN` ile seçilebilir. Xcode’un ilk çalıştırma ve lisans adımlarını tamamlayın. Köprü başlıkları her iki hedefte hazırlanır. İlk ARM64 Simulator derlemesinde Godot 4.7.2’nin resmi şablonundaki eksik mimari kaynaktan tamamlanır ve sonraki derlemeler için önbelleğe alınır. Mac erişimi olmayan ekipler aynı araçları standart GitHub runner üzerinde çalıştırabilir. [GitHub Actions ve TestFlight](GITHUB_ACTIONS_IOS_TR.md)
 
 ```bash
 git clone --branch phase-11-release https://github.com/ilker-Akbal/VOLLEYWAKE.git
@@ -16,12 +16,13 @@ xcrun --sdk iphoneos --show-sdk-version
 bash tools/build-ios.sh --help
 ```
 
-Dosyaya App Store Connect ile eşleşen gerçek `bundle_id`, cihaz için gerçek `team_id`, seçilen `build_number` ve iki ticari tercihi girin. Simulator’da Team ID boş kalabilir. Dağıtımda kamuya açık HTTPS gizlilik adresi ve destek e-postası zorunludur. Canlı reklam seçilirse **iOS** için yayıncıya ait App ID ve üç birim gerekir. Takip kararı ve alan adları için reklam rehberini kullanın. [Reklam yapılandırması](ADMOB_SETUP_TR.md)
+Dosyaya App Store Connect ile eşleşen gerçek `bundle_id`, cihaz için gerçek `team_id`, seçilen `build_number` ve iki ticari tercihi girin. Simulator ve unsigned-device modlarında Team ID boş kalabilir. Dağıtımda kamuya açık HTTPS gizlilik adresi ve destek e-postası zorunludur. Canlı reklam seçilirse **iOS** için yayıncıya ait App ID ve üç birim gerekir. Takip kararı ve alan adları için reklam rehberini kullanın. [Reklam yapılandırması](ADMOB_SETUP_TR.md)
 
 ## Hedefler
 
 ```bash
 bash tools/build-ios.sh
+bash tools/build-ios.sh --mode unsigned-device --config ~/.config/volleywake/ios.json
 bash tools/build-ios.sh --mode sandbox --config ~/.config/volleywake/ios.json
 bash tools/build-ios.sh --mode distribution --config ~/.config/volleywake/ios.json
 ```

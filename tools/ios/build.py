@@ -18,6 +18,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools/release"))
 from publisher_config import validate_links
 from prepare_headers import GODOT_COMMIT, prepare
+from simulator_engine import supply
 
 DEMO = {
     "app_id": "ca-app-pub-3940256099942544~1458002511",
@@ -189,6 +190,8 @@ def main():
         )
     if not (project / "project.pbxproj").is_file():
         raise RuntimeError("Godot did not generate the Xcode project")
+    if args.mode == "simulator":
+        supply(dest / "VOLLEYWAKE.xcframework")
     if not cfg.get("team_id"):
         # Godot inserts the required export value unquoted into OpenStep syntax.
         # Remove the export-only variable before loading the unsigned Xcode project.

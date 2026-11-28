@@ -65,7 +65,7 @@ def main():
     config_path.write_text(json.dumps(cfg))
     report = {"source": output("git", "rev-parse", "HEAD").strip(),
               "xcode": output("xcodebuild", "-version").strip(), "products": {}}
-    for mode in ("simulator", "unsigned-device"):
+    for mode in ("unsigned-device", "simulator"):
         dest = temp / ("volley-" + mode)
         try:
             # Stream build failures to the run and keep a bounded artifact for diagnosis.

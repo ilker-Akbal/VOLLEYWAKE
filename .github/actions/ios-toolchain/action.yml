@@ -23,3 +23,20 @@ runs:
       with:
         path: build/ios-cache/scons-objects
         key: ios-abi-${{ runner.arch }}-${{ steps.sdk.outputs.toolchain }}-${{ inputs.target }}-${{ hashFiles('tools/ios/prepare_headers.py', 'tools/ios/ci/setup.sh', 'tools/ios/ci/requirements.txt') }}
+    - name: Restore the arm64 Simulator engine
+      if: inputs.target == 'debug'
+      id: sim-cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: build/ios-cache/simulator-arm64/libgodot.a
+        key: ios-sim-arm64-ed1daf0bf-${{ steps.sdk.outputs.toolchain }}-${{ hashFiles('tools/ios/simulator_engine.py', 'tools/ios/prepare_headers.py', 'tools/ios/ci/requirements.txt') }}
+    - name: Build or inspect native Simulator engine
+      if: inputs.target == 'debug'
+      shell: bash
+      run: python tools/ios/simulator_engine.py --prepare
+    - name: Save the validated library before application linking
+      if: inputs.target == 'debug' && steps.sim-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: build/ios-cache/simulator-arm64/libgodot.a
+        key: ${{ steps.sim-cache.outputs.cache-primary-key }}
