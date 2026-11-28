@@ -193,10 +193,11 @@ def verify_signed_app(app, cfg, identifier, identity, work, label):
     if (profile_id(embedded, cfg) != identifier or info["CFBundleIdentifier"] != cfg["bundle_id"]
             or info["CFBundleShortVersionString"] != "1.0.0" or info["CFBundleVersion"] != str(cfg["build_number"])):
         raise ValueError(f"{label} application provenance mismatch")
-    prefix = work / (label + "-signing-cert-")
+    certificates = work / (label + "-signing-certificates")
+    certificates.mkdir()
     call(f"Read {label} signature certificate",
-         ["codesign", "--display", "--extract-certificates", prefix, app], private=True)
-    if hashlib.sha1(Path(str(prefix) + "0").read_bytes()).hexdigest().upper() != identity:
+         ["codesign", "--display", "--extract-certificates", app], private=True, cwd=certificates)
+    if hashlib.sha1((certificates / "codesign0").read_bytes()).hexdigest().upper() != identity:
         raise ValueError(f"{label} does not use the validated Apple Distribution certificate")
     print(f"{label} embeds the validated profile and uses the expected signing certificate", flush=True)
 
