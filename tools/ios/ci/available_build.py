@@ -46,6 +46,16 @@ def rows(access, path, params):
         yield from page["data"]
         url=page.get("links",{}).get("next")
 
+def registered_sign_in(access, bundle):
+    ids = list(rows(access, "/v1/bundleIds", {"filter[identifier]": bundle, "fields[bundleIds]": "identifier", "limit": 2}))
+    if len(ids) != 1 or ids[0]["attributes"]["identifier"] != bundle:
+        return "Sign in with Apple capability could not be matched to the registered App ID."
+    path = "/v1/bundleIds/" + urllib.parse.quote(ids[0]["id"], safe="") + "/bundleIdCapabilities"
+    capabilities = rows(access, path, {"fields[bundleIdCapabilities]": "capabilityType", "limit": 200})
+    enabled = any(row["attributes"]["capabilityType"] == "SIGN_IN_WITH_APPLE" for row in capabilities)
+    return "Registered App ID has Sign in with Apple enabled." if enabled else "Registered App ID has no Sign in with Apple capability."
+
+
 def main():
     number=os.environ["BUILD_NUMBER"]
     if not re.fullmatch("[1-9][0-9]{1,3}",number) or int(number)<14: raise ValueError("Invalid build number")
@@ -60,6 +70,13 @@ def main():
     if any(str(u["attributes"].get("cfBundleVersion"))==number for u in uploads):
         raise SystemExit("Build "+number+" already appears in the app upload history")
     message="App Store Connect confirmed no build or upload for number "+number+" at "+time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime())+"."
+    if os.environ.get("CHECK_CAPABILITY") == "true":
+        try:
+            message += "\n" + registered_sign_in(access, bundle)
+        except SystemExit as exc:
+            # Some team keys may read builds without access to the developer program.
+            # The signed archive still enforces the capability in its actual profile.
+            message += "\nSign in with Apple capability lookup unavailable. " + str(exc)
     print(message)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf8") as out:out.write(message+"\n")

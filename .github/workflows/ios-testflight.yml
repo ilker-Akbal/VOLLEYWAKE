@@ -9,7 +9,7 @@ on:
         type: string
         default: '14'
       check_only:
-        description: Only check App Store Connect build availability
+        description: Only check build availability and the registered Apple sign-in capability
         required: false
         type: boolean
         default: false
@@ -30,6 +30,7 @@ jobs:
       - name: Read processed builds and the pending upload history
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
+          CHECK_CAPABILITY: ${{ inputs.check_only }}
           IOS_PUBLISHER_CONFIG: ${{ secrets.IOS_PUBLISHER_CONFIG }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

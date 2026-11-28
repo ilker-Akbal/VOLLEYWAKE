@@ -2,6 +2,8 @@
 
 import base64
 import json
+import os
+import plistlib
 import subprocess
 import sys
 import tempfile
@@ -36,6 +38,27 @@ class TestFlightInputs(unittest.TestCase):
                 testflight.config_for(json.dumps(self.config), self.team, n)
         self.assertEqual(14, self.cfg["build_number"])
         self.assertEqual(self.team, self.cfg["team_id"])
+
+    def test_signed_app_needs_apple_login_in_both_profile_and_signature(self):
+        entitlement = "com.apple.developer.applesignin"
+        with patch.dict(os.environ, {"IOS_FIREBASE_CONFIG_B64": "fixture"}):
+            with self.assertRaisesRegex(ValueError, "profile must authorize"):
+                testflight.profile_id(self.profile, self.cfg)
+            self.profile["Entitlements"][entitlement] = ["Default"]
+            identifier = testflight.profile_id(self.profile, self.cfg)
+            self.profile["ExpirationDate"] = self.profile["ExpirationDate"].replace(tzinfo=None)
+            with tempfile.TemporaryDirectory() as tmp:
+                app = Path(tmp)
+                info = {"CFBundleIdentifier": self.cfg["bundle_id"], "CFBundleShortVersionString": "1.0.0",
+                        "CFBundleVersion": str(self.cfg["build_number"])}
+                (app / "Info.plist").write_bytes(plistlib.dumps(info))
+                for change in ({entitlement: []}, {"application-identifier": "other"},
+                               {"com.apple.developer.team-identifier": "other"}):
+                    signed = {**self.profile["Entitlements"], **change}
+                    with self.subTest(change=change), patch.object(testflight, "call", side_effect=[
+                            plistlib.dumps(self.profile), plistlib.dumps(signed)]):
+                        with self.assertRaisesRegex(ValueError, "signature must grant"):
+                            testflight.verify_signed_app(app, self.cfg, identifier, "", app, "Archive")
 
     def test_distribution_profile(self):
         self.assertEqual(self.profile["UUID"].upper(), testflight.profile_id(self.profile, self.cfg))

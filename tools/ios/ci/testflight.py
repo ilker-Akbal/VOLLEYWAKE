@@ -195,6 +195,13 @@ def verify_signed_app(app, cfg, identifier, identity, work, label):
     if (profile_id(embedded, cfg) != identifier or info["CFBundleIdentifier"] != cfg["bundle_id"]
             or info["CFBundleShortVersionString"] != "1.0.0" or info["CFBundleVersion"] != str(cfg["build_number"])):
         raise ValueError(f"{label} application provenance mismatch")
+    if os.getenv("IOS_FIREBASE_CONFIG_B64"):
+        signed = plistlib.loads(call(f"Read {label} signed entitlements",
+                                     ["codesign", "--display", "--entitlements", "-", app], private=True))
+        if ("Default" not in signed.get("com.apple.developer.applesignin", [])
+                or signed.get("application-identifier") != embedded["Entitlements"]["application-identifier"]
+                or signed.get("com.apple.developer.team-identifier") != cfg["team_id"]):
+            raise ValueError(f"{label} signature must grant Sign in with Apple to the exact publisher app")
     certificates = work / (label + "-signing-certificates")
     certificates.mkdir()
     call(f"Read {label} signature certificate",
