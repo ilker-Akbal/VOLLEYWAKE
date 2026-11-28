@@ -155,6 +155,9 @@ func old_profile() -> void:
 	check(store.save() and FileAccess.get_sha256(path+".v4-backup")==original,"exact schema 4 generation backed up")
 	var reopened:=ProfileStore.new(path)
 	check(reopened.data.language=="tr" and reopened.data.crystals==60 and reopened.data.selected.trail=="trail_twin" and int(reopened.data.stars["1"])==3 and reopened.owns("remove_ads"),"old rights appearance wallet and stars recovered")
+	check(reopened.clear_device() and not FileAccess.file_exists(path+".v4-backup"),"explicit device clear also removes legacy recovery data")
+	var backup:=reopened._read(path+".bak")
+	check(int(backup.crystals)==0 and backup.stars.is_empty() and ProfileStore.new(path).owns("remove_ads"),"reset backup keeps only store transaction history")
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+name)
 	DirAccess.remove_absolute(folder)
 

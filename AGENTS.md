@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 13, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 14, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
 
 ## Çalıştırma
 
@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\Export.ps1
 powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 ```
 
-`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/release/1.0.0` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. Yayıncı imzası için `tools/Build-Release.ps1 -Config`, Mac derlemesi için `bash tools/build-ios.sh` kullanın. [Yayıncıya devir](docs/PUBLISHER_HANDOVER_TR.md) · [1.0.0 doğrulaması](docs/PHASE_11_RELEASE_REPORT.md)
+`tools/Export.ps1` Windows EXE, araştırma ve monetizasyon testi APK’ları, doğrulama APK/AAB’si ve yerel release AAB üretir. Çıktı `build/release/1.0.0-build14` altındadır. Temiz importu, Windows açılışını, Android imza ve hizalamasını kontrol eder. AAB splitleri ve test cihazları için ek komutlar teslim raporundadır. Yayıncı imzası için `tools/Build-Release.ps1 -Config`, Mac derlemesi için `bash tools/build-ios.sh` kullanın. [Yayıncıya devir](docs/PUBLISHER_HANDOVER_TR.md) · [1.0.0 doğrulaması](docs/PHASE_11_RELEASE_REPORT.md)
 
 ## Mimari
 
@@ -28,14 +28,14 @@ powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 - Dünya desteleri, rota, zorluk bantları, krediler ve 160 kalıcı kademe `resources/balance/campaign.tres` içindedir. `CampaignLevel` seviye ve yıldız hedeflerini, `Career` fiyatları, açılışları ve kazanılan krediyi çözer. Dünya haritasını 30 hücrelik sayfalar halinde tutun. [Kariyer tasarımı](docs/CAMPAIGN_DESIGN.md)
 - `StationController` basılı tutuşla ateşi, yönlendirmeyi, başlangıç ekipmanını ve geçici seçimleri yönetir. Parmak bırakıldığında, odak kaybında ve menü geçişinde ateş kesilir. Destek dronu ve bıçaklar üç ortak yükü kullanır. Yükleri aktif silah isabetleri doldurur. `WaveDirector` saldırı uyarılarını ve zayıf nokta pencerelerini, `ProjectileField` havuzları, süpürülmüş çarpışmaları ve durum etkilerini yürütür. Geçerli ilk doğrudan isabetler yük harcayan destekleri besler. Alan, zincir ve yardımcı atışlar yeniden dolum üretmez. 10 silah, 20 destek ve 10 evrimin kataloğu `resources/balance/arsenal.tres` içindedir. [Savaş tasarımı](docs/COMBAT_REDESIGN.md)
 - Yakın ve menzilli aile parametreleri `resources/enemies/` altındadır. Temas hasarını saldırı zamanlayıcısıyla, kalkan engelini yön ve dayanıklılıkla çözün. Izgara, yer ayırma, nesne havuzu ve doğum kimliklerini koruyun. Üretim sınırı 30, yalnız araştırma stresinde 150 düşmana çıkılır.
-- `OrbitInput` ilk işaretçiyi, merkez ölü bölgesini, dokunma/fare eşliğini ve odak kaybında iptali korur. Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800’dür. Mobil varsayılan 60 FPS, 120 seçimi için ölçülen yenileme en az 119 Hz olmalıdır. Görsel kalite seçeneklerini simülasyondan bağımsız tutun. Eski düşman atışları `tools/bake_bolts.gd` ile üretilir. Oyuncu mühimmatı ve sesi `tools/bake_combat.py`, savaş ortamı ve isabet atlası `tools/bake_polish.py` ile yeniden hazırlanır.
+- `OrbitInput` ilk işaretçiyi, arena altındaki nispi dönüş şeridini, dokunma/fare eşliğini ve odak kaybında iptali korur. Dikey referans 1080 × 1920, masaüstü penceresi 450 × 800’dür. Mobil varsayılan 60 FPS, 120 seçimi için ölçülen yenileme en az 119 Hz olmalıdır. Görsel kalite seçeneklerini simülasyondan bağımsız tutun. Eski düşman atışları `tools/bake_bolts.gd` ile üretilir. Oyuncu mühimmatı ve sesi `tools/bake_combat.py`, savaş ortamı ve isabet atlası `tools/bake_polish.py` ile yeniden hazırlanır.
 - Görünen metinleri `resources/i18n/en.tres` ve `tr.tres` içine ekleyin. Görüntüler ve sesler savaş sinyallerini dinler. Haricî varlıkların kaynak ve lisanslarını kaydedin.
-- `ProfileStore` tek tur biletiyle yıldız, ilk ödül, kredi, kristal, rekor ve açılışları atomik olarak kaydeder. Beklenen kademeyi ve kuşanılan yuvaları işlem kilidi altında doğrulayın. Şema 4, 0.8.0 ve önceki kayıtları okur. Eski puanlar tarihçede korunur. [Kalıcı kademeler](docs/UPGRADE_SYSTEM.md) · [Ekonomi](docs/PROGRESSION_ECONOMY.md)
+- `ProfileStore` tek tur biletiyle yıldız, ilk ödül, kredi, kristal, rekor ve açılışları atomik olarak kaydeder. Beklenen kademeyi ve kuşanılan yuvaları işlem kilidi altında doğrulayın. Şema 5 ilk yazmada şema 4 profilini yedekler; 0.8.0 ve önceki kayıtları okur. Eski puanlar tarihçede korunur. [Kalıcı kademeler](docs/UPGRADE_SYSTEM.md) · [Ekonomi](docs/PROGRESSION_ECONOMY.md)
 - `PlaytestSession` yalnız oyuncu açıkça başlattığında `user://playtests/` altına yerel CSV yazar. Otomasyon geçici profil veya bellek kullanır. Ham oyuncu verisi, oluşan paketler, önbellekler, keystore dosyaları ve makineye özel tanımlayıcılar Git dışında tutulur.
 
 ## Ticari sınırlar
 
-Oyun, haklar ve ilerleme cihazda tutulur. Google Play Billing 9.1.0 ve Apple StoreKit 2 uygulamaları sekiz mevcut ürünü kullanır. Kalıcı yerel kayıttan sonra Android consume/acknowledge veya iOS finish çağrılır. Tüketilmiş kristal bakiyesinin cihaz değişimi ve yeniden kurulumda kurtarılma sınırları Market’te görünür. Kendi sunucusu, hesap ve zorunlu internet bağlantısı gerektiren bağımlılık eklemeyin. [Yerel satın alma sistemi](docs/BILLING_SETUP.md)
+Misafir oyun çevrimdışı başlar, yerel otomatik kayıt sürer. İsteğe bağlı hesap hizmeti resmî Firebase Authentication, Firestore ve doğrulama işlevlerini kullanır. UID sağlayıcı bağlaması ile korunur. Yayıncı yapılandırılmış sürümlerde mağaza işlemi önce sunucuda doğrulanır, cihaza kalıcı kaydedilir ve sonra Billing consume/acknowledge veya StoreKit finish çağrılır. Eski tüketilmiş makbuz özetleri yerel kalır. Sekiz SKU ve sandbox cüzdan ayrımı korunur. [Hesap ve veri işlemleri](docs/ACCOUNTS_RELEASE_TR.md)
 
 Araştırma paketinde reklam ve Billing SDK’sı bulunmaz. Test varyantı UMP izni ve uygun yüzey sonrasında resmî demo reklamları kullanır. Üç uygun doğal bitişte bir interstitial fırsatı vardır. Tam ekranlar arasında en az 120 saniye geçer. Savaş banner’ı varsayılan kapalıdır. Geçerli `remove_ads` hakkı banner ve interstitial yüklemelerini durdurur. Bu fazda gerçek satış ve canlı reklam kapalıdır.
 

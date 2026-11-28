@@ -1,5 +1,8 @@
 # VOLLEYWAKE 1.0.0 · GitHub Actions ile iOS ve TestFlight
 
+Build 14 ve sonrasında TestFlight iş akışında `check_only=true` yalnız kayıtlı uygulamanın mevcut derlemelerini ve bekleyen yüklemelerini Apple API üzerinden okur. Kontrol standart Ubuntu runner’da yapılır. İmzalı iş için `IOS_FIREBASE_CONFIG_B64` ve Sign in with Apple yetkisini içeren güncel dağıtım profili de gerekir. [Hesap kurulumu](ACCOUNTS_RELEASE_TR.md)
+
+
 Özel depoda iki manuel iş bulunur. **iOS Build Verification** Simulator uygulamasını ve imzasız Release cihaz arşivini Apple kimliği olmadan üretir. **iOS TestFlight** gerçek yayıncı bilgileriyle imzalı IPA’yı App Store Connect’e yükler. PR #5 açıkken Actions ekranında **Use workflow from → phase-11-release** seçilir. Ana dala yalnızca manuel işleri kaydeden iki dosya eklendi. Bu kayıtlarda hiçbir runner başlatılmaz. [Doğrulama](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/workflows/ios-verify.yml) · [TestFlight](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/workflows/ios-testflight.yml)
 
 ## İmzasız doğrulama

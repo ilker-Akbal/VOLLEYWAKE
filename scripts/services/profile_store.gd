@@ -303,7 +303,7 @@ func _write_snapshot(target: String, payload: String) -> Error:
 	file.close()
 	return ERR_FILE_CANT_WRITE if status == OK and _read(target).is_empty() else status
 
-func _commit() -> bool:
+func _commit(mirror: bool = false, clear_history: bool = false) -> bool:
 	data.revision = int(data.revision) + 1
 	if not path.is_empty():
 		# Publish the complete intent before replacing generations. Recovery may roll
@@ -340,10 +340,15 @@ func _commit() -> bool:
 			data = _latest()
 			if published: last_error = OK  # The validated intent already committed the award.
 		# Mirror transactions and subsequent spending before reporting durable delivery.
-		if last_error == OK and not data.commerce.entries.is_empty():
-			var mirror := path + ".bak.new"
-			last_error = _write_snapshot(mirror, payload)
-			if last_error == OK: last_error = DirAccess.rename_absolute(mirror, path + ".bak")
+		if last_error == OK and (mirror or not data.commerce.entries.is_empty()):
+			var backup := path + ".bak.new"
+			last_error = _write_snapshot(backup, payload)
+			if last_error == OK: last_error = DirAccess.rename_absolute(backup, path + ".bak")
+		if clear_history and last_error==OK:
+			for suffix: String in [".v4-backup",".v4-backup.new",".intent.new"]:
+				if FileAccess.file_exists(path+suffix):
+					last_error = DirAccess.remove_absolute(path+suffix)
+					if last_error!=OK: break
 	previous = data.duplicate(true)
 	_unlock()
 	return last_error == OK
@@ -654,7 +659,7 @@ func clear_device() -> bool:
 	data = INITIAL.duplicate(true)
 	data.commerce = ledger
 	data.language = language
-	return _commit()
+	return _commit(true,true)
 
 func drop_cloud_op(owner: String, id: String) -> bool:
 	if not _begin(): return false
@@ -669,7 +674,7 @@ func drop_cloud_op(owner: String, id: String) -> bool:
 func detach_cloud() -> bool:
 	if not _begin(): return false
 	data.cloud = INITIAL.cloud.duplicate(true)
-	return _commit()
+	return _commit(true)
 
 func credits_available() -> int:
 	var total := int(data.credits)+int(data.cloud.state.get("credits",0))
