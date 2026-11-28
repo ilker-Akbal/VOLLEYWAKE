@@ -179,8 +179,7 @@ func _account_section(y: int) -> int:
 		var explanation := "explain_"+account.confirm
 		if account.backup_enabled and account.confirm=="delete_account": explanation = "explain_delete_backup"
 		elif not account.server_enabled and account.confirm in ["sign_out","delete_account"]: explanation += "_local"
-		var message := UIKit.label(card,tr(explanation),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER)
-		message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		UIKit.label(card,tr(explanation),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 		y += 155
 		_button(StringName("confirm_"+account.confirm),y,true)
 		_button(&"cancel_account",y+130)
@@ -188,8 +187,7 @@ func _account_section(y: int) -> int:
 	var actions: Array[StringName] = [&"save_progress"]
 	if account and account.bridge:
 		if account.backup_enabled:
-			var hint := UIKit.label(card,tr("guest_backup_hint" if account.uid.is_empty() or account.bridge.call("anonymous") else "career_backup_scope"),Rect2(56,y,832,150),Ink.BODY,32,Ink.PAPER)
-			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			UIKit.label(card,tr("guest_backup_hint" if account.uid.is_empty() or account.bridge.call("anonymous") else "career_backup_scope"),Rect2(56,y,832,150),Ink.BODY,32,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 			y += 155
 			if account.uid.is_empty(): actions.append(&"guest_backup")
 		actions.append_array([&"google",&"apple"])

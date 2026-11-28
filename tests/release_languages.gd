@@ -27,13 +27,15 @@ func screen(lang: String, name_: String, node: Node) -> void:
 		check(not ("_" in text and not " " in text),name_+" untranslated "+text)
 		if c is Label and c.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			check(c.get_line_count() <= c.get_visible_line_count(),lang+"/"+name_+" clips "+text)
-		elif c is Button:
+		if c is Label and text==game.tr("guest_backup_hint"):
+			check(c.autowrap_mode!=TextServer.AUTOWRAP_OFF and c.size.x<=833,lang+" backup help extends beyond the card")
+		if c is Button:
 			var font := c.get_theme_font("font")
 			var points := c.get_theme_font_size("font_size")
 			for line: String in text.split("\n"):
 				check(font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x <= c.size.x+2,lang+"/"+name_+" button "+text)
 	seen[lang+"/"+name_] = count
-	if "--images" in OS.get_cmdline_user_args() and name_ in ["menu","settings","store","restore","map","loadout","appearance","upgrades","defense","account_options","battle"]:
+	if "--images" in OS.get_cmdline_user_args() and name_ in ["menu","settings","store","restore","map","loadout","appearance","upgrades","defense","account_options","backup","battle"]:
 		await RenderingServer.frame_post_draw
 		check(view.get_texture().get_image().save_png(output+"/"+lang+"-"+name_+".png")==OK,"save "+name_)
 
@@ -69,6 +71,12 @@ func exercise() -> void:
 			if page == "store": game.ui.overlay.store.open()
 			game.ui.overlay.render(StringName(page),false)
 			await screen(lang,page,game.ui.overlay)
+		game.account.bridge=RefCounted.new()
+		game.account.backup_enabled=true
+		game.ui.overlay.render(&"account_options",false)
+		await screen(lang,"backup",game.ui.overlay)
+		game.account.backup_enabled=false
+		game.account.bridge=null
 		game._command(&"hangar")
 		for tab: String in ["loadout","upgrades","appearance"]:
 			game.ui.overlay.collection.hangar._tab(tab)

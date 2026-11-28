@@ -1,6 +1,8 @@
 extends SceneTree
 
 const FIXTURE := preload("res://tests/store_flow.gd")
+class ReceiptService extends CloudAccount:
+	func verify_purchase(_platform: String,_row: Dictionary) -> void: pass
 var failures := 0
 var checks := 0
 
@@ -24,15 +26,21 @@ func exercise() -> void:
 	var production := ProfileStore.new(ProfileStore.apple_path("production"))
 	var bridge := FIXTURE.NativeFixture.new()
 	var service := BillingService.new()
+	var verifier := ReceiptService.new()
+	verifier.bridge = bridge
+	verifier.server_enabled = true
+	service.account = verifier
 	root.add_child(service)
 	service.setup(production,false,NativeStoreProvider.new(bridge,"ios"))
 	await process_frame
 	check(service.active and service.connected,"native callback boundary")
 	for lane: String in ["sandbox","xcode","production"]:
 		var key := ("ios:"+("" if lane=="production" else lane+":")+"42").sha256_text()
-		var row := {"product_id":"crystals_100","digest":key,"environment":lane,"state":"purchased","quantity":1,"verified":true,"needs_finish":true}
+		var row := {"product_id":"crystals_100","digest":key,"environment":lane,"state":"purchased","quantity":1,"verified":true,"evidence":"fixture-jws","needs_finish":true}
 		bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row,row]}))
 		await process_frame
+		check(service.waiting.has(key) and balance(lane)==0,"unconfirmed store event holds delivery in "+lane)
+		verifier.purchase_checked.emit(key,true,false)
 		check(balance(lane)==100,"one grant in "+lane)
 		if lane!="production": check(balance("production")==0,"production isolation")
 		check(bridge.finalized==key+"/finish","finish follows durable delivery")
@@ -41,7 +49,8 @@ func exercise() -> void:
 		await process_frame
 		check(ProfileStore.new(ProfileStore.apple_path(lane)).data.commerce.entries[key].final=="done","finish in original wallet")
 		service.profile=ProfileStore.new(ProfileStore.apple_path("production"))
-	var permanent := {"product_id":"remove_ads","digest":"ios:sandbox:77".sha256_text(),"environment":"sandbox","state":"purchased","quantity":1,"verified":true,"needs_finish":false}
+	verifier.server_enabled = false
+	var permanent := {"product_id":"remove_ads","digest":"ios:sandbox:77".sha256_text(),"environment":"sandbox","state":"purchased","quantity":1,"verified":true,"evidence":"fixture-jws","needs_finish":false}
 	service.restore()
 	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":0,"requested":true,"complete":true,"items":[permanent]}))
 	await process_frame
@@ -56,5 +65,6 @@ func exercise() -> void:
 	await process_frame
 	check(not ProfileStore.new(ProfileStore.apple_path("production")).owns("remove_ads"),"unknown lane rejected")
 	service.free()
+	verifier.free()
 	print("APPLE WALLET FIXTURE checks=",checks," failed=",failures)
 	quit(1 if failures else 0)

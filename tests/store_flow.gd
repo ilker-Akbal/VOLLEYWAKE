@@ -25,6 +25,7 @@ class NativeFixture extends RefCounted:
 	func queryProducts(raw: String) -> void: ids = JSON.parse_string(raw)
 	func restorePurchases(_user_requested: bool) -> void: restored = true
 	func canLaunch() -> bool: return true
+	func canVerifyRestore() -> bool: return true
 	func launchPurchase(_id: String,_quote: String) -> void: pass
 	func finalizePurchase(key: String, action: String) -> void: finalized = key + "/" + action
 	func releaseStore() -> void: pass
@@ -259,6 +260,10 @@ func _bridge_checks() -> void:
 	var row := {"product_id":"crystals_100","digest":key,"quantity":1,"verified":true,"state":"purchased"}
 	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
 	await process_frame
+	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==0 and bridge.finalized=="","an unconfirmed native consumable does not grant or consume")
+	check(p.record_purchase("android","crystals_100",key,1,false),"recover the existing durable purchase delivered by the previous release")
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
+	await process_frame
 	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==100 and bridge.finalized==key+"/consume","native callback decodes localized price and verified receipt")
 	bridge.billing_event.emit("final",JSON.stringify({"digest":key,"code":0}))
 	await process_frame
@@ -270,7 +275,7 @@ func _bridge_checks() -> void:
 	check(service.state=="No restorable" and not service.presenting() and p.paid_balance()==100,"empty explicit restore preserves paid balance")
 	service.restore()
 	var permanent := "existing-store-order".sha256_text()
-	row = {"product_id":"remove_ads","digest":permanent,"quantity":1,"verified":true,"state":"purchased","acknowledged":true}
+	row = {"product_id":"remove_ads","digest":permanent,"evidence":"fixture-store-evidence","quantity":1,"verified":true,"state":"purchased","acknowledged":true}
 	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","requested":true,"complete":true,"code":0,"items":[row]}))
 	await process_frame
 	check(service.state=="Restored" and p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
