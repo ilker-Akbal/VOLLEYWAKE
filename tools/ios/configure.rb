@@ -57,10 +57,11 @@ target.build_configurations.each do |config|
   config.build_settings['CURRENT_PROJECT_VERSION'] = settings.fetch('build_number').to_s
   if mode == 'unsigned-device'
     config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
-  elsif mode == 'distribution' && settings.key?('signing_profile_uuid')
+  elsif mode == 'distribution' && settings.key?('signing_profile_name')
     config.build_settings['CODE_SIGN_STYLE'] = 'Manual'
     config.build_settings['CODE_SIGN_IDENTITY'] = settings.fetch('signing_certificate')
-    config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = settings.fetch('signing_profile_uuid')
+    config.build_settings.delete('PROVISIONING_PROFILE')
+    config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = settings.fetch('signing_profile_name')
   else
     config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
   end

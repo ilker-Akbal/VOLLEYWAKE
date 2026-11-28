@@ -11,6 +11,7 @@ import secrets
 import shlex
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import uuid
@@ -27,7 +28,10 @@ SECRET_NAMES = (
     "IOS_DISTRIBUTION_P12_PASSWORD", "IOS_PROVISIONING_PROFILE_BASE64",
     "ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_API_KEY_P8_BASE64",
 )
-PROFILE_DIR = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+PROFILE_DIRECTORIES = (
+    "Library/Developer/Xcode/UserData/Provisioning Profiles",
+    "Library/MobileDevice/Provisioning Profiles",
+)
 
 
 def call(label, args, *, private=False, env=None, cwd=None):
@@ -74,6 +78,46 @@ def profile_id(profile, cfg):
     return str(uuid.UUID(profile["UUID"])).upper()
 
 
+def profile_name(profile):
+    name = profile.get("Name")
+    if not isinstance(name, str) or not name.strip() or any(c in name for c in "\0\r\n"):
+        raise ValueError("The provisioning profile has no usable Name")
+    return name
+
+
+def runner_profile_directories():
+    from pwd import getpwuid
+
+    effective_home = Path(getpwuid(os.geteuid()).pw_dir).resolve()
+    environment_home = Path.home().resolve()
+    print(f"Xcode user home: {effective_home}; HOME: {environment_home}", flush=True)
+    homes = dict.fromkeys((effective_home, environment_home))
+    return [home / directory for home in homes for directory in PROFILE_DIRECTORIES]
+
+
+def install_profile(payload, identifier, directories, state, state_path):
+    for directory in directories:
+        directory.mkdir(parents=True, exist_ok=True)
+        installed = directory / (identifier + ".mobileprovision")
+        try:
+            handle = installed.open("xb")
+        except FileExistsError:
+            if installed.is_symlink() or installed.read_bytes() != payload:
+                raise ValueError("A different profile already occupies the validated UUID path")
+        else:
+            with handle:
+                state.setdefault("created_profiles", []).append(str(installed))
+                state_path.write_text(json.dumps(state))
+                handle.write(payload)
+            installed.chmod(0o600)
+        attributes = installed.stat()
+        if not stat.S_ISREG(attributes.st_mode) or not os.access(installed, os.R_OK):
+            raise ValueError("The installed provisioning profile is unreadable")
+        if installed.read_bytes() != payload:
+            raise ValueError("The installed provisioning profile differs from the validated data")
+        print(f"Verified profile copy in {directory} (mode {stat.S_IMODE(attributes.st_mode):04o})", flush=True)
+
+
 def cleanup(work):
     if not work.exists():
         return
@@ -81,9 +125,8 @@ def cleanup(work):
         state_path = work / "restore.json"
         if state_path.exists():
             state = json.loads(state_path.read_text())
-            if state.get("installed"):
-                profile = PROFILE_DIR / (str(uuid.UUID(state["installed"])).upper() + ".mobileprovision")
-                profile.unlink(missing_ok=True)
+            for installed in state.get("created_profiles", ()):
+                Path(installed).unlink(missing_ok=True)
             if state.get("keychains") is not None:
                 call("Restore user keychain list", ["security", "list-keychains", "-d", "user", "-s",
                                                    *state["keychains"]], private=True)
@@ -94,6 +137,68 @@ def cleanup(work):
                 call("Delete temporary keychain", ["security", "delete-keychain", kc], private=True)
         finally:
             shutil.rmtree(work)
+
+
+def report_tool_errors(output, private_values):
+    for value in sorted(set(private_values), key=len, reverse=True):
+        if value:
+            output = re.sub(re.escape(value), "[redacted]", output, flags=re.IGNORECASE)
+    diagnostics = [line for line in output.splitlines()
+                   if re.search(r"\berror:|\bError Domain=|ValueError:|RuntimeError:|ARCHIVE FAILED|EXPORT FAILED", line)]
+    for line in diagnostics[-15:]:
+        print(line, flush=True)
+
+
+def run_signing_tool(label, command, private_values):
+    job = subprocess.run([str(arg) for arg in command], stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, errors="replace")
+    if job.returncode:
+        report_tool_errors(job.stdout, private_values)
+        raise RuntimeError(f"{label} failed (exit {job.returncode})")
+    print(f"{label} succeeded", flush=True)
+
+
+def archive_project(command, archive, cfg, uuid_value, name, identity, private_values):
+    # Xcode documents both specifiers. Try the name from the CMS payload first.
+    # Retry only a profile lookup failure, selecting the very same profile by UUID.
+    for selector, value in (("Name", name), ("UUID", uuid_value)):
+        selected = [*command, "PROVISIONING_PROFILE_SPECIFIER=" + value]
+        rows = json.loads(call("Read effective Xcode signing settings",
+                               [*selected, "-showBuildSettings", "-json"], private=True))
+        apps = [r["buildSettings"] for r in rows if r["buildSettings"].get("WRAPPER_EXTENSION") == "app"]
+        expected = {"CODE_SIGN_STYLE": "Manual", "CODE_SIGNING_ALLOWED": "YES",
+                    "DEVELOPMENT_TEAM": cfg["team_id"], "PRODUCT_BUNDLE_IDENTIFIER": cfg["bundle_id"],
+                    "CODE_SIGN_IDENTITY": identity, "PROVISIONING_PROFILE_SPECIFIER": value}
+        if len(apps) != 1:
+            raise ValueError("Expected one effective iOS application target")
+        mismatches = [key for key, expected_value in expected.items() if apps[0].get(key) != expected_value]
+        if mismatches:
+            raise ValueError("Unexpected effective Xcode signing settings: " + ", ".join(mismatches))
+        print(f"Xcode effective manual signing matches the selected certificate and profile {selector}", flush=True)
+        job = subprocess.run([*selected, "-archivePath", str(archive), "-quiet", "archive"],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if job.returncode == 0:
+            print(f"Xcode signed archive succeeded using the validated profile {selector}", flush=True)
+            return value
+        report_tool_errors(job.stdout, private_values)
+        if selector != "Name" or not re.search(r"No (?:profiles? for|profile matching)", job.stdout, re.I):
+            raise RuntimeError(f"Xcode archive failed (exit {job.returncode})")
+    raise RuntimeError("Xcode could not resolve the validated distribution profile")
+
+
+def verify_signed_app(app, cfg, identifier, identity, work, label):
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    embedded = plistlib.loads(call(f"Read {label} provisioning profile",
+                                  ["security", "cms", "-D", "-i", app / "embedded.mobileprovision"], private=True))
+    if (profile_id(embedded, cfg) != identifier or info["CFBundleIdentifier"] != cfg["bundle_id"]
+            or info["CFBundleShortVersionString"] != "1.0.0" or info["CFBundleVersion"] != str(cfg["build_number"])):
+        raise ValueError(f"{label} application provenance mismatch")
+    prefix = work / (label + "-signing-cert-")
+    call(f"Read {label} signature certificate",
+         ["codesign", "--display", "--extract-certificates", prefix, app], private=True)
+    if hashlib.sha1(Path(str(prefix) + "0").read_bytes()).hexdigest().upper() != identity:
+        raise ValueError(f"{label} does not use the validated Apple Distribution certificate")
+    print(f"{label} embeds the validated profile and uses the expected signing certificate", flush=True)
 
 
 def deliver(ipa, keydir, key_id, issuer):
@@ -133,6 +238,7 @@ def upload(work, number):
     profile = plistlib.loads(call("Read signed provisioning profile",
                                   ["security", "cms", "-D", "-i", raw_profile], private=True))
     identifier = profile_id(profile, cfg)
+    name = profile_name(profile)
     kc = work / "temporary.keychain-db"
     prior = shlex.split(call("Read user keychain list", ["security", "list-keychains", "-d", "user"],
                              private=True).decode())
@@ -160,19 +266,18 @@ def upload(work, number):
     if len(matches) != 1:
         raise ValueError("The profile must authorize exactly one imported Apple Distribution identity")
     identity = matches.pop()
-    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
-    installed = PROFILE_DIR / (identifier + ".mobileprovision")
-    # Exclusive creation preserves any profile that predates this job.
-    with installed.open("xb") as dst:
-        state["installed"] = identifier
-        state_path.write_text(json.dumps(state))
-        dst.write(raw_profile.read_bytes())
-    cfg.update(signing_profile_uuid=identifier, signing_certificate=identity)
+    print("CMS payload, profile UUID and Name, team, bundle, expiry and certificate match verified", flush=True)
+    install_profile(raw_profile.read_bytes(), identifier, runner_profile_directories(), state, state_path)
+    cfg.update(signing_profile_name=name, signing_certificate=identity)
     cfg_path = work / "publisher.json"
     cfg_path.write_text(json.dumps(cfg))
     project = work / "project"
-    call("Prepare signed project", ["bash", ROOT / "tools/build-ios.sh", "--mode", "distribution",
-                                    "--config", cfg_path, "--output", project, "--project-only"])
+    ad_units = cfg.get("admob", {}).values() if cfg["enable_ads"] else ()
+    private_values = (cfg["team_id"], cfg["bundle_id"], cfg["privacy_url"], cfg["support_email"],
+                      identifier, name, identity, *ad_units)
+    run_signing_tool("Prepare signed project", ["bash", ROOT / "tools/build-ios.sh", "--mode", "distribution",
+                                                "--config", cfg_path, "--output", project, "--project-only"],
+                     private_values)
     project_file = project / "VOLLEYWAKE.xcodeproj"
     schemes = list((project_file / "xcshareddata/xcschemes").glob("*.xcscheme"))
     # Godot also ships a scheme. configure.rb records the application scheme it actually configured.
@@ -181,20 +286,25 @@ def upload(work, number):
         raise RuntimeError("Configured distribution scheme is missing")
     archive = work / "VOLLEYWAKE.xcarchive"
     derived = project / "DerivedData"
-    call("Xcode archive", ["xcodebuild", "-project", project_file, "-scheme", scheme, "-configuration", "Release",
-                           "-destination", "generic/platform=iOS", "-derivedDataPath", derived,
-                           "-archivePath", archive, "archive"])
-    call("Archive and privacy audit", [sys.executable, IOS / "audit_archive.py", archive, "--config", cfg_path,
-                                      "--packages", derived / "SourcePackages/artifacts"])
+    command = ["xcodebuild", "-project", str(project_file), "-scheme", scheme, "-configuration", "Release",
+               "-destination", "generic/platform=iOS", "-derivedDataPath", str(derived)]
+    selector = archive_project(command, archive, cfg, identifier, name, identity, private_values)
+    applications = list((archive / "Products/Applications").glob("*.app"))
+    if len(applications) != 1:
+        raise ValueError("Expected one archived application")
+    verify_signed_app(applications[0], cfg, identifier, identity, work, "Archive")
+    run_signing_tool("Archive and privacy audit", [sys.executable, IOS / "audit_archive.py", archive,
+                                                  "--config", cfg_path, "--packages",
+                                                  derived / "SourcePackages/artifacts"], private_values)
     options = {"method": "app-store-connect", "destination": "export", "signingStyle": "manual",
                "teamID": cfg["team_id"], "signingCertificate": identity,
-               "provisioningProfiles": {cfg["bundle_id"]: identifier},
+               "provisioningProfiles": {cfg["bundle_id"]: selector},
                "manageAppVersionAndBuildNumber": False}
     options_path = work / "ExportOptions.plist"
     options_path.write_bytes(plistlib.dumps(options))
     export = work / "export"
-    call("Export signed IPA", ["xcodebuild", "-exportArchive", "-archivePath", archive, "-exportOptionsPlist",
-                               options_path, "-exportPath", export])
+    run_signing_tool("Export signed IPA", ["xcodebuild", "-exportArchive", "-archivePath", archive,
+                                          "-exportOptionsPlist", options_path, "-exportPath", export], private_values)
     ipas = list(export.glob("*.ipa"))
     if len(ipas) != 1:
         raise ValueError("Expected one exported IPA")
@@ -205,15 +315,12 @@ def upload(work, number):
         raise ValueError("Expected one exported app")
     app = apps[0]
     call("Verify exported signature", ["codesign", "--verify", "--deep", "--strict", app])
-    exported = plistlib.loads((app / "Info.plist").read_bytes())
-    embedded = plistlib.loads(call("Read exported profile", ["security", "cms", "-D", "-i",
-                                                            app / "embedded.mobileprovision"], private=True))
-    if (profile_id(embedded, cfg) != identifier or exported["CFBundleIdentifier"] != cfg["bundle_id"]
-            or exported["CFBundleShortVersionString"] != "1.0.0" or exported["CFBundleVersion"] != number):
-        raise ValueError("Exported IPA provenance mismatch")
+    verify_signed_app(app, cfg, identifier, identity, work, "IPA")
     deliver(ipas[0], keydir, key_id, issuer)
+    digest = hashlib.sha256(ipas[0].read_bytes()).hexdigest()
+    print(f"App Store Connect accepted VOLLEYWAKE 1.0.0 ({number}) for processing", flush=True)
+    print(f"Signed IPA SHA-256: {digest}", flush=True)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
-        digest = hashlib.sha256(ipas[0].read_bytes()).hexdigest()
         report.write(f"App Store Connect accepted VOLLEYWAKE 1.0.0 ({number}) for processing.\n\n"
                      f"Signed IPA SHA-256: `{digest}`\n")
 

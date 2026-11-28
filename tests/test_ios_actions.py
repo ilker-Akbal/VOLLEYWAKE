@@ -50,6 +50,32 @@ class TestFlightInputs(unittest.TestCase):
             with self.subTest(update=update), self.assertRaises(ValueError):
                 testflight.profile_id(profile, self.cfg)
 
+    def test_profile_lookup_uses_the_name_from_cms(self):
+        name = "VOLLEYWAKE App Store Profiles"
+        self.assertEqual(testflight.profile_name(dict(self.profile, Name=name)), name)
+        for value in (None, "", "invalid\nname"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                testflight.profile_name(dict(self.profile, Name=value))
+
+    def test_profile_setup_preserves_an_existing_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            directories = [home / path for path in testflight.PROFILE_DIRECTORIES]
+            work = home / "work"
+            work.mkdir()
+            identifier = testflight.profile_id(self.profile, self.cfg)
+            filename = identifier + ".mobileprovision"
+            original = directories[0] / filename
+            original.parent.mkdir(parents=True)
+            original.write_bytes(b"fixture")
+            with patch("builtins.print"):
+                testflight.install_profile(b"fixture", identifier, directories, {}, work / "restore.json")
+            installed = directories[1] / filename
+            self.assertEqual(installed.read_bytes(), original.read_bytes())
+            testflight.cleanup(work)
+            self.assertTrue(original.exists())
+            self.assertFalse(installed.exists())
+
     def test_binary_input_and_private_child_errors(self):
         data = bytes(range(150))
         self.assertEqual(testflight.decode(base64.encodebytes(data).decode(), "FIXTURE"), data)
