@@ -1,0 +1,133 @@
+{
+  "verified_date_istanbul": "2026-11-28",
+  "runs": [
+    {
+      "run": 46169328611,
+      "url": "https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46169328611",
+      "runner": "macos-26-arm64",
+      "started_utc": "2026-11-28T17:13:32Z",
+      "job_duration_seconds": 435,
+      "rounded_minutes": 8,
+      "simulator_engine_cache": "built",
+      "scons_cache_restored": false,
+      "sdk_xcframework_signature_checks_passed": false,
+      "source": "a6dd27d24b14ffabe4234f6556762c6ceba4c88a",
+      "xcode": "Xcode 26.6\nBuild version 17F113",
+      "products": {
+        "unsigned-device": {
+          "sdk": "iphoneos26.5",
+          "platform": "IOS",
+          "arch": "arm64",
+          "minimum_ios": "16.0",
+          "version": "1.0.0",
+          "build": "13",
+          "locales": [
+            "en",
+            "tr"
+          ],
+          "linked": [
+            "StoreKit",
+            "GoogleMobileAds",
+            "UserMessagingPlatform"
+          ],
+          "executable_sha256": "55240c35ff132f2e3530dc25977d9e8900a93bd3a13620b912867324b92ad038"
+        },
+        "simulator": {
+          "sdk": "iphonesimulator26.5",
+          "platform": "IOSSIMULATOR",
+          "arch": "arm64",
+          "minimum_ios": "16.0",
+          "version": "1.0.0",
+          "build": "13",
+          "locales": [
+            "en",
+            "tr"
+          ],
+          "linked": [
+            "StoreKit",
+            "GoogleMobileAds",
+            "UserMessagingPlatform"
+          ],
+          "executable_sha256": "c4efdf370ed47f7af6cbb8393bd337c87c17473b833656a0fe97fd28815d08c4"
+        }
+      }
+    },
+    {
+      "run": 46170269371,
+      "url": "https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46170269371",
+      "runner": "macos-26-arm64",
+      "started_utc": "2026-11-28T17:24:04Z",
+      "job_duration_seconds": 184,
+      "rounded_minutes": 4,
+      "simulator_engine_cache": "restored",
+      "scons_cache_restored": true,
+      "sdk_xcframework_signature_checks_passed": true,
+      "source": "414eb299ad480162d5083dbcda2c0ba03febde3d",
+      "xcode": "Xcode 26.6\nBuild version 17F113",
+      "products": {
+        "unsigned-device": {
+          "sdk": "iphoneos26.5",
+          "platform": "IOS",
+          "arch": "arm64",
+          "minimum_ios": "16.0",
+          "version": "1.0.0",
+          "build": "13",
+          "locales": [
+            "en",
+            "tr"
+          ],
+          "linked": [
+            "StoreKit",
+            "GoogleMobileAds",
+            "UserMessagingPlatform"
+          ],
+          "executable_sha256": "13f5cb844d687593b4bdf589b01f8a050ccb267761d0edcde3ed271bec50810d"
+        },
+        "simulator": {
+          "sdk": "iphonesimulator26.5",
+          "platform": "IOSSIMULATOR",
+          "arch": "arm64",
+          "minimum_ios": "16.0",
+          "version": "1.0.0",
+          "build": "13",
+          "locales": [
+            "en",
+            "tr"
+          ],
+          "linked": [
+            "StoreKit",
+            "GoogleMobileAds",
+            "UserMessagingPlatform"
+          ],
+          "executable_sha256": "1d865fc67506024d948acb416a41831bdb253a1cc394421963ddea11f694df55"
+        }
+      },
+      "release_archive": {
+        "bundle": "com.gerigonder.arcade.verification",
+        "build": "13",
+        "sdk": "iphoneos26.5",
+        "signed": false,
+        "privacy_manifests": [
+          "PrivacyInfo.xcprivacy",
+          "Frameworks/GoogleMobileAds.framework/PrivacyInfo.xcprivacy",
+          "Frameworks/UserMessagingPlatform.framework/PrivacyInfo.xcprivacy"
+        ]
+      }
+    }
+  ],
+  "included_compute": {
+    "quota_checked_utc": "2026-11-28T17:13:26.671299+00:00",
+    "included_usd": 12,
+    "displayed_used_before_cold_run_usd": 0.31,
+    "standard_macos_rate_usd_per_minute": 0.062,
+    "run_compute_estimate_usd": 0.744
+  },
+  "windows_full_regression_passed": true,
+  "python_regressions": 62,
+  "original_packages_sha256_matched": 6,
+  "testflight": {
+    "signed_archive": "pending_credentials",
+    "upload": "pending_credentials",
+    "physical_iphone": "pending_testflight"
+  }
+}

@@ -8,6 +8,10 @@ Tek standart `macos-26` ARM64 işinde Apple’ın cihaz ve Simulator SDK’ları
 
 Doğrulama `xcodebuild` çıkış kodunu, oluşan Mach-O’nun ARM64 mimarisini ve SDK platformunu, StoreKit bağlantısını, iki SDK’nın sembollerini, iOS 16.0 hedefini ve Türkçe/İngilizce kaynakları kontrol eder. Release arşivinde uygulamanın ve iki SDK’nın gizlilik manifestiyle Google’ın dağıttığı XCFramework imzaları da denetlenir. Rapor ve iki derleme günlüğü koşunun **Artifacts** bölümünde bir gün tutulur. Başarısız koşudaki kısmi rapor, hata veren hedefi gösterir. Günlükte **Set up job** runner görüntüsünü belirtir.
 
+28 Kasım 2026’da Xcode 26.6 ve iOS 26.5 SDK ile iki koşu geçti. İlk koşu eksik Godot dilimini derledi ve 7 dakika 15 saniye sürdü. İkinci koşu hem motor kütüphanesini hem SCons nesnelerini önbellekten aldı ve 3 dakika 4 saniyede bitti. Simulator uygulamasıyla imzasız Release cihaz arşivi ARM64, iOS 16.0, sürüm 1.0.0 ve build 13 olarak doğrulandı. Release arşivinde uygulama, Google Mobile Ads 13.13.0 ve UMP 3.1.0 manifestleri bulundu. Google’ın iki XCFramework imzası doğrulandı. [İlk derleme](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46169328611) · [Release arşivi ve Simulator](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46170269371) · [Doğrulama verileri](qa/phase11/ios-actions.json)
+
+İki koşu, standart fiyat üzerinden toplam 12 dakika için yaklaşık 0,74 ABD doları dahil kullanım tutarına karşılık geldi. İlk koşudan önce ekranda 12,00 ABD doları dahil kapasitenin 11,69 doları boştu. Windows tam regresyonu, 300 kariyer rotası, 900 yıldız, üç modun birer saatlik simülasyonu ve yerel ödeme kontrolleri geçti. Faz 11’de teslim edilen altı Windows ve Android paketi SHA-256 değerleriyle eşleşti.
+
 ## Maliyet ve çalıştırma
 
 İki workflow yalnızca `workflow_dispatch` kabul eder. Tek seferde bir standart Mac işi çalışır. Doğrulama en fazla 25 dakika, imzalama ve yükleme en fazla 35 dakikadır. Aynı koşuyu otomatik tekrarlayan bir adım yoktur. SCons nesne önbelleği mimariye, Xcode ve iki SDK’nın build kimliklerine, hedefe ve derleme tariflerinin özetine bağlıdır. Keychain, dağıtım dosyaları, API anahtarı, imzalı IPA ve kaynak ağacı önbelleğe yazılmaz.
@@ -68,6 +72,8 @@ openssl pkcs12 -export -inkey distribution.key -in distribution.pem -out distrib
 ```
 
 ## TestFlight yüklemesi ve iPhone 12
+
+TestFlight, Apple Distribution kimliği, provisioning profili ve App Store Connect takım anahtarı GitHub Secrets’a eklendiğinde imzalı uçtan uca denetime hazır. Doğrulama koşuları Apple hesabı kullanmadan tamamlandı. İmzalı IPA ve TestFlight teslim kaydı gerçek kimliklerle yapılacak ilk yüklemede oluşacak.
 
 1. App Store Connect’te **1.0.0** için daha önce kullanılan en yüksek build numarasını kontrol edin. İlk değer **13**. Kullanılmışsa daha büyük, boş bir değer seçin.
 2. **iOS TestFlight → Run workflow** içinde yayın dalını ve build numarasını seçin. Gerekli secret’lar yapım araçları kurulmadan denetlenir. Geçici keychain’deki sertifika ile profilin yetkilendirdiği sertifika eşleşmelidir. Uygulama kimliği, takım, profil süresi ve dağıtım yetkileri de kontrol edilir.
