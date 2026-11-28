@@ -1,4 +1,4 @@
-"""Inspect a signed publisher Xcode archive and its resolved Google SDKs on macOS."""
+"""Inspect an iOS Xcode archive and its resolved Google SDKs on macOS."""
 
 import argparse
 import json
@@ -18,21 +18,24 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def audit(archive, config, packages):
-    inputs(config, "distribution")
+def audit(archive, config, packages, *, signed=True):
+    mode = "distribution" if signed else "unsigned-device"
+    _, ad_units = inputs(config, mode)
     applications = list((archive / "Products/Applications").glob("*.app"))
     require(len(applications) == 1, "Expected one archived application")
     app = applications[0]
-    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+    if signed:
+        subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+    else:
+        require(not (app / "embedded.mobileprovision").exists(), "Signing profile in unsigned archive")
     info = read_plist(app / "Info.plist")
     for key, value in {
         "CFBundleIdentifier": config["bundle_id"],
         "CFBundleShortVersionString": "1.0.0",
         "CFBundleVersion": str(config["build_number"]),
         "MinimumOSVersion": "16.0",
-        "VolleyStoreEnvironment": "distribution"
-        if config["enable_billing"]
-        else "closed",
+        "VolleyStoreEnvironment": ("distribution" if signed else "sandbox")
+        if config["enable_billing"] else "closed",
         "VolleyAdsEnabled": config["enable_ads"],
         "VolleyUsesTracking": config["uses_tracking"],
     }.items():
@@ -103,7 +106,7 @@ def audit(archive, config, packages):
                 )
     if config["enable_ads"]:
         require(
-            info.get("GADApplicationIdentifier") == config["admob"]["app_id"],
+            info.get("GADApplicationIdentifier") == ad_units["app_id"],
             "Wrong AdMob application",
         )
         for key, field in (
@@ -111,7 +114,7 @@ def audit(archive, config, packages):
             ("VolleyInterstitial", "interstitial"),
             ("VolleyRewarded", "rewarded"),
         ):
-            require(info.get(key) == config["admob"][field], "Wrong ad unit: " + key)
+            require(info.get(key) == ad_units[field], "Wrong ad unit: " + key)
         require(
             {x["SKAdNetworkIdentifier"] for x in info["SKAdNetworkItems"]}
             == set(json.loads((HERE / "skadnetworks.json").read_text())),
@@ -123,6 +126,7 @@ def audit(archive, config, packages):
                 "bundle": info["CFBundleIdentifier"],
                 "build": info["CFBundleVersion"],
                 "sdk": info["DTSDKName"],
+                "signed": signed,
                 "privacy_manifests": manifests,
             },
             indent=2,
@@ -134,6 +138,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--unsigned-device", action="store_true")
     parser.add_argument(
         "--packages",
         type=Path,
@@ -144,4 +149,5 @@ if __name__ == "__main__":
         args.archive,
         json.loads(args.config.read_text(encoding="utf-8-sig")),
         args.packages,
+        signed=not args.unsigned_device,
     )

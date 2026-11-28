@@ -2,10 +2,13 @@
 
 import base64
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 IOS = Path(__file__).resolve().parents[1] / "tools/ios"
 sys.path.insert(0, str(IOS / "ci"))
@@ -56,3 +59,24 @@ class TestFlightInputs(unittest.TestCase):
         with self.assertRaises(RuntimeError) as failure:
             testflight.call("Fixture", [sys.executable, "-c", "raise SystemExit(2)", "private-argument"], private=True)
         self.assertNotIn("private-argument", str(failure.exception))
+
+    def test_upload_logs_keep_only_validation_codes(self):
+        run = subprocess.CompletedProcess([], 1, stdout=b"ITMS-90000 response=private-result")
+        with patch.object(testflight.subprocess, "run", return_value=run):
+            with self.assertRaisesRegex(RuntimeError, "ITMS-90000") as failure:
+                testflight.deliver(Path("app.ipa"), Path("private_keys"), "fixture", "fixture")
+        self.assertNotIn("private-result", str(failure.exception))
+
+    def test_cleanup_discards_private_files_if_keychain_restore_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "work"
+            work.mkdir()
+            (work / "temporary.keychain-db").touch()
+            (work / "identity.p12").touch()
+            (work / "restore.json").write_text(json.dumps({"keychains": ["original"]}))
+            with patch.object(testflight, "call", side_effect=[RuntimeError("restore failed"), None]) as command:
+                with self.assertRaisesRegex(RuntimeError, "restore failed"):
+                    testflight.cleanup(work)
+            self.assertEqual(command.call_count, 2)
+            self.assertFalse(work.exists())

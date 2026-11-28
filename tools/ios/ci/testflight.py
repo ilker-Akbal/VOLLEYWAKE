@@ -77,19 +77,37 @@ def profile_id(profile, cfg):
 def cleanup(work):
     if not work.exists():
         return
-    state_path = work / "restore.json"
-    if state_path.exists():
-        state = json.loads(state_path.read_text())
-        if state.get("installed"):
-            profile = PROFILE_DIR / (str(uuid.UUID(state["installed"])).upper() + ".mobileprovision")
-            profile.unlink(missing_ok=True)
-        if state.get("keychains") is not None:
-            call("Restore user keychain list", ["security", "list-keychains", "-d", "user", "-s",
-                                               *state["keychains"]], private=True)
-    kc = work / "temporary.keychain-db"
-    if kc.exists():
-        call("Delete temporary keychain", ["security", "delete-keychain", kc], private=True)
-    shutil.rmtree(work)
+    try:
+        state_path = work / "restore.json"
+        if state_path.exists():
+            state = json.loads(state_path.read_text())
+            if state.get("installed"):
+                profile = PROFILE_DIR / (str(uuid.UUID(state["installed"])).upper() + ".mobileprovision")
+                profile.unlink(missing_ok=True)
+            if state.get("keychains") is not None:
+                call("Restore user keychain list", ["security", "list-keychains", "-d", "user", "-s",
+                                                   *state["keychains"]], private=True)
+    finally:
+        try:
+            kc = work / "temporary.keychain-db"
+            if kc.exists():
+                call("Delete temporary keychain", ["security", "delete-keychain", kc], private=True)
+        finally:
+            shutil.rmtree(work)
+
+
+def deliver(ipa, keydir, key_id, issuer):
+    # Log only machine-readable Apple validation codes. The uploader output can
+    # contain authenticated service responses and paths to signing material.
+    result = subprocess.run([
+        "xcrun", "altool", "--upload-app", "-f", str(ipa), "-t", "ios",
+        "--apiKey", key_id, "--apiIssuer", issuer, "--output-format", "xml",
+    ], cwd=keydir.parent, env=dict(os.environ, API_PRIVATE_KEYS_DIR=str(keydir)),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        codes = sorted(set(re.findall(rb"\bITMS-[0-9]{4,6}\b", result.stdout)))
+        detail = " (" + ", ".join(code.decode() for code in codes) + ")" if codes else ""
+        raise RuntimeError(f"App Store Connect binary upload failed (exit {result.returncode}){detail}")
 
 
 def upload(work, number):
@@ -193,9 +211,7 @@ def upload(work, number):
     if (profile_id(embedded, cfg) != identifier or exported["CFBundleIdentifier"] != cfg["bundle_id"]
             or exported["CFBundleShortVersionString"] != "1.0.0" or exported["CFBundleVersion"] != number):
         raise ValueError("Exported IPA provenance mismatch")
-    upload_env = dict(os.environ, API_PRIVATE_KEYS_DIR=str(keydir))
-    call("App Store Connect binary upload", ["xcrun", "altool", "--upload-app", "-f", ipas[0], "-t", "ios",
-                                            "--apiKey", key_id, "--apiIssuer", issuer], cwd=work, env=upload_env)
+    deliver(ipas[0], keydir, key_id, issuer)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
         digest = hashlib.sha256(ipas[0].read_bytes()).hexdigest()
         report.write(f"App Store Connect accepted VOLLEYWAKE 1.0.0 ({number}) for processing.\n\n"

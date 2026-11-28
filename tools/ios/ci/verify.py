@@ -17,7 +17,10 @@ def output(*args):
 
 def inspect_app(folder, mode):
     sdk = "iphonesimulator" if mode == "simulator" else "iphoneos"
-    products = folder / "DerivedData/Build/Products" / ("Debug-" + sdk)
+    if mode == "simulator":
+        products = folder / "DerivedData/Build/Products/Debug-iphonesimulator"
+    else:
+        products = folder / "VOLLEYWAKE.xcarchive/Products/Applications"
     apps = list(products.glob("*.app"))
     if len(apps) != 1:
         raise ValueError("Expected exactly one Xcode application for " + sdk)
@@ -80,6 +83,12 @@ def main():
                     if proc.wait():
                         raise subprocess.CalledProcessError(proc.returncode, cmd)
             report["products"][mode] = inspect_app(dest, mode)
+            if mode == "unsigned-device":
+                report["release_archive"] = json.loads(output(
+                    sys.executable, ROOT / "tools/ios/audit_archive.py",
+                    dest / "VOLLEYWAKE.xcarchive", "--unsigned-device", "--config", config_path,
+                    "--packages", dest / "DerivedData/SourcePackages/artifacts",
+                ))
         except Exception as error:
             report["error"] = {"mode": mode, "detail": str(error)}
             raise
@@ -89,6 +98,7 @@ def main():
         summary.write("**Simulator and unsigned device linked** at `" + report["source"] + "`.\n\n")
         for mode, product in report["products"].items():
             summary.write(f"- {mode} · {product['sdk']} · arm64 · iOS 16+ · StoreKit 2, AdMob, UMP\n")
+        summary.write("- Release archive · app and SDK privacy manifests and vendor signatures checked\n")
 
 
 if __name__ == "__main__":

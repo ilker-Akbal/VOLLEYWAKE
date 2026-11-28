@@ -55,7 +55,9 @@ target.build_configurations.each do |config|
   config.build_settings['DEVELOPMENT_TEAM'] = settings.fetch('team_id','')
   config.build_settings['MARKETING_VERSION'] = '1.0.0'
   config.build_settings['CURRENT_PROJECT_VERSION'] = settings.fetch('build_number').to_s
-  if mode == 'distribution' && settings.key?('signing_profile_uuid')
+  if mode == 'unsigned-device'
+    config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+  elsif mode == 'distribution' && settings.key?('signing_profile_uuid')
     config.build_settings['CODE_SIGN_STYLE'] = 'Manual'
     config.build_settings['CODE_SIGN_IDENTITY'] = settings.fetch('signing_certificate')
     config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = settings.fetch('signing_profile_uuid')
@@ -63,7 +65,7 @@ target.build_configurations.each do |config|
     config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
   end
 end
-if mode != 'distribution'
+if ['simulator','sandbox'].include?(mode)
   check = target.new_shell_script_build_phase('Development scheme archive guard')
   check.shell_script = 'if [ "$ACTION" = install ] || [ "$CONFIGURATION" = Release ]; then echo "Use the distribution project for archiving" >&2; exit 1; fi'
 end

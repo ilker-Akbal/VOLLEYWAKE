@@ -139,7 +139,7 @@ def main():
         BUNDLE_PATH=str(ROOT / "build/ios-cache/gems"),
     )
     invoke("bundle", "install", env=env)
-    target = "release" if args.mode == "distribution" else "debug"
+    target = "release" if args.mode in ("distribution", "unsigned-device") else "debug"
     cache = ROOT / "build/ios-cache"
     device, sim = prepare(cache, target)
     with tempfile.TemporaryDirectory(prefix="volley-ios-") as scratch:
@@ -335,18 +335,16 @@ def main():
             "build",
         )
     else:
-        # Compile sources and link even before publisher signing/provisioning is configured.
-        invoke(
-            *cmd,
-            "-sdk",
-            "iphoneos",
-            "-destination",
-            "generic/platform=iOS",
-            "-configuration",
-            target.capitalize(),
-            "CODE_SIGNING_ALLOWED=NO",
-            "build",
-        )
+        device_cmd = [
+            *cmd, "-sdk", "iphoneos", "-destination", "generic/platform=iOS",
+            "-configuration", target.capitalize(), "CODE_SIGNING_ALLOWED=NO",
+        ]
+        if args.mode == "unsigned-device":
+            # Keep symbols in the verification archive so the report can check the native linkage.
+            invoke(*device_cmd, "STRIP_INSTALLED_PRODUCT=NO", "-archivePath",
+                   dest / "VOLLEYWAKE.xcarchive", "archive")
+        else:
+            invoke(*device_cmd, "build")
     print(project)
 
 
