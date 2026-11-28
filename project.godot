@@ -14,6 +14,7 @@ config/name="GeriGonder"
 config/name_localized={"en": "VOLLEYWAKE", "tr": "VOLLEYWAKE"}
 run/main_scene="res://scenes/game/main.tscn"
 config/version="1.0.0"
+config/build_number=14
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/show_image=false

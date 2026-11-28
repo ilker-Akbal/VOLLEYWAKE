@@ -285,6 +285,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                 }
                 if (!authentic || state.equals("invalid")) complete = false;
                 items.put(object("product_id", id, "digest", digest, "state", state, "verified", authentic,
+                        "evidence", authentic && !state.equals("pending") ? purchase.getPurchaseToken() : "",
                         "quantity", purchase.getQuantity(), "needs_finish", state.equals("purchased"),
                         "acknowledged", purchase.isAcknowledged()));
             }

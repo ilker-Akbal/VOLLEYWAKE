@@ -139,7 +139,12 @@ static UIViewController *presenter(void) {
 }
 - (void)bannerViewDidReceiveAd:(GADBannerView *)banner {
     if (banner != self.banner) return;
-    self.reserved = (int32_t)ceil(banner.adSize.size.height * banner.window.screen.scale);
+    UIView *surface = banner.superview;
+    if (!surface || !banner.window) { [self emit:"banner" token:self.bt value:0]; return; }
+    [surface layoutIfNeeded];
+    // Physical pixels from the rendering view's bottom through the banner top and margin.
+    CGFloat depth = CGRectGetMaxY(surface.bounds) - CGRectGetMinY(banner.frame) + 8.0;
+    self.reserved = (int32_t)ceil(MAX(0.0, depth) * surface.contentScaleFactor);
     [self emit:"banner" token:self.bt value:self.reserved];
 }
 - (void)bannerView:(GADBannerView *)banner didFailToReceiveAdWithError:(NSError *)error {

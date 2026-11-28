@@ -3,6 +3,8 @@
 #include "core/object/object.h"
 
 extern "C" {
+char *vw_account_info(const char *);
+void vw_account_command(const char *, void (*)(const char *, const char *));
 void vw_store_start(void (*callback)(const char *, const char *));
 bool vw_store_enabled();
 int32_t vw_store_profile_lane();
@@ -71,7 +73,40 @@ public:
 };
 VolleyIOSAds *VolleyIOSAds::instance = nullptr;
 
+class VolleyAccount : public Object {
+    GDCLASS(VolleyAccount, Object);
+    static String info(const char *key) {
+        char *value = vw_account_info(key);
+        String result = value ? String::utf8(value) : String();
+        free(value);
+        return result;
+    }
+    static void deliver(const char *kind, const char *value) {
+        if (instance) instance->call_deferred("emit_signal", "account_event", String::utf8(kind), String::utf8(value));
+    }
+protected:
+    static void _bind_methods() {
+        ClassDB::bind_method(D_METHOD("configured"), &VolleyAccount::configured);
+        ClassDB::bind_method(D_METHOD("userId"), &VolleyAccount::uid);
+        ClassDB::bind_method(D_METHOD("projectId"), &VolleyAccount::project);
+        ClassDB::bind_method(D_METHOD("anonymous"), &VolleyAccount::anonymous);
+        ClassDB::bind_method(D_METHOD("command","action"), &VolleyAccount::command);
+        ADD_SIGNAL(MethodInfo("account_event",PropertyInfo(Variant::STRING,"kind"),PropertyInfo(Variant::STRING,"payload")));
+    }
+public:
+    static VolleyAccount *instance;
+    bool configured() { return !project().is_empty(); }
+    String uid() { return info("uid"); }
+    String project() { return info("project"); }
+    bool anonymous() { return info("anonymous") == "1"; }
+    void command(String action) { vw_account_command(action.utf8().get_data(), deliver); }
+};
+VolleyAccount *VolleyAccount::instance = nullptr;
+
 void init_volley_store() {
+    GDREGISTER_CLASS(VolleyAccount);
+    VolleyAccount::instance = memnew(VolleyAccount);
+    Engine::get_singleton()->add_singleton(Engine::Singleton("VolleyAccount",VolleyAccount::instance));
     GDREGISTER_CLASS(VolleyIOSAds);
     VolleyIOSAds::instance = memnew(VolleyIOSAds);
     Engine::get_singleton()->add_singleton(Engine::Singleton("VolleyIOSAds", VolleyIOSAds::instance));
@@ -81,6 +116,9 @@ void init_volley_store() {
 }
 
 void deinit_volley_store() {
+    Engine::get_singleton()->remove_singleton("VolleyAccount");
+    memdelete(VolleyAccount::instance);
+    VolleyAccount::instance = nullptr;
     VolleyIOSAds::instance->command("stop", 0, 0);
     Engine::get_singleton()->remove_singleton("VolleyIOSAds");
     memdelete(VolleyIOSAds::instance);

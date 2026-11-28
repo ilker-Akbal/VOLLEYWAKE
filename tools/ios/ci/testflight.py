@@ -56,7 +56,7 @@ def decode(value, name):
 
 def config_for(settings, team, number):
     if not re.fullmatch(r"[1-9][0-9]{1,3}", number):
-        raise ValueError("Build number must be an integer from 13 to 9999")
+        raise ValueError("Build number must be an integer from 14 to 9999")
     cfg = json.loads(settings)
     cfg.update(team_id=team, build_number=int(number))
     inputs(cfg, "distribution")
@@ -66,6 +66,8 @@ def config_for(settings, team, number):
 def profile_id(profile, cfg):
     team = cfg["team_id"]
     ent = profile["Entitlements"]
+    if os.getenv("IOS_FIREBASE_CONFIG_B64") and "Default" not in ent.get("com.apple.developer.applesignin", []):
+        raise ValueError("Distribution profile must authorize Sign in with Apple")
     prefixes = profile.get("ApplicationIdentifierPrefix", [])
     if (team not in profile["TeamIdentifier"] or ent.get("com.apple.developer.team-identifier") != team
             or ent.get("application-identifier") not in [p + "." + cfg["bundle_id"] for p in prefixes]

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import os
 import shutil
+import sys
 import tempfile
 import urllib.request
 import zipfile
@@ -12,7 +13,7 @@ from pathlib import Path
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/release/1.0.0"
+BASE = ROOT / "build/release/1.0.0-build14"
 CACHED_VENDOR = Path(os.getenv("VOLLEYWAKE_VENDOR_CACHE", ROOT / "build/phase-6/vendor"))
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
@@ -43,7 +44,6 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         raise ValueError("Production checkout needs the production preset")
     public_key = ""
     if license_checkout or production_checkout:
-        import sys
         sys.path.insert(0, str(ROOT / "tools/billing"))
         from export_gate import checkout_key
         public_key = checkout_key("license" if license_checkout else "production")
@@ -123,6 +123,12 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         )
         if has_billing:
             deps += f'\n    {flavor}Implementation "{BILLING_COORDINATE}"\n'
+            deps += f"""
+    {flavor}Implementation "com.google.firebase:firebase-auth:24.0.1"
+    {flavor}Implementation "androidx.credentials:credentials:1.5.0"
+    {flavor}Implementation "androidx.credentials:credentials-play-services-auth:1.5.0"
+    {flavor}Implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
+"""
         # Constraints upgrade these libraries only in variants that actually resolve them.
         deps += """
     constraints {
@@ -190,6 +196,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
                 meta.append(f'<meta-data android:name="com.gerigonder.{name}" android:value="{ids[field]}"/>')
         if has_billing:
             meta += [
+                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyAccount" android:value="com.gerigonder.account.VolleyAccount"/>',
                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyPlayBilling" android:value="com.gerigonder.billing.PlayBillingBridge"/>',
                 f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(public_key)).lower()}"/>',
             ]
@@ -272,6 +279,14 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
             )
         else:
             (billing_dir / filename).unlink(missing_ok=True)
+    sys.path.insert(0, str(ROOT / "tools/account"))
+    from android_config import install
+    if has_billing:
+        account_dir = app / f"src/{flavor}/java/com/gerigonder/account"
+        account_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "tools/account/VolleyAccount.java", account_dir / "VolleyAccount.java")
+        install(os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"),app / f"src/{flavor}/assets/volley-account.json",
+                "com.gerigonder.arcade.verification" if variant=="verification" else "com.gerigonder.arcade")
     targets = [
         app / f"libs/{flavor}/poing-godot-admob-{mod}-{flavor}.aar"
         for mod in ("ads", "core")

@@ -27,7 +27,7 @@ def inspect_app(folder, mode):
     app = apps[0]
     info = plistlib.loads((app / "Info.plist").read_bytes())
     expected = {"MinimumOSVersion": "16.0", "CFBundleShortVersionString": "1.0.0",
-                "CFBundleVersion": "13", "VolleyAdsEnabled": True,
+                "CFBundleVersion": "14", "VolleyAdsEnabled": True,
                 "VolleyStoreEnvironment": "xcode" if mode == "simulator" else "sandbox"}
     if any(info.get(k) != v for k, v in expected.items()):
         raise ValueError("Unexpected product configuration: " + repr({k: info.get(k) for k in expected}))
@@ -45,7 +45,7 @@ def inspect_app(folder, mode):
     binaries = [binary, *app.glob("*.debug.dylib")]
     symbols = "".join(output("xcrun", "nm", "-arch", "arm64", b) for b in binaries)
     libraries = "".join(output("xcrun", "otool", "-L", b) for b in binaries)
-    for symbol in ("_vw_store_start", "_vw_ads_command", "GADMobileAds", "UMPConsentInformation"):
+    for symbol in ("_vw_store_start", "_vw_ads_command", "_vw_account_command", "GIDSignIn", "FirebaseAuth", "GADMobileAds", "UMPConsentInformation"):
         if symbol not in symbols:
             raise ValueError("Missing linked symbol: " + symbol)
     if "StoreKit.framework" not in libraries:
@@ -53,7 +53,7 @@ def inspect_app(folder, mode):
     return {"sdk": info["DTSDKName"], "platform": platform, "arch": "arm64",
             "minimum_ios": info["MinimumOSVersion"], "version": info["CFBundleShortVersionString"],
             "build": info["CFBundleVersion"], "locales": ["en", "tr"],
-            "linked": ["StoreKit", "GoogleMobileAds", "UserMessagingPlatform"],
+            "linked": ["StoreKit", "GoogleMobileAds", "UserMessagingPlatform","FirebaseAuth","GoogleSignIn"],
             "executable_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
 
 
@@ -63,7 +63,7 @@ def main():
     reports.mkdir(exist_ok=True)
     cfg = json.loads((ROOT / "tools/ios/publisher.example.json").read_text())
     cfg.update(bundle_id="com.gerigonder.arcade.verification", team_id="",
-               enable_ads=True, enable_billing=True, uses_tracking=False, build_number=13)
+               enable_ads=True, enable_billing=True, uses_tracking=False, build_number=14)
     config_path = temp / "unsigned-ios.json"
     config_path.write_text(json.dumps(cfg))
     report = {"source": output("git", "rev-parse", "HEAD").strip(),

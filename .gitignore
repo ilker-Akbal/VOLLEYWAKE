@@ -27,6 +27,12 @@ local.properties
 .ruff_cache/
 /backend/
 /deploy/
+node_modules/
+.firebase/
+*-debug.log
+google-services.json
+GoogleService-Info.plist
+*.cer
 /ios/plugins/VolleyStoreKit/
 *.private
 *.p8

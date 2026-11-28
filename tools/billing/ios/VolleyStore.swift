@@ -83,7 +83,7 @@ private enum StoreLane {
         if unfinished { pending[key] = tx }
         return ["product_id": tx.productID, "digest": key, "quantity": tx.purchasedQuantity,
                 "state": tx.revocationDate == nil ? "purchased" : "revoked",
-                "verified": true, "environment": lane, "needs_finish": unfinished]
+                "verified": true, "evidence": result.jwsRepresentation, "environment": lane, "needs_finish": unfinished]
     }
 
     func restore(_ userRequested: Bool) async {

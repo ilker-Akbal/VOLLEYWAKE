@@ -21,7 +21,7 @@ class TestFlightInputs(unittest.TestCase):
         self.config.update(bundle_id="app.fixture.volley", enable_ads=False, enable_billing=True,
                            privacy_url="https://release-fixture.dev/privacy", support_email="qa@release-fixture.dev")
         self.team = "F" * 10
-        self.cfg = testflight.config_for(json.dumps(self.config), self.team, "13")
+        self.cfg = testflight.config_for(json.dumps(self.config), self.team, "14")
         self.profile = {
             "TeamIdentifier": [self.team], "ApplicationIdentifierPrefix": ["LEGACYTEST"],
             "Entitlements": {"com.apple.developer.team-identifier": self.team, "get-task-allow": False,
@@ -31,10 +31,10 @@ class TestFlightInputs(unittest.TestCase):
         }
 
     def test_build_number_and_unsigned_team(self):
-        for n in ("0", "12", "013", "10000", "13.0", "13\n"):
+        for n in ("0", "12", "13", "014", "10000", "13.0", "13\n"):
             with self.subTest(n=n), self.assertRaises(ValueError):
                 testflight.config_for(json.dumps(self.config), self.team, n)
-        self.assertEqual(13, self.cfg["build_number"])
+        self.assertEqual(14, self.cfg["build_number"])
         self.assertEqual(self.team, self.cfg["team_id"])
 
     def test_distribution_profile(self):

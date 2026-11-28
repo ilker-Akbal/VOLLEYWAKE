@@ -29,9 +29,16 @@ abort 'Godot localization resource missing' unless localized
   ref.real_path.binwrite((shared + "#{lang}.lproj/InfoPlist.strings").binread)
   project.root_object.known_regions << lang unless project.root_object.known_regions.include?(lang)
 end
+packages = [['FirebaseAuth','https://github.com/firebase/firebase-ios-sdk.git','12.12.0'],
+            ['GoogleSignIn','https://github.com/google/GoogleSignIn-iOS.git','9.1.0']]
+if (shared + 'GoogleService-Info.plist').file?
+  target.resources_build_phase.add_file_reference(group.new_file('GoogleService-Info.plist'))
+end
 if ads
-  [['GoogleMobileAds','https://github.com/googleads/swift-package-manager-google-mobile-ads.git','13.13.0'],
-   ['GoogleUserMessagingPlatform','https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git','3.1.0']].each do |name,url,version|
+  packages += [['GoogleMobileAds','https://github.com/googleads/swift-package-manager-google-mobile-ads.git','13.13.0'],
+   ['GoogleUserMessagingPlatform','https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git','3.1.0']]
+end
+packages.each do |name,url,version|
     package = project.new(objects::XCRemoteSwiftPackageReference)
     package.repositoryURL = url
     package.requirement = {'kind' => 'exactVersion','version' => version}
@@ -43,11 +50,14 @@ if ads
     linked = project.new(objects::PBXBuildFile)
     linked.product_ref = dep
     target.frameworks_build_phase.files << linked
-  end
-  target.add_system_framework('AppTrackingTransparency')
 end
+target.add_system_framework('AppTrackingTransparency') if ads
+target.add_system_framework('AuthenticationServices')
 target.build_configurations.each do |config|
   config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+  if (shared + 'Account.entitlements').file?
+    config.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'PublisherSources/Account.entitlements'
+  end
   config.build_settings['SWIFT_VERSION'] = '5.0'
   config.build_settings['CLANG_ENABLE_MODULES'] = 'YES'
   config.build_settings['ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES'] = 'YES'

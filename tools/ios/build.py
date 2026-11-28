@@ -37,10 +37,10 @@ def inputs(cfg, mode):
         raise ValueError("Device export requires your Apple Team ID")
     if (
         type(cfg.get("build_number")) is not int
-        or not 13 <= cfg["build_number"] <= 9999
+        or not 14 <= cfg["build_number"] <= 9999
     ):
         raise ValueError(
-            "Choose a build number from 13 to 9999 above any existing 1.0.0 upload"
+            "Choose a build number from 14 to 9999 above any existing 1.0.0 upload"
         )
     for key in ("enable_billing", "enable_ads", "uses_tracking"):
         if type(cfg.get(key)) is not bool:
@@ -149,6 +149,9 @@ def main():
         invoke("git", "-C", ROOT, "archive", "--format=zip", "--output", zipped, "HEAD")
         with zipfile.ZipFile(zipped) as z:
             z.extractall(stage)
+        project = stage / "project.godot"
+        project.write_text(re.sub(r"(?m)^config/build_number=\d+$",
+                                  "config/build_number="+str(cfg["build_number"]), project.read_text()))
         preset = stage / "export_presets.cfg"
         text = preset.read_text()
         # Godot requires a nonempty team string even for project-only export. In
@@ -163,7 +166,7 @@ def main():
             "application/bundle_identifier=" + json.dumps(cfg["bundle_id"]),
         )
         text = text.replace(
-            'application/version="13"',
+            'application/version="14"',
             'application/version="' + str(cfg["build_number"]) + '"',
         )
         preset.write_text(text)
@@ -279,9 +282,19 @@ def main():
     shared = dest / "PublisherSources"
     shared.mkdir()
     shutil.copyfile(ROOT / "tools/billing/ios/VolleyAds.mm", shared / "VolleyAds.mm")
-    (shared / "Runtime.swift").write_text(
-        "import Foundation\n"
-    )  # Link the Swift runtime for the static StoreKit implementation.
+    shutil.copyfile(ROOT / "tools/account/VolleyAccount.swift", shared / "Runtime.swift")
+    config_b64 = os.getenv("IOS_FIREBASE_CONFIG_B64", "")
+    if args.mode == "distribution" and not config_b64:
+        raise ValueError("Distribution requires the publisher Firebase iOS config and Sign in with Apple profile")
+    if config_b64:
+        import base64
+        options = plistlib.loads(base64.b64decode(config_b64,validate=True))
+        if options.get("BUNDLE_ID") != cfg["bundle_id"] or not all(options.get(k) for k in ("PROJECT_ID","CLIENT_ID","REVERSED_CLIENT_ID","API_KEY","GOOGLE_APP_ID")):
+            raise ValueError("Firebase iOS OAuth configuration must match the exact bundle")
+        (shared / "GoogleService-Info.plist").write_bytes(plistlib.dumps(options))
+        (shared / "Account.entitlements").write_bytes(plistlib.dumps({"com.apple.developer.applesignin":["Default"]}))
+        info.setdefault("CFBundleURLTypes",[]).append({"CFBundleURLSchemes":[options["REVERSED_CLIENT_ID"]]})
+        app_plist.write_bytes(plistlib.dumps(info))
     for lang in ("en", "tr"):
         folder = shared / (lang + ".lproj")
         folder.mkdir()
@@ -317,8 +330,7 @@ def main():
         "-derivedDataPath",
         str(dest / "DerivedData"),
     ]
-    if cfg["enable_ads"]:
-        invoke(*cmd, "-resolvePackageDependencies")
+    invoke(*cmd, "-resolvePackageDependencies")
     if args.project_only:
         print(project)
         return
