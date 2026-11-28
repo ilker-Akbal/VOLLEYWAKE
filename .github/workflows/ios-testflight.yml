@@ -1,5 +1,5 @@
 name: iOS TestFlight
-run-name: TestFlight 1.0.0 (${{ inputs.build_number }})
+run-name: ${{ inputs.check_only && 'Check available iOS build' || 'TestFlight' }} 1.0.0 (${{ inputs.build_number }})
 on:
   workflow_dispatch:
     inputs:
@@ -8,14 +8,36 @@ on:
         required: true
         type: string
         default: '14'
+      check_only:
+        description: Only check App Store Connect build availability
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: volley-ios-macos
   cancel-in-progress: false
 jobs:
-  testflight:
+  availability:
     if: github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read processed builds and the pending upload history
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          IOS_PUBLISHER_CONFIG: ${{ secrets.IOS_PUBLISHER_CONFIG }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+        run: /usr/bin/python3 tools/ios/ci/available_build.py
+  testflight:
+    needs: availability
+    if: ${{ !inputs.check_only }}
     runs-on: macos-26
     timeout-minutes: 35
     steps:
@@ -23,7 +45,7 @@ jobs:
         shell: bash
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
-          HAVE_INPUTS: ${{ secrets.IOS_TEAM_ID != '' && secrets.IOS_PUBLISHER_CONFIG != '' && secrets.IOS_DISTRIBUTION_P12_BASE64 != '' && secrets.IOS_DISTRIBUTION_P12_PASSWORD != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_API_KEY_P8_BASE64 != '' }}
+          HAVE_INPUTS: ${{ secrets.IOS_TEAM_ID != '' && secrets.IOS_FIREBASE_CONFIG_B64 != '' && secrets.IOS_PUBLISHER_CONFIG != '' && secrets.IOS_DISTRIBUTION_P12_BASE64 != '' && secrets.IOS_DISTRIBUTION_P12_PASSWORD != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_API_KEY_P8_BASE64 != '' }}
         run: |
           [[ "$HAVE_INPUTS" == true ]] || { echo "::error::Add the required Actions secrets listed in docs/GITHUB_ACTIONS_IOS_TR.md"; exit 1; }
           [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{1,3}$ && "$BUILD_NUMBER" -ge 14 ]] || { echo "::error::Invalid build number"; exit 1; }
