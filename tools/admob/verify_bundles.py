@@ -106,7 +106,7 @@ def verify(file, jar, qa, sign, bt, *, live=False, pay=False):
         assert not metadata.get("com.gerigonder.PLAY_PUBLIC_KEY")
     assert (
         root.get(ANDROID + "versionName") == "1.0.0"
-        and root.get(ANDROID + "versionCode") == "13"
+        and root.get(ANDROID + "versionCode") == "14"
     )
     assert (
         root.find("uses-sdk").get(ANDROID + "minSdkVersion") == "24"
@@ -158,6 +158,8 @@ def verify(file, jar, qa, sign, bt, *, live=False, pay=False):
     assert "com.android.vending.BILLING" in perms
     allowed = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE",
                "com.android.vending.BILLING", root.get("package") + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+    assert b"Lcom/gerigonder/account/VolleyAccount;" in dex
+    allowed.update({"android.permission.USE_BIOMETRIC","android.permission.USE_FINGERPRINT","com.google.android.providers.gsf.permission.READ_GSERVICES"})
     if ads: allowed.update(("android.permission.WAKE_LOCK", "android.permission.FOREGROUND_SERVICE"))
     assert set(perms) <= allowed, sorted(set(perms) - allowed)
     assert (

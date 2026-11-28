@@ -86,6 +86,7 @@ class VolleyAccount : public Object {
     }
 protected:
     static void _bind_methods() {
+        ClassDB::bind_method(D_METHOD("textScale"), &VolleyAccount::text_scale);
         ClassDB::bind_method(D_METHOD("configured"), &VolleyAccount::configured);
         ClassDB::bind_method(D_METHOD("userId"), &VolleyAccount::uid);
         ClassDB::bind_method(D_METHOD("projectId"), &VolleyAccount::project);
@@ -95,6 +96,7 @@ protected:
     }
 public:
     static VolleyAccount *instance;
+    double text_scale() { return info("textScale").to_float(); }
     bool configured() { return !project().is_empty(); }
     String uid() { return info("uid"); }
     String project() { return info("project"); }

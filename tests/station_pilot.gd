@@ -1,5 +1,6 @@
 extends RefCounted
 
+var strip_pos := Vector2.ZERO
 var session_id := ""
 var time_to_decide := 0.0
 var lift_at := 0.0
@@ -14,7 +15,8 @@ func touch(r: RunSession, point: Vector2, down: bool, game: OrbitGame = null) ->
 	var event := InputEventScreenTouch.new()
 	event.index = 0
 	event.pressed = down
-	event.position = game.arena.to_global(point) if game else point
+	if game and down: strip_pos = (game.ui.hud.get_global_transform() * game.ui.hud.strip()).get_center()
+	event.position = strip_pos if game else point
 	if game: game._input(event)
 	else: r.read_pointer(event, point)
 	if down and r.station.holding: presses += 1
@@ -23,7 +25,14 @@ func touch(r: RunSession, point: Vector2, down: bool, game: OrbitGame = null) ->
 func drag(r: RunSession, point: Vector2, game: OrbitGame = null) -> void:
 	var event := InputEventScreenDrag.new()
 	event.index = 0
-	event.position = game.arena.to_global(point) if game else point
+	if game:
+		var bounds := game.ui.hud.get_global_transform()*game.ui.hud.strip()
+		var dx := r.station.aim.angle_to(point)*bounds.size.x/(TAU*1.2)
+		if not bounds.has_point(strip_pos+Vector2(dx,0)):
+			touch(r,point,false,game)
+			touch(r,point,true,game)
+		strip_pos.x += dx
+	event.position = strip_pos if game else point
 	if game: game._input(event)
 	else: r.read_pointer(event, point)
 	if r.station.firing: drags += 1

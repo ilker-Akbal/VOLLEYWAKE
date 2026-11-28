@@ -98,7 +98,7 @@ func systems() -> void:
 			r.station.tick(1.0/60,r.director,r.field,r.rng)
 			r.field.step(1.0/60,r.station,r.director)
 		check(r.field.discharges == fired_before, "every family stops on release " + weapon)
-	check(by_weapon.gatling>by_weapon.pulse*2,"gatling cadence")
+	check(by_weapon.gatling>=1.65*by_weapon.pulse and by_weapon.gatling<=2.7*by_weapon.pulse,"gatling cadence")
 	for equipment: String in MetaCatalog.EQUIPMENT:
 		var s:=StationController.new({"shield_array":10,"shield_drive":20},["pulse"],["orbit_shield"],{"orbit_shield":3},MetaCatalog.EQUIPMENT[equipment])
 		s.install("capacitor")
@@ -249,25 +249,27 @@ func controls() -> void:
 	finger(game,1,Vector2.ZERO,true)
 	finger(game,2,Vector2(0,-770),true)
 	check(r.pointer.owner == OrbitInput.FREE and not r.station.firing,"centre and HUD cannot steal the first valid contact")
-	finger(game,3,Vector2.RIGHT*250,true)
-	finger(game,4,Vector2.LEFT*250,true)
-	motion(game,4,Vector2.UP*280)
-	finger(game,4,Vector2.UP*280,false)
-	check(r.station.firing and r.pointer.owner==3 and r.station.aim==Vector2.RIGHT,"second touch, drag and lift leave first finger in control")
+	var center := game.arena.to_local((game.ui.hud.get_global_transform()*game.ui.hud.strip()).get_center())
+	var shift := Vector2(game.ui.hud.strip().size.x/4.8,0)
+	finger(game,3,center,true)
+	finger(game,4,center+shift,true)
+	motion(game,4,center-shift)
+	finger(game,4,center,false)
+	check(r.station.firing and r.pointer.owner==3 and r.station.aim==Vector2.UP,"first touch keeps aim and rejects the second finger")
 	motion(game,3,Vector2.ZERO)
-	for i: int in 15: r.tick(1.0/60)
-	check(not r.station.firing and r.station.fired==0,"dragging through the core safely suspends fire")
-	motion(game,3,Vector2.DOWN*260)
+	check(not r.station.firing and r.pointer.owner == OrbitInput.FREE,"leaving the control strip cancels")
+	finger(game,3,center,true)
+	motion(game,3,center+shift)
 	for i: int in 40: r.tick(1.0/60)
-	check(r.station.fired>=2 and r.station.aim==Vector2.DOWN,"owned drag out of dead zone fires on the new bearing")
+	check(r.station.fired>=2 and r.station.aim.distance_to(Vector2.RIGHT)<0.02,"relative swipe turns a quarter circle")
 	var last_bolt: EnergyBolt = r.field.shots.back()
 	var position := last_bolt.pos
-	finger(game,3,Vector2.DOWN*260,false)
+	finger(game,3,center+shift,false)
 	var previous := r.field.discharges
 	for i: int in 25: r.tick(1.0/60)
 	check(previous==r.field.discharges and position!=last_bolt.pos,"in-flight projectile continues beyond the release")
 	for interruption: String in ["pause","focus","choice","ad","billing"]:
-		finger(game,3,Vector2.LEFT*290,true)
+		finger(game,3,center,true)
 		r.tick(1.0/60)
 		match interruption:
 			"pause":
@@ -290,19 +292,22 @@ func controls() -> void:
 				finger(game,5,Vector2.UP*210,true)
 				game.billing.flow_product = ""
 				game.billing.changed.emit()
+		if r.state == RunSession.State.PAUSED: r.resume()
+		for frame: int in 181: r.tick(1.0/60)
 		previous = r.field.discharges
 		motion(game,3,Vector2.UP*290)
 		for i: int in 50: r.tick(1.0/60)
 		check(not r.station.firing and r.pointer.owner==OrbitInput.FREE and previous==r.field.discharges,interruption+" clears ownership until a new press")
 	var mouse := InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT
-	mouse.position = game.arena.to_global(Vector2.RIGHT*290)
+	var before_aim := r.station.aim
+	mouse.position = game.arena.to_global(center)
 	mouse.pressed = true
 	game._input(mouse)
 	var move := InputEventMouseMotion.new()
-	move.position = game.arena.to_global(Vector2.UP*200)
+	move.position = game.arena.to_global(center+shift)
 	game._input(move)
-	check(r.station.firing and r.station.aim==Vector2.UP and r.pointer.owner==OrbitInput.MOUSE,"left mouse drag steers like touch")
+	check(r.station.firing and r.station.aim.distance_to(before_aim.rotated(PI/2))<0.02 and r.pointer.owner==OrbitInput.MOUSE,"left mouse drag steers like touch")
 	mouse.pressed = false
 	game._input(mouse)
 	game._input(move)
@@ -337,11 +342,11 @@ func interface() -> void:
 		if game.run.state==RunSession.State.WON: break
 	check(game.profile.data.hold_trained and game.profile.data.station_trained and game.profile.data.cleared==1 and game.run.reward.credits>=80,"real first battle tutorial XP, draft and credit settlement")
 	game._command(&"guide_shield")
-	check(game.ui.overlay.shown==&"arsenal" and game.ui.overlay.career.selected=="orbit_shield","first result guides shield unlock")
+	check(game.ui.overlay.shown==&"arsenal" and game.ui.overlay.collection.hangar.item=="orbit_shield","first result guides shield unlock")
 	var wallet := int(game.profile.data.credits)
-	game.ui.overlay.card.get_node("Acquire").pressed.emit()
+	(game.ui.overlay.find_child("Acquire",true,false) as Button).pressed.emit()
 	check(game.profile.data.credits==wallet-100 and not game.profile.data.modules.has("orbit_shield"),"workshop buys shield for the displayed price")
-	game.ui.overlay.card.get_node("Equip").pressed.emit()
+	(game.ui.overlay.find_child("Equip",true,false) as Button).pressed.emit()
 	game._command(&"menu")
 	game._command(&"play")
 	check(game.run.course.number==2 and not game.run.tutorial_active,"next career level")

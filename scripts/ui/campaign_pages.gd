@@ -83,7 +83,7 @@ func preview_level(n: int) -> void:
 func _upgrades() -> void:
 	var data := host.profile.data
 	host._heading(host.tr("permanent"),host.tr("upgrades"))
-	label("%d  %s"%[data.credits,host.tr("credits")],55,190,628,67,46,Ink.GOLD,true)
+	label("%d  %s"%[host.profile.credits_available(),host.tr("credits")],55,190,628,67,46,Ink.GOLD,true)
 	var ids := Career.RULES.upgrades.keys()
 	for i: int in range(upgrade_page*4,mini(ids.size(),upgrade_page*4+4)):
 		var id := str(ids[i])
@@ -99,8 +99,8 @@ func _upgrades() -> void:
 		label(Career.effect_text(id,rank)+"  →  "+Career.effect_text(id,mini(rank+1,cap)),55,y+143,477,64,36,Ink.PAPER)
 		var lock_level := int(spec.gate)
 		var wording := host.tr("clear_to_unlock")%lock_level if data.cleared<lock_level else ("%d  %s"%[price,host.tr("credits")] if rank<cap else host.tr("cap"))
-		var b := button("Buy_"+id,wording,Rect2(530,y+128,358,106),host.send.bind(&"buy_rank",[id,rank]),data.credits>=price and data.cleared>=lock_level and rank<cap,34)
-		b.disabled=data.credits<price or data.cleared<lock_level or rank>=cap
+		var b := button("Buy_"+id,wording,Rect2(530,y+128,358,106),host.send.bind(&"buy_rank",[id,rank]),host.profile.credits_available()>=price and data.cleared>=lock_level and rank<cap,34)
+		b.disabled=host.profile.credits_available()<price or data.cleared<lock_level or rank>=cap
 	label(host.tr(notice) if notice else host.tr("upgrade_tip"),55,1237,832,108,30,Ink.MUTED)
 	pager(1350,upgrade_page,ceili(ids.size()/4.0))
 
@@ -122,7 +122,7 @@ func _arsenal() -> void:
 	host._heading(host.tr("station_loadout"),host.tr("arsenal"))
 	var slots := Career.weapon_slots(data.cleared) if gear_tab=="weapons" else Career.module_slots(data.cleared)
 	var slots_used: Array = data[gear_tab]
-	label("%d %s   ·   %s %d/%d"%[data.credits,host.tr("credits"),host.tr("slots"),slots_used.size(),slots],55,191,832,68,37,Ink.GOLD,true)
+	label("%d %s   ·   %s %d/%d"%[host.profile.credits_available(),host.tr("credits"),host.tr("slots"),slots_used.size(),slots],55,191,832,68,37,Ink.GOLD,true)
 	for i: int in 2:
 		var id := "weapons" if i==0 else "modules"
 		button(id,host.tr(id),Rect2(55+i*422,276,411,110),tab.bind(id),gear_tab==id)
@@ -145,11 +145,11 @@ func _arsenal() -> void:
 		button("Equip",wording,Rect2(55,979,832,121),host.send.bind(&"gear",[selected,"remove" if remove else "equip",slots_used.duplicate()]),true).disabled=remove and gear_tab=="weapons" and slots_used.size()==1
 		var price := ProfileStore.gear_tune_price(spec,tier)
 		var tune := button("Tune",host.tr("tune_cost")%price if tier<int(spec.tiers) else host.tr("cap"),Rect2(55,1121,832,115),host.send.bind(&"gear",[selected,"tune",tier]))
-		tune.disabled=tier>=int(spec.tiers) or data.credits<price
+		tune.disabled=tier>=int(spec.tiers) or host.profile.credits_available()<price
 	else:
 		var gate := int(spec.gate)
 		var wording := host.tr("clear_to_unlock")%gate if data.cleared<gate else host.tr("unlock_cost")%int(spec.price)
-		button("Acquire",wording,Rect2(55,979,832,121),host.send.bind(&"gear",[selected,"buy",0]),true).disabled=data.credits<int(spec.price) or data.cleared<gate
+		button("Acquire",wording,Rect2(55,979,832,121),host.send.bind(&"gear",[selected,"buy",0]),true).disabled=host.profile.credits_available()<int(spec.price) or data.cleared<gate
 	var recipes := PackedStringArray()
 	for id: String in StationController.CATALOG.evolutions:
 		var pair: Dictionary = StationController.CATALOG.evolutions[id]
@@ -196,11 +196,11 @@ func result(view: GameOverlay) -> void:
 		toast.scale = Vector2(0.94,0.94)
 		tween.tween_property(toast,"scale",Vector2.ONE,0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var price := Career.next_price(host.profile.data)
-	label(host.tr("next_price")%[host.profile.data.credits,price] if price>0 else host.tr("cap"),55,718,832,73,37,Ink.TEAL)
+	label(host.tr("next_price")%[host.profile.credits_available(),price] if price>0 else host.tr("cap"),55,718,832,73,37,Ink.TEAL)
 	var y := 815
 	if host._ad_result():
 		if host.ads.ready_for(run.run_id):
-			button("watch_reward",host.tr(&"watch_live" if OS.has_feature("production_ads") else &"watch_reward")%host.ads.amount,Rect2(55,y,832,115),host.send.bind(&"watch_reward"))
+			button("watch_reward",host.tr(&"watch_reward")%host.ads.amount,Rect2(55,y,832,115),host.send.bind(&"watch_reward"))
 		else: label(host.tr("ad_credited")%[host.ads.credited,host.profile.data.crystals] if host.ads.message=="ad_credited" else host.tr("ad_unavailable"),55,y,832,115,34,Ink.MUTED)
 		y+=140
 	if career: button("NextBattle",host.tr("next_battle") if host.profile.data.cleared<Career.count() else host.tr("map"),Rect2(55,y,832,125),host.send.bind(&"next_battle"),true)

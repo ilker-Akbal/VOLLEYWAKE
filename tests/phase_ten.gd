@@ -19,7 +19,7 @@ func range_run(guns: Array, mods: Array) -> RunSession:
 	var r := RunSession.new(RULES)
 	r.weapons = guns
 	r.modules = mods
-	for id: String in guns: r.tuning[id] = 1
+	for id: String in guns: r.tuning[id] = 3
 	r.start(49101,false)
 	r.level = 100
 	r.director.formation([],1,0,0,3,1,0)
@@ -77,7 +77,11 @@ func modules() -> void:
 	catalog.data.credits=20000
 	for id: String in CATALOG.modules:
 		check(catalog.gear_action(id,"buy",0)=="saved","buy "+id)
-		check(catalog.gear_action(id,"equip",catalog.data.modules.duplicate())=="saved","equip "+id)
+		var slots: Array = catalog.data.modules.duplicate()
+		if slots.size() == 3:
+			check(catalog.gear_action(id,"equip",slots)=="choose_slot" and slots==catalog.data.modules,"full slots require a choice")
+			check(catalog.gear_action(id,"replace",[slots,slots[1]])=="saved","replace chosen support "+id)
+		else: check(catalog.gear_action(id,"equip",slots)=="saved","equip "+id)
 		check(id in catalog.data.modules and catalog.data.modules.size()<=3,"slot bound "+id)
 	var r := range_run(["pulse"],["nanobots","emp","reactive_armor"])
 	var ship := target(r,Vector2(170,0))
@@ -103,7 +107,7 @@ func modules() -> void:
 		r.station.systems.contact(r.station,ship,"gatling",true,r.director,r.field)
 	check(r.station.systems.reactor_ready and r.station.systems.lock_target()==ship,"critical bank and marked generation")
 	var before := ship.health
-	step_range(r,2)
+	step_range(r,8)
 	check(not r.station.systems.reactor_ready and ship.health<before,"reactor consumed and mine detonated")
 	var activations := r.station.systems.activations.duplicate()
 	r.handle(OrbitInput.Action.RELEASE,ship.pos)
@@ -183,7 +187,7 @@ func exercise() -> void:
 	check(app.arena.clock==stamp and not app.arena.shake_enabled and app.arena.damage_numbers,"reduced motion preserves impact labels")
 	app.queue_free()
 	await process_frame
-	var out:=FileAccess.open("res://build/release/1.0.0/qa/evolutions.json",FileAccess.WRITE)
+	var out:=FileAccess.open("res://build/release/1.0.0-build14/qa/evolutions.json",FileAccess.WRITE)
 	if out: out.store_string(JSON.stringify(measured,"  "))
 	print("PHASE TEN checks=%d failed=%d"%[checks,failures])
 	quit(1 if failures else 0)

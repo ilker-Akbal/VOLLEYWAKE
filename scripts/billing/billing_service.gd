@@ -4,6 +4,8 @@ extends Node
 signal changed
 signal store_profile_changed
 const PRODUCTS: JSON = PurchaseLedger.PRODUCTS
+var account: CloudAccount
+var waiting: Dictionary = {}
 var provider: BillingProvider
 var profile: ProfileStore
 var products: Dictionary = {}
@@ -37,6 +39,8 @@ func setup(store: ProfileStore, enabled: bool, fixture: BillingProvider = null) 
 		if platform not in ["Android","iOS"] or not Engine.has_singleton(singleton): return
 		provider = NativeStoreProvider.new(Engine.get_singleton(singleton),platform.to_lower())
 	else: return
+	if account and account.bridge and provider is NativeStoreProvider:
+		account.purchase_checked.connect(_server_checked)
 	active = true
 	set_process(true)
 	provider.event.connect(_event)
@@ -164,7 +168,15 @@ func _event(kind: String, data: Dictionary) -> void:
 			elif state == "Verifying": _status("Unavailable" if products.is_empty() else "Ready")
 			else: changed.emit()
 
-func _purchases(data: Dictionary) -> void:
+func _server_checked(digest: String, accepted: bool, revoked: bool) -> void:
+	var row: Dictionary = waiting.get(digest,{})
+	waiting.erase(digest)
+	if not accepted or row.is_empty(): _status("Retry"); return
+	if revoked: row.state = "revoked"
+	if PRODUCTS.data.get(row.product_id,{}).get("kind") == "permanent": restore_notice = "Restored"
+	_purchases({"code":0,"source":"verified","items":[row]},digest)
+
+func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 	var update: bool = data.get("source") == "update"
 	var requested: bool = data.get("requested",false)
 	if data.get("code") != 0:
@@ -199,6 +211,17 @@ func _purchases(data: Dictionary) -> void:
 			if lane not in ["production","sandbox","xcode"]: continue
 			var destination := ProfileStore.apple_path(lane)
 			if destination != profile.path: ledger = ProfileStore.new(destination)
+		var old: Dictionary = ledger.data.commerce.entries.get(digest,{})
+		var legacy_consumable: bool = not old.is_empty() and not old.get("cloud_managed",false) and PRODUCTS.data[id].kind=="consumable"
+		if provider is NativeStoreProvider and account and account.bridge and not legacy_consumable and digest != checked_digest:
+			if str(row.get("evidence","")).is_empty(): bad_row=true; _status("Retry"); continue
+			waiting[digest]=row.duplicate()
+			account.verify_purchase(provider.platform,row)
+			_status("Verifying")
+			continue
+		if digest==checked_digest and provider.platform=="android" and not ledger.data.commerce.entries.has(digest):
+			var sandbox := ProfileStore.new("user://play-test-wallet.json")
+			if sandbox.data.commerce.entries.has(digest): ledger = sandbox
 		if not ledger.record_purchase(provider.platform,id,digest,int(row.quantity),revoked):
 			bad_row = true
 			_status("Retry")
@@ -227,7 +250,7 @@ func _purchases(data: Dictionary) -> void:
 	if manual_restore and requested:
 		manual_restore = false
 		if provider.platform == "android": sync_open = false
-		restore_notice = "Retry" if bad_row or not data.get("complete",false) else ("Restored" if restored else "No restorable")
+		restore_notice = "Verifying" if not waiting.is_empty() else ("Retry" if bad_row or not data.get("complete",false) else ("Restored" if restored else "No restorable"))
 		_status(restore_notice)
 	changed.emit()
 

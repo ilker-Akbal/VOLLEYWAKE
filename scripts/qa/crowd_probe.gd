@@ -19,6 +19,7 @@ var frames: Array[float] = []
 var enabled_sample := false
 var minimum := 0
 var peak_projectiles := 0
+var sample_x := 0.0
 var sample_contact := InputEventScreenTouch.new()
 var sample_drag := InputEventScreenDrag.new()
 
@@ -68,13 +69,15 @@ func _physics_process(dt: float) -> void:
 	if not enabled_sample: return
 	var start := Time.get_ticks_usec()
 	if ticks % 10 == 0:
-		var direction := Vector2.from_angle(ticks * 0.011) * 340
+		var strip := game.ui.hud.get_global_transform_with_canvas()*game.ui.hud.strip()
 		if game.run.pointer.owner == OrbitInput.FREE or ticks % 120 == 110:
-			sample_contact.position = game.arena.to_global(direction)
 			sample_contact.pressed = game.run.pointer.owner == OrbitInput.FREE
+			if sample_contact.pressed: sample_x = strip.get_center().x
+			sample_contact.position = Vector2(sample_x,strip.get_center().y)
 			game._input(sample_contact)
 		else:
-			sample_drag.position = game.arena.to_global(direction)
+			sample_x += strip.size.x*0.018
+			sample_drag.position = Vector2(sample_x,strip.get_center().y)
 			game._input(sample_drag)
 	game.run.tick(dt)
 	replenish()

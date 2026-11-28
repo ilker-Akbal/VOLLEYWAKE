@@ -127,7 +127,7 @@ func _run() -> void:
 	touch.position = band
 	game._input(touch)
 	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"ad touch cannot prioritize a threat")
-	touch.position = game.play_rect.get_center()+Vector2(100,0)
+	touch.position = (game.ui.hud.get_global_transform()*game.ui.hud.strip()).get_center()
 	game._input(touch)
 	check(game.pointer.owner==0 and game.run.station.firing,"combat touch inside playfield prioritizes a threat")
 	var drag := InputEventScreenDrag.new()
@@ -194,7 +194,8 @@ func _disk_checks() -> void:
 	fake.event.emit("final",{"digest":pack,"code":0})
 	check(loaded.equip("core_starter") and ProfileStore.new(path).data.selected.core=="core_starter","permanent selection survives restart")
 	var cost := MetaCatalog.price("trail_twin")
-	check(cost > 8 and loaded.buy("trail_twin")=="purchased" and loaded.paid_balance()==550-cost and loaded.data.crystals>=8,"local paid spend and earned balance remain separate")
+	var earned_before := int(loaded.data.crystals)
+	check(cost > earned_before and loaded.buy("trail_twin")=="purchased" and loaded.paid_balance()==550-cost+earned_before and loaded.data.crystals < earned_before,"cosmetic purchase debits earned first and only the remainder from paid")
 	var snapshot := loaded.paid_balance()
 	file = FileAccess.open(path,FileAccess.WRITE)
 	file.store_string('{"version":3,"purchase_snapshot":"{}","purchase_checksum":"wrong"}')

@@ -1,0 +1,408 @@
+{
+  "products": {
+    "crystals_100": {
+      "kind": "consumable",
+      "crystals": 100,
+      "items": []
+    },
+    "crystals_550": {
+      "kind": "consumable",
+      "crystals": 550,
+      "items": []
+    },
+    "crystals_1200": {
+      "kind": "consumable",
+      "crystals": 1200,
+      "items": []
+    },
+    "crystals_2500": {
+      "kind": "consumable",
+      "crystals": 2500,
+      "items": []
+    },
+    "crystals_5500": {
+      "kind": "consumable",
+      "crystals": 5500,
+      "items": []
+    },
+    "crystals_12000": {
+      "kind": "consumable",
+      "crystals": 12000,
+      "items": []
+    },
+    "remove_ads": {
+      "kind": "permanent",
+      "crystals": 0,
+      "items": []
+    },
+    "starter_pack": {
+      "kind": "permanent",
+      "crystals": 0,
+      "items": [
+        "core_starter",
+        "trail_starter"
+      ]
+    }
+  },
+  "prices": {
+    "core_solar": 25,
+    "core_violet": 125,
+    "core_emerald": 180,
+    "core_crimson": 450,
+    "shield_brass": 30,
+    "shield_facet": 65,
+    "shield_lattice": 150,
+    "shield_orbit": 300,
+    "trail_twin": 50,
+    "trail_dots": 100,
+    "trail_ribbon": 400,
+    "core_inferno": 375,
+    "core_frost": 175,
+    "core_void": 2000,
+    "core_celestial": 1100,
+    "core_thunder": 475,
+    "core_cyber": 200,
+    "core_quantum": 950,
+    "core_emperor": 2250,
+    "core_toxic": 325,
+    "core_astral": 800,
+    "core_eclipse": 1200,
+    "core_obsidian": 2500
+  },
+  "gear": [
+    "pulse",
+    "gatling",
+    "railgun",
+    "missiles",
+    "tesla",
+    "plasma",
+    "frost",
+    "scatter",
+    "beam",
+    "drone_gun",
+    "orbit_shield",
+    "barrier",
+    "repair",
+    "blades",
+    "drone",
+    "amplifier",
+    "booster",
+    "critical",
+    "cooling",
+    "collector",
+    "gravity_well",
+    "minefield",
+    "emp",
+    "interceptors",
+    "nanobots",
+    "reactive_armor",
+    "armor_breaker",
+    "targeting",
+    "multi_shot",
+    "critical_reactor"
+  ],
+  "upgrades": {
+    "core_health": 20,
+    "weapon_damage": 30,
+    "shield_array": 10,
+    "fire_rate": 20,
+    "shield_drive": 20,
+    "critical_power": 30,
+    "drone_power": 20,
+    "crystal_gain": 10
+  },
+  "rewards": {
+    "architect_protocol": {
+      "cap": 12,
+      "first": 8
+    },
+    "boss_rush": {
+      "cap": 26,
+      "first": 0
+    },
+    "campaign": {
+      "cap": 32,
+      "first": 0
+    },
+    "chain_master": {
+      "cap": 12,
+      "first": 8
+    },
+    "classic": {
+      "cap": 26,
+      "first": 0
+    },
+    "endless": {
+      "cap": 36,
+      "first": 0
+    },
+    "fusion_lab": {
+      "cap": 12,
+      "first": 8
+    },
+    "heavy_rain": {
+      "cap": 12,
+      "first": 8
+    },
+    "last_stand": {
+      "cap": 12,
+      "first": 8
+    },
+    "precision_trial": {
+      "cap": 12,
+      "first": 8
+    },
+    "prism_storm": {
+      "cap": 12,
+      "first": 8
+    },
+    "small_pocket": {
+      "cap": 12,
+      "first": 8
+    }
+  },
+  "achievements": {
+    "first_guard": 0,
+    "sharp_eye": 0,
+    "banker": 0,
+    "first_return": 2,
+    "learned": 0,
+    "combo_ten": 3,
+    "combo_twenty": 4,
+    "chain_once": 4,
+    "return_three": 3,
+    "prism_reader": 4,
+    "heavy_hand": 4,
+    "first_boss": 5,
+    "dual_boss": 0,
+    "victor": 3,
+    "endless_two": 5,
+    "rush_clear": 6,
+    "trial_one": 3,
+    "trials_four": 0,
+    "all_trials": 10,
+    "fusion_pair": 6,
+    "collector": 3,
+    "veteran": 6,
+    "clean_boss": 5,
+    "master_trial": 4
+  },
+  "creditRules": {
+    "min_seconds": 12,
+    "active_per_second": 0.95,
+    "kill": 2,
+    "elite": 12,
+    "boss": 20,
+    "rush_boss": 11,
+    "win": 14,
+    "first": 38,
+    "star": 8,
+    "world": 100,
+    "endless_rate": 2.25,
+    "rush_rate": 1.48,
+    "sector": 3,
+    "ladder": 5
+  },
+  "permanent": {
+    "core_health": {
+      "cap": 20,
+      "base": 110,
+      "step": 3.0,
+      "gate": 0
+    },
+    "weapon_damage": {
+      "cap": 30,
+      "base": 150,
+      "step": 1.5,
+      "gate": 0
+    },
+    "shield_array": {
+      "cap": 10,
+      "base": 220,
+      "step": 1.0,
+      "gate": 1
+    },
+    "fire_rate": {
+      "cap": 20,
+      "base": 135,
+      "step": 1.6,
+      "gate": 0
+    },
+    "shield_drive": {
+      "cap": 20,
+      "base": 190,
+      "step": 1.0,
+      "gate": 3
+    },
+    "critical_power": {
+      "cap": 30,
+      "base": 170,
+      "step": 3.5,
+      "gate": 3
+    },
+    "drone_power": {
+      "cap": 20,
+      "base": 125,
+      "step": 3.5,
+      "gate": 8
+    },
+    "crystal_gain": {
+      "cap": 10,
+      "base": 260,
+      "step": 3.0,
+      "gate": 5
+    }
+  },
+  "equipment": {
+    "pulse": {
+      "price": 0,
+      "gate": 0,
+      "tiers": 3
+    },
+    "gatling": {
+      "price": 190,
+      "gate": 1,
+      "tiers": 3
+    },
+    "railgun": {
+      "price": 520,
+      "gate": 5,
+      "tiers": 3
+    },
+    "missiles": {
+      "price": 620,
+      "gate": 8,
+      "tiers": 3
+    },
+    "tesla": {
+      "price": 780,
+      "gate": 12,
+      "tiers": 3
+    },
+    "plasma": {
+      "price": 660,
+      "gate": 9,
+      "tiers": 3
+    },
+    "frost": {
+      "price": 380,
+      "gate": 5,
+      "tiers": 3
+    },
+    "scatter": {
+      "price": 335,
+      "gate": 3,
+      "tiers": 3
+    },
+    "beam": {
+      "price": 1080,
+      "gate": 20,
+      "tiers": 3
+    },
+    "drone_gun": {
+      "price": 840,
+      "gate": 15,
+      "tiers": 3
+    },
+    "orbit_shield": {
+      "price": 100,
+      "gate": 0,
+      "tiers": 3
+    },
+    "barrier": {
+      "price": 270,
+      "gate": 2,
+      "tiers": 3
+    },
+    "repair": {
+      "price": 360,
+      "gate": 5,
+      "tiers": 3
+    },
+    "blades": {
+      "price": 335,
+      "gate": 3,
+      "tiers": 3
+    },
+    "drone": {
+      "price": 535,
+      "gate": 8,
+      "tiers": 3
+    },
+    "amplifier": {
+      "price": 325,
+      "gate": 5,
+      "tiers": 3
+    },
+    "booster": {
+      "price": 320,
+      "gate": 4,
+      "tiers": 3
+    },
+    "critical": {
+      "price": 360,
+      "gate": 6,
+      "tiers": 3
+    },
+    "cooling": {
+      "price": 375,
+      "gate": 7,
+      "tiers": 3
+    },
+    "collector": {
+      "price": 315,
+      "gate": 4,
+      "tiers": 3
+    },
+    "gravity_well": {
+      "price": 720,
+      "gate": 18,
+      "tiers": 3
+    },
+    "minefield": {
+      "price": 525,
+      "gate": 8,
+      "tiers": 3
+    },
+    "emp": {
+      "price": 655,
+      "gate": 14,
+      "tiers": 3
+    },
+    "interceptors": {
+      "price": 815,
+      "gate": 25,
+      "tiers": 3
+    },
+    "nanobots": {
+      "price": 495,
+      "gate": 7,
+      "tiers": 3
+    },
+    "reactive_armor": {
+      "price": 545,
+      "gate": 10,
+      "tiers": 3
+    },
+    "armor_breaker": {
+      "price": 475,
+      "gate": 6,
+      "tiers": 3
+    },
+    "targeting": {
+      "price": 340,
+      "gate": 3,
+      "tiers": 3
+    },
+    "multi_shot": {
+      "price": 400,
+      "gate": 4,
+      "tiers": 3
+    },
+    "critical_reactor": {
+      "price": 845,
+      "gate": 20,
+      "tiers": 3
+    }
+  }
+}

@@ -184,7 +184,7 @@ func _turret(at: Vector2, angle: float, s: float) -> void:
 		var slot := ArsenalSpec.WEAPON_ORDER.find(run.station.last_source)
 		var dir := Vector2.from_angle(angle)
 		if slot>=0 and run.station.last_source!="drone_gun":
-			var base := at+dir*(69-kick)*s
+			var base := at+run.station.muzzle_origin-dir*kick*s
 			OrdnanceArt.muzzle(self,base,dir,slot,clampf(run.station.muzzle_left/0.085,0,1),run.station.evolved(RECIPES[run.station.last_source]),offset)
 
 func _draw() -> void:
@@ -207,7 +207,7 @@ func _draw() -> void:
 		draw_arc(tip, 13, 0, TAU, 16, Ink.TEAL, 2, true)
 		draw_line(tip-station.aim*7, tip+station.aim*7, Ink.PAPER, 2)
 		if station.fan_left>0:
-			var muzzle := station.aim*56
+			var muzzle := LoadoutStats.mount("scatter",station.aim,station.phase,0)
 			for side: int in [-1,1]:
 				var edge:=station.fan_direction.rotated(side*station.fan_half_angle)
 				draw_line(muzzle+edge*16,muzzle+edge*134,Color(OrdnanceArt.COLORS[7],0.48),2.0,true)
@@ -228,6 +228,37 @@ func _draw() -> void:
 				OrdnanceArt.impact(self,end,47+12*focus,6,fmod(clock*7,1.0))
 	_patches(station)
 	_turret(Vector2.ZERO,station.barrel,1.0)
+	for weapon: String in station.weapons:
+		if weapon == "drone_gun": continue
+		var firing_cycle := int(station.volleys.get(weapon,0))
+		var at := LoadoutStats.mount(weapon,station.aim,station.phase,firing_cycle)
+		var tangent := station.aim.orthogonal()
+		var tone: Color = OrdnanceArt.COLORS[ArsenalSpec.WEAPON_ORDER.find(weapon)]
+		match weapon:
+			"tesla":
+				draw_arc(Vector2.ZERO,88,station.phase*1.7-0.84,station.phase*1.7,18,Color(tone,0.55),3,true)
+				draw_circle(at,12,tone)
+				draw_arc(at,17,clock*4,clock*4+4.8,14,Ink.PAPER,2,true)
+			"missiles":
+				for side: int in [-1,1]:
+					var tube := station.aim*20+tangent*49*side
+					draw_line(tube-station.aim*27,tube,Ink.LINE,17,true)
+					draw_line(tube-station.aim*15,tube,tone,6,true)
+			"railgun":
+				for side: int in [-1,1]:
+					draw_line(at-station.aim*41+tangent*8*side,at+tangent*8*side,tone,4,true)
+				if station.firing and float(station.clocks.get(weapon,0)) < 0.34: draw_circle(at,8,Ink.PAPER)
+			"gatling":
+				for i: int in 3:
+					var tube := at+tangent*(i-1)*6
+					draw_line(tube-station.aim*19,tube,tone if i==firing_cycle%3 else Ink.LINE,4,true)
+			"frost","plasma","scatter","beam":
+				draw_line(at-station.aim*19,at,tone,8,true)
+	if station.weapons.has("missiles"):
+		for shot: EnergyBolt in run.field.shots:
+			if shot.behavior == "seek" and shot.target and shot.target.health > 0 and shot.target.id == shot.target_serial:
+				draw_arc(shot.target.pos,shot.target.spec.hit_radius+10,-0.65,0.65,9,Ink.GOLD,2,true)
+				break
 	if station.segments()>0 and station.shield_wait<=0:
 		for i: int in range(station.segments()):
 			var a := station.phase+TAU*i/station.segments()

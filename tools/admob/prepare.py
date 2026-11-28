@@ -42,6 +42,8 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         )
     if production_checkout and variant != "production":
         raise ValueError("Production checkout needs the production preset")
+    if (production_checkout or enable_live) and not os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"):
+        raise ValueError("Publisher release requires the Firebase configuration matching this package")
     public_key = ""
     if license_checkout or production_checkout:
         sys.path.insert(0, str(ROOT / "tools/billing"))

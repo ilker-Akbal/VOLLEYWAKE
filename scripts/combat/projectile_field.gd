@@ -69,6 +69,20 @@ func launch(origin: Vector2, aim: Vector2, spec: Dictionary, id: String, power: 
 	shots.append(b)
 	discharges += 1
 
+func acquire(origin: Vector2, heading: Vector2, reach: float, cone: float, director: WaveDirector) -> OrbitEnemy:
+	var best: OrbitEnemy
+	var score := INF
+	for e: OrbitEnemy in director.enemies:
+		if e.health <= 0: continue
+		var delta := e.pos-origin
+		var angle := absf(heading.angle_to(delta))
+		if angle > cone or delta.length_squared() > reach*reach: continue
+		var weight := delta.length() + angle*105.0
+		if weight < score:
+			best = e
+			score = weight
+	return best
+
 func ray_target(origin: Vector2, direction: Vector2, reach: float, director: WaveDirector, ignore: OrbitEnemy = null) -> OrbitEnemy:
 	var nearest := reach
 	var first: OrbitEnemy
@@ -120,25 +134,43 @@ func vortex(source: OrbitEnemy,director: WaveDirector,power: float) -> void:
 		director.strike(next,power,false,false)
 		previous=next
 
-func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float, draw_arc: bool = true, weapon: String = "tesla", contact_point: Vector2 = Vector2.INF) -> void:
+func beam(origin: Vector2, e: OrbitEnemy, director: WaveDirector, power: float, crit: bool, focus: bool, reach: float, draw_arc: bool = true, weapon: String = "tesla", contact_point: Vector2 = Vector2.INF, target_limit: int = 2, vortex_active: bool = false) -> void:
 	discharges += 1
+	if e == null or e.health <= 0 or e.state == OrbitEnemy.State.DEAD: return
+	var dealt := director.strike(e, power, crit, focus,false,weapon)
+	if dealt <= 0.0: return
 	impacts += 1
 	if draw_arc: paint_link(origin,e.pos,&"tesla")
 	direct_impacts += 1
 	primary_contact.emit(e,weapon,crit)
-	director.strike(e, power, crit, focus,false,weapon)
 	effect.emit(&"ordnance_hit",e.pos if contact_point==Vector2.INF else contact_point,ArsenalSpec.WEAPON_ORDER.find(weapon))
-	if reach > 0: chain(e, director, reach, power * 0.65, focus)
+	if reach <= 0: return
+	var visited: Array[int] = [e.id]
+	var from := e
+	for hop: int in range(1,target_limit):
+		var next := next_link(from,director,reach,visited)
+		if not next: break
+		visited.append(next.id)
+		var extra := power * (0.65 if hop == 1 else (0.54 if vortex_active else 0.39))
+		if director.strike(next,extra,false,false) > 0:
+			paint_link(from.pos,next.pos,&"vortex" if vortex_active else &"chain")
+			effect.emit(&"reaction",next.pos,1)
+			if vortex_active and station_systems: station_systems.proc("thunder_vortex")
+		from = next
 
-func chain(source: OrbitEnemy, director: WaveDirector, reach: float, power: float, focused: bool) -> bool:
+func next_link(source: OrbitEnemy, director: WaveDirector, reach: float, visited: Array[int]) -> OrbitEnemy:
 	var next: OrbitEnemy
 	var nearest := reach * reach
 	director.grid.around(source.pos,reach,arcs)
 	for e: OrbitEnemy in arcs:
 		var distance := e.pos.distance_squared_to(source.pos)
-		if e != source and e.health > 0 and distance < nearest:
+		if e.id not in visited and e.health > 0 and distance < nearest:
 			nearest = distance
 			next = e
+	return next
+
+func chain(source: OrbitEnemy, director: WaveDirector, reach: float, power: float, focused: bool) -> bool:
+	var next := next_link(source,director,reach,[source.id])
 	if next:
 		paint_link(source.pos,next.pos,&"chain")
 		director.strike(next, power, false, focused)
@@ -171,8 +203,19 @@ func step(dt: float, station: StationController, director: WaveDirector) -> void
 	for i: int in range(shots.size() - 1, -1, -1):
 		var b := shots[i]
 		b.previous = b.pos
+		if b.behavior == "seek":
+			var lock_rank := station.stacks("targeting")
+			var reach := 580.0 + 35 * lock_rank
+			if b.target != null and (b.target.id != b.target_serial or b.target.health <= 0 or b.pos.distance_squared_to(b.target.pos) > reach*reach):
+				b.target = null
+				b.seek_clock = 0
+			b.seek_clock -= dt
+			if b.target == null and b.seek_clock <= 0:
+				b.target = acquire(b.pos,b.velocity,reach,1.7+0.15*lock_rank,director)
+				b.target_serial = b.target.id if b.target else -1
+				b.seek_clock = 0.12
 		if b.target != null and b.target.id == b.target_serial and b.target.health > 0:
-			var turn := rotate_toward(b.velocity.angle(), b.pos.angle_to_point(b.target.pos), dt * 5.7)
+			var turn := rotate_toward(b.velocity.angle(), b.pos.angle_to_point(b.target.pos), dt * (4.6+station.stacks("targeting")*0.45))
 			b.velocity = Vector2.from_angle(turn) * b.speed
 		if b.behavior=="seek":
 			b.trail_clock -= dt

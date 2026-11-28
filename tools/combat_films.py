@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/marketing"))
 from media_tools import ensure
 
-DEST = ROOT / "build/phase-10/0.10.1/media"
+DEST = ROOT / "build/release/1.0.0-build14/media"
 QA = DEST.parent / "qa"
 FPS = 30
 TITLES = {

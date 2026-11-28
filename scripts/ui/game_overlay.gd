@@ -8,6 +8,7 @@ var ads: RewardedAdService
 var career := CampaignPages.new()
 var collection := CollectionMenu.new()
 var store := StorePage.new()
+var account: CloudAccount
 var billing: BillingService
 var combat_ads := false
 var card: Panel
@@ -28,6 +29,8 @@ func render(which: StringName, animate: bool = true) -> void:
 		commander_reveal.kill()
 		commander_reveal=null
 		modulate.a=1.0
+	if shown == &"store": store.remember()
+	if shown in [&"hangar",&"arsenal",&"upgrades"]: collection.hangar.remember()
 	var previous_scroll := scroll.scroll_vertical if is_instance_valid(scroll) and which == shown else 0
 	scroll = null
 	shown = which
@@ -42,15 +45,23 @@ func render(which: StringName, animate: bool = true) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if which == &"store":
 		store.render(self)
+		for item: Node in find_children("*","Button",true,false):
+			var button := item as Button
+			button.custom_minimum_size = Vector2.ONE * min_target
+			button.mouse_filter = Control.MOUSE_FILTER_PASS
+		return
+	if which in [&"hangar",&"arsenal",&"upgrades"]:
+		collection.host = self
+		collection._hangar()
 		return
 	var dim := ColorRect.new()
 	dim.color = Color(0.012, 0.031, 0.056, 0.85)
 	UIKit.place(dim, self, Rect2(-4000, -4000, 9080, size.y + 8000))
-	var height: float = {&"pause": 630.0, &"settings": 1610.0, &"about": 850.0, &"display_options": 1000.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
+	var height: float = {&"pause": 630.0, &"settings": 1250.0, &"audio_options":780.0, &"control_options":1400.0, &"language_options":660.0, &"account_options":1570.0, &"about": 850.0, &"display_options": 1000.0, &"choose": 1044.0, &"result": 1480.0, &"map": 1710.0, &"upgrades": 1630.0, &"arsenal": 1730.0}.get(which, 1650.0)
 	if which == &"about":
+		if _ad_settings() and ads.options_required: height += 132
 		for action: String in ["privacy_link","support_link"]:
 			if not publisher_link(action).is_empty(): height += 132.0
-	if which == &"settings" and run.state == RunSession.State.MENU: height = 2060.0 if _ad_settings() else 1750.0
 	if which == &"result" and run.reward.is_empty() and profile.last_error != OK: height += 140
 	if which == &"result" and _ad_result(): height += 150.0
 	card = Panel.new()
@@ -62,6 +73,7 @@ func render(which: StringName, animate: bool = true) -> void:
 		&"about": _about()
 		&"pause": _pause()
 		&"settings": _settings()
+		&"audio_options", &"control_options", &"language_options", &"account_options": _section(which)
 		&"display_options": _display_options()
 		&"choose": _choices()
 		&"result": _result()
@@ -127,43 +139,61 @@ func _ad_result() -> bool:
 	return ads != null and not ads.candidate.is_empty() and ads.candidate == run.run_id
 
 func _settings() -> void:
-	_heading("VOLLEYWAKE", tr(&"settings"))
-	_volume(&"music", 218)
-	_volume(&"sfx", 356)
-	var y := 505
-	for key: StringName in [&"shake", &"haptics", &"effects", &"language"]:
-		UIKit.label(card, tr(key), Rect2(56, y, 500, 116), Ink.BODY, 42, Ink.PAPER)
-		var val := ("English" if profile.data.language == "en" else "Türkçe") if key == &"language" else tr(&"on" if bool(profile.data[key]) else &"off")
-		var b := UIKit.button(card, val, Rect2(603, y, 285, 116), send.bind(key), false, 38)
-		b.name = String(key)
+	_heading("VOLLEYWAKE",tr("settings"))
+	var y := 220
+	for id: StringName in [&"audio_options",&"display_options",&"control_options",&"language_options",&"account_options",&"about"]:
+		_button(id,y)
 		y += 132
-	if settings_failed:
-		UIKit.label(card,tr(&"save_error"),Rect2(56,166,832,48),Ink.BODY,28,Ink.RED)
-	if run.state == RunSession.State.MENU:
-		_button(&"replay", 1040)
-		var y_back := 1168
-		if AdPolicy.research_build():
-			var test_button := _button(&"playtest", y_back)
-			test_button.text = tr(&"test_error" if test_error else (&"stop_test" if test_active else &"playtest"))
-			y_back += 142
-		if _ad_settings():
-			if AdPolicy.developer_ads():
-				var ux := _button(&"ad_ux", y_back)
-				ux.text = tr(&"stop_ad_ux" if ads.logbook.file != null else &"ad_ux")
-				y_back += 130
-			if ads.options_required:
-				_button(&"ad_privacy",y_back)
-				y_back += 130
-		if AdPolicy.developer_ads() and not test_active:
-			var battle := _button(&"combat_ads", y_back)
-			battle.text = tr(&"combat_ads") + "  ·  " + tr(&"on" if combat_ads else &"off")
-			y_back += 130
-		_button(&"display_options",y_back)
-		_button(&"about", y_back+130)
-		_button(&"back", y_back+260, true)
-	else:
-		_button(&"display_options",1040)
-		_button(&"back", 1170, true)
+	_button(&"back",y,true)
+
+func _section(section: StringName) -> void:
+	_heading(tr("settings"),tr(section))
+	var y := 225
+	match section:
+		&"audio_options":
+			_volume(&"music",y)
+			_volume(&"sfx",y+135)
+			y += 290
+		&"control_options":
+			for key: StringName in [&"sensitivity",&"left_hand",&"haptics",&"shake",&"reduced_motion"]:
+				var value := tr(&"on" if bool(profile.data[key]) else &"off")
+				if key == &"sensitivity": value = tr(["quality_low","quality_standard","quality_high"][profile.data.sensitivity])
+				_button(key,y).text = tr(key) + "  ·  " + value
+				y += 134
+			if run.state == RunSession.State.MENU:
+				_button(&"replay",y)
+				y += 134
+		&"language_options":
+			_button(&"language",y).text = "Türkçe" if profile.data.language == "tr" else "English"
+			y += 135
+		&"account_options":
+			y = _account_section(y)
+	if settings_failed: UIKit.label(card,tr("save_error"),Rect2(56,y,832,52),Ink.BODY,28,Ink.RED)
+	_button(&"back",y+64,true)
+
+func _account_section(y: int) -> int:
+	var status := account.status if account else "device_saved"
+	UIKit.label(card,tr(status),Rect2(56,y,832,90),Ink.BODY,34,Ink.TEAL)
+	y += 94
+	if account and account.confirm in ["clear_device","sign_out","delete_account"]:
+		var message := UIKit.label(card,tr("explain_"+account.confirm),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER)
+		message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		y += 155
+		_button(StringName("confirm_"+account.confirm),y,true)
+		_button(&"cancel_account",y+130)
+		return y+260
+	var actions: Array[StringName] = [&"save_progress"]
+	if account and account.bridge:
+		actions.append_array([&"google",&"apple"])
+		if not account.uid.is_empty(): actions.append_array([&"sign_out",&"delete_account"])
+	elif account and account.confirm=="link":
+		UIKit.label(card,tr("account_unavailable"),Rect2(56,y,832,105),Ink.BODY,30,Ink.MUTED)
+		y += 112
+	actions.append(&"clear_device")
+	for action: StringName in actions:
+		_button(action,y,action==&"save_progress").disabled = account != null and account.busy
+		y += 130
+	return y
 
 func _display_options() -> void:
 	_heading(tr(&"settings"),tr(&"display_options"))
@@ -176,8 +206,8 @@ func _display_options() -> void:
 	fps.text = "%s  ·  %s" % [tr(&"frame_rate"),tr(&"fps_auto") if rate == "auto" else rate]
 	var hits := _button(&"damage_numbers",488)
 	hits.text = tr(&"damage_numbers")+"  ·  "+tr(&"on" if profile.data.damage_numbers else &"off")
-	var motion := _button(&"reduced_motion",618)
-	motion.text = tr(&"reduced_motion")+"  ·  "+tr(&"on" if profile.data.reduced_motion else &"off")
+	var fx := _button(&"effects",618)
+	fx.text = tr("effects")+"  ·  "+tr(&"on" if profile.data.effects else &"off")
 	if settings_failed: UIKit.label(card,tr(&"save_error"),Rect2(56,747,832,50),Ink.BODY,28,Ink.RED)
 	_button(&"back",805,true)
 
@@ -221,9 +251,12 @@ func _result() -> void:
 	career.result(self)
 
 func _about() -> void:
-	_heading("VOLLEYWAKE  ·  "+str(ProjectSettings.get_setting("application/config/version")), tr(&"about"))
+	_heading("VOLLEYWAKE  ·  %s (%d)" % [ProjectSettings.get_setting("application/config/version"),ProjectSettings.get_setting("application/config/build_number")], tr(&"about"))
 	UIKit.label(card,tr(&"about_text"),Rect2(56,231,832,330),Ink.BODY,39,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var y := 650
+	var y := 610
+	if _ad_settings() and ads.options_required:
+		_button(&"ad_privacy",y)
+		y += 132
 	for action: String in ["privacy_link","support_link"]:
 		if not publisher_link(action).is_empty():
 			_button(StringName(action),y)

@@ -57,9 +57,9 @@ def validate(config, base):
     if (
         config.get("version_name") != "1.0.0"
         or type(config.get("version_code")) is not int
-        or config["version_code"] != 13
+        or config["version_code"] != 14
     ):
-        raise ValueError("Expected 1.0.0 / 13")
+        raise ValueError("Expected 1.0.0 / 14")
     if not all(type(config.get(k)) is bool for k in ("enable_ads", "enable_billing")):
         raise ValueError("Choose true or false explicitly for both commercial features")
     links = validate_links(config["privacy_url"], config["support_email"])

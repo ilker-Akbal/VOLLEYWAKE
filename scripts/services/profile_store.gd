@@ -1,11 +1,11 @@
 class_name ProfileStore
 extends RefCounted
 
-const VERSION := 4
+const VERSION := 5
 const INITIAL := {
 	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false, "hold_trained": false,
-	"commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
-	"best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
+	"cloud": {"owner":"","revision":0,"state":{},"outbox":[]}, "commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
+	"sensitivity": 1, "left_hand": false, "remind_after": 0, "best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
 	"reduced_motion": false, "damage_numbers": false, "quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
 	"achieved": [], "challenges": {}, "records": {}, "stats": {}, "boss_types": [],
@@ -17,6 +17,7 @@ var data: Dictionary = INITIAL.duplicate(true)
 var previous: Dictionary
 var last_error: Error = OK
 var lock_owner := ""
+var legacy_backup_pending := false
 func _init(location: String = "user://profile.json") -> void:
 	path = location
 	data.language = initial_language(OS.get_locale_language())
@@ -53,7 +54,7 @@ func _read(source: String) -> Dictionary:
 		return {}
 	var raw: Dictionary = parser.data
 	var v: Variant = raw.get("version")
-	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or float(v) not in [1.0, 2.0, 3.0, float(VERSION)]:
+	if not typeof(v) in [TYPE_INT, TYPE_FLOAT] or float(v) not in [1.0, 2.0, 3.0, 4.0, float(VERSION)]:
 		return {}
 	if int(v) >= 3:
 		var encoded: Variant = raw.get("purchase_snapshot")
@@ -78,6 +79,7 @@ func _latest() -> Dictionary:
 		# All purchase snapshots disappeared on this installation. Keep offline play available.
 		saved.commerce = PurchaseLedger.EMPTY.duplicate(true)
 		saved.commerce.hold = true
+	legacy_backup_pending = saved.get("version", VERSION) == 4
 	return _normalize(saved)
 
 func _normalize(raw: Dictionary) -> Dictionary:
@@ -98,7 +100,10 @@ func _normalize(raw: Dictionary) -> Dictionary:
 				if key == "language" and value in ["en", "tr"]: out[key] = value
 				elif key == "quality" and value in ["low","standard","high"]: out[key] = value
 				elif key == "frame_rate" and value in ["default","auto","30","60","120"]: out[key] = value
+	out.sensitivity = clampi(out.sensitivity, 0, 2)
 	out.version = VERSION
+	if raw.get("cloud") is Dictionary and raw.cloud.get("owner") is String and raw.cloud.get("state") is Dictionary and raw.cloud.get("outbox") is Array:
+		out.cloud = raw.cloud.duplicate(true)
 	out.commerce = raw.get("commerce", PurchaseLedger.EMPTY).duplicate(true)
 	for key: String in ["achieved", "boss_types", "owned"]:
 		if not raw.get(key) is Array: continue
@@ -109,7 +114,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 	if raw.get("selected") is Dictionary:
 		for slot: String in MetaCatalog.DEFAULTS:
 			var id: Variant = raw.selected.get(slot)
-			if id is String and (id in out.owned or PurchaseLedger.owns(out.commerce, id)) and MetaCatalog.slot_of(id) == slot:
+			if id is String and (id in out.owned or PurchaseLedger.owns(out.commerce, id) or id in out.cloud.state.get("owned",[]) or (MetaCatalog.condition(id)=="starter_pack" and int(out.cloud.state.get("grants",{}).get("starter_pack",0))>0)) and MetaCatalog.slot_of(id) == slot:
 				out.selected[slot] = id
 	for key: String in ["records", "challenges"]:
 		if not raw.get(key) is Dictionary: continue
@@ -164,7 +169,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 	if raw.get("version") == 1:
 		out.stats.bosses = out.wins
 		_award_achievements(out, false)
-	if raw.get("version",VERSION) < VERSION:
+	if raw.get("version",VERSION) < 4:
 		for key: String in ["best","runs","wins","caught","kills","best_combo","records","challenges","stats","boss_types"]:
 			out.legacy[key] = out[key]
 			out[key] = INITIAL[key].duplicate(true) if INITIAL[key] is Dictionary or INITIAL[key] is Array else INITIAL[key]
@@ -263,9 +268,29 @@ func _unlock() -> void:
 			DirAccess.remove_absolute(directory)
 		lock_owner = ""
 
+func _backup_v4() -> bool:
+	var dest := path + ".v4-backup"
+	if _read(dest).get("version", 0) == 4: return true
+	var source := ""
+	var newest := -1
+	for suffix: String in ["", ".bak", ".intent", ".new"]:
+		var raw := _read(path + suffix)
+		if raw.get("version", 0) == 4 and int(raw.get("revision", 0)) > newest:
+			source = path + suffix
+			newest = int(raw.get("revision", 0))
+	if source.is_empty(): return true
+	last_error = DirAccess.copy_absolute(source, dest + ".new")
+	if last_error == OK and _read(dest + ".new").get("version", 0) != 4: last_error = ERR_FILE_CORRUPT
+	if last_error == OK: last_error = DirAccess.rename_absolute(dest + ".new", dest)
+	return last_error == OK
+
 func _begin() -> bool:
 	if not _lock(): return false
-	if not path.is_empty(): data = _latest()
+	if not path.is_empty():
+		data = _latest()
+		if legacy_backup_pending and not _backup_v4():
+			_unlock()
+			return false
 	last_error = OK
 	return true
 
@@ -328,7 +353,7 @@ func save() -> bool:
 	if not _begin():
 		data = previous.duplicate(true)
 		return false
-	for key: String in ["best","music","sfx","language","trained","station_trained","hold_trained","reduced_motion","damage_numbers","effects","shake","haptics","quality","frame_rate"]:
+	for key: String in ["best","music","sfx","language","trained","station_trained","hold_trained","reduced_motion","damage_numbers","effects","shake","haptics","quality","frame_rate","sensitivity","left_hand","remind_after"]:
 		if draft[key] != previous[key]:
 			data[key] = draft[key]
 	_award_achievements(data, true)
@@ -413,7 +438,7 @@ func record(run: RunSession) -> Dictionary:
 		var allowed := mini(participation,floori(float(data.short_run_credit_ms)/unit_ms))
 		quote.base -= participation-allowed
 		data.short_run_credit_ms -= allowed*unit_ms
-	var hundredths := int(data.crystal_fraction) % 100 + int(quote.base)*3*int(run.permanent.get("crystal_gain",0))
+	var hundredths := int(data.crystal_fraction) % 100 + int(quote.base)*roundi(Career.contribution("crystal_gain",int(run.permanent.get("crystal_gain",0))))
 	quote.base += floori(hundredths/100.0)
 	data.crystal_fraction = hundredths%100
 	data.crystals += int(quote.base)
@@ -445,6 +470,11 @@ func record(run: RunSession) -> Dictionary:
 	var opened: Array = data.owned.filter(func(item: String) -> bool: return not item in owned_before)
 	var natural := won or run.end_reason in [&"breach",&"timeout"]
 	var receipt := {"id": run.run_id, "base": quote.base, "total": int(data.crystals) - before, "bonus": "", "natural":natural and quote.engaged}
+	if not str(data.cloud.owner).is_empty() and (int(receipt.total)>0 or int(career_reward.credits)>0):
+		data.cloud.outbox.append({"kind":"award","id":run.run_id,"mode":id,"base":int(quote.base),"first":first>0,"badges":earned.duplicate(),
+			"battle":{"seconds":floori(run.elapsed),"hits":run.field.impacts,"kills":run.kills,"elites":run.elite_count,"bosses":run.boss_count,"sector":run.sector,"level":run.course.number if run.mode.family==&"campaign" else 0,"stars":career_reward.stars,"collector":run.station.stacks("collector")}})
+		data.credits -= int(career_reward.credits)
+		data.crystals -= int(receipt.total)
 	data.receipt = receipt
 	var result := {"total": receipt.total, "base": quote.base, "first": first, "achievements": earned, "opened": opened, "best": new_best}
 	result.merge(career_reward)
@@ -462,9 +492,10 @@ func buy_rank(id: String, expected: int) -> String:
 	var rank := Career.rank(data,id)
 	var family: Dictionary = Career.RULES.upgrades[id]
 	var price := Career.cost(id,rank)
-	if rank != expected or rank >= int(family.cap) or data.cleared < int(family.gate) or data.credits < price:
+	if rank != expected or rank >= int(family.cap) or data.cleared < int(family.gate) or credits_available() < price:
 		_unlock()
 		return "unavailable"
+	if data.credits < price: return _advance(id,"rank",rank,price)
 	data.credits -= price
 	data.upgrades[id] = rank+1
 	return "purchased" if _commit() else "save_error"
@@ -479,25 +510,34 @@ func gear_action(id: String, action: String, expected: Variant) -> String:
 	var tier := int(data.tuning.get(id,0))
 	match action:
 		"buy":
-			if id in data.gear or data.cleared < int(spec.gate) or data.credits < int(spec.price):
+			if id in data.gear or data.cleared < int(spec.gate) or credits_available() < int(spec.price):
 				_unlock()
 				return "unavailable"
+			if data.credits < int(spec.price): return _advance(id,"buy",tier,int(spec.price))
 			data.credits -= int(spec.price)
 			data.gear.append(id)
 		"tune":
 			var price := gear_tune_price(spec,tier)
-			if id not in data.gear or expected != tier or tier >= int(spec.tiers) or data.credits < price:
+			if id not in data.gear or expected != tier or tier >= int(spec.tiers) or credits_available() < price:
 				_unlock()
 				return "unavailable"
+			if data.credits < price: return _advance(id,"tune",tier,price)
 			data.credits -= price
 			data.tuning[id] = tier+1
+		"replace":
+			if not expected is Array or expected.size() != 2 or equipped != expected[0] or expected[1] not in equipped or id in equipped or id not in data.gear:
+				_unlock()
+				return "unavailable"
+			equipped[equipped.find(expected[1])] = id
 		"equip","remove":
 			if id not in data.gear or equipped != expected:
 				_unlock()
 				return "unavailable"
 			if action == "remove" and id in equipped and (not weapon or equipped.size()>1): equipped.erase(id)
 			elif action == "equip" and id not in equipped:
-				if equipped.size() >= limit: equipped.pop_back()
+				if equipped.size() >= limit:
+					_unlock()
+					return "choose_slot"
 				equipped.append(id)
 			else:
 				_unlock()
@@ -508,7 +548,7 @@ func gear_action(id: String, action: String, expected: Variant) -> String:
 	return "saved" if _commit() else "save_error"
 
 static func gear_tune_price(spec: Dictionary, tier: int) -> int:
-	return (maxi(100,int(spec.price))+50)*(tier+1)*(tier+1)
+	return roundi((maxi(100,int(spec.price))+70)*(1.2+1.35*tier+0.8*tier*tier))
 
 func buy(id: String) -> String:
 	if not _begin(): return "save_error"
@@ -517,12 +557,13 @@ func buy(id: String) -> String:
 	if MetaCatalog.slot_of(id).is_empty(): error = "unknown_item"
 	elif owns(id): error = "owned_item"
 	elif cost <= 0 or not MetaCatalog.condition(id).is_empty(): error = "locked_item"
-	elif not can_afford(id): error = "need_crystals"
+	elif local_funds() < cost: error = "need_crystals"
 	if not error.is_empty():
 		_unlock()
 		return error
-	if int(data.crystals) >= cost: data.crystals -= cost
-	else: data.commerce.spent = int(data.commerce.spent) + cost
+	var earned_used := mini(int(data.crystals), cost)
+	data.crystals -= earned_used
+	data.commerce.spent = int(data.commerce.spent) + cost - earned_used
 	data.owned.append(id)
 	_add(data.stats, "purchases", 1)
 	_award_achievements(data, true)
@@ -588,7 +629,9 @@ func failed_ad(tx: String) -> void:
 func settle_ad(tx: String, verifier: RewardVerifier) -> int:
 	var isolated := path.is_empty() or path.replace("\\","/").begins_with(OS.get_temp_dir().replace("\\","/")+"/")
 	var fixture := isolated and OS.has_feature("editor") and "--script" in OS.get_cmdline_args()
-	var native := verifier is AdMobRewardedProvider and AdPolicy.native_build()
+	var native := false
+	if verifier != null and AdPolicy.native_build():
+		native = (OS.get_name() == "Android" and verifier.get_script() == preload("res://scripts/ads/admob_provider.gd")) or (OS.get_name() == "iOS" and verifier.get_script() == preload("res://scripts/ads/ios_ads_provider.gd"))
 	if verifier == null or not (fixture or native) or not _begin(): return 0
 	var row: Dictionary = data.ad_transactions.get(tx,{})
 	if row.is_empty() or row.paid or row.failed or not verifier.accepts(tx,row.run):
@@ -600,25 +643,167 @@ func settle_ad(tx: String, verifier: RewardVerifier) -> int:
 	if data.receipt.get("id") == row.run: data.receipt.bonus = tx.sha256_text()
 	return amount if _commit() else 0
 
+func clear_device() -> bool:
+	if not _begin(): return false
+	if not str(data.cloud.owner).is_empty():
+		_unlock()
+		return false
+	# An explicit device reset clears gameplay. Store history survives to prevent replaying consumed purchases.
+	var ledger: Dictionary = data.commerce
+	var language := str(data.language)
+	data = INITIAL.duplicate(true)
+	data.commerce = ledger
+	data.language = language
+	return _commit()
+
+func drop_cloud_op(owner: String, id: String) -> bool:
+	if not _begin(): return false
+	if data.cloud.owner != owner:
+		_unlock()
+		return false
+	for op: Dictionary in data.cloud.outbox:
+		if op.id==id: _release_reserve(op)
+	data.cloud.outbox = data.cloud.outbox.filter(func(op: Dictionary) -> bool: return op.id != id)
+	return _commit()
+
+func detach_cloud() -> bool:
+	if not _begin(): return false
+	data.cloud = INITIAL.cloud.duplicate(true)
+	return _commit()
+
+func credits_available() -> int:
+	var total := int(data.credits)+int(data.cloud.state.get("credits",0))
+	for op: Dictionary in data.cloud.outbox:
+		if op.kind=="advance": total -= int(op.cost)-int(op.local)
+	return maxi(0,total)
+
+func _advance(item_id: String, action: String, rank: int, cost: int) -> String:
+	for op: Dictionary in data.cloud.outbox:
+		if op.kind=="advance" and op.item==item_id:
+			_unlock()
+			return "sync_pending"
+	if str(data.cloud.owner).is_empty() or cost>credits_available():
+		_unlock()
+		return "unavailable"
+	var local := mini(int(data.credits),cost)
+	data.credits -= local
+	data.cloud.outbox.append({"kind":"advance","id":Crypto.new().generate_random_bytes(16).hex_encode(),"item":item_id,"action":action,"rank":rank,"cost":cost,"local":local})
+	return "sync_pending" if _commit() else "save_error"
+
+func _release_reserve(op: Dictionary) -> void:
+	if op.kind=="advance": data.credits += int(op.local)
+	data.crystals += int(op.get("earned_reserved",0))
+	data.commerce.spent = maxi(0,int(data.commerce.spent)-int(op.get("paid_reserved",0)))
+
+func queue_spend(owner_id: String, item_id: String) -> bool:
+	if not _begin(): return false
+	var cost := MetaCatalog.price(item_id)
+	if owner_id.is_empty() or data.cloud.owner != owner_id or owns(item_id) or cost<=0 or not MetaCatalog.condition(item_id).is_empty():
+		_unlock()
+		return false
+	for op: Dictionary in data.cloud.outbox:
+		if op.kind=="spend":
+			if op.item==item_id: _unlock(); return true
+	var local := maxi(0,cost-cloud_funds())
+	if local>=cost or local>local_funds(): _unlock(); return false
+	var earned := mini(local,int(data.crystals))
+	data.crystals -= earned
+	data.commerce.spent += local-earned
+	data.cloud.outbox.append({"kind":"spend","id":Crypto.new().generate_random_bytes(16).hex_encode(),"item":item_id,"local":local,"earned_reserved":earned,"paid_reserved":local-earned})
+	return _commit()
+
+func equipment_snapshot() -> Dictionary:
+	return {"weapons":data.weapons.duplicate(),"modules":data.modules.duplicate(),"selected":data.selected.duplicate()}
+
+func cloud_snapshot(owner: String, state: Dictionary, completed_id: String = "", verified: Dictionary = {}, submitted_layout: Dictionary = {}) -> bool:
+	if owner.is_empty() or not state.get("stars") is Dictionary or not state.get("grants") is Dictionary or not _begin(): return false
+	if data.cloud.owner not in ["",owner]:
+		_unlock()
+		return false
+	if not verified.is_empty():
+		if not PurchaseLedger.record(data.commerce,verified.platform,verified.product,verified.digest,verified.quantity,verified.revoked):
+			_unlock()
+			return false
+		data.commerce.entries[verified.digest]["cloud_managed"] = true
+	data.cloud.owner = owner
+	if not completed_id.is_empty():
+		for op: Dictionary in data.cloud.outbox:
+			if op.id==completed_id and op.kind=="spend":
+				if state.get("waived",false): _release_reserve(op)
+				elif int(op.get("local",0))>0 and op.item not in data.owned: data.owned.append(op.item)
+		data.cloud.outbox = data.cloud.outbox.filter(func(op: Dictionary) -> bool: return op.id != completed_id)
+	if int(state.get("revision",0)) >= int(data.cloud.revision):
+		data.cloud.state = state.duplicate(true)
+		data.cloud.revision = int(state.revision)
+		for n: int in range(1,Career.count()+1):
+			var stars := maxi(int(data.stars.get(str(n),0)),_count(state.stars.get(str(n)),3))
+			if stars == 0: break
+			data.stars[str(n)] = stars
+		data.cleared = data.stars.size()
+		for id: String in Career.RULES.upgrades:
+			data.upgrades[id] = maxi(Career.rank(data,id),_count(state.get("upgrades",{}).get(id),Career.RULES.upgrades[id].cap))
+		for id: String in LoadoutStats.CATALOG.weapons.keys()+LoadoutStats.CATALOG.modules.keys():
+			if id in state.get("gear",[]) and id not in data.gear: data.gear.append(id)
+			if id in data.gear: data.tuning[id] = maxi(int(data.tuning.get(id,0)),_count(state.get("tuning",{}).get(id),3))
+		for badge: String in state.get("badges",[]):
+			if MetaCatalog.RULES.achievements.has(badge) and badge not in data.achieved: data.achieved.append(badge)
+		for item: String in MetaCatalog.EQUIPMENT.keys()+MetaCatalog.RULES.cosmetics.keys():
+			if MetaCatalog.condition(item) in data.achieved and item not in data.owned: data.owned.append(item)
+		if not submitted_layout.is_empty() and equipment_snapshot()==submitted_layout and state.get("layout") is Dictionary:
+			var layout: Dictionary=state.layout
+			for key: String in ["weapons","modules"]:
+				var catalog := LoadoutStats.CATALOG.weapons if key=="weapons" else LoadoutStats.CATALOG.modules
+				var slots := Career.weapon_slots(data.cleared) if key=="weapons" else Career.module_slots(data.cleared)
+				var chosen: Array=[]
+				for id: String in layout.get(key,[]):
+					if chosen.size()<slots and catalog.has(id) and id in data.gear and id not in chosen: chosen.append(id)
+				if not chosen.is_empty() or key=="modules": data[key]=chosen
+			for slot: String in data.selected:
+				var choice := str(layout.get("selected",{}).get(slot,""))
+				if MetaCatalog.slot_of(choice)==slot and owns(choice): data.selected[slot]=choice
+	return _commit()
+
+func cloud_funds() -> int:
+	return maxi(0,maxi(0,int(data.cloud.state.get("paid",0))) + maxi(0,int(data.cloud.state.get("earned",0))) - _cloud_reserved())
+
+func _cloud_reserved() -> int:
+	var amount := 0
+	for op: Dictionary in data.cloud.outbox:
+		if op.kind=="spend": amount+=MetaCatalog.price(op.item)-int(op.get("local",0))
+	return amount
+
+func earned_balance() -> int:
+	return int(data.crystals)+maxi(0,int(data.cloud.state.get("earned",0))-_cloud_reserved())
+
+func _cloud_owns(id: String) -> bool:
+	if id in data.cloud.state.get("owned",[]): return true
+	for product: String in ["remove_ads","starter_pack"]:
+		if int(data.cloud.state.get("grants",{}).get(product,0)) > 0 and (id==product or id in PurchaseLedger.PRODUCTS.data[product].get("items",[])): return true
+	return false
+
 func owns(id: String) -> bool:
-	return PurchaseLedger.owns(data.commerce,id) or (id in data.owned and MetaCatalog.condition(id) != "starter_pack")
+	return _cloud_owns(id) or PurchaseLedger.owns(data.commerce,id) or (id in data.owned and MetaCatalog.condition(id) != "starter_pack")
 
 func paid_balance() -> int:
 	return PurchaseLedger.balance(data.commerce)
 
 func crystal_balance() -> int:
-	return int(data.crystals) + paid_balance()
+	return local_funds() + cloud_funds()
+
+func local_funds() -> int:
+	return int(data.crystals) + (0 if data.commerce.hold else paid_balance())
 
 func can_afford(id: String) -> bool:
 	var cost := MetaCatalog.price(id)
-	return cost > 0 and (int(data.crystals) >= cost or (not data.commerce.hold and paid_balance() >= cost))
+	return cost > 0 and crystal_balance() >= cost
 
-func record_purchase(platform: String, id: String, digest: String, quantity: int, revoked: bool) -> bool:
+func record_purchase(platform: String, id: String, digest: String, quantity: int, revoked: bool, store_restore: bool = false) -> bool:
 	if not _begin(): return false
 	var before: Dictionary = data.commerce.entries.get(digest, {}).duplicate(true)
 	if not PurchaseLedger.record(data.commerce,platform,id,digest,quantity,revoked):
 		_unlock()
 		return false
+	if store_restore and PurchaseLedger.PRODUCTS.data[id].kind=="permanent": data.commerce.entries[digest].erase("cloud_managed")
 	if not path.is_empty() and not FileAccess.file_exists(path + ".purchase-history"):
 		var marker := FileAccess.open(path + ".purchase-history",FileAccess.WRITE)
 		if marker == null:

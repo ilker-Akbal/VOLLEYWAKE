@@ -2,6 +2,8 @@ class_name CollectionPreview
 extends Control
 
 var looks: Dictionary = MetaCatalog.DEFAULTS.duplicate()
+var fitted: StationController
+var shield_visible := true
 var animated := true
 var quality := "standard"
 var t := 0.0
@@ -40,17 +42,32 @@ func _draw() -> void:
 		draw_line(p+ray*147,p+ray*(154 if i%3==0 else 150),Ink.LINE,2,true)
 	CollectionArt.core(self,p,74,looks.core,t,false)
 	var aim := -0.65+t*0.75
-	var half := 0.20*eq.arc_scale
-	draw_arc(p,128,aim-half,aim+half,42,Ink.LINE,14,true)
-	draw_arc(p,133,aim-half,aim+half,42,Ink.TEAL,4,true)
-	CollectionArt.shield(self,p,128,aim,half,looks.shield,eq.silhouette,Ink.TEAL)
-	var row := MetaCatalog.theme(looks.core)
-	if row >= 0:
-		PremiumArt.guard(self,p,128,aim,half,row,t,quality)
-		var part := fmod(t,6.0)/1.5
-		var phase := fmod(part,1.0)
-		if phase < 0.55:
-			PremiumArt.stamp(self,row,2+floori(part),p-Vector2(143,0),Vector2.ONE*(52+60*phase),1-phase/0.55)
+	var half := fitted.half_arc() if fitted else 0.20*eq.arc_scale
+	if shield_visible:
+		draw_arc(p,128,aim-half,aim+half,42,Ink.LINE,14,true)
+		draw_arc(p,133,aim-half,aim+half,42,Ink.TEAL,4,true)
+		CollectionArt.shield(self,p,128,aim,half,looks.shield,eq.silhouette,Ink.TEAL)
+		var row := MetaCatalog.theme(looks.core)
+		if row >= 0:
+			PremiumArt.guard(self,p,128,aim,half,row,t,quality)
+			var part := fmod(t,6.0)/1.5
+			var phase := fmod(part,1.0)
+			if phase < 0.55:
+				PremiumArt.stamp(self,row,2+floori(part),p-Vector2(143,0),Vector2.ONE*(52+60*phase),1-phase/0.55)
+	if fitted:
+		var direction := Vector2.from_angle(aim)
+		for id: String in fitted.weapons:
+			var mount := LoadoutStats.mount(id,direction,t,int(t*8))
+			var tint: Color = OrdnanceArt.COLORS[ArsenalSpec.WEAPON_ORDER.find(id)]
+			if id == "tesla" or id == "drone_gun":
+				draw_circle(p+mount,11,tint)
+				draw_arc(p+mount,16,aim,aim+4.6,16,Ink.PAPER,2,true)
+			else:
+				draw_line(p+mount-direction*23,p+mount,tint,9,true)
+		if fitted.stacks("blades"):
+			for i: int in 3:
+				var at := p+Vector2.from_angle(t+i*TAU/3)*112
+				draw_line(at,at+direction*18,Ink.GOLD,5,true)
 	var u := Vector2.from_angle(aim)
 	draw_set_transform(p+u*(162+fmod(t*46,110)),aim)
 	var trail_row := MetaCatalog.trail_theme(looks)

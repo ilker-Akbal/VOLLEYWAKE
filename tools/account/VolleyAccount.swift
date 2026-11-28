@@ -101,6 +101,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
 @_cdecl("vw_account_info") func accountInfo(_ key:UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
     let name=String(cString:key)
     let get: @MainActor () -> String = {
+        if name=="textScale" { return String(Double(UIFontMetrics.default.scaledValue(for: 20))/20.0) }
         _ = Account.shared
         guard let app=FirebaseApp.app() else {return ""}
         if name=="project" { return app.options.projectID ?? "" }

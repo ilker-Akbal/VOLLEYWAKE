@@ -6,7 +6,7 @@ var view: SubViewport
 var failed: Array[String] = []
 var seen: Dictionary = {}
 var calls := 0
-var output := ProjectSettings.globalize_path("res://build/release/1.0.0/qa/languages")
+var output := ProjectSettings.globalize_path("res://build/release/1.0.0-build14/qa/languages")
 
 func _initialize() -> void: call_deferred("exercise")
 
@@ -33,7 +33,7 @@ func screen(lang: String, name_: String, node: Node) -> void:
 			for line: String in text.split("\n"):
 				check(font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x <= c.size.x+2,lang+"/"+name_+" button "+text)
 	seen[lang+"/"+name_] = count
-	if "--images" in OS.get_cmdline_user_args() and name_ in ["menu","settings","store","restore","map","arsenal","battle"]:
+	if "--images" in OS.get_cmdline_user_args() and name_ in ["menu","settings","store","restore","map","loadout","appearance","upgrades","defense","account_options","battle"]:
 		await RenderingServer.frame_post_draw
 		check(view.get_texture().get_image().save_png(output+"/"+lang+"-"+name_+".png")==OK,"save "+name_)
 
@@ -65,10 +65,19 @@ func exercise() -> void:
 		check(TranslationServer.get_locale().get_slice("_",0)==lang and ProfileStore.new(file).data.language==lang,"runtime change + persisted "+lang)
 		game.ui.overlay.render(&"",false);game.ui.refresh(false)
 		await screen(lang,"menu",game.ui.menu)
-		for page: String in ["settings","about","display_options","map","upgrades","arsenal","missions","history","modes","hangar","challenges","achievements","store"]:
+		for page: String in ["settings","audio_options","control_options","language_options","account_options","about","display_options","map","upgrades","arsenal","missions","history","modes","hangar","challenges","achievements","store"]:
 			if page == "store": game.ui.overlay.store.open()
 			game.ui.overlay.render(StringName(page),false)
 			await screen(lang,page,game.ui.overlay)
+		game._command(&"hangar")
+		for tab: String in ["loadout","upgrades","appearance"]:
+			game.ui.overlay.collection.hangar._tab(tab)
+			await screen(lang,tab,game.ui.overlay)
+		game.ui.overlay.collection.hangar._category("equipment")
+		await screen(lang,"defense",game.ui.overlay)
+		game.ui.overlay.collection.hangar._category("weapons")
+		game.ui.overlay.store.open()
+		game.ui.overlay.render(&"store",false)
 		game.ui.overlay.store._select("remove_ads")
 		await screen(lang,"remove_ads",game.ui.overlay)
 		game.ui.overlay.store._back()
@@ -79,6 +88,15 @@ func exercise() -> void:
 		game.ui.overlay.render(&"choose",false);await screen(lang,"draft",game.ui.overlay)
 		game.run.end_early();game.ui.overlay.render(&"result",false);await screen(lang,"result",game.ui.overlay)
 		game._command(&"menu")
+	UIKit.text_scale=1.5
+	view.size=Vector2i(720,1280)
+	game.ui.overlay.store.open()
+	game.ui.overlay.render(&"store",false)
+	await screen("tr","store-large",game.ui.overlay)
+	game.ui.overlay.collection.hangar.switch("loadout")
+	game.ui.overlay.render(&"hangar",false)
+	await screen("tr","hangar-large",game.ui.overlay)
+	UIKit.text_scale=1.0
 	for suffix: String in ["",".bak",".new",".intent",".purchase-history"]:
 		if FileAccess.file_exists(file+suffix):DirAccess.remove_absolute(file+suffix)
 	var f:=FileAccess.open(output+"/screens.json",FileAccess.WRITE)

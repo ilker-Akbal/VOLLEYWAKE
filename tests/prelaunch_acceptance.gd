@@ -1,0 +1,167 @@
+extends SceneTree
+
+const RULES := preload("res://resources/balance/arcade.tres")
+var checked := 0
+var errors := 0
+
+class AdHandle extends RefCounted:
+	func destroy(_token: int) -> void: pass
+
+func check(condition: bool, label: String) -> void:
+	checked += 1
+	if not condition:
+		errors += 1
+		printerr("BUILD14 FAIL ",label)
+
+func fresh() -> RunSession:
+	var r := RunSession.new(RULES)
+	r.start(4014,false)
+	r.director.formation([],0,12,0,5,1,0)
+	return r
+
+func input_and_time() -> void:
+	var r := fresh()
+	var rect := Rect2(0,700,500,80)
+	var down := InputEventScreenTouch.new()
+	down.position = rect.get_center()
+	down.pressed = true
+	var old := r.station.barrel
+	check(r.strip_pointer(down,rect,1,false) and r.station.firing and is_equal_approx(old,r.station.barrel),"first touch preserves aim")
+	var second := InputEventScreenTouch.new()
+	second.index=2
+	second.position=down.position
+	second.pressed=true
+	r.strip_pointer(second,rect,1,false)
+	check(r.pointer.owner==0,"second finger ignored")
+	r.pause()
+	var elapsed:=r.elapsed
+	var delay:=r.director.delay
+	var rng:=r.rng.state
+	r.resume()
+	for frame: int in 110: r.tick(1.0/60)
+	check(r.state==RunSession.State.RESUMING and r.elapsed==elapsed and r.director.delay==delay and r.rng.state==rng and not r.station.firing,"clock AI and fire freeze during countdown")
+	r.pause()
+	for frame: int in 181: r.tick(1.0/60)
+	check(r.state==RunSession.State.PAUSED and r.elapsed==elapsed,"interrupted countdown cannot resume")
+	r.resume()
+	for frame: int in 182: r.tick(1.0/60)
+	check(r.active() and not r.station.firing,"fresh press required")
+	r._offer()
+	r.pause()
+	r.resume()
+	check(r.state==RunSession.State.CHOOSING,"interrupted draft restored")
+
+func projectiles() -> void:
+	for tier: int in range(1,5):
+		var r:=fresh()
+		var ends: Array[Vector2]=[]
+		r.field.link.connect(func(_a: Vector2,b: Vector2)->void: ends.append(b))
+		for i: int in 9:
+			var e:=r.director.spawn(WaveDirector.HEAVY,Vector2(190+24*i,20))
+			e.health=1000
+		r.field.beam(Vector2.ZERO,r.director.enemies[0],r.director,12,false,true,100,true,"tesla",Vector2.INF,LoadoutStats.targets(tier))
+		var hits:=0
+		for e: OrbitEnemy in r.director.enemies:
+			if e.health<1000: hits+=1; check(ends.count(e.pos)==1,"one link per damaged target")
+		check(hits==[3,5,6,7][tier-1] and ends.size()==hits and r.field.direct_impacts==1,"Tesla unique targets and single direct charge")
+		var dead:=r.director.enemies[0]
+		dead.health=0
+		r.field.beam(Vector2.ZERO,dead,r.director,10,false,true,0,false,"beam")
+		check(r.field.direct_impacts==1 and r.field.impacts==1,"no phantom beam hit")
+	var r:=fresh()
+	r.field.launch(Vector2.ZERO,Vector2.RIGHT,LoadoutStats.CATALOG.weapons.missiles,"missiles",5,false,null,1,{})
+	var bolt:=r.field.shots[0]
+	r.field.step(0.01,r.station,r.director)
+	check(bolt.target==null,"launch without lock")
+	var a:=r.director.spawn(WaveDirector.HEAVY,Vector2(270,140))
+	for i: int in 10: r.field.step(0.016,r.station,r.director)
+	check(bolt.target==a and bolt.velocity.y>0,"late moving off-axis target acquired and curved toward")
+	var b:=r.director.spawn(WaveDirector.HEAVY,Vector2(320,-20))
+	a.pos=Vector2(1400,0)
+	r.field.step(0.016,r.station,r.director)
+	check(bolt.target==b,"out-of-range lock replaced")
+	b.id+=100
+	b.health=0
+	r.field.step(0.016,r.station,r.director)
+	check(bolt.target!=b and bolt.target_serial!=b.id,"reused birth id cannot retain dead lock")
+	for id: String in LoadoutStats.CATALOG.weapons:
+		for n: int in range(1,4):
+			check(LoadoutStats.damage(id,n+1,0,{},{})>LoadoutStats.damage(id,n,0,{},{}) and LoadoutStats.interval(id,n+1,{},{})<LoadoutStats.interval(id,n,{},{}),id+" weapon rank "+str(n))
+	for id: String in LoadoutStats.CATALOG.modules:
+		for n: int in range(1,4): check(not is_equal_approx(LoadoutStats.module_value(id,n),LoadoutStats.module_value(id,n+1)),id+" module rank "+str(n))
+	var director:=r.director
+	director.pending_splits.append({"point":Vector2(340,0),"left":0.08})
+	director.stop_reinforcements()
+	check(not director.reinforcements and not director.completed() and director.quota==director.spawned,"finite cleanup keeps hatch obligation")
+
+func wallet() -> void:
+	var p:=ProfileStore.new("")
+	p.data.crystals=60
+	check(p.record_purchase("android","crystals_100","a".repeat(64),1,false),"signed-fact fixture")
+	p.data.commerce.spent=50
+	check(p.crystal_balance()==110 and p.buy("trail_dots")=="purchased" and p.crystal_balance()==10 and p.data.crystals==0,"spend 100 from 60+50")
+	check(p.buy("trail_dots")=="owned_item" and p.crystal_balance()==10,"duplicate local spend")
+	var state:={"revision":1,"stars":{},"grants":{},"paid":50,"earned":0}
+	var mixed:=ProfileStore.new("")
+	mixed.data.crystals=60
+	check(mixed.cloud_snapshot("player",state) and mixed.queue_spend("player","trail_dots") and mixed.crystal_balance()==10,"legacy plus cloud reserve")
+	var op: Dictionary=mixed.data.cloud.outbox.front()
+	check(mixed.queue_spend("player","trail_dots") and mixed.data.cloud.outbox.size()==1,"duplicate queued item")
+	check(mixed.drop_cloud_op("player",op.id) and mixed.crystal_balance()==110,"conflicting debit releases escrow")
+	for ios: bool in [false,true]:
+		for closed_first: bool in [false,true]:
+			var store:=ProfileStore.new("")
+			var tx:="txn14"
+			store.data.ad_transactions[tx]={"run":"run14","amount":4,"paid":false,"failed":false}
+			var provider: RewardedProvider=IOSAdsProvider.new() if ios else AdMobRewardedProvider.new()
+			if ios:
+				var apple:=provider as IOSAdsProvider
+				apple.present(7,tx,"run14")
+				if closed_first: apple._event("reward_closed",7,0); apple._release_closed(7)
+			else:
+				var android:=provider as AdMobRewardedProvider
+				android.rewarded=AdHandle.new()
+				android.transactions[7]={"tx":tx,"run":"run14","closed":false,"earned":false}
+				if closed_first: android._closed(7); android._release_closed(7)
+			check(store.settle_ad(tx,provider)==0,"close without earn never pays")
+			if ios: (provider as IOSAdsProvider)._event("reward_earned",7,0)
+			else: (provider as AdMobRewardedProvider)._reward(7,{})
+			check(store.settle_ad(tx,provider)==4 and store.settle_ad(tx,provider)==0,"native adapter callback pays once")
+			if not ios: (provider as AdMobRewardedProvider).rewarded=null
+
+func old_profile() -> void:
+	var folder:=OS.get_temp_dir()+"/volley-v4-"+Crypto.new().generate_random_bytes(8).hex_encode()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path:=folder+"/profile.json"
+	var old:=ProfileStore.INITIAL.duplicate(true)
+	old.erase("cloud")
+	old.version=4
+	old.language="tr"
+	old.crystals=60
+	old.stars={"1":3}
+	old.cleared=1
+	old.owned.append("trail_twin")
+	old.selected.trail="trail_twin"
+	var book:=PurchaseLedger.EMPTY.duplicate(true)
+	PurchaseLedger.record(book,"ios","remove_ads","b".repeat(64),1,false)
+	old.erase("commerce")
+	old.purchase_snapshot=JSON.stringify(book)
+	old.purchase_checksum=String(old.purchase_snapshot).sha256_text()
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	var original:=FileAccess.get_sha256(path)
+	var store:=ProfileStore.new(path)
+	check(store.save() and FileAccess.get_sha256(path+".v4-backup")==original,"exact schema 4 generation backed up")
+	var reopened:=ProfileStore.new(path)
+	check(reopened.data.language=="tr" and reopened.data.crystals==60 and reopened.data.selected.trail=="trail_twin" and int(reopened.data.stars["1"])==3 and reopened.owns("remove_ads"),"old rights appearance wallet and stars recovered")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+name)
+	DirAccess.remove_absolute(folder)
+
+func _initialize()->void:
+	old_profile()
+	input_and_time()
+	projectiles()
+	wallet()
+	print("PRELAUNCH checks=",checked," failed=",errors)
+	quit(int(errors>0))

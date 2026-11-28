@@ -45,6 +45,7 @@ public final class VolleyAccount extends GodotPlugin {
         return new HashSet<>(Arrays.asList(new SignalInfo("account_event",String.class,String.class)));
     }
     private void event(String kind,String data) { emitSignal("account_event",kind,data); }
+    @UsedByGodot public double textScale() { return activity.getResources().getConfiguration().fontScale; }
     @UsedByGodot public boolean configured() { return auth != null; }
     @UsedByGodot public String projectId() { return project; }
     @UsedByGodot public String userId() { FirebaseUser u=auth==null?null:auth.getCurrentUser(); return u==null?"":u.getUid(); }

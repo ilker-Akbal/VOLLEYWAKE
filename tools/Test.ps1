@@ -1,13 +1,13 @@
 param([ValidateSet('all','unit','smoke','full','soak')] [string] $Suite = 'all', [switch] $Visual)
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
-$qa = Get-BuildDirectory 'release/1.0.0/qa'
+$qa = Get-BuildDirectory 'release/1.0.0-build14/qa'
 Invoke-ProjectImport
 $entries = switch ($Suite) {
     'unit' { 'station_suite'; 'enemy_ai'; 'phase_ten' }
     'smoke' { 'station_suite'; 'store_flow' }
     'soak' { 'campaign_routes'; 'ladder_soak'; 'combat_memory' }
-    default { 'station_suite'; 'enemy_ai'; 'phase_ten'; 'phase_ten_profile'; 'campaign_routes'; 'ladder_soak'; 'combat_memory'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
+    default { 'prelaunch_acceptance'; 'release_languages'; 'station_suite'; 'enemy_ai'; 'phase_ten'; 'phase_ten_profile'; 'campaign_routes'; 'ladder_soak'; 'combat_memory'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
 }
 foreach ($entry in $entries) {
     $log = Join-Path $qa ($entry + '.log')

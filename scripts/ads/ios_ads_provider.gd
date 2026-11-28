@@ -5,6 +5,7 @@ var native: Object
 var permitted := false
 var receipts: Dictionary = {}
 var proofs: Dictionary = {}
+var closed_receipts: Dictionary = {}
 
 func _init() -> void:
 	if Engine.has_singleton("VolleyIOSAds"):
@@ -45,7 +46,7 @@ func _event(kind: String, token: int, value: int) -> void:
 		"reward_loaded": loaded.emit(token)
 		"reward_failed": load_failed.emit(token,value)
 		"reward_shown","reward_closed","reward_earned","reward_show_failed":
-			var item: Dictionary = receipts.get(token,{})
+			var item: Dictionary = receipts.get(token,closed_receipts.get(token,{}))
 			if item.is_empty(): return
 			match kind:
 				"reward_shown": showed.emit(item.tx)
@@ -55,6 +56,7 @@ func _event(kind: String, token: int, value: int) -> void:
 				"reward_earned":
 					if item.earned: return
 					item.earned = true
+					closed_receipts.erase(token)
 					proofs[item.tx] = item.run
 					earned.emit(item.tx)
 				"reward_closed":
@@ -62,8 +64,16 @@ func _event(kind: String, token: int, value: int) -> void:
 					item.closed = true
 					dismissed.emit(item.tx)
 					var tree := Engine.get_main_loop() as SceneTree
-					tree.create_timer(30.0).timeout.connect(func() -> void: receipts.erase(token))
+					tree.create_timer(30.0).timeout.connect(_release_closed.bind(token))
 			if item.earned and item.closed: receipts.erase(token)
+
+func _release_closed(token: int) -> void:
+	var item: Dictionary = receipts.get(token,{})
+	if item.is_empty(): return
+	receipts.erase(token)
+	if not item.earned:
+		closed_receipts[token] = item
+		if closed_receipts.size()>32: closed_receipts.erase(closed_receipts.keys()[0])
 
 func accepts(tx: String, run_id: String) -> bool: return proofs.get(tx) == run_id
 func acknowledged(tx: String) -> void: proofs.erase(tx)
@@ -72,4 +82,5 @@ func shutdown() -> void:
 		native.disconnect("ad_event",_event)
 		send("stop")
 	receipts.clear()
+	closed_receipts.clear()
 	proofs.clear()

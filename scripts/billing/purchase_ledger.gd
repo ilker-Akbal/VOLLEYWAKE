@@ -55,12 +55,12 @@ static func record(book: Dictionary, platform: String, id: String, digest: Strin
 
 static func owns(book: Dictionary, id: String) -> bool:
 	for row: Dictionary in book.entries.values():
-		if row.grant == "granted" and row.get("listed",true) and (row.product == id or id in row.items) and PRODUCTS.data[row.product].kind == "permanent":
+		if not row.get("cloud_managed",false) and row.grant == "granted" and row.get("listed",true) and (row.product == id or id in row.items) and PRODUCTS.data[row.product].kind == "permanent":
 			return true
 	return false
 
 static func balance(book: Dictionary) -> int:
 	var total := -int(book.spent)
 	for row: Dictionary in book.entries.values():
-		if row.grant == "granted": total += int(row.crystals)
+		if not row.get("cloud_managed",false) and row.grant == "granted": total += int(row.crystals)
 	return maxi(0,total)

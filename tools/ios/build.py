@@ -126,7 +126,7 @@ def main():
     ):
         if int(output.split(".")[0]) < 26:
             parser.error("Xcode and the iOS SDK must both be 26 or later")
-    dest = (args.output or ROOT / "build/release/1.0.0/ios" / args.mode).resolve()
+    dest = (args.output or ROOT / "build/release/1.0.0-build14/ios" / args.mode).resolve()
     dest.mkdir(parents=True, exist_ok=True)
     if any(dest.iterdir()):
         parser.error(
@@ -289,6 +289,13 @@ def main():
     if config_b64:
         import base64
         options = plistlib.loads(base64.b64decode(config_b64,validate=True))
+        for kind in ("UserID", "GameplayContent", "PurchaseHistory", "EmailAddress"):
+            priv["NSPrivacyCollectedDataTypes"].append({
+                "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataType"+kind,
+                "NSPrivacyCollectedDataTypeLinked": True, "NSPrivacyCollectedDataTypeTracking": False,
+                "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
+            })
+        generated.write_bytes(plistlib.dumps(priv))
         if options.get("BUNDLE_ID") != cfg["bundle_id"] or not all(options.get(k) for k in ("PROJECT_ID","CLIENT_ID","REVERSED_CLIENT_ID","API_KEY","GOOGLE_APP_ID")):
             raise ValueError("Firebase iOS OAuth configuration must match the exact bundle")
         (shared / "GoogleService-Info.plist").write_bytes(plistlib.dumps(options))

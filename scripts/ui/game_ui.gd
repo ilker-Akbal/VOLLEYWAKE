@@ -83,12 +83,12 @@ func refresh(animate: bool = true) -> void:
 	var in_menu := run.state == RunSession.State.MENU
 	menu.visible = in_menu
 	hud.visible = not in_menu
-	pause_button.visible = run.active()
+	pause_button.visible = run.active() or run.state == RunSession.State.RESUMING
 	pause_button.accessibility_name = tr(&"pause")
 	hud.queue_redraw()
 	if in_menu:
 		_menu()
-	if overlay.shown in [&"history",&"map",&"upgrades",&"arsenal",&"missions",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	if overlay.shown in [&"audio_options",&"control_options",&"language_options",&"account_options",&"history",&"map",&"upgrades",&"arsenal",&"missions",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
 		overlay.render(overlay.shown, false)
 		return
 	var page: StringName = &""
@@ -109,7 +109,7 @@ func _menu() -> void:
 	var accent := Color(str(course.world.color))
 	UIKit.label(menu,"VOLLEYWAKE",Rect2(60,35,413,104),Ink.DISPLAY,74,Ink.PAPER)
 	UIKit.label(menu,tr("credits"),Rect2(488,40,190,36),Ink.MONO,23,Ink.GOLD)
-	UIKit.label(menu,str(profile.data.credits),Rect2(487,78,188,65),Ink.DISPLAY,48,Ink.PAPER)
+	UIKit.label(menu,str(profile.credits_available()),Rect2(487,78,188,65),Ink.DISPLAY,48,Ink.PAPER)
 	UIKit.label(menu,tr("crystals"),Rect2(686,40,190,36),Ink.MONO,23,Ink.TEAL)
 	UIKit.label(menu,str(profile.crystal_balance()),Rect2(685,78,187,65),Ink.DISPLAY,48,Ink.PAPER)
 	var gear := UIKit.button(menu,"",Rect2(896,36,120,118),send.bind(&"settings"))
@@ -129,6 +129,11 @@ func _menu() -> void:
 	UIKit.line(menu,Rect2(64,y-12,952,7))
 	if local_cleared>0: UIKit.line(menu,Rect2(64,y-12,952.0*local_cleared/world_size,7),accent)
 	UIKit.label(menu,tr("lvl")%course.number+"   /   "+tr("obj_"+course.objective),Rect2(64,y+13,952,65),Ink.BODY,39,Ink.PAPER)
+	var star_text := UIKit.label(menu,course.mastery_text(),Rect2(64,y-154,950,66),Ink.BODY,26,Ink.MUTED)
+	star_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if overlay.account and overlay.account.uid.is_empty() and int(profile.data.stats.get("meaningful",0)) >= 3 and Time.get_unix_time_from_system() >= int(profile.data.remind_after):
+		UIKit.button(menu,tr("save_progress"),Rect2(64,536,650,110),send.bind(&"account_options"))
+		UIKit.button(menu,tr("dismiss_save"),Rect2(730,536,286,110),send.bind(&"dismiss_save"))
 	var battle := UIKit.button(menu,tr("battle"),Rect2(64,y+92,952,138),send.bind(&"play"),true,70)
 	battle.name = "Play"
 	for i: int in 2:

@@ -9,8 +9,8 @@ param(
 . (Join-Path $PSScriptRoot 'python.ps1')
 . (Join-Path $PSScriptRoot 'admob/sdk.ps1')
 $sdk = if ($AndroidSdkRoot) { (Resolve-Path -LiteralPath $AndroidSdkRoot).Path } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Get-ProjectAndroidSdk }
-$qa = Get-BuildDirectory 'release/1.0.0/qa/bundles'
-$dest = Get-BuildDirectory 'release/1.0.0/android'
+$qa = Get-BuildDirectory 'release/1.0.0-build14/qa/bundles'
+$dest = Get-BuildDirectory 'release/1.0.0-build14/android'
 $verify = @("$PSScriptRoot/admob/verify_bundles.py",'--qa',$qa,'--build-tools',(Join-Path $sdk 'build-tools/36.0.0'))
 if ($LocalVerification) {
     & "$PSScriptRoot/Export.ps1" -Target Production -AndroidSdkRoot $sdk
@@ -42,7 +42,7 @@ try {
     $source = Join-Path $work 'source'
     $gradle = Get-BuildDirectory 'phase-6/gradle-cache'
     & (Join-Path $source 'tools/Export.ps1') -Target Production -PublisherSigning -EnableLive:([bool]$settings.enable_ads) -EnableProductionCheckout:([bool]$settings.enable_billing) -GradleHome $gradle -AndroidSdkRoot $sdk
-    $bundle = Join-Path $source 'build/release/1.0.0/android/VOLLEYWAKE-production-publisher.aab'
+    $bundle = Join-Path $source 'build/release/1.0.0-build14/android/VOLLEYWAKE-production-publisher.aab'
     $argsVerify = $verify + @('--bundle',$bundle)
     if ($settings.enable_ads) { $argsVerify += '--live' }
     if ($settings.enable_billing) { $argsVerify += '--checkout' }
