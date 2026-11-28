@@ -207,7 +207,7 @@ def verify_signed_app(app, cfg, identifier, identity, work, label):
         raise ValueError(f"{label} application provenance mismatch")
     if os.getenv("IOS_FIREBASE_CONFIG_B64"):
         signed = plistlib.loads(call(f"Read {label} signed entitlements",
-                                     ["codesign", "--display", "--entitlements", "-", app], private=True))
+                                     ["codesign", "--display", "--entitlements", "-", "--xml", app], private=True))
         if ("Default" not in signed.get("com.apple.developer.applesignin", [])
                 or signed.get("application-identifier") != embedded["Entitlements"]["application-identifier"]
                 or signed.get("com.apple.developer.team-identifier") != cfg["team_id"]):

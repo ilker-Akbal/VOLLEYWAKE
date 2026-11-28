@@ -56,9 +56,12 @@ class TestFlightInputs(unittest.TestCase):
                                {"com.apple.developer.team-identifier": "other"}):
                     signed = {**self.profile["Entitlements"], **change}
                     with self.subTest(change=change), patch.object(testflight, "call", side_effect=[
-                            plistlib.dumps(self.profile), plistlib.dumps(signed)]):
+                            plistlib.dumps(self.profile), plistlib.dumps(signed)]) as invoke:
                         with self.assertRaisesRegex(ValueError, "signature must grant"):
                             testflight.verify_signed_app(app, self.cfg, identifier, "", app, "Archive")
+                        invoke.assert_called_with("Read Archive signed entitlements",
+                                                  ["codesign", "--display", "--entitlements", "-", "--xml", app],
+                                                  private=True)
 
     def test_spark_manifest_only_declares_identity_data(self):
         from build import account_data_types
