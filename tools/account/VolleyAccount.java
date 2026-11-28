@@ -22,6 +22,7 @@ import org.godotengine.godot.plugin.*;
 
 public final class VolleyAccount extends GodotPlugin {
     private FirebaseAuth auth;
+    private boolean cloudTransactions;
     private String webClient = "", project = "";
     private final Activity activity;
     public VolleyAccount(Godot godot) {
@@ -32,6 +33,7 @@ public final class VolleyAccount extends GodotPlugin {
             JSONObject config = new JSONObject(scanner.next());
             webClient = config.getString("web");
             project = config.getString("project");
+            cloudTransactions = config.optBoolean("cloud_transactions", false);
             FirebaseOptions options = new FirebaseOptions.Builder().setProjectId(project)
                 .setApiKey(config.getString("key")).setApplicationId(config.getString("app")).build();
             FirebaseApp app;
@@ -47,19 +49,27 @@ public final class VolleyAccount extends GodotPlugin {
     private void event(String kind,String data) { emitSignal("account_event",kind,data); }
     @UsedByGodot public double textScale() { return activity.getResources().getConfiguration().fontScale; }
     @UsedByGodot public boolean configured() { return auth != null; }
+    @UsedByGodot public boolean cloudEnabled() { return cloudTransactions; }
     @UsedByGodot public String projectId() { return project; }
     @UsedByGodot public String userId() { FirebaseUser u=auth==null?null:auth.getCurrentUser(); return u==null?"":u.getUid(); }
     @UsedByGodot public boolean anonymous() { return auth!=null && auth.getCurrentUser()!=null && auth.getCurrentUser().isAnonymous(); }
     private void failure(Exception error) {
         event("error",error instanceof FirebaseAuthUserCollisionException ? "account_conflict" : "account_unavailable");
     }
+    private void finishDeletion() {
+        FirebaseUser current=auth.getCurrentUser();
+        if (current==null) { event("error","account_unavailable"); return; }
+        if (cloudTransactions) { event("delete_ready",current.getUid()); return; }
+        current.delete().addOnSuccessListener(unused -> event("signed_out","")).addOnFailureListener(this::failure);
+    }
     private void complete(Task<AuthResult> task,boolean deleting) {
         task.addOnSuccessListener(result -> {
-            if (deleting && result.getCredential() instanceof OAuthCredential) {
+            if (deleting && result.getCredential() instanceof OAuthCredential && "apple.com".equals(result.getCredential().getProvider())) {
                 String token=((OAuthCredential)result.getCredential()).getAccessToken();
                 if (token==null) { event("error","account_unavailable"); return; }
-                auth.revokeAccessToken(token).addOnSuccessListener(unused -> event("delete_ready",userId())).addOnFailureListener(this::failure);
-            } else event(deleting?"delete_ready":"signed_in",userId());
+                auth.revokeAccessToken(token).addOnSuccessListener(unused -> finishDeletion()).addOnFailureListener(this::failure);
+            } else if (deleting) finishDeletion();
+            else event("signed_in",userId());
         }).addOnFailureListener(this::failure);
     }
     private void google(FirebaseUser current,boolean deleting) {
@@ -95,7 +105,7 @@ public final class VolleyAccount extends GodotPlugin {
                 boolean deleting="delete".equals(action);
                 if (deleting && current==null) { event("error","account_unavailable"); return; }
                 if (deleting && current.isAnonymous()) {
-                    current.getIdToken(true).addOnSuccessListener(t -> event("delete_ready",current.getUid())).addOnFailureListener(this::failure);
+                    current.getIdToken(true).addOnSuccessListener(t -> finishDeletion()).addOnFailureListener(this::failure);
                     return;
                 }
                 boolean apple="apple".equals(action) || (deleting && current.getProviderData().stream().anyMatch(p -> "apple.com".equals(p.getProviderId())));

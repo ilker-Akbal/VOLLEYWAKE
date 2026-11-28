@@ -44,6 +44,9 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         raise ValueError("Production checkout needs the production preset")
     if (production_checkout or enable_live) and not os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"):
         raise ValueError("Publisher release requires the Firebase configuration matching this package")
+    cloud_transactions = os.getenv("VOLLEY_CLOUD_TRANSACTIONS") == "1"
+    if production_checkout and not cloud_transactions:
+        raise ValueError("Store checkout requires the deployed transaction service")
     public_key = ""
     if license_checkout or production_checkout:
         sys.path.insert(0, str(ROOT / "tools/billing"))
@@ -288,7 +291,7 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
         account_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / "tools/account/VolleyAccount.java", account_dir / "VolleyAccount.java")
         install(os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"),app / f"src/{flavor}/assets/volley-account.json",
-                "com.gerigonder.arcade.verification" if variant=="verification" else "com.gerigonder.arcade")
+                "com.gerigonder.arcade.verification" if variant=="verification" else "com.gerigonder.arcade", cloud_transactions)
     targets = [
         app / f"libs/{flavor}/poing-godot-admob-{mod}-{flavor}.aar"
         for mod in ("ads", "core")

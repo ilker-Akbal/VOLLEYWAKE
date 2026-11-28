@@ -72,6 +72,8 @@ def validate(config, base):
     ):
         raise ValueError("Supply a persistent publisher upload key and alias")
     public = "".join(config.get("play_public_key", "").split())
+    if "cloud_transactions" in config and type(config["cloud_transactions"]) is not bool:
+        raise ValueError("Choose whether the transaction service is deployed")
     if config["enable_billing"]:
         from cryptography.hazmat.primitives.serialization import load_der_public_key
         from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey

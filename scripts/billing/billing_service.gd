@@ -110,6 +110,7 @@ func restore() -> void:
 	provider.query(PRODUCTS.data.keys())
 
 func can_pay(id: String) -> bool:
+	if provider is NativeStoreProvider and account and account.bridge and not account.server_enabled: return false
 	return can_restore() and connected and products.has(id) and provider.can_launch() and not profile.data.commerce.hold and not profile.owns(id)
 
 func purchase(id: String) -> void:
@@ -214,6 +215,7 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 		var old: Dictionary = ledger.data.commerce.entries.get(digest,{})
 		var legacy_consumable: bool = not old.is_empty() and not old.get("cloud_managed",false) and PRODUCTS.data[id].kind=="consumable"
 		if provider is NativeStoreProvider and account and account.bridge and not legacy_consumable and digest != checked_digest:
+			if not account.server_enabled: _status("Retry"); continue
 			if str(row.get("evidence","")).is_empty(): bad_row=true; _status("Retry"); continue
 			waiting[digest]=row.duplicate()
 			account.verify_purchase(provider.platform,row)

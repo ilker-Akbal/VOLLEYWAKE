@@ -60,6 +60,19 @@ class TestFlightInputs(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "signature must grant"):
                             testflight.verify_signed_app(app, self.cfg, identifier, "", app, "Archive")
 
+    def test_services_override_cannot_change_the_signing_identity(self):
+        services = {key:self.config[key] for key in
+                    ("enable_ads", "enable_billing", "uses_tracking", "tracking_domains", "privacy_url", "support_email", "admob")}
+        services.update(enable_billing=False, cloud_transactions=False)
+        with patch.dict(os.environ, {"IOS_RELEASE_SERVICES_JSON": json.dumps(services)}):
+            cfg = testflight.config_for(json.dumps(self.config), self.team, "14")
+            self.assertEqual((cfg["bundle_id"], cfg["team_id"]), (self.config["bundle_id"], self.team))
+            self.assertFalse(cfg["enable_billing"])
+        for change in ({"team_id":"unexpected"}, {"enable_billing":True}):
+            with patch.dict(os.environ, {"IOS_RELEASE_SERVICES_JSON": json.dumps({**services, **change})}):
+                with self.assertRaises(ValueError):
+                    testflight.config_for(json.dumps(self.config), self.team, "14")
+
     def test_distribution_profile(self):
         self.assertEqual(self.profile["UUID"].upper(), testflight.profile_id(self.profile, self.cfg))
         for update in ({"TeamIdentifier": ["OTHER"]}, {"ProvisionedDevices": []},

@@ -58,6 +58,16 @@ def config_for(settings, team, number):
     if not re.fullmatch(r"[1-9][0-9]{1,3}", number):
         raise ValueError("Build number must be an integer from 14 to 9999")
     cfg = json.loads(settings)
+    services = os.getenv("IOS_RELEASE_SERVICES_JSON")
+    if services:
+        overrides = json.loads(services)
+        allowed = {"enable_ads", "enable_billing", "uses_tracking", "tracking_domains",
+                   "privacy_url", "support_email", "admob", "cloud_transactions"}
+        if set(overrides) != allowed or type(overrides["cloud_transactions"]) is not bool:
+            raise ValueError("Invalid services configuration for this release")
+        if overrides["enable_billing"] and not overrides["cloud_transactions"]:
+            raise ValueError("Store checkout requires the deployed transaction service")
+        cfg.update(overrides)
     cfg.update(team_id=team, build_number=int(number))
     inputs(cfg, "distribution")
     return cfg
@@ -328,6 +338,9 @@ def upload(work, number):
     verify_signed_app(app, cfg, identifier, identity, work, "IPA")
     deliver(ipas[0], keydir, key_id, issuer)
     digest = hashlib.sha256(ipas[0].read_bytes()).hexdigest()
+    delivery = Path(os.environ["RUNNER_TEMP"]) / "volley-delivery"
+    delivery.mkdir(mode=0o700, exist_ok=True)
+    shutil.copyfile(ipas[0], delivery / f"VOLLEYWAKE-1.0.0-{number}.ipa")
     print(f"App Store Connect accepted VOLLEYWAKE 1.0.0 ({number}) for processing", flush=True)
     print(f"Signed IPA SHA-256: {digest}", flush=True)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:

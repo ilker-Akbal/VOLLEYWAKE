@@ -35,12 +35,19 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     }
     func emit(_ kind:String,_ value:String="") { kind.withCString { k in value.withCString { callback?(k,$0) } } }
     func failure(_ error:Error) { emit("error",[17012,17025,17007].contains((error as NSError).code) ? "account_conflict":"account_unavailable") }
+    var cloudEnabled:Bool { Bundle.main.object(forInfoDictionaryKey:"VolleyCloudTransactionsEnabled") as? Bool == true }
+    func finishDeletion(_ user:FirebaseAuth.User) async throws {
+        if cloudEnabled { emit("delete_ready",user.uid); return }
+        try await user.delete()
+        GIDSignIn.sharedInstance.signOut()
+        emit("signed_out")
+    }
     func finish(_ credential:AuthCredential,code:String?=nil) async throws {
         let auth=Auth.auth()
         if deleting, let user=auth.currentUser {
             _ = try await user.reauthenticate(with:credential)
             if let code { try await auth.revokeToken(withAuthorizationCode:code) }
-            emit("delete_ready",user.uid)
+            try await finishDeletion(user)
         } else if let user=auth.currentUser {
             _ = try await user.link(with:credential)
             emit("signed_in",user.uid)
@@ -64,7 +71,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
                 else { let r=try await auth.signInAnonymously(); emit("signed_in",r.user.uid) }
             default:
                 deleting = name == "delete"
-                if deleting && auth.currentUser?.isAnonymous == true { emit("delete_ready",auth.currentUser!.uid); return }
+                if deleting, let user=auth.currentUser, user.isAnonymous { try await finishDeletion(user); return }
                 if name == "apple" || (deleting && auth.currentUser?.providerData.contains(where:{$0.providerID=="apple.com"}) == true) {
                     var bytes=[UInt8](repeating:0,count:32)
                     guard SecRandomCopyBytes(kSecRandomDefault,bytes.count,&bytes)==errSecSuccess, window != nil else { emit("error","account_unavailable"); return }
@@ -104,6 +111,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
         if name=="textScale" { return String(Double(UIFontMetrics.default.scaledValue(for: 20))/20.0) }
         _ = Account.shared
         guard let app=FirebaseApp.app() else {return ""}
+        if name=="cloud" { return Account.shared.cloudEnabled ? "1" : "" }
         if name=="project" { return app.options.projectID ?? "" }
         if name=="anonymous" { return Auth.auth().currentUser?.isAnonymous == true ? "1" : "" }
         return Auth.auth().currentUser?.uid ?? ""

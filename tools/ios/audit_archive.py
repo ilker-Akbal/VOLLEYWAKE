@@ -1,6 +1,8 @@
 """Inspect an iOS Xcode archive and its resolved Google SDKs on macOS."""
 
 import argparse
+import base64
+import os
 import json
 import plistlib
 import subprocess
@@ -68,6 +70,16 @@ def audit(archive, config, packages, *, signed=True):
         bool(info.get("NSUserTrackingUsageDescription")) == config["uses_tracking"],
         "ATT text mismatch",
     )
+    firebase = app / "GoogleService-Info.plist"
+    if signed and os.getenv("IOS_FIREBASE_CONFIG_B64"):
+        require(firebase.is_file(), "Signed app lacks its registered Firebase client")
+        expected_client = plistlib.loads(base64.b64decode(os.environ["IOS_FIREBASE_CONFIG_B64"], validate=True))
+        require(read_plist(firebase) == expected_client and expected_client["BUNDLE_ID"] == info["CFBundleIdentifier"],
+                "Signed app Firebase client mismatch")
+        schemes = [scheme for group in info.get("CFBundleURLTypes", []) for scheme in group.get("CFBundleURLSchemes", [])]
+        require(expected_client["REVERSED_CLIENT_ID"] in schemes, "Google login callback URL missing")
+        require(info.get("VolleyCloudTransactionsEnabled") is config.get("cloud_transactions", False),
+                "Signed app cloud configuration mismatch")
     actual = read_plist(app / "PrivacyInfo.xcprivacy")
     expected = read_plist(HERE / "PrivacyInfo.xcprivacy")
 

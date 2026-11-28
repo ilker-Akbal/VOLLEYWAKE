@@ -176,7 +176,9 @@ func _account_section(y: int) -> int:
 	UIKit.label(card,tr(status),Rect2(56,y,832,90),Ink.BODY,34,Ink.TEAL)
 	y += 94
 	if account and account.confirm in ["clear_device","sign_out","delete_account"]:
-		var message := UIKit.label(card,tr("explain_"+account.confirm),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER)
+		var explanation := "explain_"+account.confirm
+		if not account.server_enabled and account.confirm in ["sign_out","delete_account"]: explanation += "_local"
+		var message := UIKit.label(card,tr(explanation),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER)
 		message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		y += 155
 		_button(StringName("confirm_"+account.confirm),y,true)

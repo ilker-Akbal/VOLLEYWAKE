@@ -225,6 +225,7 @@ def main():
             if cfg["enable_billing"]
             else "closed"
         ),
+        VolleyCloudTransactionsEnabled=cfg.get("cloud_transactions", False),
         VolleyAdsEnabled=cfg["enable_ads"],
         VolleyUsesTracking=cfg["uses_tracking"],
         GADDelayAppMeasurementInit=True,

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-def install(source, destination, package):
+def install(source, destination, package, cloud_transactions=False):
     if not source:
         destination.unlink(missing_ok=True)
         return
@@ -16,4 +16,4 @@ def install(source, destination, package):
         raise ValueError("Supply a Firebase Android config with Google web OAuth enabled")
     destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text(json.dumps({"project":data["project_info"]["project_id"],"web":web,
-        "key":client["api_key"][0]["current_key"],"app":client["client_info"]["mobilesdk_app_id"]}), encoding="utf-8")
+        "cloud_transactions":cloud_transactions, "key":client["api_key"][0]["current_key"],"app":client["client_info"]["mobilesdk_app_id"]}), encoding="utf-8")

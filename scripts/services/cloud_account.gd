@@ -5,6 +5,7 @@ signal changed
 signal purchase_checked(digest: String, accepted: bool, revoked: bool)
 var profile: ProfileStore
 var bridge: Object
+var server_enabled := false
 var http := HTTPRequest.new()
 var status := "device_saved"
 var busy := false
@@ -26,9 +27,12 @@ func setup(store: ProfileStore, allow_native: bool) -> void:
 		bridge = Engine.get_singleton("VolleyAccount")
 		if not bridge.call("configured"): bridge = null
 	if bridge:
+		server_enabled = bool(bridge.call("cloudEnabled"))
 		bridge.connect("account_event",_event,CONNECT_DEFERRED)
 		uid = str(bridge.call("userId"))
-		if not uid.is_empty(): schedule()
+		if not uid.is_empty():
+			if server_enabled: schedule()
+			else: status = "account_local_save"
 
 func progress() -> Dictionary:
 	return {"stars":profile.data.stars,"gear":profile.data.gear,"upgrades":profile.data.upgrades,"tuning":profile.data.tuning,"badges":profile.data.achieved}
@@ -38,6 +42,7 @@ func lane() -> String:
 	return "production"
 
 func schedule() -> void:
+	if not server_enabled: return
 	needs_sync = true
 	wait_time = 0.5
 
@@ -54,13 +59,14 @@ func action(key: String) -> void:
 	if busy: return
 	confirm = ""
 	if key == "cancel_account": changed.emit(); return
-	if key == "confirm_sign_out" and not profile.data.cloud.outbox.is_empty(): schedule(); _status("sync_pending"); return
+	if key == "confirm_sign_out" and server_enabled and not profile.data.cloud.outbox.is_empty(): schedule(); _status("sync_pending"); return
 	if key == "save_progress":
 		if not profile.save(): _status("save_error"); return
 		if uid.is_empty() or (bridge and bridge.call("anonymous")):
 			confirm = "link"
 			_status("device_saved")
-		else: sync()
+		elif server_enabled: sync()
+		else: _status("account_local_save")
 		return
 	if key in ["delete_account","clear_device","sign_out"]:
 		confirm = key
@@ -78,7 +84,7 @@ func action(key: String) -> void:
 		changed.emit()
 
 func sync() -> void:
-	if bridge == null or busy or uid.is_empty(): return
+	if not server_enabled or bridge == null or busy or uid.is_empty(): return
 	if profile.data.cloud.owner not in ["",uid]:
 		needs_sync = false
 		_status("account_conflict")
@@ -102,12 +108,13 @@ func _request(op: Dictionary) -> void:
 	bridge.call("command","ticket")
 
 func spend(item: String) -> bool:
-	if bridge == null or uid.is_empty() or not profile.queue_spend(uid,item): return false
+	if not server_enabled or bridge == null or uid.is_empty() or not profile.queue_spend(uid,item): return false
 	schedule()
 	_status("sync_pending")
 	return true
 
 func verify_purchase(platform: String,row: Dictionary) -> void:
+	if not server_enabled: return
 	for txn: Dictionary in receipt_queue:
 		if txn.digest == row.digest:
 			if uid.is_empty() and not busy: busy = true; bridge.call("command","guest")
@@ -128,7 +135,8 @@ func _event(kind: String,value: String) -> void:
 		"signed_in":
 			uid = value
 			busy = false
-			sync()
+			if server_enabled: sync()
+			else: _status("account_local_save")
 		"signed_out":
 			uid = ""
 			receipt_queue.clear()

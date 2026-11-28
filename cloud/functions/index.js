@@ -46,6 +46,11 @@ exports.volleyAccount=onRequest({...options,secrets},async(req,res)=>{
     return res.status(error instanceof Rejected?409:503).json({error:error instanceof Rejected?error.message:"unavailable"});
   }
 });
+// An older auth-only client can also delete its Firebase identity after cloud rollout.
+exports.authAccountDeleted = require("firebase-functions/v1").region("europe-west1")
+  .runWith({failurePolicy:true, maxInstances:2}).auth.user()
+  .onDelete(user => erase(db,getAuth(),user.uid));
+
 exports.appleStoreNotification=onRequest({...options,secrets},async(req,res)=>{
   if(req.method!=="POST" || typeof req.body?.signedPayload!=="string") return res.sendStatus(400);
   for(const lane of ["production","sandbox"]) {

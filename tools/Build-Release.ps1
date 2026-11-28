@@ -22,13 +22,19 @@ if ($LocalVerification) {
 $inputFile = (Resolve-Path -LiteralPath $Config).Path
 $settings = Get-Content -Raw -Encoding UTF8 -LiteralPath $inputFile | ConvertFrom-Json
 $work = Join-Path ([IO.Path]::GetTempPath()) ('volleywake-publisher-' + [Guid]::NewGuid().ToString('N'))
-$names = @('VOLLEYWAKE_PUBLISHER_CONFIG','VOLLEYWAKE_PLAY_PUBLIC_KEY','VOLLEYWAKE_PRODUCTION_CHECKOUT_CONFIRMED','GERIGONDER_AD_CONFIG','GODOT_ANDROID_KEYSTORE_RELEASE_PATH','GODOT_ANDROID_KEYSTORE_RELEASE_USER','GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD','VOLLEYWAKE_VENDOR_CACHE')
+$names = @('VOLLEY_FIREBASE_ANDROID_CONFIG','VOLLEY_CLOUD_TRANSACTIONS','VOLLEYWAKE_PUBLISHER_CONFIG','VOLLEYWAKE_PLAY_PUBLIC_KEY','VOLLEYWAKE_PRODUCTION_CHECKOUT_CONFIRMED','GERIGONDER_AD_CONFIG','GODOT_ANDROID_KEYSTORE_RELEASE_PATH','GODOT_ANDROID_KEYSTORE_RELEASE_USER','GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD','VOLLEYWAKE_VENDOR_CACHE')
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name) }
 try {
     Invoke-ProjectPython -Modules @('cryptography') -PythonArgs @("$PSScriptRoot/release/publisher_config.py",'stage',$inputFile,$work)
     $inputData = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $work 'inputs.json') | ConvertFrom-Json
     $env:VOLLEYWAKE_PUBLISHER_CONFIG = $inputFile
+    if ($settings.firebase_config) {
+        $firebaseFile = [string]$settings.firebase_config
+        if (-not [IO.Path]::IsPathRooted($firebaseFile)) { $firebaseFile = Join-Path (Split-Path -Parent $inputFile) $firebaseFile }
+        $env:VOLLEY_FIREBASE_ANDROID_CONFIG = (Resolve-Path -LiteralPath $firebaseFile).Path
+    }
+    $env:VOLLEY_CLOUD_TRANSACTIONS = if ($settings.cloud_transactions -eq $true) { '1' } else { '0' }
     $env:VOLLEYWAKE_PLAY_PUBLIC_KEY = ($settings.play_public_key -replace '\s','')
     $env:VOLLEYWAKE_PRODUCTION_CHECKOUT_CONFIRMED = if ($settings.enable_billing) { '1' } else { '0' }
     $env:GERIGONDER_AD_CONFIG = Join-Path $work 'ads.json'

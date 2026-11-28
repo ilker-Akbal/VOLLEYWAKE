@@ -38,6 +38,41 @@ test("Production handler and transaction ledger against isolated Auth and Firest
     const r=await fetch(api,{headers:{Authorization:"Bearer "+b.idToken}});
     assert.equal(r.status,403);
   });
+  await t.test("Link both emulator providers to a guest, recover the same save and reject an existing credential", async () => {
+    const guest = await signin();
+    const other = await signin();
+    assert.equal((await post(guest.idToken, {kind:"sync", progress}))[0], 200);
+    let session = guest.idToken;
+    for (const provider of ["google.com", "apple.com"]) {
+      // The local Authentication emulator accepts a JSON subject for its test identity provider.
+      const postBody = new URLSearchParams({providerId:provider, id_token:JSON.stringify({sub:opid()})}).toString();
+      const endpoint = "http://" + process.env.FIREBASE_AUTH_EMULATOR_HOST
+        + "/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=emulator";
+      const authorize = async (currentToken) => {
+        const payload = {requestUri:"http://localhost", postBody, returnSecureToken:true};
+        if (currentToken) payload.idToken = currentToken;
+        const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(payload)});
+        return [response.status, await response.json()];
+      };
+      const [linkedStatus, linked] = await authorize(session);
+      assert.equal(linkedStatus, 200);
+      assert.equal(linked.localId, guest.localId);
+      session = linked.idToken;
+      const [newStatus, newSession] = await authorize();
+      assert.equal(newStatus, 200);
+      assert.equal(newSession.localId, guest.localId);
+      const [syncStatus, recovered] = await post(newSession.idToken, {kind:"sync", progress:{}});
+      assert.equal(syncStatus, 200);
+      assert.deepEqual(recovered.state.stars, {"1":2});
+      const [conflictStatus, conflict] = await authorize(other.idToken);
+      assert.equal(conflictStatus, 400);
+      assert.equal(conflict.error.message, "FEDERATED_USER_ID_ALREADY_LINKED");
+      assert.equal((await post(other.idToken, {kind:"sync", progress:{}}))[1].state.stars["1"], undefined);
+    }
+    const user = await getAuth().getUser(guest.localId);
+    assert.deepEqual(user.providerData.map(p => p.providerId).sort(), ["apple.com", "google.com"]);
+  });
   await t.test("Two clients merge progress, deduplicate offline rewards and serialize concurrent spends",async()=>{
     const award={id:opid(),kind:"award",base:32,mode:"campaign",first:false,badges:[]};
     await Promise.all([post(a.idToken,award),post(a.idToken,award)]);
@@ -81,6 +116,16 @@ test("Production handler and transaction ledger against isolated Auth and Firest
     const perm={platform:"ios",id:opid(),product:"remove_ads",qty:1,lane:"production"};
     assert.equal((await purchase(db,a.localId,perm)).grants.remove_ads,1);
     assert.equal((await purchase(db,null,{...perm,qty:0})).grants.remove_ads,0);
+  });
+  await t.test("An auth-only client deleting its identity also purges future cloud data", async () => {
+    const guest = await signin();
+    assert.equal((await post(guest.idToken, {kind:"sync", progress}))[0], 200);
+    await getAuth().deleteUser(guest.localId);
+    const deleted = require("../index").authAccountDeleted;
+    await deleted.run({uid:guest.localId}, {});
+    await deleted.run({uid:guest.localId}, {});
+    assert.equal((await db.doc("players/"+guest.localId+"/wallets/production").get()).exists, false);
+    await assert.rejects(apply(db,guest.localId,"production",{kind:"sync",progress}), /account-deleted/);
   });
   await t.test("Guest deletion purges private data and blocks stale queues",async()=>{
     assert.equal((await post(a.idToken,{kind:"delete"}))[0],200);

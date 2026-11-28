@@ -88,6 +88,7 @@ protected:
     static void _bind_methods() {
         ClassDB::bind_method(D_METHOD("textScale"), &VolleyAccount::text_scale);
         ClassDB::bind_method(D_METHOD("configured"), &VolleyAccount::configured);
+        ClassDB::bind_method(D_METHOD("cloudEnabled"), &VolleyAccount::cloud_enabled);
         ClassDB::bind_method(D_METHOD("userId"), &VolleyAccount::uid);
         ClassDB::bind_method(D_METHOD("projectId"), &VolleyAccount::project);
         ClassDB::bind_method(D_METHOD("anonymous"), &VolleyAccount::anonymous);
@@ -98,6 +99,7 @@ public:
     static VolleyAccount *instance;
     double text_scale() { return info("textScale").to_float(); }
     bool configured() { return !project().is_empty(); }
+    bool cloud_enabled() { return info("cloud") == "1"; }
     String uid() { return info("uid"); }
     String project() { return info("project"); }
     bool anonymous() { return info("anonymous") == "1"; }

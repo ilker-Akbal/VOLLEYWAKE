@@ -161,7 +161,22 @@ func old_profile() -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+name)
 	DirAccess.remove_absolute(folder)
 
+func account_without_cloud() -> void:
+	var account := CloudAccount.new()
+	account.setup(ProfileStore.new(""),false)
+	account._event("signed_in","qa-identity")
+	account.schedule()
+	account.sync()
+	check(account.status=="account_local_save" and not account.needs_sync and account.pending.is_empty(),"identity-only build never claims a cloud save or sends to an undeployed service")
+	account.action("save_progress")
+	check(account.status=="account_local_save" and account.receipt_queue.is_empty(),"linked guest can save on device without a transaction server")
+	check(not account.spend("trail_dots"),"local play does not reserve a server payment")
+	account._event("signed_out","")
+	check(account.uid.is_empty() and account.status=="device_saved","sign-out returns to the local guest")
+	account.free()
+
 func _initialize()->void:
+	account_without_cloud()
 	old_profile()
 	input_and_time()
 	projectiles()
