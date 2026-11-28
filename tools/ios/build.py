@@ -57,7 +57,7 @@ def inputs(cfg, mode):
                 "Supply the tracking domains actually used by your publisher configuration"
             )
     links = (
-        validate_links(cfg["privacy_url"], cfg["support_email"])
+        validate_links(cfg["privacy_url"], cfg["support_email"], cfg.get("support_url", ""))
         if mode == "distribution" or cfg.get("privacy_url")
         else {"privacy": "", "support": ""}
     )
@@ -81,6 +81,10 @@ def inputs(cfg, mode):
         if len({ids["banner"], ids["interstitial"], ids["rewarded"]}) != 3:
             raise ValueError("Use one iOS ad unit per format")
     return links, ids
+
+
+def account_data_types(cloud_transactions):
+    return ["UserID", "EmailAddress"] + (["GameplayContent", "PurchaseHistory"] if cloud_transactions else [])
 
 
 def invoke(*args, **kwargs):
@@ -290,7 +294,7 @@ def main():
     if config_b64:
         import base64
         options = plistlib.loads(base64.b64decode(config_b64,validate=True))
-        for kind in ("UserID", "GameplayContent", "PurchaseHistory", "EmailAddress"):
+        for kind in account_data_types(cfg.get("cloud_transactions", False)):
             priv["NSPrivacyCollectedDataTypes"].append({
                 "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataType"+kind,
                 "NSPrivacyCollectedDataTypeLinked": True, "NSPrivacyCollectedDataTypeTracking": False,

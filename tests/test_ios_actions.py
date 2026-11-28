@@ -60,6 +60,11 @@ class TestFlightInputs(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "signature must grant"):
                             testflight.verify_signed_app(app, self.cfg, identifier, "", app, "Archive")
 
+    def test_spark_manifest_only_declares_identity_data(self):
+        from build import account_data_types
+        self.assertEqual(set(account_data_types(False)), {"UserID", "EmailAddress"})
+        self.assertEqual(set(account_data_types(True)), {"UserID", "EmailAddress", "GameplayContent", "PurchaseHistory"})
+
     def test_services_override_cannot_change_the_signing_identity(self):
         services = {key:self.config[key] for key in
                     ("enable_ads", "enable_billing", "uses_tracking", "tracking_domains", "privacy_url", "support_email", "admob")}

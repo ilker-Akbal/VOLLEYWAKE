@@ -17,19 +17,17 @@ sys.path.insert(0, str(ROOT / "tools/admob"))
 from config_gate import validate as validate_ads
 
 
-def validate_links(url, contact):
-    parsed = urlsplit(url)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or "." not in parsed.hostname
-        or parsed.username
-        or parsed.password
-    ):
-        raise ValueError("Provide a public HTTPS privacy policy URL")
+def validate_links(url, contact, support_url=""):
     if not re.fullmatch(r"[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+", contact):
         raise ValueError("Provide the publisher's support email")
-    for host in (parsed.hostname, contact.rsplit("@", 1)[1]):
+    hosts = [contact.rsplit("@", 1)[1]]
+    for page in ([url, support_url] if support_url else [url]):
+        parsed = urlsplit(page)
+        if (parsed.scheme != "https" or not parsed.hostname or "." not in parsed.hostname
+                or parsed.username or parsed.password):
+            raise ValueError("Provide public HTTPS publisher URLs")
+        hosts.append(parsed.hostname)
+    for host in hosts:
         name = host.lower().rstrip(".")
         reserved = (
             "localhost",
@@ -50,7 +48,7 @@ def validate_links(url, contact):
             continue
         if not address.is_global:
             raise ValueError("Private addresses cannot host a public publisher policy")
-    return {"privacy": url, "support": "mailto:" + contact}
+    return {"privacy": url, "support": support_url or "mailto:" + contact}
 
 
 def validate(config, base):
@@ -62,7 +60,7 @@ def validate(config, base):
         raise ValueError("Expected 1.0.0 / 14")
     if not all(type(config.get(k)) is bool for k in ("enable_ads", "enable_billing")):
         raise ValueError("Choose true or false explicitly for both commercial features")
-    links = validate_links(config["privacy_url"], config["support_email"])
+    links = validate_links(config["privacy_url"], config["support_email"], config.get("support_url", ""))
     key = (base / config["keystore"]).resolve()
     if (
         not key.is_file()

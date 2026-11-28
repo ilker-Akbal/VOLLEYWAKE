@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -64,6 +65,24 @@ def main():
     apps=list(rows(access,"/v1/apps",{"filter[bundleId]":bundle,"limit":2}))
     if len(apps)!=1: raise SystemExit("Expected one registered application for the publisher bundle")
     app=apps[0]["id"]
+    if sys.argv[1:] == ["--status"]:
+        path = "/v1/builds"
+        params = {"filter[app]":app, "filter[version]":number, "fields[builds]":"version,processingState,expired", "limit":200}
+        state = "AWAITING_PROCESSING"
+        for attempt in range(5):
+            matches = [row["attributes"] for row in rows(access,path,params) if row["attributes"].get("version")==number]
+            if matches:
+                state = matches[0].get("processingState") or "AWAITING_PROCESSING"
+                if state not in {"PROCESSING","VALID","INVALID","FAILED","AWAITING_PROCESSING"}:
+                    raise ValueError("Unknown Apple build processing state")
+                if state in {"VALID","INVALID","FAILED"}: break
+            if attempt < 4: time.sleep(15)
+        message = f"App Store Connect processing state for build {number}: {state}"
+        print(message)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf8") as out: out.write(message+"\n")
+        if state in {"INVALID","FAILED"}: raise SystemExit("Apple rejected the delivered build")
+        return
     builds=rows(access,"/v1/builds",{"filter[app]":app,"filter[version]":number,"fields[builds]":"version","limit":200})
     if next(builds,None): raise SystemExit("Build "+number+" already exists in App Store Connect")
     uploads=rows(access,"/v1/apps/"+app+"/buildUploads",{"fields[buildUploads]":"cfBundleShortVersionString,cfBundleVersion,platform","limit":200})

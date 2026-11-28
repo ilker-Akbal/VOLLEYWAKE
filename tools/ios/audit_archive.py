@@ -8,7 +8,7 @@ import plistlib
 import subprocess
 from pathlib import Path
 
-from build import HERE, inputs
+from build import HERE, account_data_types, inputs
 
 
 def read_plist(path):
@@ -82,6 +82,10 @@ def audit(archive, config, packages, *, signed=True):
                 "Signed app cloud configuration mismatch")
     actual = read_plist(app / "PrivacyInfo.xcprivacy")
     expected = read_plist(HERE / "PrivacyInfo.xcprivacy")
+    if firebase.is_file():
+        declared = {row["NSPrivacyCollectedDataType"] for row in actual["NSPrivacyCollectedDataTypes"]}
+        intended = {"NSPrivacyCollectedDataType"+kind for kind in account_data_types(config.get("cloud_transactions",False))}
+        require(declared == intended, "First-party privacy declarations differ from enabled account services")
 
     def reasons(manifest):
         return {
