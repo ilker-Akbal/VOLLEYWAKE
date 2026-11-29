@@ -56,6 +56,8 @@ func run() -> void:
 	account._event("signed_in",native.owner)
 	await settle(account)
 	check_ok(source.data.backup_owner==native.owner and source.data.crystals==38,"Binding the guest changed the wallet")
+	# Enabling commerce must leave the independent Spark sync path usable.
+	account.server_enabled=true
 	var other_device := ProfileStore.new("")
 	other_device.data.stars={"1":1,"2":3,"3":2}
 	other_device.data.cleared=3

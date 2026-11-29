@@ -11,6 +11,8 @@ tests.resources_build_phase.add_file_reference(group.new_file('VolleyWake.storek
 tests.build_configurations.each do |config|
   config.build_settings.merge!(
     'SWIFT_VERSION' => '5.0', 'GENERATE_INFOPLIST_FILE' => 'YES',
+    'PRODUCT_NAME' => 'VolleyStoreTests', 'PRODUCT_MODULE_NAME' => 'VolleyStoreTests',
+    'EXECUTABLE_NAME' => 'VolleyStoreTests', 'WRAPPER_EXTENSION' => 'xctest',
     'PRODUCT_BUNDLE_IDENTIFIER' => 'com.gerigonder.arcade.verification.storetests',
     'TEST_HOST' => "$(BUILT_PRODUCTS_DIR)/#{host_path}/#{executable}",
     'BUNDLE_LOADER' => '$(TEST_HOST)'
