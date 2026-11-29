@@ -1,5 +1,7 @@
 """Build and inspect the two credential-free arm64 products on a macOS runner."""
 
+from review_capture import capture
+
 import hashlib
 import json
 import os
@@ -79,6 +81,7 @@ def launch_simulator(folder, bundle, evidence):
         raise ValueError("The game exited during startup on iOS Simulator")
     subprocess.run(["xcrun","simctl","io",device,"screenshot",evidence/"ios-menu.png"],check=True)
     subprocess.run(["xcrun","simctl","terminate",device,bundle],check=True)
+    capture(folder,device,bundle,evidence)
     return {"model":phone["name"],"runtime":"iOS 26.2","startup":"running","image":"ios-menu.png"}
 
 
@@ -100,7 +103,10 @@ def main():
             with (reports / (mode + ".log")).open("w", encoding="utf-8") as log:
                 cmd = ["bash", "tools/build-ios.sh", "--mode", mode, "--config", str(config_path),
                        "--output", str(dest)]
-                with subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                env = dict(os.environ)
+                if mode == "simulator":
+                    env.update(VOLLEY_REVIEW_CAPTURE="1", DEVELOPER_DIR="/Applications/Xcode_26.2.app/Contents/Developer")
+                with subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                       text=True, errors="replace", bufsize=1) as proc:
                     for line in proc.stdout:
                         log.write(line)

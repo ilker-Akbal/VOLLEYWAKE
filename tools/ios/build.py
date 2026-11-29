@@ -156,6 +156,12 @@ def main():
         project = stage / "project.godot"
         project.write_text(re.sub(r"(?m)^config/build_number=\d+$",
                                   "config/build_number="+str(cfg["build_number"]), project.read_text()))
+        if args.mode == "simulator" and os.environ.get("VOLLEY_REVIEW_CAPTURE") == "1":
+            if cfg["bundle_id"] != "com.gerigonder.arcade.verification":
+                raise ValueError("Review capture requires the isolated Simulator bundle")
+            shutil.copyfile(HERE / "ci/review_driver.gd.in", stage / "scripts/review_driver.gd")
+            with project.open("a") as output:
+                output.write('\n[autoload]\nReviewDriver="*res://scripts/review_driver.gd"\n')
         preset = stage / "export_presets.cfg"
         text = preset.read_text()
         # Godot requires a nonempty team string even for project-only export. In
