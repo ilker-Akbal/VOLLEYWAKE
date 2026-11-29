@@ -1,6 +1,8 @@
 """Capture the actual Godot StorePage and compare each displayed price with StoreKit."""
+import hashlib
 import json
 import os
+import plistlib
 import shutil
 import subprocess
 import time
@@ -13,23 +15,50 @@ def capture(folder, device, bundle, evidence):
     env = dict(os.environ, DEVELOPER_DIR="/Applications/Xcode_26.2.app/Contents/Developer",
                BUNDLE_GEMFILE=str(HERE.parent / "Gemfile"), BUNDLE_FROZEN="true",
                BUNDLE_PATH=str(HERE.parents[2] / "build/ios-cache/gems"))
-    project = folder / "VOLLEYWAKE.xcodeproj"
-    shutil.copyfile(HERE / "ReviewStoreTests.swift", folder / "PublisherSources/ReviewStoreTests.swift")
-    subprocess.run(["bundle", "exec", "ruby", HERE / "review_target.rb", project], env=env, check=True)
+    game, = (folder/"DerivedData/Build/Products/Debug-iphonesimulator").glob("*.app")
+    info = plistlib.loads((game/"Info.plist").read_bytes())
+    name = info["CFBundleExecutable"]
+    if info["CFBundleIdentifier"] != bundle or bundle != "com.gerigonder.arcade.verification":
+        raise ValueError("Expected the isolated Simulator game")
+    harness = folder/"review-harness"
+    harness.mkdir()
+    project = harness/"Review.xcodeproj"
+    shutil.copy2(HERE/"ReviewStoreTests.swift", harness)
+    shutil.copy2(HERE.parent/"VolleyWake.storekit", harness)
+    (harness/"Host.swift").write_text("import UIKit\n@main class Host: UIResponder, UIApplicationDelegate {}\n")
+    subprocess.run(["bundle","exec","ruby",HERE/"review_target.rb",project,name,bundle],env=env,check=True,timeout=40)
+    subprocess.run(["xcodebuild","-project",project,"-scheme","ReviewStoreTests","-destination","id="+device,
+                    "-derivedDataPath",harness/"DerivedData","-parallel-testing-enabled","NO","build-for-testing"],
+                   env=env,check=True,timeout=180)
+    products = harness/"DerivedData/Build/Products"
+    host = products/"Debug-iphonesimulator"/(name+".app")
+    if not (host/"PlugIns/ReviewStoreTests.xctest").is_dir():
+        raise RuntimeError("XCTest did not build the review bundle")
+    # Keep the generated XCTest plug-in and injection frameworks and install the
+    # actual built game, including its executable, frameworks, PCK and Info.plist.
+    subprocess.run(["ditto",game,host],check=True,timeout=60)
+    with (host/name).open("rb") as installed, (game/name).open("rb") as built:
+        identical = hashlib.file_digest(installed,"sha256").digest() == hashlib.file_digest(built,"sha256").digest()
+    if not identical:
+        raise ValueError("Game executable was not installed in the test host")
+    subprocess.run(["codesign","--force","--sign","-",host],check=True,timeout=40)
+    runfile, = products.glob("*.xctestrun")
     target = evidence / "iap-review"
     target.mkdir(exist_ok=True)
-    cmd = ["xcodebuild", "-project", project, "-scheme", "ReviewStoreTests", "-destination", "id="+device,
-           "-derivedDataPath", folder/"DerivedData", "-parallel-testing-enabled", "NO", "test"]
+    cmd = ["xcodebuild","-xctestrun",runfile,"-destination","id="+device,
+           "-parallel-testing-enabled","NO","test-without-building"]
     with subprocess.Popen(cmd, env=env) as test:
         try:
             since = time.monotonic()
             while True:
                 container = subprocess.run(["xcrun","simctl","get_app_container",device,bundle,"data"],
-                                           capture_output=True, text=True)
+                                           capture_output=True, text=True, timeout=12)
                 path = Path(container.stdout.strip())/"tmp/volley-review"
                 if container.returncode == 0 and (path/"prices").is_file(): break
-                if test.poll() is not None or time.monotonic()-since > 300:
-                    raise RuntimeError("StoreKit did not publish its eight Simulator prices")
+                if test.poll() is not None:
+                    raise RuntimeError(f"Hosted StoreKit test exited with {test.returncode} before publishing prices")
+                if time.monotonic()-since > 110:
+                    raise TimeoutError("StoreKit price publication timed out")
                 time.sleep(1)
             prices = json.loads((path/"prices").read_text())
             if len(prices) != 8: raise ValueError("Incomplete StoreKit catalogue")
@@ -45,9 +74,15 @@ def capture(folder, device, bundle, evidence):
                     time.sleep(.2)
                 else: raise RuntimeError("Store detail or StoreKit price missing for " + sku)
                 time.sleep(.25)
-                subprocess.run(["xcrun","simctl","io",device,"screenshot",target/(sku+".png")],check=True)
+                subprocess.run(["xcrun","simctl","io",device,"screenshot",target/(sku+".png")],check=True,timeout=15)
             (path/"done").touch()
             if test.wait(timeout=90): raise RuntimeError("Hosted StoreKit verification failed")
             (target/"prices.json").write_text(json.dumps(prices,indent=2)+"\n")
+        except Exception:
+            subprocess.run(["xcrun","simctl","io",device,"screenshot",evidence/"review-diagnostic.png"],timeout=15)
+            raise
         finally:
-            if test.poll() is None: test.terminate()
+            if test.poll() is None:
+                test.terminate()
+                try: test.wait(timeout=10)
+                except subprocess.TimeoutExpired: test.kill()

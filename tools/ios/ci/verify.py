@@ -96,7 +96,8 @@ def main():
     config_path.write_text(json.dumps(cfg))
     report = {"source": output("git", "rev-parse", "HEAD").strip(),
               "xcode": output("xcodebuild", "-version").strip(), "products": {}}
-    for mode in ("unsigned-device", "simulator"):
+    review_only = os.environ.get("VOLLEY_REVIEW_ONLY") == "true"
+    for mode in (("simulator",) if review_only else ("unsigned-device", "simulator")):
         dest = temp / ("volley-" + mode)
         try:
             # Stream build failures to the run and keep a bounded artifact for diagnosis.
@@ -128,10 +129,10 @@ def main():
         finally:
             (reports / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-        summary.write("**Simulator and unsigned device linked** at `" + report["source"] + "`.\n\n")
+        summary.write("**iOS verification** at `" + report["source"] + "`.\n\n")
         for mode, product in report["products"].items():
             summary.write(f"- {mode} · {product['sdk']} · arm64 · iOS 16+ · StoreKit 2, AdMob, UMP\n")
-        summary.write("- Release archive · app and SDK privacy manifests and vendor signatures checked\n")
+        if not review_only: summary.write("- Release archive · app and SDK privacy manifests and vendor signatures checked\n")
 
 
 if __name__ == "__main__":

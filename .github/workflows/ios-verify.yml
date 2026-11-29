@@ -2,6 +2,10 @@ name: iOS Build Verification
 on:
   workflow_dispatch:
     inputs:
+      review_only:
+        description: Capture the eight in-game product pages on iOS Simulator only
+        type: boolean
+        default: false
       accounts_only:
         description: Test the native Firebase bridge with an isolated Auth emulator
         type: boolean
@@ -35,9 +39,11 @@ jobs:
           target: debug
       - name: Build and inspect the Simulator and unsigned device apps
         if: ${{ !inputs.store_only && !inputs.accounts_only }}
+        env:
+          VOLLEY_REVIEW_ONLY: ${{ inputs.review_only }}
         run: python tools/ios/ci/verify.py
       - name: Test account tokens, interrupted delivery, restore and refunds in StoreKit
-        if: ${{ !inputs.accounts_only }}
+        if: ${{ !inputs.accounts_only && !inputs.review_only }}
         run: python3 tools/ios/ci/store_test.py
       - name: Verify native account linking, refresh and Keychain session restoration
         if: inputs.accounts_only
