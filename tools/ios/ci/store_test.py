@@ -6,6 +6,9 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[3]
+# SKTestSession cannot mutate the local store on the preinstalled 26.4/26.5
+# CLI runtimes (Apple FB22237318). The release archive still uses Xcode 26.6.
+os.environ["DEVELOPER_DIR"] = "/Applications/Xcode_26.2.app/Contents/Developer"
 TEMP = Path(os.environ["RUNNER_TEMP"])
 DIR = TEMP / "storekit-lifecycle"
 DIR.mkdir(exist_ok=True)
@@ -29,7 +32,7 @@ subprocess.run(["bundle","install"],env=env,check=True)
 project = DIR / "StoreLifecycle.xcodeproj"
 subprocess.run(["bundle","exec","ruby",ROOT/"tools/ios/ci/store_tests.rb",project],env=env,check=True)
 groups = json.loads(subprocess.check_output(["xcrun","simctl","list","devices","available","-j"]))["devices"]
-phones = [dev for runtime,devices in groups.items() if ".iOS-" in runtime for dev in devices
+phones = [dev for runtime,devices in groups.items() if runtime.endswith(".iOS-26-2") for dev in devices
           if dev.get("isAvailable") and "iPhone" in dev["name"]]
 if not phones:
     raise RuntimeError("The standard runner has no available iPhone simulator")
