@@ -5,6 +5,7 @@ var directory := OS.get_temp_dir().path_join("volley-review")
 var last := ""
 var busy := false
 var refreshed := 0
+var last_state := ""
 
 func _process(_delta: float) -> void:
 	if busy: return
@@ -14,6 +15,13 @@ func _process(_delta: float) -> void:
 	if sku == last or not BillingService.PRODUCTS.data.has(sku): return
 	var game := get_tree().current_scene as OrbitGame
 	if not game or not game.initialized: return
+	var diagnostic := "%s: page=%s billing=%s products=%d" % [sku,game.ui.overlay.shown,game.billing.state,game.billing.products.size()]
+	if diagnostic != last_state:
+		last_state = diagnostic
+		var log := FileAccess.open(directory.path_join("state"),FileAccess.WRITE)
+		if log:
+			log.store_string(diagnostic)
+			log.close()
 	if game.ui.overlay.shown != &"store":
 		var store := game.ui.menu.find_child("Store",true,false) as Button
 		if not store: return

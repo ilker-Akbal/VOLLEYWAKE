@@ -32,8 +32,12 @@ def capture(folder, device, bundle, evidence):
                    env=env,check=True,timeout=180)
     products = harness/"DerivedData/Build/Products"
     host = products/"Debug-iphonesimulator"/(name+".app")
-    if not (host/"PlugIns/ReviewStoreTests.xctest").is_dir():
+    injected = host/"PlugIns/ReviewStoreTests.xctest"
+    if not injected.is_dir():
         raise RuntimeError("XCTest did not build the review bundle")
+    linked = subprocess.check_output(["otool","-L",injected/"ReviewStoreTests"],text=True,timeout=10)
+    if name+".debug.dylib" in linked:
+        raise RuntimeError("XCTest linked the placeholder host's debug library")
     # Keep the generated XCTest plug-in and injection frameworks and install the
     # actual built game, including its executable, frameworks, PCK and Info.plist.
     subprocess.run(["ditto",game,host],check=True,timeout=60)
@@ -72,7 +76,9 @@ def capture(folder, device, bundle, evidence):
                         if json.loads((path/"ready").read_text()) == {"sku":sku, "price":price}: break
                     except (OSError, ValueError): pass
                     time.sleep(.2)
-                else: raise RuntimeError("Store detail or StoreKit price missing for " + sku)
+                else:
+                    diagnostic = (path/"state").read_text() if (path/"state").is_file() else "no driver status"
+                    raise RuntimeError(f"Store detail missing for {sku}: {diagnostic}")
                 time.sleep(.25)
                 subprocess.run(["xcrun","simctl","io",device,"screenshot",target/(sku+".png")],check=True,timeout=15)
             (path/"done").touch()

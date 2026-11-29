@@ -7,7 +7,7 @@ host.source_build_phase.add_file_reference(project.main_group.new_file('Host.swi
 host.resources_build_phase.add_file_reference(project.main_group.new_file('VolleyWake.storekit'))
 host.build_configurations.each do |c|
   c.build_settings.merge!('PRODUCT_NAME'=>app_name, 'PRODUCT_BUNDLE_IDENTIFIER'=>bundle,
-                          'GENERATE_INFOPLIST_FILE'=>'YES', 'SWIFT_VERSION'=>'5.0')
+                          'GENERATE_INFOPLIST_FILE'=>'YES', 'SWIFT_VERSION'=>'5.0', 'ENABLE_DEBUG_DYLIB'=>'NO')
 end
 tests = project.new_target(:unit_test_bundle, 'ReviewStoreTests', :ios, '16.0')
 tests.add_dependency(host)
