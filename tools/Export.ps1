@@ -1,4 +1,4 @@
-param([ValidateSet('Both','Windows','Android','AdFree','AdTest','MonetizationTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $PublisherSigning, [switch] $EnableLive, [switch] $EnableProductionCheckout, [switch] $EnableLicenseCheckout, [switch] $LicenseRehearsal, [string] $GradleHome, [ValidatePattern('^[A-Za-z0-9._-]+$')] [string] $OutputLabel = '1.0.0-build14')
+param([ValidateSet('Both','Windows','Android','AdFree','AdTest','MonetizationTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $PublisherSigning, [switch] $EnableLive, [switch] $EnableProductionCheckout, [switch] $EnableLicenseCheckout, [switch] $LicenseRehearsal, [string] $GradleHome, [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')] [string] $OutputLabel = '1.0.0-build14')
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
 . (Join-Path $PSScriptRoot 'private_editor.ps1')
