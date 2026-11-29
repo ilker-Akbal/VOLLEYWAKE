@@ -49,4 +49,6 @@ common/physics_ticks_per_second=60
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+limits/global_shader_variables/buffer_size.android=32
+limits/opengl/max_renderable_lights.android=8
 environment/defaults/default_clear_color=Color(0.025, 0.055, 0.09, 1)

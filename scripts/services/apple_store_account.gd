@@ -109,8 +109,11 @@ func _failed() -> void:
 func _reply(result: int,code: int,_headers: PackedStringArray,bytes: PackedByteArray) -> void:
 	if pending.is_empty(): return
 	if pending.owner != account.uid or account.uid != str(account.bridge.call("userId")): _failed(); return
+	if result != HTTPRequest.RESULT_SUCCESS or code not in [200,409]:
+		_failed()
+		return
 	var obj: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if not bytes.is_empty() else null
-	if result!=HTTPRequest.RESULT_SUCCESS or not obj is Dictionary: _failed(); return
+	if not obj is Dictionary: _failed(); return
 	if code==409 and obj.get("error") in ["insufficient","different-account","operation-conflict","account-deleted"]:
 		if pending.kind=="spend": account.profile.drop_cloud_op(account.uid,pending.id)
 		if pending.kind=="purchase":

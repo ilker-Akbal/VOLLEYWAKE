@@ -33,5 +33,11 @@
     "crons": [
       "*/10 * * * *"
     ]
-  }
+  },
+  "services": [
+    {
+      "binding": "APPLE_OCSP",
+      "service": "volleywake-apple-ocsp"
+    }
+  ]
 }

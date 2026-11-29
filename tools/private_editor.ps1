@@ -18,8 +18,12 @@ function Get-AndroidExportEditor {
     foreach ($name in @('android_debug.apk','android_release.apk')) {
         $from = Join-Path $sharedData "export_templates/$templateVersion/$name"
         $to = Join-Path $destTemplates $name
-        if (-not (Test-Path $to) -or (Get-Item $to).LastWriteTimeUtc -ne (Get-Item $from).LastWriteTimeUtc) {
-            Copy-Item -LiteralPath $from -Destination $to -Force
+        $shaderTool = Join-Path $PSScriptRoot 'admob/canvas_template.py'
+        $stamp = "$to.glsl.sha256"
+        $inputHash = (Get-FileHash -LiteralPath $from).Hash + (Get-FileHash -LiteralPath $shaderTool).Hash
+        if (-not (Test-Path $to) -or -not (Test-Path $stamp) -or (Get-Content -LiteralPath $stamp) -ne $inputHash) {
+            Invoke-ProjectPython @($shaderTool,$from,$to)
+            Set-Content -LiteralPath $stamp -Value $inputHash
         }
     }
     $settings = @('[gd_resource type="EditorSettings" format=3]', '', '[resource]')

@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 const enc = new TextEncoder();
 const audience = "volleywake";
 const keysURL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -12,23 +13,23 @@ export function check(condition, status, code) {
   if (!condition) throw new Failure(status, code);
 }
 export function decode64(text) {
-  return Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  return Buffer.from(text, "base64url");
 }
 export function base64url(bytes) {
-  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return Buffer.from(bytes).toString("base64url");
 }
 export async function identity(request) {
   const bearer = (request.headers.get("authorization") || "").match(/^Bearer ([A-Za-z0-9._-]{40,8192})$/);
   check(bearer, 401, "authentication-required");
   const now = Math.floor(Date.now()/1000);
-  const fingerprint=base64url(await crypto.subtle.digest("SHA-256",enc.encode(bearer[1])));
+  const fingerprint=createHash("sha256").update(bearer[1]).digest("hex");
   const hit=sessions.get(fingerprint);
   if(hit && hit.until>now) return hit.claims;
   const parts = bearer[1].split(".");
   check(parts.length === 3, 401, "invalid-token");
   let header, claims, signature;
   try {
-    const json = s => JSON.parse(new TextDecoder().decode(decode64(s)));
+    const json = s => JSON.parse(decode64(s).toString("utf8"));
     header = json(parts[0]); claims = json(parts[1]); signature = decode64(parts[2]);
   } catch { throw new Failure(401, "invalid-token"); }
   check(header?.alg === "RS256" && typeof header.kid === "string" &&
@@ -57,11 +58,15 @@ export async function identity(request) {
 }
 export async function accountToken(secret, uid) {
   if(!hmacKey || hmacKey.source!==secret) {
-    hmacKey={source:secret,key:await crypto.subtle.importKey("raw",decode64(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"])};
+    hmacKey={source:secret,key:decode64(secret),tokens:new Map()};
   }
-  const key=hmacKey.key;
-  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("volleywake/storekit/v1/"+uid))).slice(0,16);
+  const old=hmacKey.tokens.get(uid);
+  if (old) return old;
+  const bytes=createHmac("sha256",hmacKey.key).update("volleywake/storekit/v1/"+uid).digest().subarray(0,16);
   bytes[6] = (bytes[6] & 15) | 0x80; bytes[8] = (bytes[8] & 63) | 128;
-  const hex = Array.from(bytes, b=>b.toString(16).padStart(2,"0")).join("");
-  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+  const hex = bytes.toString("hex");
+  const token=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+  if (hmacKey.tokens.size>=64) hmacKey.tokens.delete(hmacKey.tokens.keys().next().value);
+  hmacKey.tokens.set(uid,token);
+  return token;
 }

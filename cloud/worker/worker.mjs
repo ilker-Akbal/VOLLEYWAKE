@@ -1,10 +1,16 @@
 import { refreshCertificates } from "./certificates.mjs";
 import { identity, accountToken, check, Failure } from "./identity.mjs";
-import { verifyApple, currentTransaction, checkoutReady } from "./apple.mjs";
-import { state, record, spend, close } from "./ledger.mjs";
+import { verifyApple, currentTransaction, checkoutReady, checkoutCredential } from "./apple.mjs";
+import { state, readWallet, record, spend, close } from "./ledger.mjs";
 const response = (value,status=200) => Response.json(value,{status,headers:{"cache-control":"no-store"}});
 async function jsonBody(request) {
   check((request.headers.get("content-type") || "").split(";")[0].trim()==="application/json",415,"json-required");
+  // The runtime sets Content-Length for fixed-length bodies. Chunked bodies
+  // still use the streaming size limit. Check actual length on both paths.
+  const declared=request.headers.get("content-length");
+  if (declared !== null) {
+    check(/^\d+$/.test(declared) && Number(declared)<=100000,413,"body-too-large");
+  }
   const reader = request.body?.getReader(); check(reader,400,"missing-body");
   const chunks=[]; let size=0;
   for (;;) {
@@ -12,7 +18,7 @@ async function jsonBody(request) {
     size+=value.length; if(size>100000) { await reader.cancel(); throw new Failure(413,"body-too-large"); }
     chunks.push(value);
   }
-  try { const body=JSON.parse(Buffer.concat(chunks).toString("utf8")); check(body && !Array.isArray(body) && typeof body==="object",400,"invalid-json"); return body; }
+  try { const body=JSON.parse(new TextDecoder().decode(chunks.length===1 ? chunks[0] : Buffer.concat(chunks))); check(body && !Array.isArray(body) && typeof body==="object",400,"invalid-json"); return body; }
   catch { throw new Failure(400,"invalid-json"); }
 }
 async function handle(request, env) {
@@ -23,12 +29,12 @@ async function handle(request, env) {
   if(match) {
     const lane=match[1], db=lane==="sandbox" ? env.SANDBOX : env.PRODUCTION;
     const body=await jsonBody(request);
-    const note=await verifyApple(lane,body.signedPayload,true,db);
+    const note=await verifyApple(lane,body.signedPayload,true,db,env.APPLE_OCSP);
     check(typeof note.notificationUUID==="string",400,"invalid-notification");
     if(["REFUND","REFUND_REVERSED","REVOKE","ONE_TIME_CHARGE"].includes(note.notificationType))
       check(note.data?.signedTransactionInfo,400,"missing-signed-transaction");
     if(note.data?.signedTransactionInfo) {
-      const submitted=await verifyApple(lane,note.data.signedTransactionInfo,false,db);
+      const submitted=await verifyApple(lane,note.data.signedTransactionInfo,false,db,env.APPLE_OCSP);
       const tx=await currentTransaction(env,lane,submitted);
       if(tx.token) await record(db,tx);
     }
@@ -47,8 +53,8 @@ async function handle(request, env) {
   }
   check(["sync","purchase","spend"].includes(op.kind),400,"unknown-operation");
   if(op.kind==="sync") {
-    const wallet=await state(db,token,true);
-    if(wallet) return response({lane:op.lane,appAccountToken:token,checkoutAllowed:await checkoutReady(env,op.lane),state:wallet});
+    const wallet=await readWallet(db,token,checkoutCredential(env,op.lane));
+    return response({lane:op.lane,appAccountToken:token,checkoutAllowed:await checkoutReady(env,op.lane,wallet.readyUntil),state:wallet.state});
   }
   const opened=await db.batch([db.prepare("INSERT INTO accounts(token) VALUES(?1) ON CONFLICT DO NOTHING").bind(token),
     db.prepare("SELECT closed FROM accounts WHERE token=?1").bind(token)]);
@@ -56,7 +62,7 @@ async function handle(request, env) {
   let row;
   if(op.kind==="purchase") {
     check(op.platform==="ios",400,"unsupported-platform");
-    const submitted=await verifyApple(op.lane,op.receipt,false,db);
+    const submitted=await verifyApple(op.lane,op.receipt,false,db,env.APPLE_OCSP);
     const tx=await currentTransaction(env,op.lane,submitted);
     check(tx.token===token,409,"different-account");
     check(tx.product===op.product && tx.quantity===op.quantity,400,"invalid-product");
@@ -69,7 +75,7 @@ async function handle(request, env) {
     ...(row ? {qty:row.active,product:row.product,digest:op.digest} : {})});
 }
 export default {async scheduled(_event,env) {
-  await Promise.all([refreshCertificates(env.SANDBOX),refreshCertificates(env.PRODUCTION)]);
+  await Promise.all([refreshCertificates(env.SANDBOX,env.APPLE_OCSP),refreshCertificates(env.PRODUCTION,env.APPLE_OCSP)]);
 }, async fetch(request,env) {
   try { return await handle(request,env); }
   catch(error) { return response({error:error instanceof Failure ? error.message : "temporarily-unavailable"},error instanceof Failure ? error.status : 503); }

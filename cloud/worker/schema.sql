@@ -16,6 +16,9 @@ CREATE TRIGGER IF NOT EXISTS receipt_update AFTER UPDATE ON receipts
 BEGIN UPDATE accounts SET revision=revision+1 WHERE token=NEW.token; END;
 CREATE TRIGGER IF NOT EXISTS spend_insert AFTER INSERT ON spends
 BEGIN UPDATE accounts SET revision=revision+1 WHERE token=NEW.token; END;
+CREATE TABLE IF NOT EXISTS store_readiness (
+  credential TEXT PRIMARY KEY, expires_ms INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS verified_chains (
   digest TEXT PRIMARY KEY, public_spki TEXT NOT NULL, expires_ms INTEGER NOT NULL
 );

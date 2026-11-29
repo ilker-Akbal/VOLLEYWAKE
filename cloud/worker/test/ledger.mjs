@@ -2,13 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { record, state, spend, close } from "../ledger.mjs";
+import { record, state, readWallet, spend, close } from "../ledger.mjs";
 import { accountToken } from "../identity.mjs";
 
 function database() {
   const sqlite=new DatabaseSync(":memory:");
   sqlite.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
-  return { prepare(sql){return {bind(...args){return {sql,args};}};},
+  return { prepare(sql){return {bind(...args){return {sql,args,async first(){
+      const params=Object.fromEntries(args.map((v,i)=>[String(i+1),v]));
+      return sqlite.prepare(sql).get(params) ?? null;
+    }};}};},
     async batch(statements) {
       sqlite.exec("BEGIN IMMEDIATE");
       try {
@@ -59,4 +62,14 @@ test("account tokens remain stable, unique per UID and independent from client s
   const a=await accountToken(secret,"a");
   assert.match(a,/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.equal(a,await accountToken(secret,"a"));assert.notEqual(a,await accountToken(secret,"b"));
+});
+
+test("wallet reads need no empty account and readiness is scoped to the credential",async()=>{
+  const db=database();
+  await db.batch([db.prepare("INSERT INTO store_readiness VALUES(?1,?2)").bind("credential-a",52)]);
+  const fresh=await readWallet(db,"owner","credential-a");
+  assert.deepEqual(fresh,{state:{revision:0,paid:0,owned:[],grants:{}},readyUntil:52});
+  assert.equal((await readWallet(db,"owner","different")).readyUntil,0);
+  await record(db,tx());
+  assert.equal((await state(db,"owner")).revision,1);
 });

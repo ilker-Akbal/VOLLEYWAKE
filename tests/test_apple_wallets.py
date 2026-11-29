@@ -11,6 +11,12 @@ from pathlib import Path
 
 class AppleWalletFixture(unittest.TestCase):
     def test_native_callback_wallet_isolation(self):
+        self.run_wallet_fixture("apple_wallets")
+
+    def test_interrupted_store_delivery(self):
+        self.run_wallet_fixture("apple_delivery")
+
+    def run_wallet_fixture(self, script):
         root = Path(__file__).resolve().parents[1]
         engine = os.getenv("VOLLEYWAKE_GODOT") or shutil.which("godot")
         if not engine and os.name == "nt":
@@ -35,7 +41,7 @@ class AppleWalletFixture(unittest.TestCase):
                     "--path",
                     str(root),
                     "--script",
-                    "res://tests/apple_wallets.gd",
+                    f"res://tests/{script}.gd",
                 ],
                 env=env,
                 capture_output=True,

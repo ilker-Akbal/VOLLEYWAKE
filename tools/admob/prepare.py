@@ -10,6 +10,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from canvas_template import specialize
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,6 +93,9 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         for name in z.namelist():
             if not (app / name).exists():
                 z.extract(name, app)
+
+        library = f"libs/{flavor}/godot-lib.template_{flavor}.aar"
+        specialize(z.read(library), app / library)
 
         def original(name):
             return z.read(name).decode("utf8")
