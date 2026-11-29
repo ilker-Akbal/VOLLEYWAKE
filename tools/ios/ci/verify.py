@@ -6,6 +6,7 @@ import os
 import plistlib
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,6 +59,29 @@ def inspect_app(folder, mode):
             "executable_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
 
 
+def launch_simulator(folder, bundle, evidence):
+    groups = json.loads(output("xcrun","simctl","list","devices","available","-j"))["devices"]
+    phones = [dev for runtime, devices in groups.items() if runtime.endswith(".iOS-26-2")
+              for dev in devices if dev.get("isAvailable") and "iPhone" in dev["name"]]
+    phone = phones[0]
+    device = phone["udid"]
+    if phone["state"] != "Booted":
+        subprocess.run(["xcrun","simctl","boot",device],check=True)
+    subprocess.run(["xcrun","simctl","bootstatus",device,"-b"],check=True,timeout=180)
+    app, = (folder/"DerivedData/Build/Products/Debug-iphonesimulator").glob("*.app")
+    subprocess.run(["xcrun","simctl","install",device,app],check=True)
+    pid = output("xcrun","simctl","launch",device,bundle).strip().split(":")[-1].strip()
+    if not pid.isdigit():
+        raise ValueError("Simulator did not return the game process ID")
+    time.sleep(7)
+    services = output("xcrun","simctl","spawn",device,"launchctl","list")
+    if not any(line.split()[:1]==[pid] and bundle in line for line in services.splitlines()):
+        raise ValueError("The game exited during startup on iOS Simulator")
+    subprocess.run(["xcrun","simctl","io",device,"screenshot",evidence/"ios-menu.png"],check=True)
+    subprocess.run(["xcrun","simctl","terminate",device,bundle],check=True)
+    return {"model":phone["name"],"runtime":"iOS 26.2","startup":"running","image":"ios-menu.png"}
+
+
 def main():
     temp = Path(os.environ["RUNNER_TEMP"])
     reports = temp / "ios-verify-evidence"
@@ -84,6 +108,8 @@ def main():
                     if proc.wait():
                         raise subprocess.CalledProcessError(proc.returncode, cmd)
             report["products"][mode] = inspect_app(dest, mode)
+            if mode == "simulator":
+                report["simulator_launch"] = launch_simulator(dest,cfg["bundle_id"],reports)
             if mode == "unsigned-device":
                 report["release_archive"] = json.loads(output(
                     sys.executable, ROOT / "tools/ios/audit_archive.py",

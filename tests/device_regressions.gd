@@ -73,6 +73,29 @@ func weapons() -> void:
 			for i: int in 90: r.station.tick(1.0/60,r.director,r.field,r.rng)
 			check(not r.station.firing and r.station.fired==fired,"release stops "+id)
 
+func mode_inputs() -> void:
+	var r := game.run
+	var modes: Array = [Career.MODE]
+	modes.append_array(MetaCatalog.MODES.values())
+	for mode: GameModeSpec in modes:
+		r.mode=mode
+		r.weapons=["pulse"]
+		r.modules=[]
+		r.start(4981,mode==Career.MODE)
+		var p := game.arena.get_global_transform_with_canvas()*Vector2(200,-85)
+		if mode.family==&"boss_rush":
+			touch(p,3,true)
+			check(not r.station.firing and r.state==RunSession.State.CHOOSING,"Boss Rush waits for its draft")
+			touch(p,3,false)
+			r.select(0)
+		check(r.active() and not r.station.firing,"fresh input required in "+str(mode.id))
+		touch(p,3,true)
+		check(r.station.firing,"hold starts "+str(mode.id))
+		touch(p,3,false)
+		check(not r.station.firing,"release stops "+str(mode.id))
+	r.mode=Career.MODE
+	r.start(4981,false)
+
 func gestures() -> void:
 	var r := game.run
 	var point := game.arena.get_global_transform_with_canvas()*Vector2(200,-10)
@@ -225,6 +248,9 @@ func pictures() -> void:
 				await process_frame
 				h.list.scroll_vertical = roundi(h.body.get_node("ShieldDemo").position.y)-20
 				await save_screen("%s-%s-%d" % [lang,id,dim.x])
+			h._look_filter("core")
+			h._preview(MetaCatalog.premium_ids()[0])
+			await save_screen("%s-costume-%d"%[lang,dim.x])
 			game.ui.overlay.render(&"account_options",false)
 			await save_screen("%s-account-%d"%[lang,dim.x])
 	game.account.bridge=null
@@ -246,6 +272,7 @@ func exercise() -> void:
 	game.set_physics_process(false)
 	game._command(&"play")
 	weapons()
+	mode_inputs()
 	gestures()
 	hangar()
 	account_ui()
