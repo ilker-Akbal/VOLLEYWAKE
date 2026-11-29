@@ -1,5 +1,5 @@
 import { identity, accountToken, check, Failure } from "./identity.mjs";
-import { verifyApple, currentTransaction } from "./apple.mjs";
+import { verifyApple, currentTransaction, checkoutReady } from "./apple.mjs";
 import { state, record, spend, close } from "./ledger.mjs";
 const response = (value,status=200) => Response.json(value,{status,headers:{"cache-control":"no-store"}});
 async function jsonBody(request) {
@@ -58,7 +58,7 @@ async function handle(request, env) {
     check(digest===op.digest,400,"invalid-transaction");
     row=await record(db,tx); check(row,409,"account-deleted");
   } else if(op.kind==="spend") { await spend(db,token,op.id,op.item); }
-  return response({lane:op.lane,appAccountToken:token,checkoutAllowed:(op.lane==="sandbox" ? env.SANDBOX_CHECKOUT : env.PRODUCTION_CHECKOUT)==="open",state:await state(db,token),
+  return response({lane:op.lane,appAccountToken:token,checkoutAllowed:await checkoutReady(env,op.lane),state:await state(db,token),
     ...(row ? {qty:row.active,product:row.product,digest:op.digest} : {})});
 }
 export default {async fetch(request,env) {

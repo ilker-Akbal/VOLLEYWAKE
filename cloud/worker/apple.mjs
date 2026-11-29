@@ -55,11 +55,28 @@ async function access(env) {
   apiAccess = {jwt:message+"."+base64url(sig),exp:now+240};
   return apiAccess.jwt;
 }
+const readiness = new Map();
+export async function checkoutReady(env, lane) {
+  if ((lane==="sandbox" ? env.SANDBOX_CHECKOUT : env.PRODUCTION_CHECKOUT)!=="open") return false;
+  const cache=readiness.get(lane), now=Date.now();
+  if (cache && cache.until>now) return cache.ready;
+  const host=lane==="sandbox" ? "api.storekit-sandbox.apple.com" : "api.storekit.apple.com";
+  let ready=false;
+  try {
+    // Probe the store credential before opening the payment sheet. Never grant from history.
+    const answer=await fetch("https://"+host+"/inApps/v1/notifications/history",{
+      method:"POST",redirect:"manual",headers:{Authorization:"Bearer "+await access(env),"Content-Type":"application/json"},
+      body:JSON.stringify({startDate:now-65000,endDate:now-5000,notificationType:"TEST"})});
+    ready=answer.ok && Array.isArray((await answer.json()).notificationHistory);
+  } catch { ready=false; }
+  readiness.set(lane,{ready,until:now+(ready?300000:30000)});
+  return ready;
+}
 export async function currentTransaction(env, lane, submitted) {
   check(typeof submitted.transactionId === "string" && /^\d{1,32}$/.test(submitted.transactionId),400,"invalid-transaction");
   const host = lane === "sandbox" ? "api.storekit-sandbox.apple.com" : "api.storekit.apple.com";
   const res = await fetch("https://"+host+"/inApps/v1/transactions/"+submitted.transactionId,
-    {headers:{Authorization:"Bearer "+await access(env)},redirect:"error"});
+    {headers:{Authorization:"Bearer "+await access(env)},redirect:"manual"});
   check(res.ok, 503, "apple-lookup-unavailable");
   const tx = await verifyApple(lane, (await res.json()).signedTransactionInfo,false,lane==="sandbox" ? env.SANDBOX : env.PRODUCTION);
   const sku = Object.hasOwn(catalog.products,tx.productId) && catalog.products[tx.productId];

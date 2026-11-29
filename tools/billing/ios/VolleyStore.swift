@@ -5,7 +5,7 @@ import StoreKit
 // uses the existing native account bridge to confirm the UID at presentation.
 @_silgen_name("vw_account_info") private func accountInfoForPurchase(_ key: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>?
 private func matchesCurrentAccount(_ owner: String) -> Bool {
-    guard !owner.isEmpty(), let value = accountInfoForPurchase("uid") else { return false }
+    guard !owner.isEmpty, let value = accountInfoForPurchase("uid") else { return false }
     defer { free(value) }
     return String(cString: value) == owner
 }
