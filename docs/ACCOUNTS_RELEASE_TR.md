@@ -1,6 +1,10 @@
 # Spark üzerinde hesap, kariyer yedeği ve satın alma
 
-Misafir çevrimdışı oynar. Android 1.0.0 (14) ve iOS 1.0.0 (17) sürümlerinde **Ayarlar → Hesap ve kayıt** üzerinden Google veya Apple hesabıyla giriş yapılabilir. “Misafir yedeği oluştur” anonim Firebase kimliği oluşturur. Hesabı Google veya Apple’a bağlamak aynı UID’yi korur ve cihaz değişiminde geri yüklemeyi mümkün kılar. Başka hesaba bağlı bir sağlayıcı çakışma verir. Yerel kaydı koruyan çıkış, cihazı sıfırlama ve hesap silme ayrı eylemlerdir.
+Misafir çevrimdışı oynar. Android 1.0.0 (14) ve iOS 1.0.0 (18) sürümlerinde **Ayarlar → Hesap ve kayıt** üzerinden Google veya Apple hesabıyla giriş yapılabilir. “Misafir yedeği oluştur” anonim Firebase kimliği oluşturur. Hesabı Google veya Apple’a bağlamak aynı UID’yi korur ve cihaz değişiminde geri yüklemeyi mümkün kılar. Başka hesaba bağlı bir sağlayıcı çakışma verir. Yerel kaydı koruyan çıkış, cihazı sıfırlama ve hesap silme ayrı eylemlerdir.
+
+Bağlı sağlayıcılar Firebase kullanıcı kaydından okunur. Apple ve Google bağlantıları ile kariyer yedeği ayrı gösterilir. “Şimdi senkronize et” güncel Firestore belgesini okur. Son başarılı zaman, ilgili UID için Firestore onayından sonra cihazda saklanır ve UTC olarak gösterilir. Çevrimdışı oyun ve otomatik yerel kayıt sürer.
+
+Sağlayıcı başka bir kullanıcıya bağlıysa mevcut hesabı açmak için ayrı onay ve yeniden giriş gerekir. Kariyer öğeleri en yüksek değerleriyle birleşir. Önceki UID’nin cüzdanı ve işlem kayıtları kendi sunucu hesabında kalır. Bekleyen harcama sonuçlanmadan hesap değiştirilemez. iOS’ta ticari geçmişi olan anonim hesabın erişimini korumak için önce kullanılmamış bir sağlayıcı bağlanır. İki cüzdanın durumu denetlenemediğinde misafir oturumu korunur.
 
 ## Ücretsiz kariyer yedeği
 

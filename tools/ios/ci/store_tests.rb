@@ -21,6 +21,24 @@ tests.build_configurations.each do |config|
     'TEST_HOST'=>'$(BUILT_PRODUCTS_DIR)/StoreTestHost.app/StoreTestHost','BUNDLE_LOADER'=>'$(TEST_HOST)'
   )
 end
+if ENV['VOLLEY_AUTH_FIXTURE'] == '1'
+  tests.source_build_phase.add_file_reference(project.main_group.new_file('AccountUnderTest.swift'))
+  objects = Xcodeproj::Project::Object
+  [['FirebaseAuth','https://github.com/firebase/firebase-ios-sdk.git','12.12.0'],
+   ['GoogleSignIn','https://github.com/google/GoogleSignIn-iOS.git','9.1.0']].each do |name,url,version|
+    package = project.new(objects::XCRemoteSwiftPackageReference)
+    package.repositoryURL = url
+    package.requirement = {'kind'=>'exactVersion','version'=>version}
+    project.root_object.package_references << package
+    product = project.new(objects::XCSwiftPackageProductDependency)
+    product.package = package
+    product.product_name = name
+    tests.package_product_dependencies << product
+    linked = project.new(objects::PBXBuildFile)
+    linked.product_ref = product
+    tests.frameworks_build_phase.files << linked
+  end
+end
 project.save
 scheme = Xcodeproj::XCScheme.new
 scheme.add_build_target(host)

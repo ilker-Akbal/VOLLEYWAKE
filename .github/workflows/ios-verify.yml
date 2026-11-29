@@ -2,6 +2,10 @@ name: iOS Build Verification
 on:
   workflow_dispatch:
     inputs:
+      accounts_only:
+        description: Test the native Firebase bridge with an isolated Auth emulator
+        type: boolean
+        default: false
       store_only:
         description: Run the StoreKit purchase, restore and refund tests only
         type: boolean
@@ -21,21 +25,25 @@ jobs:
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
-        if: inputs.store_only
+        if: inputs.store_only || inputs.accounts_only
         with:
           ruby-version: '3.3'
           bundler: '4.0.20'
       - uses: ./.github/actions/ios-toolchain
-        if: ${{ !inputs.store_only }}
+        if: ${{ !inputs.store_only && !inputs.accounts_only }}
         with:
           target: debug
       - name: Build and inspect the Simulator and unsigned device apps
-        if: ${{ !inputs.store_only }}
+        if: ${{ !inputs.store_only && !inputs.accounts_only }}
         run: python tools/ios/ci/verify.py
       - name: Test account tokens, interrupted delivery, restore and refunds in StoreKit
+        if: ${{ !inputs.accounts_only }}
         run: python3 tools/ios/ci/store_test.py
+      - name: Verify native account linking, refresh and Keychain session restoration
+        if: inputs.accounts_only
+        run: npx --yes --package firebase-tools@15.37.0 firebase emulators:exec --config cloud/firebase.json --only auth --project demo-volleywake "python3 tools/ios/ci/store_test.py --accounts"
       - name: Retain verification logs and report
-        if: always() && !inputs.store_only
+        if: always() && !inputs.store_only && !inputs.accounts_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ios-verification-${{ github.run_id }}-${{ github.run_attempt }}

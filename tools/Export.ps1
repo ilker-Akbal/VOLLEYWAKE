@@ -14,7 +14,15 @@ if ($Target -in @('Both','Windows')) {
     $exe = Join-Path (Get-BuildDirectory "release/$OutputLabel/windows") 'VOLLEYWAKE.exe'
     Invoke-Godot -EngineArgs @('--headless','--export-release','Windows Desktop',$exe)
     $runLog = Join-Path $qa 'windows-runtime.log'
-    $process = Start-Process -FilePath $exe -ArgumentList @('--rendering-method','gl_compatibility','--quit-after','120','--log-file',('"' + $runLog + '"')) -WindowStyle Hidden -PassThru -Wait
+    $probeData = Join-Path $qa 'windows-smoke-profile'
+    $null = New-Item -ItemType Directory -Path $probeData -Force
+    $originalAppData = $env:APPDATA
+    try {
+        $env:APPDATA = $probeData
+        $process = Start-Process -FilePath $exe -ArgumentList @('--rendering-method','gl_compatibility','--quit-after','120','--log-file',('"' + $runLog + '"')) -WindowStyle Hidden -PassThru -Wait
+    } finally {
+        $env:APPDATA = $originalAppData
+    }
     if ($process.ExitCode -ne 0 -or (Select-String -LiteralPath $runLog -Pattern 'SCRIPT ERROR|^ERROR:') -or -not (Select-String -LiteralPath $runLog -Pattern 'OpenGL')) { throw "Windows startup failed. See $runLog" }
     Write-Output $exe
 }
