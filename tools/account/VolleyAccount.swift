@@ -13,6 +13,22 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     var callback: AccountCallback?
     var nonce: String?
     var deleting = false
+    var switching = false
+    var expectedUID: String?
+    var provider = ""
+    var listener: NSObjectProtocol?
+    func observe() {
+        guard listener == nil else { return }
+        listener = Auth.auth().addStateDidChangeListener { _, user in
+            Task { @MainActor in
+                self.emit("identity_changed")
+                if let user {
+                    try? await user.reload()
+                    if Auth.auth().currentUser?.uid == user.uid { self.emit("identity_changed") }
+                }
+            }
+        }
+    }
     var deletingUID: String?
     var controller: ASAuthorizationController?
     var window: UIWindow? {
@@ -35,7 +51,16 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
         GIDSignIn.sharedInstance.handle(url)
     }
     func emit(_ kind:String,_ value:String="") { kind.withCString { k in value.withCString { callback?(k,$0) } } }
-    func failure(_ error:Error) { emit("error",[17012,17025,17007].contains((error as NSError).code) ? "account_conflict":"account_unavailable") }
+    func failure(_ error:Error) {
+        let failure = error as NSError
+        if [17012,17025,17007].contains(failure.code), !deleting, !switching {
+            emit("provider_conflict",provider)
+        } else if failure.domain == kGIDSignInErrorDomain && failure.code == -5 {
+            emit("error","account_cancelled")
+        } else {
+            emit("error","account_unavailable")
+        }
+    }
     var cloudEnabled:Bool { Bundle.main.object(forInfoDictionaryKey:"VolleyCloudTransactionsEnabled") as? Bool == true }
     func finishDeletion(_ user:FirebaseAuth.User) async throws {
         deletingUID = user.uid
@@ -43,23 +68,37 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     }
     func finish(_ credential:AuthCredential,code:String?=nil) async throws {
         let auth=Auth.auth()
+        guard auth.currentUser?.uid == expectedUID else { emit("error","account_conflict"); return }
         if deleting, let user=auth.currentUser {
             _ = try await user.reauthenticate(with:credential)
             if let code { try await auth.revokeToken(withAuthorizationCode:code) }
             try await finishDeletion(user)
-        } else if let user=auth.currentUser {
-            _ = try await user.link(with:credential)
-            emit("signed_in",user.uid)
-        } else {
-            let result=try await auth.signIn(with:credential)
-            emit("signed_in",result.user.uid)
+            return
         }
+        let result: FirebaseAuth.User
+        if let current = auth.currentUser, !switching {
+            if current.providerData.contains(where: { $0.providerID == credential.provider }) {
+                result = try await current.reauthenticate(with: credential).user
+            } else {
+                result = try await current.link(with: credential).user
+            }
+            guard result.uid == expectedUID else { emit("error","account_conflict"); return }
+        } else {
+            result = try await auth.signIn(with: credential).user
+        }
+        try await result.reload()
+        guard let active = auth.currentUser, active.uid == result.uid, !active.isAnonymous,
+              active.providerData.contains(where: { $0.providerID == credential.provider }) else {
+            emit("error","account_unavailable"); return
+        }
+        emit("signed_in",active.uid)
     }
     func action(_ name:String) async {
         guard FirebaseApp.app() != nil else { emit("error","account_unavailable"); return }
         let auth=Auth.auth()
         do {
             switch name {
+            case "observe": observe()
             case "store_ticket":
                 guard let user = auth.currentUser else { emit("store_error"); return }
                 do { emit("store_ticket", try await user.getIDToken(forcingRefresh: deletingUID == user.uid)) }
@@ -79,9 +118,13 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
                 if let user=auth.currentUser { emit("signed_in",user.uid) }
                 else { let r=try await auth.signInAnonymously(); emit("signed_in",r.user.uid) }
             default:
+                guard ["delete","apple","google","switch_apple","switch_google"].contains(name) else { return }
                 deleting = name == "delete"
+                switching = name.hasPrefix("switch_")
+                expectedUID = auth.currentUser?.uid
+                provider = name.hasSuffix("apple") ? "apple" : "google"
                 if deleting, let user=auth.currentUser, user.isAnonymous { try await finishDeletion(user); return }
-                if name == "apple" || (deleting && auth.currentUser?.providerData.contains(where:{$0.providerID=="apple.com"}) == true) {
+                if provider == "apple" || (deleting && auth.currentUser?.providerData.contains(where:{$0.providerID=="apple.com"}) == true) {
                     var bytes=[UInt8](repeating:0,count:32)
                     guard SecRandomCopyBytes(kSecRandomDefault,bytes.count,&bytes)==errSecSuccess, window != nil else { emit("error","account_unavailable"); return }
                     let raw=Data(bytes).base64EncodedString()
@@ -111,7 +154,8 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
         Task { do {try await finish(OAuthProvider.appleCredential(withIDToken:token,rawNonce:n,fullName:nil),code:code)} catch {failure(error)} }
     }
     func authorizationController(controller:ASAuthorizationController,didCompleteWithError error:Error) {
-        nonce=nil; self.controller=nil; emit("error","account_cancelled")
+        nonce=nil; self.controller=nil
+        emit("error",(error as NSError).code == ASAuthorizationError.canceled.rawValue ? "account_cancelled" : "account_unavailable")
     }
 }
 @_cdecl("vw_account_info") func accountInfo(_ key:UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
@@ -122,6 +166,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
         guard let app=FirebaseApp.app() else {return ""}
         if name=="cloud" { return Account.shared.cloudEnabled ? "1" : "" }
         if name=="project" { return app.options.projectID ?? "" }
+        if name=="providers" { return Auth.auth().currentUser?.providerData.map(\.providerID).joined(separator:",") ?? "" }
         if name=="anonymous" { return Auth.auth().currentUser?.isAnonymous == true ? "1" : "" }
         return Auth.auth().currentUser?.uid ?? ""
     }

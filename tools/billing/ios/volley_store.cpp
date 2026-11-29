@@ -94,6 +94,7 @@ protected:
         ClassDB::bind_method(D_METHOD("cloudEnabled"), &VolleyAccount::cloud_enabled);
         ClassDB::bind_method(D_METHOD("userId"), &VolleyAccount::uid);
         ClassDB::bind_method(D_METHOD("projectId"), &VolleyAccount::project);
+        ClassDB::bind_method(D_METHOD("providers"), &VolleyAccount::providers);
         ClassDB::bind_method(D_METHOD("anonymous"), &VolleyAccount::anonymous);
         ClassDB::bind_method(D_METHOD("command","action"), &VolleyAccount::command);
         ADD_SIGNAL(MethodInfo("account_event",PropertyInfo(Variant::STRING,"kind"),PropertyInfo(Variant::STRING,"payload")));
@@ -104,6 +105,7 @@ public:
     bool configured() { return !project().is_empty(); }
     bool cloud_enabled() { return info("cloud") == "1"; }
     String uid() { return info("uid"); }
+    String providers() { return info("providers"); }
     String project() { return info("project"); }
     bool anonymous() { return info("anonymous") == "1"; }
     void command(String action) { vw_account_command(action.utf8().get_data(), deliver); }

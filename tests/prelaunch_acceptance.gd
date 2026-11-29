@@ -4,6 +4,10 @@ const RULES := preload("res://resources/balance/arcade.tres")
 var checked := 0
 var errors := 0
 
+class LocalIdentity extends RefCounted:
+	func userId() -> String: return "qa-identity"
+	func anonymous() -> bool: return false
+
 class AdHandle extends RefCounted:
 	func destroy(_token: int) -> void: pass
 
@@ -209,6 +213,7 @@ func restore_with_checkout_closed() -> void:
 func account_without_cloud() -> void:
 	var account := CloudAccount.new()
 	account.setup(ProfileStore.new(""),false)
+	account.bridge = LocalIdentity.new()
 	account._event("signed_in","qa-identity")
 	account.schedule()
 	account.sync()

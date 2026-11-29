@@ -7,7 +7,7 @@ $entries = switch ($Suite) {
     'unit' { 'station_suite'; 'enemy_ai'; 'phase_ten' }
     'smoke' { 'station_suite'; 'store_flow' }
     'soak' { 'campaign_routes'; 'ladder_soak'; 'combat_memory' }
-    default { 'prelaunch_acceptance'; 'release_languages'; 'station_suite'; 'enemy_ai'; 'phase_ten'; 'phase_ten_profile'; 'campaign_routes'; 'ladder_soak'; 'combat_memory'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
+    default { 'prelaunch_acceptance'; 'device_regressions'; 'release_languages'; 'station_suite'; 'enemy_ai'; 'phase_ten'; 'phase_ten_profile'; 'campaign_routes'; 'ladder_soak'; 'combat_memory'; 'premium_suite'; 'store_flow'; 'phase_eight_ads'; 'profile_contention' }
 }
 foreach ($entry in $entries) {
     $log = Join-Path $qa ($entry + '.log')

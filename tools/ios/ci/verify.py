@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BUILD_NUMBER = 17
+BUILD_NUMBER = 18
 
 
 def output(*args):

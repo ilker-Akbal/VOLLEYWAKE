@@ -222,17 +222,23 @@ func install(id: String) -> void:
 		if id == "orbit_shield": shield_hp = shield_durability()
 	elif id in CATALOG.powers: powers[id] = mini(2,rank(id)+1)
 
+func shield_speed() -> float:
+	return 0.94 + Career.shield_rotation_bonus(int(permanent.get("shield_drive",0))) + (0.22 if profile.id == &"phantom" else 0.0)
+
+func advance_shield(dt: float) -> void:
+	phase = fmod(phase + dt * shield_speed(), TAU)
+	if shield_wait > 0:
+		shield_wait -= dt
+		if shield_wait <= 0: shield_hp = shield_durability()
+
 func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: RandomNumberGenerator) -> void:
-	phase = fmod(phase + dt * (0.94 + Career.shield_rotation_bonus(int(permanent.get("shield_drive",0))) + (0.22 if profile.id == &"phantom" else 0.0)), TAU)
+	advance_shield(dt)
 	retarget -= dt
 	point_defense -= dt
 	barrier_wait -= dt
 	repair_wait -= dt
 	blade_wait -= dt
 	nova_wait -= dt
-	if shield_wait > 0:
-		shield_wait -= dt
-		if shield_wait <= 0: shield_hp = shield_durability()
 	if stacks("repair") and repair_wait <= 0:
 		repair_due += int(LoadoutStats.module_value("repair",stacks("repair")))
 		repair_wait = 7.0

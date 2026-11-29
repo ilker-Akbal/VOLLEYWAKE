@@ -62,6 +62,23 @@ test("Production handler and transaction ledger against isolated Auth and Firest
       const [newStatus, newSession] = await authorize();
       assert.equal(newStatus, 200);
       assert.equal(newSession.localId, guest.localId);
+      const refreshed = await fetch("http://"+process.env.FIREBASE_AUTH_EMULATOR_HOST+
+        "/securetoken.googleapis.com/v1/token?key=emulator", {method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:new URLSearchParams({grant_type:"refresh_token",refresh_token:newSession.refreshToken})});
+      assert.equal(refreshed.status,200);
+      const renewed = await refreshed.json();
+      assert.equal(renewed.user_id,guest.localId);
+      const lookup = await fetch(endpoint.replace("signInWithIdp","lookup"),{method:"POST",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:renewed.id_token})});
+      assert.equal(lookup.status,200);
+      const account = (await lookup.json()).users[0];
+      assert.ok(account.providerUserInfo.some(row=>row.providerId===provider));
+      const spark = "http://"+process.env.FIRESTORE_EMULATOR_HOST+
+        "/v1/projects/"+project+"/databases/(default)/documents/sparkProgress/";
+      const authHeader = {Authorization:"Bearer "+renewed.id_token};
+      assert.equal((await fetch(spark+guest.localId,{headers:authHeader})).status,404);
+      assert.equal((await fetch(spark+other.localId,{headers:authHeader})).status,403);
       const [syncStatus, recovered] = await post(newSession.idToken, {kind:"sync", progress:{}});
       assert.equal(syncStatus, 200);
       assert.deepEqual(recovered.state.stars, {"1":2});

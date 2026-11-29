@@ -23,6 +23,10 @@ import org.godotengine.godot.plugin.*;
 public final class VolleyAccount extends GodotPlugin {
     private FirebaseAuth auth;
     private boolean cloudTransactions;
+    private boolean observing;
+    private String requestedProvider = "";
+    private String expectedUid = "";
+    private boolean switching;
     private String deletingUid = "";
     private String webClient = "", project = "";
     private final Activity activity;
@@ -54,8 +58,18 @@ public final class VolleyAccount extends GodotPlugin {
     @UsedByGodot public String projectId() { return project; }
     @UsedByGodot public String userId() { FirebaseUser u=auth==null?null:auth.getCurrentUser(); return u==null?"":u.getUid(); }
     @UsedByGodot public boolean anonymous() { return auth!=null && auth.getCurrentUser()!=null && auth.getCurrentUser().isAnonymous(); }
+    @UsedByGodot public String providers() {
+        FirebaseUser u = auth == null ? null : auth.getCurrentUser();
+        if (u == null) return "";
+        java.util.ArrayList<String> ids = new java.util.ArrayList<>();
+        for (UserInfo info : u.getProviderData()) {
+            if ("apple.com".equals(info.getProviderId()) || "google.com".equals(info.getProviderId())) ids.add(info.getProviderId());
+        }
+        return android.text.TextUtils.join(",",ids);
+    }
     private void failure(Exception error) {
-        event("error",error instanceof FirebaseAuthUserCollisionException ? "account_conflict" : "account_unavailable");
+        if (error instanceof FirebaseAuthUserCollisionException && !switching && !requestedProvider.isEmpty()) event("provider_conflict",requestedProvider);
+        else event("error","account_unavailable");
     }
     private void finishDeletion() {
         FirebaseUser current=auth.getCurrentUser();
@@ -70,7 +84,16 @@ public final class VolleyAccount extends GodotPlugin {
                 if (token==null) { event("error","account_unavailable"); return; }
                 auth.revokeAccessToken(token).addOnSuccessListener(unused -> finishDeletion()).addOnFailureListener(this::failure);
             } else if (deleting) finishDeletion();
-            else event("signed_in",userId());
+            else if (result.getUser()!=null) {
+                FirebaseUser user=result.getUser();
+                String required=requestedProvider;
+                boolean correctOwner=expectedUid.isEmpty() || switching || expectedUid.equals(user.getUid());
+                user.reload().addOnSuccessListener(unused -> {
+                    if (correctOwner && user.getUid().equals(userId()) && (required.isEmpty() ||
+                            Arrays.asList(providers().split(",")).contains(required+".com"))) event("signed_in",userId());
+                    else event("error","account_unavailable");
+                }).addOnFailureListener(this::failure);
+            } else event("error","account_unavailable");
         }).addOnFailureListener(this::failure);
     }
     private void google(FirebaseUser current,boolean deleting) {
@@ -78,7 +101,7 @@ public final class VolleyAccount extends GodotPlugin {
         GetCredentialRequest req=new GetCredentialRequest.Builder().addCredentialOption(option).build();
         CredentialManager.create(activity).getCredentialAsync(activity,req,new CancellationSignal(),
             ContextCompat.getMainExecutor(activity),new CredentialManagerCallback<GetCredentialResponse,GetCredentialException>() {
-                public void onError(@NonNull GetCredentialException err) { event("error","account_cancelled"); }
+                public void onError(@NonNull GetCredentialException err) { event("error",err instanceof androidx.credentials.exceptions.GetCredentialCancellationException ? "account_cancelled" : "account_unavailable"); }
                 public void onResult(GetCredentialResponse reply) {
                     try {
                         Credential data=reply.getCredential();
@@ -87,7 +110,7 @@ public final class VolleyAccount extends GodotPlugin {
                         }
                         AuthCredential cred=GoogleAuthProvider.getCredential(GoogleIdTokenCredential.createFrom(data.getData()).getIdToken(),null);
                         complete(deleting ? current.reauthenticateAndRetrieveData(cred) :
-                            (current==null ? auth.signInWithCredential(cred) : current.linkWithCredential(cred)),deleting);
+                            (current==null || switching ? auth.signInWithCredential(cred) : current.linkWithCredential(cred)),deleting);
                     } catch(Exception invalid) { failure(invalid); }
                 }
             });
@@ -96,7 +119,12 @@ public final class VolleyAccount extends GodotPlugin {
         if (auth==null) { event("error","account_unavailable"); return; }
         activity.runOnUiThread(() -> {
             FirebaseUser current=auth.getCurrentUser();
-            if ("ticket".equals(action)) {
+            if ("observe".equals(action)) {
+                if (!observing) {
+                    observing=true;
+                    auth.addAuthStateListener(state -> event("identity_changed",""));
+                }
+            } else if ("ticket".equals(action)) {
                 if(current==null) { event("error","account_unavailable"); return; }
                 current.getIdToken(false).addOnSuccessListener(t -> event("ticket",t.getToken())).addOnFailureListener(this::failure);
             } else if ("delete_auth".equals(action)) {
@@ -105,21 +133,25 @@ public final class VolleyAccount extends GodotPlugin {
                 current.delete().addOnSuccessListener(unused -> event("deleted","")).addOnFailureListener(this::failure);
             } else if ("sign_out".equals(action)) { deletingUid=""; auth.signOut(); event("signed_out",""); }
             else if ("guest".equals(action)) {
+                requestedProvider=""; expectedUid=""; switching=false;
                 if(current!=null) event("signed_in",current.getUid()); else complete(auth.signInAnonymously(),false);
             } else {
                 boolean deleting="delete".equals(action);
+                expectedUid=userId();
+                switching=action.startsWith("switch_");
+                requestedProvider=deleting ? "" : (action.endsWith("apple") ? "apple" : "google");
                 if (deleting && current==null) { event("error","account_unavailable"); return; }
                 if (deleting && current.isAnonymous()) {
                     current.getIdToken(true).addOnSuccessListener(t -> finishDeletion()).addOnFailureListener(this::failure);
                     return;
                 }
-                boolean apple="apple".equals(action) || (deleting && current.getProviderData().stream().anyMatch(p -> "apple.com".equals(p.getProviderId())));
+                boolean apple=action.endsWith("apple") || (deleting && current.getProviderData().stream().anyMatch(p -> "apple.com".equals(p.getProviderId())));
                 if (!apple) { google(current,deleting); return; }
                 OAuthProvider provider=OAuthProvider.newBuilder("apple.com").build();
                 Task<AuthResult> pending=auth.getPendingAuthResult();
                 if(pending!=null && !deleting) { complete(pending,false); return; }
                 complete(deleting?current.startActivityForReauthenticateWithProvider(activity,provider):
-                    (current==null?auth.startActivityForSignInWithProvider(activity,provider):current.startActivityForLinkWithProvider(activity,provider)),deleting);
+                    (current==null || switching?auth.startActivityForSignInWithProvider(activity,provider):current.startActivityForLinkWithProvider(activity,provider)),deleting);
             }
         });
     }

@@ -55,6 +55,7 @@ func run() -> void:
 	account.backup_enabled=true
 	account._event("signed_in",native.owner)
 	await settle(account)
+	check_ok(account.last_sync()>0,"Firestore acknowledgement did not set the per-user timestamp")
 	check_ok(source.data.backup_owner==native.owner and source.data.crystals==38,"Binding the guest changed the wallet")
 	# Enabling commerce must leave the independent Spark sync path usable.
 	account.server_enabled=true
@@ -72,10 +73,13 @@ func run() -> void:
 	account.sync()
 	await settle(account)
 	check_ok(source.data.stars==other_device.data.stars and source.data.crystals==38,"First device lost progress or received someone else's balance")
+	var acknowledged := account.last_sync()
 	account.pending={"kind":"backup_get"}
 	account._failed(429)
+	check_ok(account.last_sync()==acknowledged,"Quota error changed the acknowledged timestamp")
 	check_ok(account.status=="backup_waiting" and account.wait_time>=3600 and source.save(),"Quota failure blocked the local save")
 	account.uid="other-account"
+	check_ok(account.last_sync()==0,"Timestamp exposed across accounts")
 	account.sync()
 	check_ok(account.status=="account_conflict" and not account.busy,"Another account accepted this player's local backup")
 	account.bridge=null

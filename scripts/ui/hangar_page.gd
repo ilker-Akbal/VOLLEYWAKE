@@ -34,7 +34,7 @@ func _tab(next: String) -> void:
 
 func _category(value: String) -> void:
 	category = value
-	item = "pulse" if value == "weapons" else ("sentinel" if value == "equipment" else "orbit_shield")
+	item = "pulse" if value == "weapons" else (str(host.profile.data.selected.equipment) if value == "equipment" else "orbit_shield")
 	_tab("loadout")
 
 func _select(id: String) -> void:
@@ -69,7 +69,7 @@ func _row(parent: Container) -> HBoxContainer:
 func _text(parent: Container, value: String, points: int, tint: Color = Ink.PAPER) -> void:
 	var label := Label.new()
 	label.text = value
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF if parent is GridContainer else TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font",Ink.DISPLAY if points >= 45 else Ink.BODY)
 	label.add_theme_font_size_override("font_size",roundi(points*UIKit.text_scale))
@@ -149,7 +149,7 @@ func _station(looks: Dictionary, appearance: bool = false) -> void:
 
 func _loadout() -> void:
 	var data := host.profile.data
-	_station(data.selected)
+	if category != "equipment": _station(data.selected)
 	var equipment := PackedStringArray()
 	for slot: String in ["weapons","modules"]:
 		var names := PackedStringArray()
@@ -217,14 +217,43 @@ func _stats(id: String, rank: int, tune: int) -> String:
 
 func _defense() -> void:
 	var data := host.profile.data
-	if fitted.segments() == 0: _text(body,host.tr("shield_needed"),34,Ink.GOLD)
+	if item not in MetaCatalog.EQUIPMENT: item = data.selected.equipment
+	var choices := GridContainer.new()
+	choices.columns = 2
+	body.add_child(choices)
 	for id: String in MetaCatalog.EQUIPMENT:
-		var mods: Array = data.modules.duplicate()
-		if "orbit_shield" not in mods: mods.append("orbit_shield")
-		var s := StationController.new(data.upgrades,data.weapons,mods,data.tuning,MetaCatalog.EQUIPMENT[id])
-		_text(body,host.tr(id)+"  ·  "+host.tr("shield_stats")%[s.shield_durability(),rad_to_deg(2*s.half_arc()),s.shield_recharge()],36)
-		_text(body,host.tr(id+"_desc"),30,Ink.MUTED)
-		_apply(id)
+		_button(choices,"Item_"+id,host.tr(id),_select.bind(id),id==item)
+	var mods: Array = data.modules.duplicate()
+	if "orbit_shield" not in mods:
+		mods.append("orbit_shield")
+		_text(body,host.tr("shield_needed"),30,Ink.GOLD)
+	var selected := StationController.new(data.upgrades,data.weapons,mods,data.tuning,MetaCatalog.EQUIPMENT[item])
+	var equipped := StationController.new(data.upgrades,data.weapons,mods,data.tuning,MetaCatalog.EQUIPMENT[data.selected.equipment])
+	var preview := CollectionPreview.new()
+	preview.name = "ShieldDemo"
+	preview.looks = data.selected.duplicate()
+	preview.looks.equipment = item
+	preview.defense = selected
+	preview.quality = data.quality
+	preview.animated = not data.reduced_motion
+	preview.custom_minimum_size.y = 390
+	body.add_child(preview)
+	_text(body,host.tr(item),52)
+	_text(body,host.tr(item+"_style"),34,Ink.PAPER)
+	_text(body,host.tr("shield_compare") % [host.tr(item),host.tr(data.selected.equipment)],30,Ink.TEAL)
+	var stats := GridContainer.new()
+	stats.columns = 3
+	stats.add_theme_constant_override("h_separation",28)
+	body.add_child(stats)
+	for row: Array in [
+		["shield_coverage","%.1f°"%rad_to_deg(2*selected.half_arc()),"%.1f°"%rad_to_deg(2*equipped.half_arc())],
+		["shield_hits",str(selected.shield_durability()),str(equipped.shield_durability())],
+		["shield_spin","%.0f°/s"%rad_to_deg(selected.shield_speed()),"%.0f°/s"%rad_to_deg(equipped.shield_speed())],
+		["shield_recovery","%.1f s"%selected.shield_recharge(),"%.1f s"%equipped.shield_recharge()]]:
+		_text(stats,host.tr(row[0]),36)
+		_text(stats,row[1],36,Ink.TEAL)
+		_text(stats,row[2],36,Ink.MUTED)
+	_apply(item)
 
 func _upgrades() -> void:
 	var data := host.profile.data
@@ -269,9 +298,8 @@ func _looks() -> void:
 	_station(looks,true)
 	_text(body,host.tr(id),52)
 	_text(body,host.tr("look_"+collection.slot)+"  ·  "+host.tr("tier_"+MetaCatalog.rarity(id)),32,Ink.MUTED)
-	if MetaCatalog.theme(looks.core)>=0:
-		var preview := body.get_node("StationPreview") as CollectionPreview
-		_button(body,"HearCue",host.tr("preview_sound"),preview.play_cue)
+	if collection.slot == "core" and host.audio:
+		host.audio.preview_costume(id)
 	_text(body,"%d ◇" % host.profile.crystal_balance(),37,Ink.GOLD)
 	_apply(id)
 	if collection.notice: _text(body,host.tr(collection.notice),32,Ink.GOLD)

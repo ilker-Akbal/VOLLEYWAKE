@@ -22,6 +22,7 @@ var abandoned: bool = false
 var min_target := 0.0
 var refresh_hz := -1.0
 var settings_failed := false
+var audio: GameAudio
 var scroll: ScrollContainer
 
 func render(which: StringName, animate: bool = true) -> void:
@@ -29,6 +30,8 @@ func render(which: StringName, animate: bool = true) -> void:
 		commander_reveal.kill()
 		commander_reveal=null
 		modulate.a=1.0
+	if audio and (which not in [&"hangar",&"arsenal",&"upgrades"] or collection.hangar.section != "appearance" or collection.slot != "core"):
+		audio.stop_preview()
 	if shown == &"store": store.remember()
 	if shown in [&"hangar",&"arsenal",&"upgrades"]: collection.hangar.remember()
 	var previous_scroll := scroll.scroll_vertical if is_instance_valid(scroll) and which == shown else 0
@@ -172,10 +175,26 @@ func _section(section: StringName) -> void:
 	_button(&"back",y+64,true)
 
 func _account_section(y: int) -> int:
-	var status := account.status if account else "device_saved"
-	UIKit.label(card,tr(status),Rect2(56,y,832,90),Ink.BODY,34,Ink.TEAL)
-	y += 94
-	if account and account.confirm in ["clear_device","sign_out","delete_account"]:
+	var connected := account != null and not account.uid.is_empty()
+	var identity := tr("account_on_device")
+	if connected:
+		var names := PackedStringArray()
+		if account.linked("apple"): names.append(tr("apple_linked"))
+		if account.linked("google"): names.append(tr("google_linked"))
+		identity = tr("guest_linked") if names.is_empty() else " · ".join(names)
+	UIKit.label(card,identity,Rect2(56,y,832,74),Ink.BODY,40,Ink.PAPER)
+	y += 86
+	if connected and account.backup_enabled:
+		UIKit.label(card,tr(account.backup_status),Rect2(56,y,832,84),Ink.BODY,33,Ink.TEAL,HORIZONTAL_ALIGNMENT_LEFT,true)
+		y += 93
+		var stamp := account.last_sync()
+		var previous := Time.get_datetime_string_from_unix_time(stamp,true).left(16)+" UTC" if stamp>0 else tr("sync_never")
+		UIKit.label(card,tr("last_sync")%previous,Rect2(56,y,832,64),Ink.BODY,30,Ink.MUTED)
+		y += 77
+	if account and account.status in ["account_unavailable","account_cancelled","account_conflict","signout_first","save_error","backup_delete_retry","settle_before_switch","wallet_check_failed","link_guest_wallet"]:
+		UIKit.label(card,tr(account.status),Rect2(56,y,832,115),Ink.BODY,31,Ink.GOLD,HORIZONTAL_ALIGNMENT_LEFT,true)
+		y += 122
+	if account and account.confirm in ["clear_device","sign_out","delete_account","switch","merge"]:
 		var explanation := "explain_"+account.confirm
 		if account.store_service and account.confirm=="delete_account": explanation = "explain_delete_store"
 		elif account.backup_enabled and account.confirm=="delete_account": explanation = "explain_delete_backup"
@@ -185,20 +204,22 @@ func _account_section(y: int) -> int:
 		_button(StringName("confirm_"+account.confirm),y,true)
 		_button(&"cancel_account",y+130)
 		return y+260
-	var actions: Array[StringName] = [&"save_progress"]
+	var actions: Array[StringName] = []
 	if account and account.bridge:
-		if account.backup_enabled:
-			UIKit.label(card,tr("guest_backup_hint" if account.uid.is_empty() or account.bridge.call("anonymous") else "career_backup_scope"),Rect2(56,y,832,150),Ink.BODY,32,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
-			y += 155
-			if account.uid.is_empty(): actions.append(&"guest_backup")
-		actions.append_array([&"google",&"apple"])
-		if not account.uid.is_empty(): actions.append_array([&"sign_out",&"delete_account"])
-	elif account and account.confirm=="link":
-		UIKit.label(card,tr("account_unavailable"),Rect2(56,y,832,105),Ink.BODY,30,Ink.MUTED)
-		y += 112
-	actions.append(&"clear_device")
+		if account.backup_enabled and connected: actions.append(&"sync_now")
+		if not connected:
+			UIKit.label(card,tr("guest_backup_hint"),Rect2(56,y,832,145),Ink.BODY,32,Ink.MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+			y += 151
+			if account.backup_enabled: actions.append(&"guest_backup")
+		if not account.linked("google"): actions.append(&"google")
+		if not account.linked("apple"): actions.append(&"apple")
+		if connected: actions.append_array([&"sign_out",&"delete_account"])
+	else:
+		UIKit.label(card,tr("account_local_save"),Rect2(56,y,832,96),Ink.BODY,32,Ink.TEAL,HORIZONTAL_ALIGNMENT_LEFT,true)
+		y += 108
+	if not connected: actions.append(&"clear_device")
 	for action: StringName in actions:
-		_button(action,y,action==&"save_progress").disabled = account != null and account.busy
+		_button(action,y,action==&"sync_now").disabled = account != null and account.busy
 		y += 130
 	return y
 

@@ -63,6 +63,7 @@ func _ready() -> void:
 	regular_profile = profile
 	add_child(ads)
 	ui.overlay.ads = ads
+	ui.overlay.audio = audio
 	add_child(account)
 	account.setup(profile,not developer_preview and not playtest.enabled())
 	ui.overlay.account = account
@@ -181,9 +182,22 @@ func _input(event: InputEvent) -> void:
 			run.handle(OrbitInput.Action.CANCEL,Vector2.ZERO)
 		get_viewport().set_input_as_handled()
 		return
-	var strip := ui.hud.get_global_transform_with_canvas() * ui.hud.strip()
-	if run.strip_pointer(event, strip, profile.data.sensitivity, profile.data.left_hand):
+	if event is InputEventScreenTouch and event.pressed and not event.canceled and ui.pause_button.get_global_rect().has_point(pos):
+		_command(&"pause")
 		get_viewport().set_input_as_handled()
+		return
+	var strip := ui.hud.get_global_transform_with_canvas() * ui.hud.strip()
+	if pointer.owner == OrbitInput.FREE:
+		if ui.pause_button.get_global_rect().has_point(pos): return
+		run.using_strip = strip.has_point(pos)
+	if run.using_strip:
+		if run.strip_pointer(event, strip, profile.data.sensitivity, profile.data.left_hand):
+			get_viewport().set_input_as_handled()
+	else:
+		var hud_point := ui.hud.get_global_transform_with_canvas().affine_inverse() * pos
+		var arena_point := arena.get_global_transform_with_canvas().affine_inverse() * pos
+		if run.read_pointer(event, arena_point, hud_point.y > 380 and hud_point.y < ui.hud.strip().position.y):
+			get_viewport().set_input_as_handled()
 
 func _command(key: StringName, value: Variant = null) -> void:
 	if ad_overlay_active: return
@@ -194,7 +208,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if run.state == RunSession.State.MENU:
 				if ui.overlay.shown != &"store": ui.overlay.store.open()
 				_open_page(&"store",false)
-		&"save_progress",&"google",&"apple",&"guest_backup",&"delete_account",&"clear_device",&"sign_out",&"confirm_clear_device",&"confirm_sign_out",&"confirm_delete_account",&"cancel_account":
+		&"sync_now",&"confirm_switch",&"confirm_merge",&"save_progress",&"google",&"apple",&"guest_backup",&"delete_account",&"clear_device",&"sign_out",&"confirm_clear_device",&"confirm_sign_out",&"confirm_delete_account",&"cancel_account":
 			if ui.overlay.shown == &"account_options": account.action(String(key))
 		&"dismiss_save":
 			profile.data.remind_after = int(Time.get_unix_time_from_system()) + 604800
@@ -543,6 +557,7 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
 			app_focused = false
+			audio.stop_preview()
 			_reset_exit()
 			_ad_surface()
 			playtest.focus(false)

@@ -1,4 +1,4 @@
-param([ValidateSet('Both','Windows','Android','AdFree','AdTest','MonetizationTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $PublisherSigning, [switch] $EnableLive, [switch] $EnableProductionCheckout, [switch] $EnableLicenseCheckout, [switch] $LicenseRehearsal, [string] $GradleHome)
+param([ValidateSet('Both','Windows','Android','AdFree','AdTest','MonetizationTest','Verification','Production')] [string] $Target = 'Both', [string] $AndroidSdkRoot, [switch] $PublisherSigning, [switch] $EnableLive, [switch] $EnableProductionCheckout, [switch] $EnableLicenseCheckout, [switch] $LicenseRehearsal, [string] $GradleHome, [ValidatePattern('^[A-Za-z0-9._-]+$')] [string] $OutputLabel = '1.0.0-build14')
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'python.ps1')
 . (Join-Path $PSScriptRoot 'private_editor.ps1')
@@ -8,10 +8,10 @@ $publishing = $PublisherSigning -or $EnableLive -or $EnableProductionCheckout
 if ($publishing -and -not $env:VOLLEYWAKE_PUBLISHER_CONFIG) { throw "Use tools/Build-Release.ps1 with the publisher configuration." }
 if ($publishing -and $Target -ne 'Production') { throw 'Publisher options require -Target Production.' }
 if ($LicenseRehearsal -and ($EnableLicenseCheckout -or $Target -ne 'MonetizationTest')) { throw 'License rehearsal requires the separate MonetizationTest target.' }
-$qa = Get-BuildDirectory 'release/1.0.0-build14/qa'
+$qa = Get-BuildDirectory "release/$OutputLabel/qa"
 Invoke-ProjectImport
 if ($Target -in @('Both','Windows')) {
-    $exe = Join-Path (Get-BuildDirectory 'release/1.0.0-build14/windows') 'VOLLEYWAKE.exe'
+    $exe = Join-Path (Get-BuildDirectory "release/$OutputLabel/windows") 'VOLLEYWAKE.exe'
     Invoke-Godot -EngineArgs @('--headless','--export-release','Windows Desktop',$exe)
     $runLog = Join-Path $qa 'windows-runtime.log'
     $process = Start-Process -FilePath $exe -ArgumentList @('--rendering-method','gl_compatibility','--quit-after','120','--log-file',('"' + $runLog + '"')) -WindowStyle Hidden -PassThru -Wait
@@ -81,7 +81,7 @@ try {
         }
         if ($jobs[0] -is [string]) { $jobs = ,$jobs }
         foreach ($job in $jobs) {
-            $file = Join-Path (Get-BuildDirectory 'release/1.0.0-build14/android') ('VOLLEYWAKE-' + $job[1])
+            $file = Join-Path (Get-BuildDirectory "release/$OutputLabel/android") ('VOLLEYWAKE-' + $job[1])
             $log = Join-Path $qa ($job[1] + '-export.log')
             $savedPreference = $ErrorActionPreference
             try {

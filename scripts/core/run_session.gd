@@ -63,6 +63,7 @@ var last_mark := -10.0
 var champion_stage := false
 var resume_left := 0.0
 var strip_x := 0.0
+var using_strip := false
 var clearing := false
 var cleanup_end := 0.0
 
@@ -150,6 +151,7 @@ func _change(next: State) -> void:
 	state_changed.emit()
 
 func cancel_fire() -> void:
+	using_strip = false
 	pointer.reset()
 	if station: station.input(OrbitInput.Action.CANCEL, Vector2.ZERO)
 

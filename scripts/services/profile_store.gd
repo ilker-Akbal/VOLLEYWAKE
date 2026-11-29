@@ -5,7 +5,7 @@ const VERSION := 5
 const CareerBackup = preload("res://scripts/services/spark_backup.gd")
 const INITIAL := {
 	"cleared": 0, "stars": {}, "credits": 0, "crystal_fraction": 0, "upgrades": {}, "gear": ["pulse"], "weapons": ["pulse"], "modules": [], "tuning": {}, "legacy": {}, "station_trained": false, "hold_trained": false,
-	"backup_owner":"", "cloud": {"owner":"","revision":0,"state":{},"outbox":[]}, "commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
+	"backup_owner":"", "backup_sync_at":0, "cloud": {"owner":"","revision":0,"state":{},"outbox":[]}, "commerce": PurchaseLedger.EMPTY, "version": VERSION, "revision": 0, "best": 0, "runs": 0, "wins": 0, "caught": 0, "kills": 0,
 	"sensitivity": 1, "left_hand": false, "remind_after": 0, "best_combo": 0, "music": 0.55, "sfx": 0.8, "shake": true, "haptics": true,
 	"reduced_motion": false, "damage_numbers": false, "quality": "standard", "frame_rate": "default", "effects": true, "language": "en", "trained": false, "crystals": 0,
 	"owned": ["sentinel", "core_cyan", "shield_arc", "trail_line"], "selected": MetaCatalog.DEFAULTS,
@@ -104,6 +104,7 @@ func _normalize(raw: Dictionary) -> Dictionary:
 	out.sensitivity = clampi(out.sensitivity, 0, 2)
 	out.version = VERSION
 	if raw.get("backup_owner") is String and raw.backup_owner.length()<=128: out.backup_owner = raw.backup_owner
+	if not out.backup_owner.is_empty(): out.backup_sync_at = _count(raw.get("backup_sync_at",0))
 	if raw.get("cloud") is Dictionary and raw.cloud.get("owner") is String and raw.cloud.get("state") is Dictionary and raw.cloud.get("outbox") is Array:
 		out.cloud = raw.cloud.duplicate(true)
 	out.commerce = raw.get("commerce", PurchaseLedger.EMPTY).duplicate(true)
@@ -673,6 +674,19 @@ func drop_cloud_op(owner: String, id: String) -> bool:
 	data.cloud.outbox = data.cloud.outbox.filter(func(op: Dictionary) -> bool: return op.id != id)
 	return _commit()
 
+func suspend_wallet(owner: String) -> bool:
+	if not _begin(): return false
+	if owner.is_empty() or data.cloud.owner != owner:
+		_unlock()
+		return true
+	# Pending reservations can still be reconciled when this owner returns.
+	var outbox: Array = data.cloud.outbox
+	data.cloud = INITIAL.cloud.duplicate(true)
+	if not outbox.is_empty():
+		data.cloud.owner = owner
+		data.cloud.outbox = outbox
+	return _commit(true)
+
 func detach_cloud() -> bool:
 	if not _begin(): return false
 	data.cloud = INITIAL.cloud.duplicate(true)
@@ -811,12 +825,31 @@ func merge_career_backup(owner: String, fields: Dictionary) -> bool:
 	CareerBackup.merge_into(data,state)
 	return _commit()
 
+func acknowledge_backup(owner: String, at: int) -> bool:
+	if owner.is_empty() or not _begin(): return false
+	if data.backup_owner != owner:
+		_unlock()
+		return false
+	data.backup_sync_at = at
+	return _commit()
+
+func consent_career_merge(owner: String, previous_owner: String) -> bool:
+	if owner.is_empty() or not _begin(): return false
+	if data.backup_owner not in ["",previous_owner] or data.cloud.owner not in ["",previous_owner] or not data.cloud.outbox.is_empty():
+		_unlock()
+		return false
+	data.cloud = INITIAL.cloud.duplicate(true)
+	data.backup_owner = owner
+	data.backup_sync_at = 0
+	return _commit(true)
+
 func release_backup_owner(owner: String) -> bool:
 	if not _begin(): return false
 	if data.backup_owner!=owner:
 		_unlock()
 		return true
 	data.backup_owner = ""
+	data.backup_sync_at = 0
 	return _commit()
 
 func cloud_funds() -> int:
