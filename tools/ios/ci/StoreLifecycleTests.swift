@@ -5,8 +5,7 @@ import XCTest
 @available(iOS 16.0, *)
 final class StoreLifecycleTests: XCTestCase {
     func testConsumableRedeliveryPermanentRestoreAndRefund() async throws {
-        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "VolleyWake", withExtension: "storekit"))
-        let session = try SKTestSession(contentsOf: config)
+        let session = try SKTestSession(configurationFileNamed: "VolleyWake")
         session.resetToDefaultState()
         session.disableDialogs = true
         session.clearTransactions()

@@ -5,7 +5,7 @@
     {
       "displayPrice": "0.99",
       "familyShareable": false,
-      "internalID": "10cf37f8-b6e9-55a2-b91a-436d84f1063c",
+      "internalID": "6840167163",
       "localizations": [
         {
           "description": "Adds 100 crystals with no expiry.",
@@ -25,7 +25,7 @@
     {
       "displayPrice": "4.99",
       "familyShareable": false,
-      "internalID": "1b3a34b7-52fc-50e7-99c5-94037be29558",
+      "internalID": "6840167409",
       "localizations": [
         {
           "description": "Adds 550 crystals with no expiry.",
@@ -45,7 +45,7 @@
     {
       "displayPrice": "9.99",
       "familyShareable": false,
-      "internalID": "c46d924b-8eab-5e6b-99d8-66046f15e810",
+      "internalID": "6840167521",
       "localizations": [
         {
           "description": "Adds 1200 crystals with no expiry.",
@@ -65,7 +65,7 @@
     {
       "displayPrice": "19.99",
       "familyShareable": false,
-      "internalID": "1e5c9a7f-01cb-5171-bb04-d9118f3f6330",
+      "internalID": "6840167502",
       "localizations": [
         {
           "description": "Adds 2500 crystals with no expiry.",
@@ -85,7 +85,7 @@
     {
       "displayPrice": "39.99",
       "familyShareable": false,
-      "internalID": "5c7b2749-5f7a-560b-8e1d-6e1efb73f8c7",
+      "internalID": "6840167548",
       "localizations": [
         {
           "description": "Adds 5500 crystals with no expiry.",
@@ -105,7 +105,7 @@
     {
       "displayPrice": "79.99",
       "familyShareable": false,
-      "internalID": "8ca1334a-358f-5e85-a912-69b43e784bd3",
+      "internalID": "6840167353",
       "localizations": [
         {
           "description": "Adds 12000 crystals with no expiry.",
@@ -125,7 +125,7 @@
     {
       "displayPrice": "3.99",
       "familyShareable": false,
-      "internalID": "b0d8ae84-c3d8-510b-b049-a655769b1f81",
+      "internalID": "6840167723",
       "localizations": [
         {
           "description": "No banners or forced ads. Rewards optional.",
@@ -145,7 +145,7 @@
     {
       "displayPrice": "2.99",
       "familyShareable": false,
-      "internalID": "1ce457c6-22ae-5335-b6fa-4c0107df0fe9",
+      "internalID": "6840167615",
       "localizations": [
         {
           "description": "Unlocks the Launch Kite and Twin Pennant.",
