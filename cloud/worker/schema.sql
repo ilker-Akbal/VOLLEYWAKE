@@ -19,3 +19,6 @@ BEGIN UPDATE accounts SET revision=revision+1 WHERE token=NEW.token; END;
 CREATE TABLE IF NOT EXISTS verified_chains (
   digest TEXT PRIMARY KEY, public_spki TEXT NOT NULL, expires_ms INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS apple_certificates (
+  digest TEXT PRIMARY KEY, chain_json TEXT NOT NULL, valid_to INTEGER NOT NULL, checked_ms INTEGER NOT NULL
+);

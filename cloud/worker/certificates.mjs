@@ -121,12 +121,13 @@ function remember(key,publicKey,until) {
   cache.set(key,{until,publicKey});
   return publicKey;
 }
-export async function appleSigningKey(chain, db) {
+export async function appleSigningKey(chain, db, refresh=false) {
   valid(Array.isArray(chain)&&chain.length===3 && chain.every(x=>typeof x==="string" && x.length<=11000));
+  valid(chain[2]===root.der);
   const key=hash("sha256",chain.join(".")).toString("hex"), now=Date.now();
   const old=cache.get(key);
-  if(old && old.until>now)return old.publicKey;
-  if(db) {
+  if(!refresh && old && old.until>now)return old.publicKey;
+  if(db && !refresh) {
     const row=await db.prepare("SELECT public_spki,expires_ms FROM verified_chains WHERE digest=?1 AND expires_ms>?2").bind(key,now).first();
     if(row) return remember(key,await importLeaf(Buffer.from(row.public_spki,"base64")),row.expires_ms);
   }
@@ -150,8 +151,19 @@ export async function appleSigningKey(chain, db) {
     const publicKey=await importLeaf(spki);
     if(db) await db.batch([
       db.prepare("DELETE FROM verified_chains WHERE expires_ms<=?1").bind(now),
+      db.prepare("DELETE FROM apple_certificates WHERE valid_to<=?1").bind(now),
+      db.prepare("INSERT INTO apple_certificates VALUES(?1,?2,?3,?4) ON CONFLICT(digest) DO UPDATE SET checked_ms=excluded.checked_ms").bind(key,JSON.stringify(chain),Date.parse(leaf.validTo),now),
       db.prepare("INSERT INTO verified_chains VALUES(?1,?2,?3) ON CONFLICT(digest) DO UPDATE SET public_spki=excluded.public_spki,expires_ms=excluded.expires_ms").bind(key,Buffer.from(spki).toString("base64"),until)
     ]);
     return remember(key,publicKey,until);
   } catch(error) { if(error instanceof Failure) throw error; throw new Failure(503,"apple-chain-"+stage); }
+}
+
+// Refresh already validated public certificates before the 15-minute OCSP cache
+// expires. The request handler always enforces expiry, even after a failed cron.
+export async function refreshCertificates(db) {
+  const now=Date.now();
+  const rows=await db.prepare("SELECT chain_json FROM apple_certificates WHERE valid_to>?1 AND checked_ms<?2 ORDER BY checked_ms DESC LIMIT 2")
+    .bind(now,now-4*60000).all();
+  for (const row of rows.results) await appleSigningKey(JSON.parse(row.chain_json),db,true);
 }

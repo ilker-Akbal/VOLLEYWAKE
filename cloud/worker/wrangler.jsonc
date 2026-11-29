@@ -28,5 +28,10 @@
       "database_name": "volleywake-store-production",
       "database_id": "983aebc3-c2cf-43e2-abae-0a8d49505732"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  }
 }

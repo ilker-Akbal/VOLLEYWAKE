@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import plistlib
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +59,30 @@ def inspect_app(folder, mode):
             "executable_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
 
 
+def test_storekit(dest):
+    project = next(dest.glob("*.xcodeproj"))
+    derived = dest / "DerivedData"
+    app = next((derived / "Build/Products/Debug-iphonesimulator").glob("*.app"))
+    executable = plistlib.loads((app / "Info.plist").read_bytes())["CFBundleExecutable"]
+    inputs = project.parent / "StoreTests"
+    inputs.mkdir(exist_ok=True)
+    shutil.copy2(ROOT / "tools/ios/ci/StoreLifecycleTests.swift", inputs)
+    shutil.copy2(ROOT / "tools/ios/VolleyWake.storekit", inputs)
+    subprocess.run(["bundle","exec","ruby",ROOT/"tools/ios/ci/store_tests.rb",project,app.name,executable],
+                   env={**os.environ,"BUNDLE_GEMFILE":str(ROOT/"tools/ios/Gemfile")}, check=True)
+    groups = json.loads(output("xcrun","simctl","list","devices","available","-j"))["devices"]
+    phones = [dev for runtime,devices in groups.items() if ".iOS-" in runtime
+              for dev in devices if dev.get("isAvailable") and "iPhone" in dev["name"]]
+    if not phones:
+        raise RuntimeError("The standard runner has no available iPhone simulator")
+    phone = phones[0]
+    subprocess.run(["xcodebuild","test","-project",project,"-scheme","VolleyStoreTests",
+                    "-destination","id="+phone["udid"],"-derivedDataPath",derived,
+                    "-parallel-testing-enabled","NO","-disableAutomaticPackageResolution",
+                    "-only-testing:VolleyStoreTests/StoreLifecycleTests"], check=True)
+    return {"simulator":phone["name"],"environment":"Xcode","purchase_restore_refund":"passed"}
+
+
 def main():
     temp = Path(os.environ["RUNNER_TEMP"])
     reports = temp / "ios-verify-evidence"
@@ -84,6 +109,8 @@ def main():
                     if proc.wait():
                         raise subprocess.CalledProcessError(proc.returncode, cmd)
             report["products"][mode] = inspect_app(dest, mode)
+            if mode == "simulator":
+                report["storekit_test"] = test_storekit(dest)
             if mode == "unsigned-device":
                 report["release_archive"] = json.loads(output(
                     sys.executable, ROOT / "tools/ios/audit_archive.py",

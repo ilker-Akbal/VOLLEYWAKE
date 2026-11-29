@@ -1,3 +1,4 @@
+import { refreshCertificates } from "./certificates.mjs";
 import { identity, accountToken, check, Failure } from "./identity.mjs";
 import { verifyApple, currentTransaction, checkoutReady } from "./apple.mjs";
 import { state, record, spend, close } from "./ledger.mjs";
@@ -24,6 +25,8 @@ async function handle(request, env) {
     const body=await jsonBody(request);
     const note=await verifyApple(lane,body.signedPayload,true,db);
     check(typeof note.notificationUUID==="string",400,"invalid-notification");
+    if(["REFUND","REFUND_REVERSED","REVOKE","ONE_TIME_CHARGE"].includes(note.notificationType))
+      check(note.data?.signedTransactionInfo,400,"missing-signed-transaction");
     if(note.data?.signedTransactionInfo) {
       const submitted=await verifyApple(lane,note.data.signedTransactionInfo,false,db);
       const tx=await currentTransaction(env,lane,submitted);
@@ -61,7 +64,9 @@ async function handle(request, env) {
   return response({lane:op.lane,appAccountToken:token,checkoutAllowed:await checkoutReady(env,op.lane),state:await state(db,token),
     ...(row ? {qty:row.active,product:row.product,digest:op.digest} : {})});
 }
-export default {async fetch(request,env) {
+export default {async scheduled(_event,env) {
+  await Promise.all([refreshCertificates(env.SANDBOX),refreshCertificates(env.PRODUCTION)]);
+}, async fetch(request,env) {
   try { return await handle(request,env); }
   catch(error) { return response({error:error instanceof Failure ? error.message : "temporarily-unavailable"},error instanceof Failure ? error.status : 503); }
 }};
