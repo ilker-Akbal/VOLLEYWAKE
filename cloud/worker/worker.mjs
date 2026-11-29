@@ -46,6 +46,10 @@ async function handle(request, env) {
     return response({deleted:true});
   }
   check(["sync","purchase","spend"].includes(op.kind),400,"unknown-operation");
+  if(op.kind==="sync") {
+    const wallet=await state(db,token,true);
+    if(wallet) return response({lane:op.lane,appAccountToken:token,checkoutAllowed:await checkoutReady(env,op.lane),state:wallet});
+  }
   const opened=await db.batch([db.prepare("INSERT INTO accounts(token) VALUES(?1) ON CONFLICT DO NOTHING").bind(token),
     db.prepare("SELECT closed FROM accounts WHERE token=?1").bind(token)]);
   check(opened[1].results[0]?.closed===0,409,"account-deleted");

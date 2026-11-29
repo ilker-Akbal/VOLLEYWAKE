@@ -2,16 +2,17 @@ import catalog from "../functions/catalog.json" with {type:"json"};
 import { check } from "./identity.mjs";
 
 const balance = "(SELECT COALESCE(SUM(credits),0) FROM receipts WHERE token=?1) - (SELECT COALESCE(SUM(cost),0) FROM spends WHERE token=?1)";
-export async function state(db, token) {
-  const [account, money, owned, grants] = await db.batch([
-    db.prepare("SELECT revision,closed FROM accounts WHERE token=?1").bind(token),
-    db.prepare("SELECT "+balance+" AS paid").bind(token),
-    db.prepare("SELECT item FROM spends WHERE token=?1 ORDER BY item").bind(token),
-    db.prepare("SELECT product,SUM(active) AS n FROM receipts WHERE token=?1 AND product IN ('remove_ads','starter_pack') GROUP BY product").bind(token)
-  ]);
-  check(account.results[0] && !account.results[0].closed,409,"account-deleted");
-  return {revision:account.results[0].revision, paid:money.results[0].paid, owned:owned.results.map(r=>r.item),
-    grants:Object.fromEntries(grants.results.map(r=>[r.product,r.n]))};
+export async function state(db,token,allowAbsent=false) {
+  const sql=`SELECT revision,closed,${balance} AS paid,
+    (SELECT json_group_array(item) FROM (SELECT item FROM spends WHERE token=?1 ORDER BY item)) AS owned,
+    (SELECT json_group_object(product,n) FROM (SELECT product,SUM(active) AS n FROM receipts
+      WHERE token=?1 AND product IN ('remove_ads','starter_pack') GROUP BY product)) AS grants
+    FROM accounts WHERE token=?1`;
+  const [{results}]=await db.batch([db.prepare(sql).bind(token)]);
+  const row=results[0];
+  if(!row && allowAbsent)return null;
+  check(row && !row.closed,409,"account-deleted");
+  return {revision:row.revision,paid:row.paid,owned:JSON.parse(row.owned),grants:JSON.parse(row.grants)};
 }
 export async function record(db, tx) {
   // One atomic mutation. Both callbacks and interrupted client deliveries take this path.

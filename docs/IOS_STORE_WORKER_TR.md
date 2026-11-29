@@ -2,6 +2,8 @@
 
 VOLLEYWAKE 1.0.0, `com.gerigonder.arcade`. İmzalı build 17’nin kaynak commit’i `0b949fa`. Dağıtım arşivi Google Mobile Ads, UMP, StoreKit 2, Firebase Authentication, Türkçe ve İngilizce içeriyor. İlk taraf gizlilik manifestinde Purchase History var. İmzalı IPA’nın SHA-256 özeti `145f61da5b17e1566fc4a25768bbea3972618e603d2a85019b1125b4653af5c5`. [İmzalı derleme, arşiv denetimleri ve Apple yüklemesi](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46284327708)
 
+Apple işleme sonucu `VALID`, iç test durumu `IN_BETA_TESTING`. App Store incelemesine başvuru yapılmadı. Apple bu yüklemeyi kabul etti ve Nisan 2027’den sonraki yüklemeler için iOS 27 SDK’sı gerekeceğini bildirdi. [Build 17](https://appstoreconnect.apple.com/apps/6840165728/testflight/ios/ab637690-c1af-4200-99d0-932ac8d7c384)
+
 ## Adresler ve ortamlar
 
 | Kullanım | Adres |

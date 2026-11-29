@@ -69,7 +69,8 @@ def test_storekit(dest):
     shutil.copy2(ROOT / "tools/ios/ci/StoreLifecycleTests.swift", inputs)
     shutil.copy2(ROOT / "tools/ios/VolleyWake.storekit", inputs)
     subprocess.run(["bundle","exec","ruby",ROOT/"tools/ios/ci/store_tests.rb",project,app.name,executable],
-                   env={**os.environ,"BUNDLE_GEMFILE":str(ROOT/"tools/ios/Gemfile")}, check=True)
+                   env={**os.environ,"BUNDLE_GEMFILE":str(ROOT/"tools/ios/Gemfile"),
+                        "BUNDLE_PATH":str(ROOT/"build/ios-cache/gems"),"BUNDLE_FROZEN":"true"}, check=True)
     groups = json.loads(output("xcrun","simctl","list","devices","available","-j"))["devices"]
     phones = [dev for runtime,devices in groups.items() if ".iOS-" in runtime
               for dev in devices if dev.get("isAvailable") and "iPhone" in dev["name"]]
