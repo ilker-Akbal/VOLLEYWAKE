@@ -222,7 +222,7 @@ func _details() -> void:
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
 	var hint := &"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"
-	if host.account and host.account.backup_enabled: hint = &"store_checkout_closed"
+	if host.account and host.account.backup_enabled and (not host.billing or not host.billing.provider or not host.billing.provider.can_launch() or (host.account.store_service and host.account.store_service.checkout_known and not host.account.store_service.checkout_allowed)): hint = &"store_checkout_closed"
 	text(body,host.tr(hint),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1400
 

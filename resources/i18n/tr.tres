@@ -30,6 +30,7 @@ messages = {
 &"backup_waiting": &"Cihaza kaydedildi. Bulut yedeği bekliyor.",
 &"backup_delete_retry": &"Hesap silinemedi. Bağlantınızı kontrol edip yeniden deneyin.",
 &"backup_deleted": &"Bu hesabın yedeği silindi. Hesap silmeyi tamamlayabilirsiniz.",
+&"explain_delete_store": &"Hesabınız silinince kariyer yedeğiniz, çevrimiçi kristal bakiyeniz ve hesap haklarınız silinir. Cihazdaki ilerleme ve mağaza kayıtları korunur.",
 &"explain_delete_backup": &"Kariyer yedeğiniz ve oyun hesabınız silinir. Cihazdaki ilerlemeniz ve mağaza geçmişiniz korunur.",
 &"account_local_save": &"Hesap bağlı. İlerlemeniz bu cihazda kaydedildi.",
 &"explain_delete_account_local": &"Oyun hesabınız silinir. Bu cihazdaki ilerlemeniz korunur.",

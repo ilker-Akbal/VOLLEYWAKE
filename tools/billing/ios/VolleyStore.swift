@@ -1,6 +1,14 @@
 import CryptoKit
 import Foundation
 import StoreKit
+// Firebase is linked by the application target. The prebuilt StoreKit plugin
+// uses the existing native account bridge to confirm the UID at presentation.
+@_silgen_name("vw_account_info") private func accountInfoForPurchase(_ key: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>?
+private func matchesCurrentAccount(_ owner: String) -> Bool {
+    guard !owner.isEmpty(), let value = accountInfoForPurchase("uid") else { return false }
+    defer { free(value) }
+    return String(cString: value) == owner
+}
 
 // Called on the engine thread. Serialize StoreKit work on the main actor and return
 // owned UTF-8 buffers to C++ which queues events for Godot's main loop.
@@ -82,7 +90,7 @@ private enum StoreLane {
         let key = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
         if unfinished { pending[key] = tx }
         return ["product_id": tx.productID, "digest": key, "quantity": tx.purchasedQuantity,
-                "state": tx.revocationDate == nil ? "purchased" : "revoked",
+                "account_bound": tx.appAccountToken != nil, "state": tx.revocationDate == nil ? "purchased" : "revoked",
                 "verified": true, "evidence": result.jwsRepresentation, "environment": lane, "needs_finish": unfinished]
     }
 
@@ -152,7 +160,7 @@ private enum StoreLane {
         } catch { if version == queryGeneration { emit("products", ["code": -1, "items": []]) } }
     }
 
-    func buy(_ id: String, _ offer: String) async {
+    func buy(_ id: String, _ offer: String, owner: String, token: String) async {
         guard !purchasing, offers[id] == offer, enabled() else {
             emit("flow", ["state": "failed", "code": -1]); return
         }
@@ -162,7 +170,23 @@ private enum StoreLane {
         do {
             guard let p = try await Product.products(for: [id]).first, quote(p) == offer,
                   version == generation else { emit("flow", ["state": "failed", "code": -1]); return }
-            switch try await p.purchase() {
+            var options = Set<Product.PurchaseOption>()
+            if Self.mode != "xcode" {
+                guard let uuid = UUID(uuidString: token), matchesCurrentAccount(owner) else {
+                    emit("flow", ["state": "failed", "code": -1]); return
+                }
+                // This TestFlight release permits only Apple's cryptographically identified sandbox checkout.
+                // A subsequent production release must explicitly lift this restriction.
+                if Bundle.main.object(forInfoDictionaryKey: "VolleySandboxCheckoutOnly") as? Bool == true {
+                    let app = try await AppTransaction.shared
+                    guard case .verified(let signed) = app, signed.environment == .sandbox,
+                          signed.bundleID == Bundle.main.bundleIdentifier else {
+                        emit("flow", ["state": "failed", "code": -1]); return
+                    }
+                }
+                options.insert(.appAccountToken(uuid))
+            }
+            switch try await p.purchase(options: options) {
             case .success(let result):
                 guard version == generation, let row = receipt(result, unfinished: true) else {
                     emit("flow", ["state": "failed", "code": -1]); return
@@ -212,9 +236,10 @@ private enum StoreLane {
     Task { await Store.shared.query(json) }
 }
 @_cdecl("vw_store_restore") func restore(_ user: Bool) { Task { await Store.shared.restore(user) } }
-@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>) {
+@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>, _ uid: UnsafePointer<CChar>, _ token: UnsafePointer<CChar>) {
     let id = String(cString: product), offer = String(cString: quote)
-    Task { await Store.shared.buy(id, offer) }
+    let owner = String(cString: uid), accountToken = String(cString: token)
+    Task { await Store.shared.buy(id, offer, owner: owner, token: accountToken) }
 }
 @_cdecl("vw_store_finish") func finish(_ digest: UnsafePointer<CChar>) {
     let key = String(cString: digest)

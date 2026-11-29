@@ -230,6 +230,7 @@ def main():
             else "closed"
         ),
         VolleyCloudTransactionsEnabled=cfg.get("cloud_transactions", False),
+        VolleySandboxCheckoutOnly=cfg.get("sandbox_checkout_only", True),
         VolleyAdsEnabled=cfg["enable_ads"],
         VolleyUsesTracking=cfg["uses_tracking"],
         GADDelayAppMeasurementInit=True,

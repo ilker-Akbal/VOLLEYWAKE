@@ -177,7 +177,8 @@ func _account_section(y: int) -> int:
 	y += 94
 	if account and account.confirm in ["clear_device","sign_out","delete_account"]:
 		var explanation := "explain_"+account.confirm
-		if account.backup_enabled and account.confirm=="delete_account": explanation = "explain_delete_backup"
+		if account.store_service and account.confirm=="delete_account": explanation = "explain_delete_store"
+		elif account.backup_enabled and account.confirm=="delete_account": explanation = "explain_delete_backup"
 		elif not account.server_enabled and account.confirm in ["sign_out","delete_account"]: explanation += "_local"
 		UIKit.label(card,tr(explanation),Rect2(56,y,832,145),Ink.BODY,34,Ink.PAPER,HORIZONTAL_ALIGNMENT_LEFT,true)
 		y += 155

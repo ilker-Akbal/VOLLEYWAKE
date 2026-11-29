@@ -41,6 +41,7 @@ func setup(store: ProfileStore, enabled: bool, fixture: BillingProvider = null) 
 	else: return
 	if account and account.bridge and provider is NativeStoreProvider:
 		account.purchase_checked.connect(_server_checked)
+		if account.store_service: account.store_service.checkout_ready.connect(_checkout_ready)
 	active = true
 	set_process(true)
 	provider.event.connect(_event)
@@ -111,6 +112,7 @@ func restore() -> void:
 
 func can_pay(id: String) -> bool:
 	if provider is NativeStoreProvider and account and account.bridge and not account.server_enabled: return false
+	if account and account.store_service and account.store_service.checkout_known and not account.store_service.checkout_allowed: return false
 	return can_restore() and connected and products.has(id) and provider.can_launch() and not profile.data.commerce.hold and not profile.owns(id)
 
 func purchase(id: String) -> void:
@@ -119,7 +121,19 @@ func purchase(id: String) -> void:
 	flow_product = id
 	flow_foreground = 0.0
 	_status("Purchasing")
-	provider.launch(id,str(products[id].quote))
+	if provider is NativeStoreProvider and provider.platform=="ios" and account and account.store_service:
+		account.store_service.checkout()
+	else: provider.launch(id,str(products[id].quote))
+
+func _checkout_ready(owner: String, token: String) -> void:
+	var id := flow_product
+	if id.is_empty(): return
+	if owner.is_empty() or account.uid!=owner or str(account.bridge.call("userId"))!=owner or not products.has(id) or not get_window().has_focus():
+		flow_product = ""
+		_status("Retry")
+		return
+	var native := provider as NativeStoreProvider
+	native.bridge.call("launchBoundPurchase",id,str(products[id].quote),owner,token)
 
 func _event(kind: String, data: Dictionary) -> void:
 	match kind:
@@ -214,8 +228,8 @@ func _purchases(data: Dictionary, checked_digest: String = "") -> void:
 			if destination != profile.path: ledger = ProfileStore.new(destination)
 		var old: Dictionary = ledger.data.commerce.entries.get(digest,{})
 		var legacy_consumable: bool = not old.is_empty() and not old.get("cloud_managed",false) and PRODUCTS.data[id].kind=="consumable"
-		var native_restore: bool = provider is NativeStoreProvider and PRODUCTS.data[id].kind=="permanent" and not str(row.get("evidence","")).is_empty() and (account==null or not account.server_enabled)
-		if provider is NativeStoreProvider and not provider.can_launch() and not (native_restore or legacy_consumable):
+		var native_restore: bool = provider is NativeStoreProvider and PRODUCTS.data[id].kind=="permanent" and not str(row.get("evidence","")).is_empty() and ((provider.platform=="ios" and not row.get("account_bound",false)) or (provider.platform!="ios" and (account==null or not account.server_enabled)))
+		if provider is NativeStoreProvider and not provider.can_launch() and not (native_restore or legacy_consumable or (account and account.store_service)):
 			bad_row = true
 			_status("Retry")
 			continue

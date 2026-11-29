@@ -63,7 +63,7 @@ def config_for(settings, team, number):
         overrides = json.loads(services)
         allowed = {"enable_ads", "enable_billing", "uses_tracking", "tracking_domains",
                    "privacy_url", "support_email", "admob", "cloud_transactions"}
-        if set(overrides) - {"support_url"} != allowed or type(overrides["cloud_transactions"]) is not bool:
+        if set(overrides) - {"support_url","sandbox_checkout_only"} != allowed or type(overrides["cloud_transactions"]) is not bool or overrides.get("sandbox_checkout_only", True) is not True:
             raise ValueError("Invalid services configuration for this release")
         if overrides["enable_billing"] and not overrides["cloud_transactions"]:
             raise ValueError("Store checkout requires the deployed transaction service")

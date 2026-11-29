@@ -80,6 +80,8 @@ def audit(archive, config, packages, *, signed=True):
         require(expected_client["REVERSED_CLIENT_ID"] in schemes, "Google login callback URL missing")
         require(info.get("VolleyCloudTransactionsEnabled") is config.get("cloud_transactions", False),
                 "Signed app cloud configuration mismatch")
+    require(info.get("VolleySandboxCheckoutOnly") is config.get("sandbox_checkout_only", True),
+            "Signed StoreKit environment restriction mismatch")
     actual = read_plist(app / "PrivacyInfo.xcprivacy")
     expected = read_plist(HERE / "PrivacyInfo.xcprivacy")
     if firebase.is_file():

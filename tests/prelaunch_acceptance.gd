@@ -108,6 +108,20 @@ func wallet() -> void:
 	var op: Dictionary=mixed.data.cloud.outbox.front()
 	check(mixed.queue_spend("player","trail_dots") and mixed.data.cloud.outbox.size()==1,"duplicate queued item")
 	check(mixed.drop_cloud_op("player",op.id) and mixed.crystal_balance()==110,"conflicting debit releases escrow")
+	var wallet := ProfileStore.new("")
+	wallet.data.crystals = 20
+	var receipt_id := "ios:old".sha256_text()
+	check(wallet.record_purchase("ios","crystals_100",receipt_id,1,false),"existing local crystals")
+	var remote_wallet := {"revision":1,"paid":50,"grants":{"remove_ads":1},"owned":[]}
+	check(wallet.store_snapshot("owner",remote_wallet) and wallet.paid_balance()==100 and wallet.cloud_funds()==50 and wallet.local_funds()==120,"store migration preserves local earned and legacy purchased balance")
+	check(wallet.owns("remove_ads") and not wallet.store_snapshot("someone-else",remote_wallet),"account ownership")
+	check(not wallet.queue_spend("owner","core_violet"),"client savings cannot discount an authoritative store purchase")
+	check(wallet.queue_spend("owner","shield_brass") and wallet.local_funds()==120,"durable paid spend leaves local funds intact")
+	var operation: String = wallet.data.cloud.outbox[0].id
+	var committed := {"revision":2,"paid":20,"grants":{},"owned":["shield_brass"]}
+	check(wallet.store_snapshot("owner",committed,operation) and wallet.cloud_funds()==20 and wallet.data.cloud.outbox.is_empty(),"confirmed spend and refunded right")
+	check(wallet.store_snapshot("owner",remote_wallet) and not wallet.owns("remove_ads") and wallet.crystal_balance()==140,"late reply cannot regrant revoked purchase")
+	check(wallet.detach_cloud() and wallet.local_funds()==120,"sign out preserves device wallet")
 	for ios: bool in [false,true]:
 		for closed_first: bool in [false,true]:
 			var store:=ProfileStore.new("")

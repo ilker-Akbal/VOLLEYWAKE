@@ -477,7 +477,7 @@ func record(run: RunSession) -> Dictionary:
 	var opened: Array = data.owned.filter(func(item: String) -> bool: return not item in owned_before)
 	var natural := won or run.end_reason in [&"breach",&"timeout"]
 	var receipt := {"id": run.run_id, "base": quote.base, "total": int(data.crystals) - before, "bonus": "", "natural":natural and quote.engaged}
-	if not str(data.cloud.owner).is_empty() and (int(receipt.total)>0 or int(career_reward.credits)>0):
+	if not str(data.cloud.owner).is_empty() and not data.cloud.state.get("payments_only",false) and (int(receipt.total)>0 or int(career_reward.credits)>0):
 		data.cloud.outbox.append({"kind":"award","id":run.run_id,"mode":id,"base":int(quote.base),"first":first>0,"badges":earned.duplicate(),
 			"battle":{"seconds":floori(run.elapsed),"hits":run.field.impacts,"kills":run.kills,"elites":run.elite_count,"bosses":run.boss_count,"sector":run.sector,"level":run.course.number if run.mode.family==&"campaign" else 0,"stars":career_reward.stars,"collector":run.station.stacks("collector")}})
 		data.credits -= int(career_reward.credits)
@@ -712,6 +712,9 @@ func queue_spend(owner_id: String, item_id: String) -> bool:
 		if op.kind=="spend":
 			if op.item==item_id: _unlock(); return true
 	var local := maxi(0,cost-cloud_funds())
+	if data.cloud.state.get("payments_only",false) and local>0:
+		_unlock()
+		return false
 	if local>=cost or local>local_funds(): _unlock(); return false
 	var earned := mini(local,int(data.crystals))
 	data.crystals -= earned
@@ -721,6 +724,31 @@ func queue_spend(owner_id: String, item_id: String) -> bool:
 
 func equipment_snapshot() -> Dictionary:
 	return {"weapons":data.weapons.duplicate(),"modules":data.modules.duplicate(),"selected":data.selected.duplicate()}
+
+func store_snapshot(owner: String, state: Dictionary, completed_id: String = "", verified: Dictionary = {}) -> bool:
+	if owner.is_empty() or not state.get("grants") is Dictionary or not state.get("owned") is Array or not state.has("paid") or not state.has("revision"): return false
+	if not _begin(): return false
+	if data.cloud.owner not in ["",owner]:
+		_unlock()
+		return false
+	if not verified.is_empty():
+		var entry: Dictionary = data.commerce.entries.get(verified.digest,{})
+		if not entry.is_empty() and not entry.get("cloud_managed",false):
+			_unlock()
+			return false
+		# A signed refund reversal may re-enable a previously revoked server grant.
+		if not entry.is_empty() and entry.grant=="revoked" and not verified.revoked: entry.grant = "granted"
+		if not PurchaseLedger.record(data.commerce,"ios",verified.product,verified.digest,verified.quantity,verified.revoked):
+			_unlock()
+			return false
+		data.commerce.entries[verified.digest]["cloud_managed"] = true
+	data.cloud.owner = owner
+	if int(state.revision)>=int(data.cloud.revision) or not data.cloud.state.get("payments_only",false):
+		data.cloud.revision = int(state.revision)
+		data.cloud.state = {"payments_only":true,"paid":int(state.paid),"grants":state.grants.duplicate(),"owned":state.owned.duplicate()}
+	if not completed_id.is_empty():
+		data.cloud.outbox = data.cloud.outbox.filter(func(op: Dictionary) -> bool: return op.id!=completed_id)
+	return _commit()
 
 func cloud_snapshot(owner: String, state: Dictionary, completed_id: String = "", verified: Dictionary = {}, submitted_layout: Dictionary = {}) -> bool:
 	if owner.is_empty() or not state.get("stars") is Dictionary or not state.get("grants") is Dictionary or not _begin(): return false
@@ -823,6 +851,7 @@ func local_funds() -> int:
 
 func can_afford(id: String) -> bool:
 	var cost := MetaCatalog.price(id)
+	if data.cloud.state.get("payments_only",false): return cost>0 and maxi(local_funds(),cloud_funds())>=cost
 	return cost > 0 and crystal_balance() >= cost
 
 func record_purchase(platform: String, id: String, digest: String, quantity: int, revoked: bool, store_restore: bool = false) -> bool:

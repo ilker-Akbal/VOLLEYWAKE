@@ -5,6 +5,7 @@ signal changed
 signal purchase_checked(digest: String, accepted: bool, revoked: bool)
 var profile: ProfileStore
 var bridge: Object
+var store_service: AppleStoreAccount
 var server_enabled := false
 var backup_enabled := false
 var backup_delay := 60.0
@@ -32,7 +33,13 @@ func setup(store: ProfileStore, allow_native: bool) -> void:
 		if not bridge.call("configured"): bridge = null
 	if bridge:
 		server_enabled = bool(bridge.call("cloudEnabled"))
-		backup_enabled = not server_enabled
+		backup_enabled = OS.get_name()=="iOS" or not server_enabled
+		if OS.get_name()=="iOS" and server_enabled:
+			store_service = AppleStoreAccount.new()
+			add_child(store_service)
+			store_service.setup(self)
+			store_service.deleted.connect(func() -> void: _request({"kind":"backup_delete_get"}))
+			store_service.more_changed.connect(func() -> void: changed.emit())
 		bridge.connect("account_event",_event,CONNECT_DEFERRED)
 		uid = str(bridge.call("userId"))
 		if not uid.is_empty():
@@ -122,12 +129,19 @@ func _request(op: Dictionary) -> void:
 
 func spend(item: String) -> bool:
 	if not server_enabled or bridge == null or uid.is_empty() or not profile.queue_spend(uid,item): return false
+	if store_service:
+		store_service.delay = 0.0
+		_status("sync_pending")
+		return true
 	schedule()
 	_status("sync_pending")
 	return true
 
 func verify_purchase(platform: String,row: Dictionary) -> void:
 	if not server_enabled: return
+	if store_service:
+		store_service.reconcile(row)
+		return
 	for txn: Dictionary in receipt_queue:
 		if txn.digest == row.digest:
 			if uid.is_empty() and not busy: busy = true; bridge.call("command","guest")
@@ -141,20 +155,36 @@ func verify_purchase(platform: String,row: Dictionary) -> void:
 
 func _event(kind: String,value: String) -> void:
 	match kind:
+		"store_ticket":
+			if store_service: store_service.ticket(value)
+		"store_error":
+			if store_service: store_service.ticket("")
 		"ticket":
 			if pending.is_empty() or pending.owner != str(bridge.call("userId")) or value.is_empty(): _failed(); return
 			if str(pending.kind).begins_with("backup_"):
 				_backup_request(value)
 				return
+			if OS.get_name()=="iOS": _failed(); return
 			var url := "https://europe-west1-%s.cloudfunctions.net/volleyAccount" % str(bridge.call("projectId"))
 			if http.request(url,["Content-Type: application/json","Authorization: Bearer "+value],HTTPClient.METHOD_POST,JSON.stringify(pending))!=OK: _failed()
 		"signed_in":
+			if store_service:
+				if uid not in ["",value]: store_service.reset()
+				store_service.delay = 0.0
 			uid = value
 			busy = false
 			last_backup.clear()
 			if server_enabled or backup_enabled: sync()
 			else: _status("account_local_save")
 		"deleted","signed_out":
+			if store_service:
+				store_service.reset()
+				for store_lane: String in ["sandbox","production"]:
+					var location := ProfileStore.apple_path(store_lane)
+					if location!=profile.path and FileAccess.file_exists(location):
+						var other := ProfileStore.new(location)
+						if other.data.cloud.owner==uid: other.detach_cloud()
+						if kind=="deleted" and other.data.backup_owner==uid: other.release_backup_owner(uid)
 			var detached := kind!="deleted" or profile.release_backup_owner(uid)
 			uid = ""
 			receipt_queue.clear()
@@ -165,6 +195,9 @@ func _event(kind: String,value: String) -> void:
 			_status("device_saved" if detached and (not server_enabled or profile.detach_cloud()) else "save_error")
 		"delete_ready":
 			uid = value
+			if store_service:
+				store_service.erase(uid)
+				return
 			_request({"kind":"backup_delete_get"} if backup_enabled else {"kind":"delete","lane":lane()})
 		"error":
 			if not pending.is_empty(): _failed(); return

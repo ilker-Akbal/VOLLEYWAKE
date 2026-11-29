@@ -48,6 +48,15 @@ static UIViewController *presenter(void) {
     int flags = (info.canRequestAds ? 1 : 0) | (info.privacyOptionsRequirementStatus == UMPPrivacyOptionsRequirementStatusRequired ? 2 : 0);
     [self emit:"consent" token:flags value:(int32_t)error.code];
 }
+- (GADRequest *)request {
+    GADRequest *request = [GADRequest request];
+    if (![setting(@"VolleyUsesTracking") boolValue] || ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusAuthorized) {
+        GADExtras *extras = [[GADExtras alloc] init];
+        extras.additionalParameters = @{@"npa": @"1"};
+        [request registerAdNetworkExtras:extras];
+    }
+    return request;
+}
 - (BOOL)canLoad { return self.ready && !self.stopped && UMPConsentInformation.sharedInstance.canRequestAds; }
 - (void)dropBanner {
     self.banner.delegate = nil; [self.banner removeFromSuperview]; self.banner = nil; self.reserved = 0; self.bt = -1;
@@ -109,12 +118,12 @@ static UIViewController *presenter(void) {
         self.banner = banner; banner.hidden = YES; banner.delegate = self; banner.adUnitID = setting(@"VolleyBanner"); banner.rootViewController = view;
         banner.translatesAutoresizingMaskIntoConstraints = NO; [view.view addSubview:banner];
         [NSLayoutConstraint activateConstraints:@[[banner.centerXAnchor constraintEqualToAnchor:safe.centerXAnchor],[banner.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor]]];
-        [banner loadRequest:[GADRequest request]]; return;
+        [banner loadRequest:[self request]]; return;
     }
     if ([action isEqual:@"load_reward"]) {
         self.rt = t; self.reward = nil;
         if (![self canLoad]) { [self emit:"reward_failed" token:t value:-1]; return; }
-        [GADRewardedAd loadWithAdUnitID:setting(@"VolleyRewarded") request:[GADRequest request] completionHandler:^(GADRewardedAd *ad, NSError *error) {
+        [GADRewardedAd loadWithAdUnitID:setting(@"VolleyRewarded") request:[self request] completionHandler:^(GADRewardedAd *ad, NSError *error) {
             if (self.rt != t || self.stopped) return;
             self.reward = ad; ad.fullScreenContentDelegate = self;
             [self emit:ad ? "reward_loaded" : "reward_failed" token:t value:(int32_t)error.code];
@@ -123,7 +132,7 @@ static UIViewController *presenter(void) {
     if ([action isEqual:@"load_inter"]) {
         self.it = t; self.inter = nil;
         if (![self canLoad]) { [self emit:"inter_failed" token:t value:-1]; return; }
-        [GADInterstitialAd loadWithAdUnitID:setting(@"VolleyInterstitial") request:[GADRequest request] completionHandler:^(GADInterstitialAd *ad, NSError *error) {
+        [GADInterstitialAd loadWithAdUnitID:setting(@"VolleyInterstitial") request:[self request] completionHandler:^(GADInterstitialAd *ad, NSError *error) {
             if (self.it != t || self.stopped) return;
             self.inter = ad; ad.fullScreenContentDelegate = self;
             [self emit:ad ? "inter_loaded" : "inter_failed" token:t value:(int32_t)error.code];

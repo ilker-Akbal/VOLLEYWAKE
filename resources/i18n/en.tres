@@ -30,6 +30,7 @@ messages = {
 &"backup_waiting": &"Saved on this device. Cloud backup is pending.",
 &"backup_delete_retry": &"Account deletion is incomplete. Check your connection and try again.",
 &"backup_deleted": &"This backup was deleted. You can finish deleting the account.",
+&"explain_delete_store": &"Deleting your account removes your career backup, online crystal balance and account purchases. Store records and local progress stay on this device.",
 &"explain_delete_backup": &"Your career backup and game account will be deleted. Your progress and store history on this device are kept.",
 &"account_local_save": &"Account linked. Your progress is saved on this device.",
 &"explain_delete_account_local": &"Your game account will be deleted. Your progress stays on this device.",

@@ -60,13 +60,17 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
         let auth=Auth.auth()
         do {
             switch name {
+            case "store_ticket":
+                guard let user = auth.currentUser else { emit("store_error"); return }
+                do { emit("store_ticket", try await user.getIDToken(forcingRefresh: deletingUID == user.uid)) }
+                catch { emit("store_error") }
             case "ticket":
                 guard let user=auth.currentUser else { emit("error","account_unavailable"); return }
                 emit("ticket",try await user.getIDToken())
             case "sign_out":
                 deletingUID=nil; try auth.signOut(); GIDSignIn.sharedInstance.signOut(); emit("signed_out")
             case "delete_auth":
-                guard !cloudEnabled, let user=auth.currentUser, user.uid==deletingUID else { emit("error","account_unavailable"); return }
+                guard let user=auth.currentUser, user.uid==deletingUID else { emit("error","account_unavailable"); return }
                 deletingUID=nil
                 try await user.delete()
                 GIDSignIn.sharedInstance.signOut()
