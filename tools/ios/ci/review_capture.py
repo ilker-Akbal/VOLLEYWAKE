@@ -45,6 +45,12 @@ def capture(folder, device, bundle, evidence):
         identical = hashlib.file_digest(installed,"sha256").digest() == hashlib.file_digest(built,"sha256").digest()
     if not identical:
         raise ValueError("Game executable was not installed in the test host")
+    # Capture the game's own banner-free layout. The isolated review host uses
+    # the existing native ad switch; the player profile and StoreKit stay intact.
+    host_info = host/"Info.plist"
+    capture_info = plistlib.loads(host_info.read_bytes())
+    capture_info["VolleyAdsEnabled"] = False
+    host_info.write_bytes(plistlib.dumps(capture_info,fmt=plistlib.FMT_BINARY))
     subprocess.run(["codesign","--force","--sign","-",host],check=True,timeout=40)
     runfile, = products.glob("*.xctestrun")
     target = evidence / "iap-review"
