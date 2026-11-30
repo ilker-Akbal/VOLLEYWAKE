@@ -266,7 +266,7 @@ def main():
         ]
     if cfg["uses_tracking"]:
         info["NSUserTrackingUsageDescription"] = (
-            "With your permission, ads may use your activity across apps to personalize advertising."
+            "Allow Google to use your device’s advertising identifier to measure ads across apps and websites."
         )
     else:
         info.pop("NSUserTrackingUsageDescription", None)
@@ -288,6 +288,11 @@ def main():
         r["NSPrivacyAccessedAPIType"]: r["NSPrivacyAccessedAPITypeReasons"]
         for r in priv["NSPrivacyAccessedAPITypes"]
     }
+    if cfg["enable_ads"]:
+        priv["NSPrivacyAccessedAPITypes"].append({
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
+        })
     priv["NSPrivacyTracking"] = cfg["uses_tracking"]
     priv["NSPrivacyTrackingDomains"] = (
         cfg.get("tracking_domains", []) if cfg["uses_tracking"] else []
