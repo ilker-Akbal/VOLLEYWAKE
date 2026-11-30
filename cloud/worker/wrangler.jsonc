@@ -15,7 +15,7 @@
     "APPLE_KEY_ID": "2QV4TM9QHC",
     "APPLE_ISSUER_ID": "452c9361-7da2-40ff-87b6-f87995989076",
     "SANDBOX_CHECKOUT": "open",
-    "PRODUCTION_CHECKOUT": "closed"
+    "PRODUCTION_CHECKOUT": "open"
   },
   "d1_databases": [
     {
