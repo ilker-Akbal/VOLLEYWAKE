@@ -1,6 +1,6 @@
 # Fiziksel Android saha testi
 
-26 Kasım 2026 kontrolünde ADB listesinde fiziksel telefon yoktu. Saha oturumlarının sayısı sıfır. Aşağıdaki ölçümler cihaz sahibinin kurulum ve test iznini aldıktan sonra yapılır. Testçi kendi telefonundaki mevcut uygulamayı veya profilini kaldırmadan önce veri sahipliğini kontrol eder. Sürüm imzaları uyuşmazsa ayrı test telefonu kullanılır.
+27 Kasım 2026 kontrolünde ADB listesinde fiziksel telefon yoktu. Saha oturumlarının sayısı sıfır. Aşağıdaki ölçümler cihaz sahibinin kurulum ve test iznini aldıktan sonra yapılır. Testçi kendi telefonundaki mevcut uygulamayı veya profilini kaldırmadan önce veri sahipliğini kontrol eder. Sürüm imzaları uyuşmazsa ayrı test telefonu kullanılır.
 
 ## Oturum kaydı
 
@@ -22,7 +22,7 @@ PowerShell’i depo kökünde açın. Aşağıdaki kurulum yalnız izin verilmi�
 adb devices -l
 $cihaz = Read-Host 'Yetkilendirilmiş cihazın ADB adı'
 .\tools\AndroidQA.ps1 -Serial $cihaz -Verify -Install -Launch
-.\tools\AndroidQA.ps1 -Serial $cihaz -Performance -DurationSeconds 1500 -IntervalSeconds 15 -OutputDir build/phase-6/field/standard60
+.\tools\AndroidQA.ps1 -Serial $cihaz -Performance -DurationSeconds 1500 -IntervalSeconds 15 -OutputDir build/release/1.0.0/qa/field/standard60
 adb -s $cihaz shell getconf PAGE_SIZE
 ```
 

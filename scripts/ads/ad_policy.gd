@@ -13,6 +13,7 @@ static func developer_ads() -> bool:
 	return OS.is_debug_build() and OS.has_feature("ad_test")
 
 static func native_build() -> bool:
+	if OS.get_name() == "iOS": return Engine.has_singleton("VolleyIOSAds") and bool(Engine.get_singleton("VolleyIOSAds").call("supported"))
 	if OS.get_name() != "Android": return false
 	if OS.has_feature("production_ads"): return not OS.is_debug_build() and Engine.has_singleton("GeriConsent")
 	return developer_ads() or (not OS.is_debug_build() and OS.has_feature("release_verify"))
@@ -37,5 +38,6 @@ func eligible(data: Dictionary, run_id: String, now: int) -> bool:
 		if age < window_seconds: count += 1
 	return count < window_limit
 
-func bonus(base: int) -> int:
+func bonus(base: int, platform: String = OS.get_name()) -> int:
+	if platform == "iOS" and base > 0: return MetaCatalog.RULES.future_bonus_cap
 	return clampi(base, 0, MetaCatalog.RULES.future_bonus_cap)

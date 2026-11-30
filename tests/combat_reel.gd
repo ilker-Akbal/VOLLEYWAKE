@@ -15,7 +15,7 @@ func setup(r: RunSession, gun: String, recipe: String, level: int, seed_value: i
 	r.course=Career.encounter(level)
 	r.weapons=[gun]
 	r.modules=[]
-	r.tuning={gun:1}
+	r.tuning={gun:3 if recipe!="" else 0}
 	r.permanent={"core_health":12}
 	if recipe!="":
 		r.modules=[CATALOG.evolutions[recipe].module]
@@ -29,11 +29,7 @@ func setup(r: RunSession, gun: String, recipe: String, level: int, seed_value: i
 		else: failed=true
 
 func tick(r: RunSession, pilot: RefCounted) -> void:
-	if r.state==RunSession.State.CHOOSING:
-		for id: String in r.choices:
-			if CATALOG.modules.has(id) or r.station.weapons.has(id):
-				r.select(r.choices.find(id))
-				break
+	choose(r)
 	if r.active() and r.station.evolved("hyper_rail") and not r.director.enemies.is_empty():
 		var target: OrbitEnemy
 		var best := -INF
@@ -52,6 +48,15 @@ func tick(r: RunSession, pilot: RefCounted) -> void:
 			else: pilot.touch(r,target.pos,true)
 	else: pilot.play(r)
 	r.tick(1.0/60)
+	choose(r)
+
+func choose(r: RunSession) -> void:
+	if r.state==RunSession.State.CHOOSING:
+		for id: String in r.choices:
+			if CATALOG.modules.has(id) or r.station.weapons.has(id):
+				r.select(r.choices.find(id))
+				break
+		if r.state==RunSession.State.CHOOSING: r.select(0)
 
 func value(r: RunSession, recipe: String) -> int:
 	return r.station.fired if recipe.is_empty() else int(r.station.systems.activations.get(recipe,0))

@@ -1,4 +1,6 @@
-# VOLLEYWAKE 0.8.0 satın alma akışı
+# VOLLEYWAKE 1.0.0 satın alma akışı
+
+Build 14 ile isteğe bağlı hesap ve mağaza sunucu doğrulaması eklendi. Yeni yayın kurulumu, yerel eski işlemlerin kapsamı ve anonim restore için [hesap kılavuzunu](ACCOUNTS_RELEASE_TR.md) kullanın. Aşağıdaki sunucusuz paket bilgileri build 13 ile ilgilidir.
 
 Oyuncu oyuna doğrudan girer. Ödeme ekranını ve bölgesel fiyatı Android’de Google Play, iOS kaynağında StoreKit 2 sağlar. Teslim edilen paketlerde tahsilat kapalıdır. Kurulum için yayıncıya ait bir web hizmeti gerekmez.
 

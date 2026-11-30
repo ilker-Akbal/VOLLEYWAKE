@@ -61,17 +61,16 @@ func survival_mastery_kills() -> int:
 func fresh_stars(run: RunSession) -> int:
 	if run.state != RunSession.State.WON: return 0
 	var clean := run.health * 4 >= run.balance.health * 3
-	var accurate := run.field.impacts * 5 >= run.field.discharges * 3 and run.field.impacts > 0
 	var quick := run.elapsed <= deadline * 0.76
 	match objective:
 		"survive": return 1 + int(clean) + int(run.kills >= survival_mastery_kills())
-		"hits","mixed": return 1 + int(accurate) + int(run.criticals >= 3 + pressure)
+		"hits","mixed": return 1 + int(clean) + int(quick)
 		"elite","boss","final": return 1 + int(clean) + int(quick)
 		_: return 1 + int(quick) + int(run.damage_taken == 0)
 
 func mastery_text() -> String:
 	match objective:
 		"survive": return TranslationServer.translate("stars_survive") % survival_mastery_kills()
-		"hits","mixed": return TranslationServer.translate("stars_hits") % (3+pressure)
+		"hits","mixed": return TranslationServer.translate("stars_hits") % floori(deadline*0.76)
 		"elite","boss","final": return TranslationServer.translate("stars_boss") % floori(deadline*0.76)
 		_: return TranslationServer.translate("stars_clear") % floori(deadline*0.76)

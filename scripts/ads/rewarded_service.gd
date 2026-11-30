@@ -48,7 +48,7 @@ func setup(store: ProfileStore, skip: bool, test_double: RewardedProvider = null
 		if not store.path.is_empty() and not store.path.replace("\\","/").begins_with(OS.get_temp_dir().replace("\\","/")+"/"): return
 		provider = test_double
 	elif AdPolicy.native_build():
-		provider = AdMobRewardedProvider.new()
+		provider = IOSAdsProvider.new() if OS.get_name() == "iOS" else AdMobRewardedProvider.new()
 	if not provider.available(): return
 	native_test = true
 	provider.consent.connect(_consent)
@@ -149,7 +149,7 @@ func _consent(ok: bool, options: bool, code: int) -> void:
 	_maybe_initialize()
 
 func _initialized() -> void:
-	if initialized or not initializing: return
+	if initialized or not provider.available(): return
 	initialized = true
 	trace_event("sdk_initialized")
 	initializing = false
@@ -175,6 +175,7 @@ func _try_load() -> void:
 		return
 	token += 1
 	loads += 1
+	message = "ad_loading"
 	remaining = RULES.load_timeout
 	retry_in = 0
 	_state(State.LOADING)
@@ -188,15 +189,27 @@ func _loaded(id: int) -> void:
 		_state(State.CONSENT_REQUIRED)
 		return
 	remaining = 3300.0
+	message = ""
 	trace_event("reward_offer_available")
 	_state(State.READY)
 
 func _load_failed(id: int, code: int) -> void:
 	if id != token or state != State.LOADING: return
 	provider.discard(token)
+	message = "ad_unavailable"
+	if provider is IOSAdsProvider:
+		match code:
+			1: message = "ad_no_fill"
+			-2,2,5: message = "ad_network_unavailable"
 	trace_event("ad_load_failed",code)
 	if loads < RULES.max_loads: retry_in = RULES.retry_seconds * pow(2.0, loads-1)
 	_state(State.FAILED)
+
+func offer_status() -> String:
+	if not message.is_empty(): return message
+	if state==State.CONSENT_REQUIRED or not permitted: return "ad_consent_waiting"
+	if state in [State.INITIALIZING,State.LOADING]: return "ad_loading"
+	return "ad_unavailable"
 
 func ready_for(run_id: String) -> bool:
 	return not payment_open and state == State.READY and candidate == run_id and not suspended and permitted and provider.allowed() and (placements == null or placements.inter != CommercialPlacements.Inter.SHOWING) and RULES.eligible(profile.data,run_id,now())
@@ -312,7 +325,10 @@ func _process(delta: float) -> void:
 			elif state == State.READY:
 				_cancel_load()
 				_state(State.CLOSED)
-			else: _state(State.FAILED)
+			else:
+				initializing = false
+				message = "ad_network_unavailable"
+				_state(State.FAILED)
 	elif state == State.SHOWING and not shown_native:
 		if DisplayServer.get_name() == "headless" or DisplayServer.window_is_focused():
 			remaining -= delta

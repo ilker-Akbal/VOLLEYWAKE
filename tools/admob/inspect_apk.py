@@ -57,7 +57,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
             n
             for n in entries
             if re.search(
-                r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:jks|keystore|ps1|p12)$",
+                r"(?:^|/)(tests|tools|docs|cloud|backend|marketing|playtest-data)/|\.(?:jks|keystore|ps1|p12)$",
                 n,
                 re.IGNORECASE,
             )
@@ -72,6 +72,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
     ump = any(b"Lcom/google/android/ump/" in d for d in dex)
     billing = any(b"Lcom/android/billingclient/api/BillingClient;" in d for d in dex)
     bridge = any(b"Lcom/gerigonder/billing/PlayBillingBridge;" in d for d in dex)
+    account = any(b"Lcom/gerigonder/account/VolleyAccount;" in d for d in dex)
     is_demo = variant in ("adtest", "verification")
     checkout = re.search(
         r"com\.gerigonder\.STORE_CHECKOUT[^\n]+\n\s+A: android:value[^\n]+\(type 0x12\)0x([0-9a-f]+)",
@@ -142,7 +143,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
         and result["all_loads_16k"]
     )
     assert result["min_sdk"] == 24 and result["target_sdk"] == 36
-    assert "versionName='0.10.1'" in badging and "versionCode='12'" in badging
+    assert "versionName='1.0.0'" in badging and "versionCode='14'" in badging
     assert "VOLLEYWAKE" in badging
     assert billing == bridge == is_demo
     assert ("com.android.vending.BILLING" in result["manifest_permissions"]) == is_demo
@@ -159,6 +160,7 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
         "android.permission.INTERNET" in result["manifest_permissions"],
     ]:
         assert present == is_demo, (variant, present)
+    assert account == is_demo
     unexpected = set(result["manifest_permissions"]) - {
         "android.permission.VIBRATE",
         "com.android.vending.BILLING",
@@ -168,6 +170,8 @@ def inspect(apk, build_tools, variant, out, license_checkout=False):
         "android.permission.FOREGROUND_SERVICE",
         package + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     }
+    if account:
+        unexpected -= {"android.permission.USE_BIOMETRIC","android.permission.USE_FINGERPRINT","com.google.android.providers.gsf.permission.READ_GSERVICES"}
     if unexpected:
         raise ValueError(f"Unexpected merged permissions: {unexpected}")
     print(variant, result["bytes"], "ELF/ZIP16K + v2/v3 verified")

@@ -67,6 +67,20 @@ static func shield(c: CanvasItem, p: Vector2, r: float, angle: float, half: floa
 			3: c.draw_line(q-v*5-u*4, q+v*5+u*5, tint, 2.5, true)
 			4: c.draw_arc(p, r+11, a-half/n*0.8, a+half/n*0.8, 10, tint, 3.0, true)
 			5: c.draw_line(q, q+u*10+v*4, tint, 3, true)
+	# The four frames retain their silhouettes under any cosmetic finish.
+	var forward := Vector2.from_angle(angle)
+	var left := Vector2.from_angle(angle-half)
+	var right := Vector2.from_angle(angle+half)
+	match profile:
+		0: c.draw_line(p+left*(r-5),p+right*(r-5),state_tint,4,true)
+		1: _panel(c,PackedVector2Array([p+left*(r-6),p+left*(r+8),p+forward*(r+17),p+right*(r+8),p+right*(r-6)]),tint.darkened(0.55),state_tint,3)
+		2:
+			for u: Vector2 in [left,right]:
+				c.draw_polyline(PackedVector2Array([p+u*(r-10),p+u*(r+10),p+forward*(r+18)]),state_tint,3,true)
+		3:
+			for k: int in 3:
+				var spoke := Vector2.from_angle(angle+(k-1)*half*0.76)
+				c.draw_line(p+spoke*(r-10),p+spoke*(r+13),state_tint,7,true)
 	for side: float in [-1.0,1.0]:
 		var u := Vector2.from_angle(angle+side*half)
 		var q := p+u*r

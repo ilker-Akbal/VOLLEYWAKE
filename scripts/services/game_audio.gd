@@ -38,6 +38,22 @@ const SOUNDS := {
 }
 const TRACK: AudioStreamWAV = preload("res://assets/audio/orbit.wav")
 const DRIVE: AudioStreamWAV = preload("res://assets/audio/orbit_drive.wav")
+var preview_player := AudioStreamPlayer.new()
+var preview_id := ""
+
+func preview_costume(id: String) -> void:
+	if id == preview_id: return
+	stop_preview()
+	preview_id = id
+	if id.is_empty() or sfx_gain <= 0 or AudioServer.is_bus_mute(0) or AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Effects")): return
+	preview_player.stream = load("res://assets/audio/themes/%s_perfect_return.wav" % id) if MetaCatalog.theme(id)>=0 else SOUNDS[&"perfect_return"]
+	preview_player.play()
+
+func stop_preview() -> void:
+	preview_player.stop()
+	preview_player.stream = null
+	preview_id = ""
+
 var costume_core := ""
 var costume_sounds: Dictionary = {}
 
@@ -69,6 +85,8 @@ var music_gain: float = 0.55
 var audible: bool = false
 
 func _ready() -> void:
+	preview_player.bus = &"Effects"
+	add_child(preview_player)
 	layers.stream_count = 2
 	var tracks: Array[AudioStreamWAV] = [TRACK, DRIVE]
 	for i: int in range(tracks.size()):
@@ -100,6 +118,7 @@ func _process(delta: float) -> void:
 	layers.set_sync_stream_volume(1, linear_to_db(maxf(0.00025, drive_gain)))
 
 func _exit_tree() -> void:
+	stop_preview()
 	music.stop()
 	music.stream = null
 	for voice: AudioStreamPlayer in voices:
@@ -109,6 +128,7 @@ func _exit_tree() -> void:
 func set_gains(track: float, sounds: float) -> void:
 	music_gain = track
 	sfx_gain = sounds
+	if sounds <= 0: preview_player.stop()
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), linear_to_db(maxf(0.0001, track * 0.64)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effects"), linear_to_db(maxf(0.0001, sounds * 0.47)))
 

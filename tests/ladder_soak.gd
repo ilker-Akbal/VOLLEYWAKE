@@ -53,7 +53,7 @@ func exercise() -> void:
 			if failed: break
 		failed=failed or peak>RULES.hostile_limit+RULES.shot_limit or bosses==0 or pool>RULES.enemy_limit or patches>CombatSystems.LIMIT or bolts>RULES.hostile_limit+RULES.shot_limit
 		result.append({"max_enemies":enemies,"allocated_enemies":pool,"allocated_bolts":bolts,"max_areas":patches,"mode":id,"active_seconds":total,"ticks":ticks,"attempts":attempts,"longest_run":longest,"bosses":bosses,"peak_projectiles":peak,"deaths":deaths,"credits":data.data.credits})
-	var f:=FileAccess.open("res://build/phase-10/0.10.1/qa/ladder-soak.json",FileAccess.WRITE)
+	var f:=FileAccess.open("res://build/release/1.0.0-build14/qa/ladder-soak.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(result,"  "))
 	f.close()
 	print("LADDER SOAK scenarios=3 failed=",int(failed))

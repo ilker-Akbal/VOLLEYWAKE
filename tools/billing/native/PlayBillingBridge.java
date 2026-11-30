@@ -84,9 +84,11 @@ public final class PlayBillingBridge extends GodotPlugin {
     }
 
     @UsedByGodot public boolean canLaunch() {
-        Bundle meta = settings();
-        return meta.getBoolean("com.gerigonder.STORE_CHECKOUT", false)
-                && !meta.getString("com.gerigonder.PLAY_PUBLIC_KEY", "").isEmpty();
+        return settings().getBoolean("com.gerigonder.STORE_CHECKOUT", false) && canVerifyRestore();
+    }
+
+    @UsedByGodot public boolean canVerifyRestore() {
+        return !settings().getString("com.gerigonder.PLAY_PUBLIC_KEY", "").isEmpty();
     }
 
     @UsedByGodot public void connectStore() {
@@ -251,6 +253,10 @@ public final class PlayBillingBridge extends GodotPlugin {
     }
 
     private void sendPurchases(String source, int code, List<Purchase> purchases) {
+        sendPurchases(source, code, purchases, false);
+    }
+
+    private void sendPurchases(String source, int code, List<Purchase> purchases, boolean requested) {
         JSONArray items = new JSONArray();
         Activity activity = getActivity();
         boolean complete = code == OK && purchases != null && activity != null && source.equals("restore");
@@ -267,7 +273,7 @@ public final class PlayBillingBridge extends GodotPlugin {
                     String original = purchase.getOriginalJson();
                     JSONObject signedData = new JSONObject(original);
                     String publicKey = settings().getString("com.gerigonder.PLAY_PUBLIC_KEY", "");
-                    authentic = canLaunch() && PlayReceipt.verifies(Base64.decode(publicKey, Base64.DEFAULT),
+                    authentic = canVerifyRestore() && PlayReceipt.verifies(Base64.decode(publicKey, Base64.DEFAULT),
                             original, Base64.decode(purchase.getSignature(), Base64.DEFAULT));
                     int raw = signedData.optInt("purchaseState", -1);
                     if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) state = "pending";
@@ -281,20 +287,21 @@ public final class PlayBillingBridge extends GodotPlugin {
                 }
                 if (!authentic || state.equals("invalid")) complete = false;
                 items.put(object("product_id", id, "digest", digest, "state", state, "verified", authentic,
+                        "evidence", authentic && !state.equals("pending") ? purchase.getPurchaseToken() : "",
                         "quantity", purchase.getQuantity(), "needs_finish", state.equals("purchased"),
                         "acknowledged", purchase.isAcknowledged()));
             }
         }
-        event("purchases", object("code", code, "source", source, "items", items, "complete", complete, "online", complete && online(activity)));
+        event("purchases", object("code", code, "source", source, "requested", requested, "items", items, "complete", complete, "online", complete && online(activity)));
     }
 
     @UsedByGodot public void restorePurchases(boolean userRequested) {
         main.post(() -> {
             BillingClient active = client;
-            if (active == null || !active.isReady()) { sendPurchases("restore", UNAVAILABLE, null); return; }
+            if (active == null || !active.isReady()) { sendPurchases("restore", UNAVAILABLE, null, userRequested); return; }
             active.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP)
                     .build(), (result, purchases) -> main.post(() -> {
-                        if (active == client) sendPurchases("restore", result.getResponseCode(), purchases);
+                        if (active == client) sendPurchases("restore", result.getResponseCode(), purchases, userRequested);
                     }));
         });
     }
@@ -303,11 +310,14 @@ public final class PlayBillingBridge extends GodotPlugin {
         main.post(() -> {
             Purchase purchase = verified.get(digest);
             BillingClient active = client;
-            if (!canLaunch() || purchase == null || active == null || !active.isReady()) {
+            if (!canVerifyRestore() || purchase == null || active == null || !active.isReady()) {
                 event("final", object("digest", digest, "code", UNAVAILABLE)); return;
             }
             String id = purchase.getProducts().get(0);
             boolean permanent = "remove_ads".equals(id) || "starter_pack".equals(id);
+            if (!permanent && !canLaunch()) {
+                event("final", object("digest", digest, "code", UNAVAILABLE)); return;
+            }
             if (!(permanent ? "acknowledge" : "consume").equals(action)) {
                 event("final", object("digest", digest, "code", ERROR)); return;
             }

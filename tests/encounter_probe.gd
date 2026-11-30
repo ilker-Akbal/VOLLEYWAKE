@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func sample() -> void:
 	var output := OS.get_environment("VOLLEY_QA_OUT")
-	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/phase-10/0.10.1/qa")
+	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/release/1.0.0/qa")
 	DirAccess.make_dir_recursive_absolute(output)
 	var rows: Array[Dictionary] = []
 	var samples := FileAccess.open(output+"/earned-profiles.json",FileAccess.READ)

@@ -54,11 +54,13 @@ def validate(settings, variant, enable_live=False):
     if variant == "production" and enabled:
         app = production.get("android_app_id", "")
         unit = production.get("android_rewarded_unit", "")
+        units = [unit, production.get("android_banner_unit",""), production.get("android_interstitial_unit","")]
         if (
             not enable_live
             or not app
             or not unit
-            or any(unit_id.split("/")[0] != app.split("~")[0] for unit_id in (unit, production.get("android_banner_unit",""), production.get("android_interstitial_unit","")))
+            or len(set(units)) != 3
+            or any(unit_id.split("/")[0] != app.split("~")[0] for unit_id in units)
         ):
             raise ValueError(
                 "Live production requires matching publisher IDs and explicit opt-in"

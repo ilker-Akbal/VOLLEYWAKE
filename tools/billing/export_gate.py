@@ -14,6 +14,10 @@ def checkout_key(audience):
     )
     if os.getenv(confirmation) != "1":
         raise ValueError(f"Publisher confirmation required via {confirmation}")
+    return receipt_public_key()
+
+
+def receipt_public_key():
     from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
     from cryptography.hazmat.primitives.serialization import load_der_public_key
 

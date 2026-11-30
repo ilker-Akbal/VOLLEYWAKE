@@ -14,6 +14,7 @@ var radius := 0.0
 var secondary := false
 var evolved := ""
 var trail: PackedVector2Array = PackedVector2Array()
+var seek_clock := 0.0
 var trail_clock := 0.0
 var crit := false
 var pierces := 0
@@ -38,6 +39,7 @@ func reset(origin: Vector2, motion: Vector2, power: float, seconds: float) -> vo
 	secondary = false
 	evolved = ""
 	trail.clear()
+	seek_clock = 0.0
 	trail_clock = 0.0
 	crit = false
 	pierces = 0

@@ -18,13 +18,19 @@ function Get-AndroidExportEditor {
     foreach ($name in @('android_debug.apk','android_release.apk')) {
         $from = Join-Path $sharedData "export_templates/$templateVersion/$name"
         $to = Join-Path $destTemplates $name
-        if (-not (Test-Path $to) -or (Get-Item $to).LastWriteTimeUtc -ne (Get-Item $from).LastWriteTimeUtc) {
-            Copy-Item -LiteralPath $from -Destination $to -Force
+        $shaderTool = Join-Path $PSScriptRoot 'admob/canvas_template.py'
+        $stamp = "$to.glsl.sha256"
+        $inputHash = (Get-FileHash -LiteralPath $from).Hash + (Get-FileHash -LiteralPath $shaderTool).Hash
+        if (-not (Test-Path $to) -or -not (Test-Path $stamp) -or (Get-Content -LiteralPath $stamp) -ne $inputHash) {
+            Invoke-ProjectPython @($shaderTool,$from,$to)
+            Set-Content -LiteralPath $stamp -Value $inputHash
         }
     }
     $settings = @('[gd_resource type="EditorSettings" format=3]', '', '[resource]')
-    $settings += Get-Content -Encoding UTF8 -LiteralPath (Join-Path $sharedData 'editor_settings-4.7.tres') |
-        Where-Object { $_ -match '^export/android/(debug_keystore|debug_keystore_user|debug_keystore_pass|java_sdk_path) = ' }
+    $userSettings = Join-Path $sharedData 'editor_settings-4.7.tres'
+    if (Test-Path -LiteralPath $userSettings) {
+        $settings += Get-Content -Encoding UTF8 -LiteralPath $userSettings | Where-Object { $_ -match '^export/android/(debug_keystore|debug_keystore_user|debug_keystore_pass|java_sdk_path) = ' }
+    }
     $settings += 'export/android/android_sdk_path = "' + $SdkPath.Replace('\','/') + '"'
     $settings | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $data 'editor_settings-4.7.tres')
     return (Join-Path $localEditor (Split-Path $EnginePath -Leaf))

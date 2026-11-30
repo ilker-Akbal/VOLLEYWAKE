@@ -1,0 +1,176 @@
+{
+  "identifier": "e1966191-ab98-5df8-8b7d-07b371fd8776",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6840167163",
+      "localizations": [
+        {
+          "description": "Adds 100 crystals with no expiry.",
+          "displayName": "100 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "100 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "100 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_100",
+      "referenceName": "100 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6840167409",
+      "localizations": [
+        {
+          "description": "Adds 550 crystals with no expiry.",
+          "displayName": "550 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "550 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "550 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_550",
+      "referenceName": "550 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6840167521",
+      "localizations": [
+        {
+          "description": "Adds 1200 crystals with no expiry.",
+          "displayName": "1200 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "1200 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "1200 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_1200",
+      "referenceName": "1200 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "6840167502",
+      "localizations": [
+        {
+          "description": "Adds 2500 crystals with no expiry.",
+          "displayName": "2500 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "2500 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "2500 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_2500",
+      "referenceName": "2500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "6840167548",
+      "localizations": [
+        {
+          "description": "Adds 5500 crystals with no expiry.",
+          "displayName": "5500 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "5500 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "5500 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_5500",
+      "referenceName": "5500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "6840167353",
+      "localizations": [
+        {
+          "description": "Adds 12000 crystals with no expiry.",
+          "displayName": "12000 Crystals",
+          "locale": "en_US"
+        },
+        {
+          "description": "12000 kristal ekler. Süre sınırı yoktur.",
+          "displayName": "12000 Kristal",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "crystals_12000",
+      "referenceName": "12000 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "6840167723",
+      "localizations": [
+        {
+          "description": "No banners or forced ads. Rewards optional.",
+          "displayName": "Remove Ads",
+          "locale": "en_US"
+        },
+        {
+          "description": "Şerit ve geçiş kapalı. Ödüllü isteğe bağlı.",
+          "displayName": "Reklamları Kaldır",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "remove_ads",
+      "referenceName": "Remove Ads",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6840167615",
+      "localizations": [
+        {
+          "description": "Unlocks the Launch Kite and Twin Pennant.",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "Fırlatma Uçurtması ve Çifte Flama açılır.",
+          "displayName": "Başlangıç Paketi",
+          "locale": "tr_TR"
+        }
+      ],
+      "productID": "starter_pack",
+      "referenceName": "Starter Pack",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_failTransactionsEnabled": false
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

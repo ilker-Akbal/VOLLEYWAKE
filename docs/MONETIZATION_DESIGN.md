@@ -1,16 +1,16 @@
-# VOLLEYWAKE 0.8.0 · Para kazanma tasarımı
+# VOLLEYWAKE 1.0.0 · Para kazanma tasarımı
 
-Dört oyun modu çevrimdışı oynanabilir. Ücretsiz savaş kazancı ve kristalle açılan görünümler sürer. Reklamlı Android doğrulama sürümünde banner ile interstitial normal yerleşimlerdir. Rewarded ayrı bir oyuncu kararıdır. Geliştirme kimlikleriyle üretilen görüntülemelerin gerçek geliri sıfırdır.
+Kariyer, Sonsuz, Komutan Serisi ve görevler çevrimdışı oynanabilir. Ücretsiz savaş kazancı ve kristalle açılan görünümler sürer. Reklamlı Android doğrulama sürümünde banner ile interstitial normal yerleşimlerdir. Rewarded ayrı bir oyuncu kararıdır. Geliştirme kimlikleriyle üretilen görüntülemelerin gerçek geliri sıfırdır.
 
 ## Üç reklamın davranışı
 
 | Format | Fırsat ve ekran | Ödül | `remove_ads` etkinse |
 | --- | --- | --- | --- |
-| Anchored adaptive banner | Ana menü, Hangar, Market ve doğal sonuç ekranı. Gerçek Android alt güvenli alanı. Standart savaşta kapalı. | Yok | Native nesne bırakılır, ayrılan alt alan geri kazanılır. |
+| Anchored adaptive banner | Ana menü, Hangar, Market ve doğal sonuç ekranı. Platformun alt güvenli alanı. Standart savaşta kapalı. | Yok | Native nesne bırakılır, ayrılan alt alan geri kazanılır. |
 | Interstitial | Her üçüncü uygun doğal maç sonunda, ilk sonuç girdisinden önce. İkinci uygun sonuçtan sonra sonraki fırsat için ön yükleme. | Yok | Yükleme ve gösterim durur, sayaç ilerlemez. |
 | Rewarded | Uygun doğal sonuçta hazır teklifin üzerinde oyuncunun açık dokunuşu. İlk tur ve hakkı bitmiş makbuz teklif üretmez. | Doğal turun temel miktarı kadar, en fazla 4 kristal. Yalnız gerçek earned callback’iyle. | Seçime bağlı teklif korunur. |
 
-**Uygun maç.** Katılım içeren ve ProfileStore tarafından doğal olarak kaydedilmiş zafer, çekirdeğin düşmesi veya kural süresinin dolması değerlendirilir. Classic’te beş dalgalı normal turun sonu, Endless’ta birbirine bağlı sektörlerin sonunda tek nihai sonuç, Boss Rush’ta serinin tek nihai sonucu, Challenges’da seçili görevin tek nihai sonucu sayılır. Sektör veya boss geçişi ek hak yaratmaz. Bütün ailelerde en az 12 oyun saniyesi gerekir. 12 saniyeden kısa mücadeleler, gönüllü erken ayrılma, öğretici, geliştirici çekimi, oyuncu araştırması ve yinelenen sonuç sayaç dışında kalır.
+**Uygun maç.** Katılım içeren ve ProfileStore tarafından doğal olarak kaydedilmiş zafer, çekirdeğin düşmesi veya kural süresinin dolması değerlendirilir. Kariyerde bölümün doğal sonucu, Endless’ta birbirine bağlı sektörlerin sonunda tek nihai sonuç, Boss Rush’ta serinin tek nihai sonucu, Challenges’da seçili görevin tek nihai sonucu sayılır. Sektör veya boss geçişi ek hak yaratmaz. Bütün ailelerde en az 12 oyun saniyesi gerekir. 12 saniyeden kısa mücadeleler, gönüllü erken ayrılma, öğretici, geliştirici çekimi, oyuncu araştırması ve yinelenen sonuç sayaç dışında kalır.
 
 Üçüncü, altıncı ve devamındaki her üçüncü doğal sonucun geçişi tek fırsattır. Native nesne o anda hazır değilse oyun derhal sonuç düğmelerini açar. Sonradan yüklenen nesne yeni maçta veya başka sayfada gösterilmez. Yükleme hatasından sonra aynı interstitial fırsatı tekrar denenmez. Yüklenmiş interstitial 55 dakikada geçersizleşir. Hazır olmayan banner sıfır yer ayırır. Banner hatasında yeni uygun ekran geçişi ve en az 60 saniye beklenir.
 

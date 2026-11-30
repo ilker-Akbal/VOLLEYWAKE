@@ -1,0 +1,20 @@
+{
+  "version_name": "1.0.0",
+  "version_code": 14,
+  "firebase_config": "",
+  "cloud_transactions": false,
+  "enable_ads": null,
+  "enable_billing": null,
+  "privacy_url": "",
+  "support_url": "",
+  "support_email": "",
+  "play_public_key": "",
+  "keystore": "",
+  "alias": "",
+  "admob": {
+    "android_app_id": "",
+    "android_banner_unit": "",
+    "android_interstitial_unit": "",
+    "android_rewarded_unit": ""
+  }
+}

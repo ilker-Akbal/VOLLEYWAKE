@@ -1,11 +1,36 @@
 import CryptoKit
 import Foundation
 import StoreKit
+// Firebase is linked by the application target. The prebuilt StoreKit plugin
+// uses the existing native account bridge to confirm the UID at presentation.
+@_silgen_name("vw_account_info") private func accountInfoForPurchase(_ key: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>?
+private func matchesCurrentAccount(_ owner: String) -> Bool {
+    guard !owner.isEmpty, let value = accountInfoForPurchase("uid") else { return false }
+    defer { free(value) }
+    return String(cString: value) == owner
+}
 
 // Called on the engine thread. Serialize StoreKit work on the main actor and return
 // owned UTF-8 buffers to C++ which queues events for Godot's main loop.
 typealias Notify = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -> Void
 
+// The receipt filename is a display hint only. Every grant below uses the verified
+// transaction environment and an independent local profile for that environment.
+private enum StoreLane {
+    static let lock = NSLock()
+    static var override: Int32?
+    static func active() -> Int32 {
+        lock.lock(); defer { lock.unlock() }
+        if let override { return override }
+        #if VOLLEY_XCODE_STORE
+        if Store.mode == "xcode" { return 2 }
+        #endif
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? 1 : 0
+    }
+    static func select(_ value: Int32) {
+        lock.lock(); override = value; lock.unlock()
+    }
+}
 @MainActor private final class Store {
     static let shared = Store()
     var notify: Notify?
@@ -40,21 +65,55 @@ typealias Notify = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -
                 }
             }
         }
+        if Self.mode == "distribution" || Self.mode == "sandbox" {
+            let version = generation
+            Task {
+                guard let lane = try? await verifiedAppLane(), version == generation else { return }
+                updateLane(lane)
+            }
+        }
         emit("connection", ["state": "ready", "code": 0])
+    }
+
+    nonisolated static func lane(_ environment: AppStore.Environment) -> String? {
+        if mode == "distribution" || mode == "closed" {
+            if environment == .production { return "production" }
+            if environment == .sandbox { return "sandbox" }
+        }
+        if mode == "sandbox", environment == .sandbox { return "sandbox" }
+        #if VOLLEY_XCODE_STORE
+        if mode == "xcode", environment == .xcode { return "xcode" }
+        #endif
+        return nil
+    }
+
+    private func verifiedAppLane() async throws -> String? {
+        let app = try await AppTransaction.shared
+        guard case .verified(let signed) = app, signed.bundleID == Bundle.main.bundleIdentifier
+        else { return nil }
+        return Self.lane(signed.environment)
+    }
+
+    private func updateLane(_ lane: String) {
+        let next: Int32 = lane == "sandbox" ? 1 : 0
+        if StoreLane.active() != next {
+            StoreLane.select(next)
+            emit("profile_changed", [:])
+        }
     }
 
     func receipt(_ result: VerificationResult<Transaction>, unfinished: Bool) -> [String: Any]? {
         guard case .verified(let tx) = result,
               tx.appBundleID == Bundle.main.bundleIdentifier,
-              (Self.mode == "sandbox" && tx.environment == .sandbox) ||
-              (Self.mode == "production" && tx.environment == .production),
+              let lane = Self.lane(tx.environment),
               (permanent.contains(tx.productID) && tx.productType == .nonConsumable) ||
               (consumables.contains(tx.productID) && tx.productType == .consumable) else { return nil }
-        let key = SHA256.hash(data: Data("ios:\(tx.id)".utf8)).map { String(format: "%02x", $0) }.joined()
+        let identity = lane == "production" ? "ios:\(tx.id)" : "ios:\(lane):\(tx.id)"
+        let key = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
         if unfinished { pending[key] = tx }
         return ["product_id": tx.productID, "digest": key, "quantity": tx.purchasedQuantity,
-                "state": tx.revocationDate == nil ? "purchased" : "revoked",
-                "verified": true, "needs_finish": unfinished]
+                "account_bound": tx.appAccountToken != nil, "state": tx.revocationDate == nil ? "purchased" : "revoked",
+                "verified": true, "evidence": result.jwsRepresentation, "environment": lane, "needs_finish": unfinished]
     }
 
     func restore(_ userRequested: Bool) async {
@@ -79,11 +138,21 @@ typealias Notify = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -
                 }
             }
             guard version == generation else { return }
-            emit("purchases", ["code": 0, "source": "restore", "items": rows, "complete": true])
+            var switched = false
+            if userRequested {
+                let lanes = Set(rows.compactMap { $0["environment"] as? String })
+                if lanes.count == 1, let name = lanes.first {
+                    let value: Int32 = name == "sandbox" ? 1 : (name == "xcode" ? 2 : 0)
+                    switched = StoreLane.active() != value
+                    StoreLane.select(value)
+                }
+            }
+            emit("purchases", ["code": 0, "source": "restore", "requested": userRequested, "items": rows, "complete": true])
             if userRequested { emit("sync_end", ["code": 0]) }
+            if switched { emit("profile_changed", [:]) }
         } catch {
             guard version == generation else { return }
-            emit("purchases", ["code": -1, "source": "restore"])
+            emit("purchases", ["code": -1, "source": "restore", "requested": userRequested])
             if userRequested { emit("sync_end", ["code": -1]) }
         }
     }
@@ -113,26 +182,42 @@ typealias Notify = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -
         } catch { if version == queryGeneration { emit("products", ["code": -1, "items": []]) } }
     }
 
-    func buy(_ id: String, _ offer: String) async {
-        guard !purchasing, offers[id] == offer, Self.mode == "production" || Self.mode == "sandbox" else {
+    func buy(_ id: String, _ offer: String, owner: String, token: String, authorizedLane: String) async {
+        guard !purchasing, offers[id] == offer, enabled() else {
             emit("flow", ["state": "failed", "code": -1]); return
         }
         purchasing = true
         defer { purchasing = false }
         let version = generation
         do {
-            let app = try await AppTransaction.shared
-            guard case .verified(let receipt) = app, receipt.bundleID == Bundle.main.bundleIdentifier,
-                  (Self.mode == "production" && receipt.environment == .production) ||
-                  (Self.mode == "sandbox" && receipt.environment == .sandbox),
-                  let p = try await Product.products(for: [id]).first, quote(p) == offer,
+            guard let p = try await Product.products(for: [id]).first, quote(p) == offer,
                   version == generation else { emit("flow", ["state": "failed", "code": -1]); return }
-            switch try await p.purchase() {
+            var options = Set<Product.PurchaseOption>()
+            if Self.mode != "xcode" {
+                guard let uuid = UUID(uuidString: token), matchesCurrentAccount(owner) else {
+                    emit("flow", ["state": "failed", "code": -1]); return
+                }
+                guard let lane = try await verifiedAppLane(), generation == version,
+                      matchesCurrentAccount(owner) else {
+                    emit("flow", ["state": "failed", "code": -1]); return
+                }
+                let sandboxOnly = Bundle.main.object(forInfoDictionaryKey: "VolleySandboxCheckoutOnly") as? Bool ?? true
+                guard lane == authorizedLane, !sandboxOnly || lane == "sandbox" else {
+                    updateLane(lane)
+                    emit("flow", ["state": "failed", "code": -1]); return
+                }
+                options.insert(.appAccountToken(uuid))
+            }
+            switch try await p.purchase(options: options) {
             case .success(let result):
                 guard version == generation, let row = receipt(result, unfinished: true) else {
                     emit("flow", ["state": "failed", "code": -1]); return
                 }
+                let lane: Int32 = row["environment"] as? String == "sandbox" ? 1 : (row["environment"] as? String == "xcode" ? 2 : 0)
+                let switched = lane != StoreLane.active()
+                StoreLane.select(lane)
                 emit("purchases", ["code": 0, "source": "update", "items": [row]])
+                if switched { emit("profile_changed", [:]) }
             case .pending:
                 emit("purchases", ["code": 0, "source": "update", "items": [["product_id": id, "state": "pending"]]])
             case .userCancelled: emit("flow", ["state": "cancelled", "code": 1])
@@ -161,15 +246,23 @@ typealias Notify = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -
 }
 
 @_cdecl("vw_store_start") func start(_ notify: @escaping Notify) { Task { @MainActor in Store.shared.start(notify) } }
-@_cdecl("vw_store_enabled") func enabled() -> Bool { ["sandbox", "production"].contains(Store.mode) }
+@_cdecl("vw_store_profile_lane") func profileLane() -> Int32 { StoreLane.active() }
+@_cdecl("vw_store_enabled") func enabled() -> Bool {
+    #if VOLLEY_XCODE_STORE
+    if Store.mode == "xcode" { return true }
+    #endif
+    return ["sandbox", "distribution"].contains(Store.mode)
+}
 @_cdecl("vw_store_query") func query(_ ids: UnsafePointer<CChar>) {
     let json = String(cString: ids)
     Task { await Store.shared.query(json) }
 }
 @_cdecl("vw_store_restore") func restore(_ user: Bool) { Task { await Store.shared.restore(user) } }
-@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>) {
+@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>, _ uid: UnsafePointer<CChar>, _ token: UnsafePointer<CChar>, _ lane: UnsafePointer<CChar>) {
     let id = String(cString: product), offer = String(cString: quote)
-    Task { await Store.shared.buy(id, offer) }
+    let owner = String(cString: uid), accountToken = String(cString: token)
+    let authorizedLane = String(cString: lane)
+    Task { await Store.shared.buy(id, offer, owner: owner, token: accountToken, authorizedLane: authorizedLane) }
 }
 @_cdecl("vw_store_finish") func finish(_ digest: UnsafePointer<CChar>) {
     let key = String(cString: digest)

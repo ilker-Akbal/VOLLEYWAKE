@@ -1,32 +1,95 @@
 {
   "crystals_100": {
     "kind": "consumable",
-    "crystals": 100
+    "crystals": 100,
+    "en": {
+      "name": "100 Crystals",
+      "description": "Adds 100 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "100 Kristal",
+      "description": "Cüzdanına 100 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "0.99"
   },
   "crystals_550": {
     "kind": "consumable",
-    "crystals": 550
+    "crystals": 550,
+    "en": {
+      "name": "550 Crystals",
+      "description": "Adds 550 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "550 Kristal",
+      "description": "Cüzdanına 550 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "4.99"
   },
   "crystals_1200": {
     "kind": "consumable",
-    "crystals": 1200
+    "crystals": 1200,
+    "en": {
+      "name": "1200 Crystals",
+      "description": "Adds 1200 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "1200 Kristal",
+      "description": "Cüzdanına 1200 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "9.99"
   },
   "crystals_2500": {
     "kind": "consumable",
-    "crystals": 2500
+    "crystals": 2500,
+    "en": {
+      "name": "2500 Crystals",
+      "description": "Adds 2500 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "2500 Kristal",
+      "description": "Cüzdanına 2500 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "19.99"
   },
   "crystals_5500": {
     "kind": "consumable",
-    "crystals": 5500
+    "crystals": 5500,
+    "en": {
+      "name": "5500 Crystals",
+      "description": "Adds 5500 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "5500 Kristal",
+      "description": "Cüzdanına 5500 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "39.99"
   },
   "crystals_12000": {
     "kind": "consumable",
-    "crystals": 12000
+    "crystals": 12000,
+    "en": {
+      "name": "12000 Crystals",
+      "description": "Adds 12000 crystals to your wallet. Crystals do not expire."
+    },
+    "tr": {
+      "name": "12000 Kristal",
+      "description": "Cüzdanına 12000 kristal ekler. Kristallerin kullanım süresi dolmaz."
+    },
+    "suggested_usd": "79.99"
   },
   "remove_ads": {
     "kind": "permanent",
     "crystals": 0,
-    "entitlement": "remove_ads"
+    "entitlement": "remove_ads",
+    "en": {
+      "name": "Remove Ads",
+      "description": "Permanently removes banners and interstitial ads. Rewarded ads remain optional."
+    },
+    "tr": {
+      "name": "Reklamları Kaldır",
+      "description": "Şerit ve zorunlu geçiş reklamlarını kalıcı olarak kaldırır. Ödüllü reklamlar isteğe bağlıdır."
+    },
+    "suggested_usd": "3.99"
   },
   "starter_pack": {
     "kind": "permanent",
@@ -35,6 +98,15 @@
     "items": [
       "core_starter",
       "trail_starter"
-    ]
+    ],
+    "en": {
+      "name": "Starter Pack",
+      "description": "Permanently unlocks the Launch Kite core and Twin Pennant trail."
+    },
+    "tr": {
+      "name": "Başlangıç Paketi",
+      "description": "Fırlatma Uçurtması çekirdeğini ve Çifte Flama izini kalıcı olarak açar."
+    },
+    "suggested_usd": "2.99"
   }
 }

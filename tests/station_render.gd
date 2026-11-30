@@ -68,7 +68,7 @@ func exercise() -> void:
 				var expected := 1000.0/hz
 				failed = failed or absf(times[times.size()/2]-expected)>expected*0.18 or Engine.max_fps!=hz
 			if not times.is_empty(): samples.append({"interrupted_windows":restarts,"quality":quality,"cap":hz,"frames":times.size(),"state":r.state,"elapsed":r.elapsed,"observed_cap":Engine.max_fps,"p50_ms":times[floori(times.size()*0.5)],"p95_ms":times[floori(times.size()*0.95)],"salvos":r.station.fired,"presses":pilot.presses,"drags":pilot.drags,"releases":pilot.lifts,"digest":digest})
-	var f:=FileAccess.open("res://build/phase-10/0.10.1/qa/render-matrix.json",FileAccess.WRITE)
+	var f:=FileAccess.open("res://build/release/1.0.0/qa/render-matrix.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"device":RenderingServer.get_video_adapter_name(),"window":str(root.size),"physics_steps":420,"rows":samples},"  "))
 	f.close()
 	game.queue_free()

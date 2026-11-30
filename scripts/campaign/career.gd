@@ -37,12 +37,24 @@ static func next_price(data: Dictionary) -> int:
 			lowest = mini(lowest, cost(id, current))
 	return 0 if lowest == 2147483647 else lowest
 
+static func contribution(id: String, current: int) -> float:
+	return float(RULES.upgrades[id].step) * current
+
+static func shield_half_arc_bonus(current: int) -> float:
+	return 0.002*contribution("shield_array",current)
+
+static func shield_rotation_bonus(current: int) -> float:
+	return 0.034*contribution("shield_drive",current)
+
+static func shield_recharge_bonus(current: int) -> float:
+	return 0.07*contribution("shield_drive",current)
+
 static func effect_text(id: String, current: int) -> String:
-	var value := float(RULES.upgrades[id].step) * current
+	var value := contribution(id,current)
 	match id:
 		"core_health": return "+%d HP" % roundi(value)
-		"shield_array": return "+%s°" % String.num(rad_to_deg(0.004*current),2)
-		"shield_drive": return "+%s rad/s" % String.num(current * 0.034, 2)
+		"shield_array": return "+%s°" % String.num(rad_to_deg(2*shield_half_arc_bonus(current)),2)
+		"shield_drive": return "+%s rad/s" % String.num(shield_rotation_bonus(current), 2)
 		_: return "+%s%%" % String.num(value, 1)
 
 static func weapon_slots(cleared: int) -> int:
@@ -87,6 +99,6 @@ static func settle(data: Dictionary, run: RunSession) -> Dictionary:
 			if course.number == 10: opened = "endless"
 			elif course.number == 30: opened = "boss_rush"
 			elif course.number == count(): opened = "career_mastery"
-	credits += floori(credits * 0.04 * run.station.stacks("collector"))
+	credits += floori(credits * LoadoutStats.module_value("collector",run.station.stacks("collector"))/100.0)
 	data.credits += credits
 	return {"credits":credits,"first_credits":first,"stars":stars,"new_stars":new_stars,"unlocked":opened}

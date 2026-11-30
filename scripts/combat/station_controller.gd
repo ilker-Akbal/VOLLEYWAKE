@@ -54,14 +54,20 @@ var beam_target: OrbitEnemy
 var muzzle_left := 0.0
 var beam_origin := Vector2.ZERO
 var beam_direction := Vector2.UP
+var calibration: Dictionary
+var volleys: Dictionary = {}
+var muzzle_origin := Vector2.ZERO
 var last_source := "pulse"
 
 func _init(ranks: Dictionary, items: Array, mods: Array, tuning: Dictionary, shield_profile: EquipmentSpec) -> void:
 	permanent = ranks.duplicate()
 	profile = shield_profile
-	for id: String in items: weapons[id] = 1 + int(tuning.get(id, 0))
+	calibration = tuning.duplicate()
+	for id: String in items:
+		weapons[id] = LoadoutStats.initial(int(tuning.get(id,0)))
+		clocks[id] = LoadoutStats.WARMUP[id]
 	if weapons.is_empty(): weapons.pulse = 1
-	for id: String in mods: modules[id] = 1 + int(tuning.get(id, 0))
+	for id: String in mods: modules[id] = LoadoutStats.initial(int(tuning.get(id,0)))
 	shield_hp = shield_durability()
 
 func stacks(id: String) -> int:
@@ -72,13 +78,13 @@ func segments() -> int:
 	return mini(6, 1 + floori(int(permanent.get("shield_array", 0))/3.0) + floori(stacks("orbit_shield")/2.0) + int(powers.get("capacitor",0)))
 
 func shield_durability() -> int:
-	return 1 + stacks("orbit_shield") + floori(int(permanent.get("shield_array", 0))/2.0) + int(profile.id == &"titan") + 2 * int(profile.id == &"accumulator")
+	return int(LoadoutStats.module_value("orbit_shield",stacks("orbit_shield"))) + floori(int(permanent.get("shield_array", 0))/2.0) + int(profile.id == &"titan") + 2 * int(profile.id == &"accumulator")
 
 func half_arc() -> float:
-	return minf(0.28, (0.18 + 0.006 * stacks("orbit_shield") + 0.002 * int(permanent.get("shield_array",0))) * profile.arc_scale)
+	return minf(0.28, (0.18 + 0.006 * stacks("orbit_shield") + Career.shield_half_arc_bonus(int(permanent.get("shield_array",0)))) * profile.arc_scale)
 
 func shield_recharge() -> float:
-	return maxf(1.8, (4.8 - 0.07 * int(permanent.get("shield_drive",0)) - 0.15 * stacks("cooling")) * profile.recovery_scale)
+	return maxf(1.8, (4.8 - Career.shield_recharge_bonus(int(permanent.get("shield_drive",0))) - 0.15 * stacks("cooling")) * profile.recovery_scale)
 
 func intercept(at: Vector2) -> bool:
 	if firing and point_defense <= 0 and absf(angle_difference(aim.angle(), at.angle())) < 0.29:
@@ -96,12 +102,12 @@ func shield_contact(at: Vector2) -> bool:
 
 func receive(damage: float) -> int:
 	if stacks("barrier") > 0 and barrier_wait <= 0:
-		barrier_wait = maxf(4, 12 - stacks("barrier") * 1.5)
+		barrier_wait = LoadoutStats.module_value("barrier",stacks("barrier"))
 		return 0
 	if stacks("reactive_armor") and damage>=float(CATALOG.modules.reactive_armor.threshold) and systems.time>=systems.ready_at.get("reactive_armor",0.0):
 		systems.ready_at["reactive_armor"] = systems.time+float(CATALOG.modules.reactive_armor.cooldown)
 		systems.proc("reactive_armor")
-		damage *= maxf(0.42,0.63-0.035*stacks("reactive_armor"))
+		damage *= 1.0 - LoadoutStats.module_value("reactive_armor",stacks("reactive_armor"))/100.0
 	return maxi(1, roundi(damage))
 
 func evolved(id: String) -> bool:
@@ -173,6 +179,7 @@ func _nearby_enemy(director: WaveDirector, origin: Vector2, reach: float, forwar
 	var best: OrbitEnemy
 	var closest := reach * reach
 	for enemy: OrbitEnemy in nearby:
+		if enemy.health <= 0: continue
 		if forward and aim.dot(enemy.pos.normalized()) < 0.88: continue
 		var distance := origin.distance_squared_to(enemy.pos)
 		if distance < closest:
@@ -215,21 +222,27 @@ func install(id: String) -> void:
 		if id == "orbit_shield": shield_hp = shield_durability()
 	elif id in CATALOG.powers: powers[id] = mini(2,rank(id)+1)
 
+func shield_speed() -> float:
+	return 0.94 + Career.shield_rotation_bonus(int(permanent.get("shield_drive",0))) + (0.22 if profile.id == &"phantom" else 0.0)
+
+func advance_shield(dt: float) -> void:
+	phase = fmod(phase + dt * shield_speed(), TAU)
+	if shield_wait > 0:
+		shield_wait -= dt
+		if shield_wait <= 0: shield_hp = shield_durability()
+
 func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: RandomNumberGenerator) -> void:
-	phase = fmod(phase + dt * (0.94 + 0.034 * int(permanent.get("shield_drive",0)) + (0.22 if profile.id == &"phantom" else 0.0)), TAU)
+	advance_shield(dt)
 	retarget -= dt
 	point_defense -= dt
 	barrier_wait -= dt
 	repair_wait -= dt
 	blade_wait -= dt
 	nova_wait -= dt
-	if shield_wait > 0:
-		shield_wait -= dt
-		if shield_wait <= 0: shield_hp = shield_durability()
 	if stacks("repair") and repair_wait <= 0:
-		repair_due += stacks("repair") + 1
+		repair_due += int(LoadoutStats.module_value("repair",stacks("repair")))
 		repair_wait = 7.0
-	heat = maxf(0, heat - dt * (0.8 + stacks("cooling") * 0.24))
+	heat = maxf(0, heat - dt * maxf(0.8,LoadoutStats.module_value("cooling",stacks("cooling"))))
 	if field.direct_impacts > previous_impacts:
 		support_charge = mini(SUPPORT_CAPACITY, support_charge + field.direct_impacts - previous_impacts)
 		previous_impacts = field.direct_impacts
@@ -250,7 +263,7 @@ func tick(dt: float, director: WaveDirector, field: ProjectileField, rng: Random
 			retarget = 0.12
 		sustained += dt
 		if weapons.has("beam"):
-			beam_origin = aim*56
+			beam_origin = LoadoutStats.mount("beam",aim,phase,0)
 			beam_direction = aim
 			if target and target.pos.distance_squared_to(beam_origin)>1.0:
 				beam_direction = Vector2.from_angle(rotate_toward(barrel,beam_origin.angle_to_point(target.pos),ASSIST_PULL))
@@ -278,7 +291,7 @@ func _support(dt: float, director: WaveDirector, field: ProjectileField) -> void
 		blade_wait = 0.72
 		var enemy := _nearby_enemy(director, Vector2.ZERO, 220.0, false)
 		if enemy:
-			director.strike(enemy, 5 + 2 * stacks("blades"), false, false, true)
+			director.strike(enemy, LoadoutStats.module_value("blades",stacks("blades")), false, false, true)
 			field.effect.emit(&"blade_hit", enemy.pos, 1)
 			passive_hits += 1
 			support_charge -= 1
@@ -287,7 +300,7 @@ func _support(dt: float, director: WaveDirector, field: ProjectileField) -> void
 		var origin := Vector2.from_angle(-phase * 1.3) * 115.0
 		var enemy := _nearby_enemy(director, origin, 245.0, false)
 		if enemy:
-			var damage := (2 + stacks("drone")) * (1.0 + int(permanent.get("drone_power",0)) * 0.035)
+			var damage := LoadoutStats.module_value("drone",stacks("drone")) * (1.0 + int(permanent.get("drone_power",0)) * 0.035)
 			director.strike(enemy, damage, false, false)
 			field.paint_link(origin,enemy.pos,&"escort")
 			passive_hits += 1
@@ -297,13 +310,16 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 	var spec: Dictionary = CATALOG.weapons[id]
 	var behavior := str(spec.behavior)
 	var drone := behavior == "independent"
-	var origin := Vector2.from_angle(-phase*1.3) * 115 if drone else aim * 56
+	var volley := int(volleys.get(id,0))
+	var origin := LoadoutStats.mount(id,aim,phase,volley)
 	var reach := float(spec.range)
 	var e := target
 	var direction := aim
 	if drone:
-		e = _nearby_enemy(director, origin, reach, true)
+		e = _nearby_enemy(director, origin, reach, false)
 		if e: direction = origin.direction_to(e.pos)
+	elif behavior == "seek":
+		e = field.acquire(origin, aim, reach, 1.65 + 0.12*stacks("targeting"), director)
 	elif e != null:
 		if origin.distance_squared_to(e.pos) > reach * reach or origin.direction_to(e.pos).dot(aim) <= 0:
 			e = null
@@ -315,14 +331,17 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 	if behavior == "beam":
 		e = beam_target
 		direction = beam_direction
-	var damage := float(spec.damage) * (1.0 + (tier-1)*0.20 + int(permanent.get("weapon_damage",0))*0.015 + stacks("amplifier")*0.10)
+	var damage := LoadoutStats.damage(id,tier,int(calibration.get(id,0)),permanent,modules)
 	if id=="beam" and evolved("solar_lance") and beam_focus>=0.68: damage *= 1.45
-	if drone: damage *= 1.0 + int(permanent.get("drone_power",0))*0.035 + (0.10*stacks("drone") if weapons.has(id) else 0.0)
 	if e != null and not drone: damage *= 1.18
-	var crit := rng.randf() < float(spec.crit) + stacks("critical")*0.045
-	if crit: damage *= 1.6 + int(permanent.get("critical_power",0))*0.035
+	var crit := rng.randf() < float(spec.crit) + LoadoutStats.module_value("critical",stacks("critical"))/100.0
+	if crit: damage *= 1.6 + Career.contribution("critical_power",int(permanent.get("critical_power",0)))/100.0
 	if fired % 5 == 4: damage *= 1.0 + int(powers.get("overcharge",0))*0.45
-	var interval := float(spec.interval) / (1.0 + int(permanent.get("fire_rate",0))*0.016 + stacks("booster")*0.09 + (tier-1)*0.035)
+	var interval := LoadoutStats.interval(id,tier,permanent,modules)
+	if id == "gatling" and volley%6 == 5: interval *= 1.8
+	if id == "beam" and volley%15 == 14: interval += 0.38
+	volleys[id] = volley+1
+	muzzle_origin = origin
 	if systems.reactor_ready and not drone:
 		damage *= 1.38
 		systems.reactor_ready = false
@@ -334,9 +353,7 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 	muzzle_left = 0.085
 	if behavior in ["arc","beam"]:
 		if e:
-			field.beam(origin,e,director,damage,crit,true,float(spec.area)+int(powers.get("chain",0))*70,behavior=="arc",id,beam_end if behavior=="beam" else e.pos)
-			if id=="tesla" and evolved("thunder_vortex") and systems.in_well(e.pos):
-				field.vortex(e,director,damage*0.55)
+			field.beam(origin,e,director,damage,crit,true,float(spec.area)+int(powers.get("chain",0))*70,behavior=="arc",id,beam_end if behavior=="beam" else e.pos,LoadoutStats.targets(tier) if behavior=="arc" else 2,evolved("thunder_vortex") and systems.in_well(e.pos))
 			if id=="beam" and evolved("solar_lance") and beam_focus>=0.68:
 				var behind := field.ray_target(beam_end+direction*2,direction,155,director,e)
 				if behind:
@@ -370,7 +387,7 @@ func _cycle(id: String, tier: int, director: WaveDirector, field: ProjectileFiel
 			fraction=0.60
 		elif not drone and stacks("multi_shot") and systems.time>=systems.ready_at.get("multi_shot",0.0):
 			spread=0.12
-			systems.ready_at["multi_shot"]=systems.time+float(CATALOG.modules.multi_shot.cooldown)
+			systems.ready_at["multi_shot"]=systems.time+LoadoutStats.module_value("multi_shot",stacks("multi_shot"))
 			systems.proc("multi_shot")
 		if spread>0:
 			if evolution in ["tri_pulse","vulcan_storm","hellstorm"]: systems.proc(evolution)

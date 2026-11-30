@@ -1,0 +1,67 @@
+extends Node
+
+# This driver is installed only in the anonymous Simulator gallery export.
+var directory := OS.get_temp_dir().path_join("volley-gallery")
+var last := ""
+var preparing := false
+
+func _process(_delta: float) -> void:
+	if preparing or not FileAccess.file_exists(directory.path_join("request")): return
+	var request := FileAccess.get_file_as_string(directory.path_join("request")).strip_edges()
+	var parts := request.split("/")
+	if request == last or parts.size() != 2 or parts[0] not in ["tr", "en"]: return
+	var game := get_tree().current_scene as OrbitGame
+	if not game or not game.initialized: return
+	preparing = true
+	last = request
+	game.set_physics_process(false)
+	game._command(&"menu")
+	game.profile.data.language = parts[0]
+	TranslationServer.set_locale(parts[0])
+	game.ui.refresh(false)
+	match parts[1]:
+		"battle":
+			game.fixed_seed = 49201
+			game._command(&"play")
+			if not combat_frame(game):
+				result("error", request)
+				preparing = false
+				return
+		"hangar", "map":
+			game._command(StringName(parts[1]))
+			if game.ui.overlay.shown != StringName(parts[1]):
+				result("error", request)
+				preparing = false
+				return
+		_:
+			preparing = false
+			return
+	game.arena.queue_redraw()
+	game.ui.hud.queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	result("ready", request)
+	preparing = false
+
+func combat_frame(game: OrbitGame) -> bool:
+	var run := game.run
+	for frame: int in 1700:
+		if run.state == RunSession.State.CHOOSING: game._command(&"pick", 0)
+		if not run.active(): return false
+		if not run.station.holding and run.elapsed > 7.0 and run.director.enemies.size() >= 2:
+			var touch := InputEventScreenTouch.new()
+			touch.index = 0
+			touch.pressed = true
+			var target := run.director.enemies[0].pos
+			touch.position = game.arena.to_global(target)
+			run.read_pointer(touch, target)
+		run.tick(1.0 / 60.0)
+		if run.elapsed > 7.1 and run.director.enemies.size() >= 2 and not run.field.shots.is_empty() and run.field.shots[0].pos.length() > 145.0:
+			return true
+	return false
+
+func result(filename: String, request: String) -> void:
+	var output := FileAccess.open(directory.path_join(filename), FileAccess.WRITE)
+	if output:
+		output.store_string(request)
+		output.close()

@@ -4,16 +4,18 @@ import argparse
 import hashlib
 import os
 import shutil
+import sys
 import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
+from canvas_template import specialize
 from config_gate import read_config, validate
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-10/0.10.1"
-CACHED_VENDOR = ROOT / "build/phase-6/vendor"
+BASE = ROOT / "build/release/1.0.0-build14"
+CACHED_VENDOR = Path(os.getenv("VOLLEYWAKE_VENDOR_CACHE", ROOT / "build/phase-6/vendor"))
 BILLING_SHA = "d28286d4e4c18725510980de01211d9b72501e7146d96817fa0c9999af9b0d22"
 BILLING_COORDINATE = "com.android.billingclient:billing:9.1.0"
 TEMPLATE_SHA = "a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3"
@@ -41,12 +43,20 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         )
     if production_checkout and variant != "production":
         raise ValueError("Production checkout needs the production preset")
+    if (production_checkout or enable_live) and not os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"):
+        raise ValueError("Publisher release requires the Firebase configuration matching this package")
+    cloud_transactions = os.getenv("VOLLEY_CLOUD_TRANSACTIONS") == "1"
+    if production_checkout and not cloud_transactions:
+        raise ValueError("Store checkout requires the deployed transaction service")
     public_key = ""
     if license_checkout or production_checkout:
-        import sys
         sys.path.insert(0, str(ROOT / "tools/billing"))
         from export_gate import checkout_key
         public_key = checkout_key("license" if license_checkout else "production")
+    elif variant in ("adtest","production") and os.getenv("VOLLEYWAKE_PLAY_PUBLIC_KEY"):
+        sys.path.insert(0, str(ROOT / "tools/billing"))
+        from export_gate import receipt_public_key
+        public_key = receipt_public_key()
     has_billing = variant in ("adtest", "verification", "production")
     flavor = "debug" if variant == "adtest" else "release"
     ids = settings.get("test" if mode == "demo-only" else "production", {})
@@ -83,6 +93,9 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         for name in z.namelist():
             if not (app / name).exists():
                 z.extract(name, app)
+
+        library = f"libs/{flavor}/godot-lib.template_{flavor}.aar"
+        specialize(z.read(library), app / library)
 
         def original(name):
             return z.read(name).decode("utf8")
@@ -123,6 +136,12 @@ def prepare(variant="adtest", enable_live=False, license_checkout=False, license
         )
         if has_billing:
             deps += f'\n    {flavor}Implementation "{BILLING_COORDINATE}"\n'
+            deps += f"""
+    {flavor}Implementation "com.google.firebase:firebase-auth:24.0.1"
+    {flavor}Implementation "androidx.credentials:credentials:1.5.0"
+    {flavor}Implementation "androidx.credentials:credentials-play-services-auth:1.5.0"
+    {flavor}Implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
+"""
         # Constraints upgrade these libraries only in variants that actually resolve them.
         deps += """
     constraints {
@@ -190,8 +209,9 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
                 meta.append(f'<meta-data android:name="com.gerigonder.{name}" android:value="{ids[field]}"/>')
         if has_billing:
             meta += [
+                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyAccount" android:value="com.gerigonder.account.VolleyAccount"/>',
                 '<meta-data android:name="org.godotengine.plugin.v2.VolleyPlayBilling" android:value="com.gerigonder.billing.PlayBillingBridge"/>',
-                f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(public_key)).lower()}"/>',
+                f'<meta-data android:name="com.gerigonder.STORE_CHECKOUT" android:value="{str(bool(license_checkout or production_checkout)).lower()}"/>',
             ]
             if public_key:
                 meta.append(f'<meta-data android:name="com.gerigonder.PLAY_PUBLIC_KEY" android:value="{public_key}"/>')
@@ -250,6 +270,14 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
                 'android:allowBackup="false"',
                 'android:allowBackup="false" android:fullBackupContent="@xml/volley_backup_rules" android:dataExtractionRules="@xml/volley_data_rules"',
             )
+        lang_xml = app / "src/main/res/xml/volley_locales.xml"
+        lang_xml.parent.mkdir(parents=True, exist_ok=True)
+        lang_xml.write_text('<locale-config xmlns:android="http://schemas.android.com/apk/res/android"><locale android:name="en"/><locale android:name="tr"/></locale-config>',encoding="utf8")
+        manifest = manifest.replace("<application\n", '<application android:localeConfig="@xml/volley_locales"\n', 1)
+        if flavor == "release":
+            import re
+            manifest = re.sub(r'\s+android:usesCleartextTraffic="[^"]*"', "", manifest)
+            manifest = manifest.replace("<application ", '<application android:usesCleartextTraffic="false" ', 1)
         write("src/main/AndroidManifest.xml", manifest)
     notice = app / f"src/{flavor}/resources/META-INF/Poing-Studios-LICENSE.txt"
     java_dir = app / f"src/{flavor}/java/com/gerigonder/privacy"
@@ -264,6 +292,14 @@ tasks.named("preBuild") { dependsOn("verifyVolleyPlayBilling") }
             )
         else:
             (billing_dir / filename).unlink(missing_ok=True)
+    sys.path.insert(0, str(ROOT / "tools/account"))
+    from android_config import install
+    if has_billing:
+        account_dir = app / f"src/{flavor}/java/com/gerigonder/account"
+        account_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "tools/account/VolleyAccount.java", account_dir / "VolleyAccount.java")
+        install(os.getenv("VOLLEY_FIREBASE_ANDROID_CONFIG"),app / f"src/{flavor}/assets/volley-account.json",
+                "com.gerigonder.arcade.verification" if variant=="verification" else "com.gerigonder.arcade", cloud_transactions)
     targets = [
         app / f"libs/{flavor}/poing-godot-admob-{mod}-{flavor}.aar"
         for mod in ("ads", "core")

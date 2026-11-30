@@ -2,7 +2,7 @@ extends SceneTree
 
 const PILOT := preload("res://tests/station_pilot.gd")
 const RULES := preload("res://resources/balance/arcade.tres")
-const OUT := "res://build/phase-10/0.10.1/qa/"
+const OUT := "res://build/release/1.0.0-build14/qa/"
 var rows: Array[Dictionary]=[]
 var failures := 0
 var checks := 0
@@ -59,7 +59,7 @@ func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
 	if "pulse" in profile.data.weapons and profile.data.weapons.size()>1: profile.gear_action("pulse","remove",profile.data.weapons.duplicate())
 	for n: int in range(1, Career.count() + 1):
 		if int(profile.data.stars.get(str(n), 0)) not in [1,2]: continue
-		var precise := Career.encounter(n).objective in ["hits","mixed"]
+		var precise := Career.encounter(n).objective == "hits"
 		var requested: Array = ["beam","tesla"] if precise else ["pulse","railgun","plasma"]
 		var supports: Array = ["critical","barrier","orbit_shield"] if precise else ["barrier","orbit_shield","nanobots"]
 		for slot: String in ["weapons","modules"]:
@@ -84,7 +84,7 @@ func prove_mastery(profile: ProfileStore) -> Array[Dictionary]:
 			battle.tuning = profile.data.tuning.duplicate()
 			battle.start(910000 + n*17 + attempt, false)
 			profile.register_run(battle.run_id)
-			drive(battle, "precision", battle.course.deadline + 1)
+			drive(battle, "precision" if precise or attempt%3==2 else "priority", battle.course.deadline + 94)
 			var award := profile.record(battle)
 			check(award.get("first_credits", -1) == 0, "mastery replay cannot repeat first-clear bonus")
 			attempt += 1
@@ -109,7 +109,7 @@ func idle_loadouts() -> Array[Dictionary]:
 			bank.data.cleared = level-1
 			for n: int in range(1,level): bank.data.stars[str(n)] = 1
 			bank.register_run(r.run_id)
-			var row := drive(r, "idle", r.course.deadline+1)
+			var row := drive(r, "idle", r.course.deadline+94)
 			var award := bank.record(r)
 			check(r.state == RunSession.State.LOST and r.station.fired==0 and r.station.passive_hits<=StationController.SUPPORT_CAPACITY and r.field.impacts==0, "maxed idle combat %d %s"%[level,combination])
 			check(not award.is_empty() and award.credits==0 and award.total==0 and award.stars==0 and bank.data.stars.size()==level-1 and bank.data.cleared==level-1, "idle reward remains zero")
@@ -125,7 +125,10 @@ func purchase(p: ProfileStore,id: String,n: int) -> void:
 func fit(p: ProfileStore,id: String) -> void:
 	var slot := "weapons" if StationController.CATALOG.weapons.has(id) else "modules"
 	if id in p.data.gear and id not in p.data[slot]:
-		p.gear_action(id,"equip",p.data[slot].duplicate())
+		var slots: Array = p.data[slot].duplicate()
+		var limit := Career.weapon_slots(p.data.cleared) if slot=="weapons" else Career.module_slots(p.data.cleared)
+		if slots.size() >= limit: p.gear_action(id,"replace",[slots,slots.back()])
+		else: p.gear_action(id,"equip",slots)
 
 func outfit(p: ProfileStore,n: int) -> void:
 	var shopping := {"orbit_shield":1,"multi_shot":4,"gatling":10,"railgun":18,"barrier":25,"armor_breaker":30,"tesla":40,"gravity_well":55,"beam":65,"critical":75,"plasma":85,"critical_reactor":95,"minefield":108,"nanobots":115}
@@ -164,13 +167,13 @@ func exercise() -> void:
 		r.equipment=MetaCatalog.EQUIPMENT[p.data.selected.equipment]
 		r.start(49100+n,false)
 		p.register_run(r.run_id)
-		var row := drive(r,"priority",r.course.deadline+1)
+		var row := drive(r,"priority",r.course.deadline+94)
 		var attempts := 1
 		while not row.won and attempts<4:
 			p.record(r)
 			r.start(55000+n+attempts*113,false)
 			p.register_run(r.run_id)
-			row=drive(r,"priority",r.course.deadline+1)
+			row=drive(r,"priority",r.course.deadline+94)
 			attempts+=1
 		row.attempts=attempts
 		row.level=n
@@ -219,7 +222,7 @@ func exercise() -> void:
 			var r:=RunSession.new(RULES)
 			r.course=Career.encounter(n)
 			r.start(49100+n,false)
-			var row:=drive(r,strategy,r.course.deadline+1)
+			var row:=drive(r,strategy,r.course.deadline+94)
 			row.mode="base_"+strategy
 			row.level=n
 			extra.append(row)

@@ -1,0 +1,51 @@
+extends Node
+
+# Installed only in the unsigned Simulator verification copy of the project.
+var directory := OS.get_temp_dir().path_join("volley-review")
+var last := ""
+var busy := false
+var refreshed := 0
+var last_state := ""
+
+func _process(_delta: float) -> void:
+	if busy: return
+	var request := directory.path_join("select")
+	if not FileAccess.file_exists(request): return
+	var sku := FileAccess.get_file_as_string(request).strip_edges()
+	if sku == last or not BillingService.PRODUCTS.data.has(sku): return
+	var game := get_tree().current_scene as OrbitGame
+	if not game or not game.initialized: return
+	var diagnostic := "%s: page=%s billing=%s products=%d" % [sku,game.ui.overlay.shown,game.billing.state,game.billing.products.size()]
+	if diagnostic != last_state:
+		last_state = diagnostic
+		var log := FileAccess.open(directory.path_join("state"),FileAccess.WRITE)
+		if log:
+			log.store_string(diagnostic)
+			log.close()
+	if game.ui.overlay.shown != &"store":
+		var store := game.ui.menu.find_child("Store",true,false) as Button
+		if not store: return
+		store.pressed.emit()
+		return
+	if game.billing.products.size() != BillingService.PRODUCTS.data.size():
+		if Time.get_ticks_msec() > refreshed:
+			refreshed = Time.get_ticks_msec()+2500
+			game.billing.refresh()
+		return
+	busy = true
+	var page := game.ui.overlay
+	var back := page.find_child("StoreBack",true,false) as Button
+	if not last.is_empty() and back: back.pressed.emit()
+	var card := page.find_child("Product_" + sku,true,false) as Button
+	if card:
+		card.pressed.emit()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var buy := page.find_child("StorePurchase",true,false) as Button
+		if buy and buy.is_visible_in_tree() and buy.text == str(game.billing.products[sku].price):
+			var marker := FileAccess.open(directory.path_join("ready"),FileAccess.WRITE)
+			if marker:
+				marker.store_string(JSON.stringify({"sku":sku,"price":buy.text}))
+				marker.close()
+				last = sku
+	busy = false

@@ -5,11 +5,21 @@ var host: GameOverlay
 var section := "crystals"
 var detail := ""
 var scroll_at := 0
+var offsets: Dictionary = {}
+var displayed := ""
+var restored := false
+var touch_id := -1
+var touch_start := Vector2.ZERO
+var touch_scroll := 0
+var dragging := false
+var pressed_card: Button
 var list: ScrollContainer
 var body: Control
 const SYMBOL: Texture2D = preload("res://icon.svg")
 
 func open() -> void:
+	offsets.clear()
+	displayed = ""
 	section = "crystals"
 	detail = ""
 	scroll_at = 0
@@ -41,7 +51,7 @@ func render(overlay: GameOverlay) -> void:
 	var back := UIKit.button(host,host.tr(&"back"),Rect2(783,54,231,116),_back,false,41)
 	back.name = "StoreBack"
 	UIKit.line(host,Rect2(62,249,956,2))
-	text(host,host.tr(&"store_wallet") % [host.profile.data.crystals,host.profile.paid_balance()],Rect2(62,266,956,70),39,Ink.GOLD,Ink.DISPLAY)
+	text(host,host.tr(&"store_wallet") % [host.profile.earned_balance(),host.profile.crystal_balance()-host.profile.earned_balance()],Rect2(62,266,956,70),39,Ink.GOLD,Ink.DISPLAY)
 	var status := "Unavailable" if billing == null else billing.state
 	text(host,host.tr("billing_" + status.to_lower().replace(" ","_")),Rect2(62,343,956,72),33,Ink.MUTED,Ink.BODY,true)
 	if detail.is_empty():
@@ -53,16 +63,70 @@ func render(overlay: GameOverlay) -> void:
 	list = ScrollContainer.new()
 	list.name = "StoreScroll"
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	UIKit.place(list,host,Rect2(62,592,956,screen.y-654))
 	body = Control.new()
-	body.custom_minimum_size = Vector2(956,800)
+	body.mouse_filter = Control.MOUSE_FILTER_PASS
+	body.custom_minimum_size = Vector2(0,800)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_child(body)
 	if not detail.is_empty(): _details()
 	elif section == "crystals": _packages()
 	elif section == "premium": _premium()
 	else: _purchases()
-	list.set_deferred("scroll_vertical",scroll_at)
+	displayed = section + "/" + detail
+	restored = false
+	scroll_at = int(offsets.get(displayed,0))
+	_restore.call_deferred(list,scroll_at)
+
+func _restore(target: ScrollContainer, offset: int) -> void:
+	if not is_instance_valid(target) or target != list or not target.is_inside_tree(): return
+	target.scroll_vertical = offset
+	restored = true
+
+func remember() -> void:
+	if restored and is_instance_valid(list) and list.is_inside_tree():
+		offsets[displayed] = list.scroll_vertical
+	touch_id = -1
+	pressed_card = null
+
+func touch(event: InputEvent) -> bool:
+	if not is_instance_valid(list) or not list.is_inside_tree(): return false
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if t.canceled:
+			if t.index != touch_id: return false
+			touch_id = -1
+			pressed_card = null
+			return true
+		if t.pressed:
+			if touch_id >= 0 or not list.get_global_rect().has_point(t.position): return false
+			touch_id = t.index
+			touch_start = t.position
+			touch_scroll = list.scroll_vertical
+			dragging = false
+			pressed_card = null
+			for item: Node in body.find_children("*","Button",true,false):
+				var button := item as Button
+				if not button.disabled and button.get_global_rect().has_point(t.position):
+					pressed_card = button
+					break
+			return true
+		if t.index != touch_id: return false
+		touch_id = -1
+		var tapped := pressed_card
+		pressed_card = null
+		if not dragging and is_instance_valid(tapped) and touch_start.distance_to(t.position) < 16 and tapped.get_global_rect().has_point(t.position):
+			tapped.pressed.emit()
+		return true
+	if event is InputEventScreenDrag and event.index == touch_id:
+		var delta: float = event.position.y - touch_start.y
+		if absf(delta) > 14: dragging = true
+		if dragging: list.scroll_vertical = touch_scroll - roundi(delta/list.get_global_transform().get_scale().y)
+		return true
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return list.get_global_rect().has_point(event.position)
+	return false
 
 func _back() -> void:
 	if detail.is_empty(): host.send(&"back")
@@ -80,7 +144,6 @@ func _select(id: String) -> void:
 	scroll_at = list.scroll_vertical
 	detail = id
 	host.render(&"store",false)
-	list.set_deferred("scroll_vertical",0)
 
 func _preview(parent: Control, id: String, rect: Rect2, moving: bool) -> void:
 	var preview := CollectionPreview.new()
@@ -158,7 +221,9 @@ func _details() -> void:
 	var buy := UIKit.button(body,value,Rect2(0,1000,952,142),host.send.bind(&"buy_product",detail),true,49)
 	buy.name = "StorePurchase"
 	buy.disabled = host.billing == null or not host.billing.can_pay(detail)
-	text(body,host.tr(&"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
+	var hint := &"store_checkout" if host.billing != null and host.billing.products.has(detail) else &"store_unpriced_hint"
+	if host.account and host.account.backup_enabled and (not host.billing or not host.billing.provider or not host.billing.provider.can_launch() or (host.account.store_service and host.account.store_service.checkout_known and not host.account.store_service.checkout_allowed)): hint = &"store_checkout_closed"
+	text(body,host.tr(hint),Rect2(12,1170,927,155),35,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1400
 
 func _purchases() -> void:
@@ -170,6 +235,10 @@ func _purchases() -> void:
 	var restore := UIKit.button(body,host.tr(&"store_restore"),Rect2(0,483,952,135),host.send.bind(&"restore_store"),true,46)
 	restore.name = "Restore"
 	restore.disabled = billing == null or not billing.can_restore()
-	text(body,host.tr(&"store_restore_hint"),Rect2(12,641,927,300),36,Ink.MUTED,Ink.BODY,true)
+	var hint := &"store_restore_hint"
+	if billing and billing.provider is NativeStoreProvider and not billing.provider.can_verify_restore():
+		hint = &"store_restore_unconfigured"
+		restore.disabled = true
+	text(body,host.tr(hint),Rect2(12,641,927,300),36,Ink.MUTED,Ink.BODY,true)
 	body.custom_minimum_size.y = 1010
 

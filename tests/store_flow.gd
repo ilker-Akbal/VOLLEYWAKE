@@ -25,6 +25,7 @@ class NativeFixture extends RefCounted:
 	func queryProducts(raw: String) -> void: ids = JSON.parse_string(raw)
 	func restorePurchases(_user_requested: bool) -> void: restored = true
 	func canLaunch() -> bool: return true
+	func canVerifyRestore() -> bool: return true
 	func launchPurchase(_id: String,_quote: String) -> void: pass
 	func finalizePurchase(key: String, action: String) -> void: finalized = key + "/" + action
 	func releaseStore() -> void: pass
@@ -127,7 +128,7 @@ func _run() -> void:
 	touch.position = band
 	game._input(touch)
 	check(game.pointer.owner==OrbitInput.FREE and not game.run.station.firing,"ad touch cannot prioritize a threat")
-	touch.position = game.play_rect.get_center()+Vector2(100,0)
+	touch.position = (game.ui.hud.get_global_transform()*game.ui.hud.strip()).get_center()
 	game._input(touch)
 	check(game.pointer.owner==0 and game.run.station.firing,"combat touch inside playfield prioritizes a threat")
 	var drag := InputEventScreenDrag.new()
@@ -194,7 +195,23 @@ func _disk_checks() -> void:
 	fake.event.emit("final",{"digest":pack,"code":0})
 	check(loaded.equip("core_starter") and ProfileStore.new(path).data.selected.core=="core_starter","permanent selection survives restart")
 	var cost := MetaCatalog.price("trail_twin")
-	check(cost > 8 and loaded.buy("trail_twin")=="purchased" and loaded.paid_balance()==550-cost and loaded.data.crystals>=8,"local paid spend and earned balance remain separate")
+	var earned_before := int(loaded.data.crystals)
+	var player: OrbitGame = preload("res://scenes/game/main.tscn").instantiate()
+	player.profile = loaded
+	root.add_child(player)
+	player._command(&"hangar")
+	player._command(&"buy","trail_twin")
+	check(cost > earned_before and loaded.owns("trail_twin") and loaded.paid_balance()==550-cost+earned_before and loaded.data.crystals < earned_before,"cosmetic purchase debits earned first and only the remainder from paid")
+	player._command(&"equip_item","trail_twin")
+	player._command(&"back")
+	player._command(&"play")
+	check(player.run.state != RunSession.State.MENU and player.run.selected_looks.trail=="trail_twin" and player.arena.look.trail=="trail_twin","purchased and equipped trail reaches the actual battle renderer")
+	player.free()
+	var relaunched: OrbitGame = preload("res://scenes/game/main.tscn").instantiate()
+	relaunched.profile = ProfileStore.new(path)
+	root.add_child(relaunched)
+	check(relaunched.profile.owns("trail_twin") and relaunched.arena.look.trail=="trail_twin" and relaunched.profile.paid_balance()==loaded.paid_balance(),"new app instance restores purchased trail and the charged balance")
+	relaunched.free()
 	var snapshot := loaded.paid_balance()
 	file = FileAccess.open(path,FileAccess.WRITE)
 	file.store_string('{"version":3,"purchase_snapshot":"{}","purchase_checksum":"wrong"}')
@@ -243,15 +260,25 @@ func _bridge_checks() -> void:
 	var row := {"product_id":"crystals_100","digest":key,"quantity":1,"verified":true,"state":"purchased"}
 	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
 	await process_frame
+	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==0 and bridge.finalized=="","an unconfirmed native consumable does not grant or consume")
+	check(p.record_purchase("android","crystals_100",key,1,false),"recover the existing durable purchase delivered by the previous release")
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"update","code":0,"items":[row]}))
+	await process_frame
 	check(service.products.crystals_100.price=="€0,99" and p.paid_balance()==100 and bridge.finalized==key+"/consume","native callback decodes localized price and verified receipt")
 	bridge.billing_event.emit("final",JSON.stringify({"digest":key,"code":0}))
 	await process_frame
 	check(p.data.commerce.entries[key].final=="done","native settlement completes durable row")
-	var permanent := "existing-store-order".sha256_text()
-	row = {"product_id":"remove_ads","digest":permanent,"quantity":1,"verified":true,"state":"purchased","acknowledged":true}
-	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","code":0,"items":[row]}))
+	service.restore()
+	check(service.presenting() and not service.can_pay("crystals_100"),"manual Play restore reserves presentation")
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","requested":true,"code":0,"items":[],"complete":true}))
 	await process_frame
-	check(p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
+	check(service.state=="No restorable" and not service.presenting() and p.paid_balance()==100,"empty explicit restore preserves paid balance")
+	service.restore()
+	var permanent := "existing-store-order".sha256_text()
+	row = {"product_id":"remove_ads","digest":permanent,"evidence":"fixture-store-evidence","quantity":1,"verified":true,"state":"purchased","acknowledged":true}
+	bridge.billing_event.emit("purchases",JSON.stringify({"source":"restore","requested":true,"complete":true,"code":0,"items":[row]}))
+	await process_frame
+	check(service.state=="Restored" and p.owns("remove_ads") and p.data.commerce.entries[permanent].final=="done" and bridge.finalized==key+"/consume","already-acknowledged permanent restore needs no new ack")
 	service.free()
 	var apple := Fake.new("ios")
 	service = BillingService.new()

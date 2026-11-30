@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from inspect_apk import check_store_assets, elf_segments
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "build/phase-10/0.10.1"
+BASE = ROOT / "build/release/1.0.0"
 CACHE = ROOT / "build/phase-6"
 SHA = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
 BT = "bundletool-all-1.18.3.jar"
@@ -30,7 +30,7 @@ def run(*args, env=None):
 
 
 def bundletool():
-    jar = CACHE / "vendor" / BT
+    jar = Path(os.environ.get("VOLLEYWAKE_VENDOR_CACHE", CACHE / "vendor")) / BT
     if not jar.exists():
         jar.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(
@@ -47,7 +47,7 @@ def inventory(file):
         for entry in z.infolist():
             n = entry.filename
             if re.search(
-                r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data)/|\.(?:p12|jks|keystore|ps1)$",
+                r"(?:^|/)(tests|tools|docs|backend|marketing|playtest-data|scripts/qa)/|\.(?:p12|jks|keystore|storekit|mobileprovision|ps1)$",
                 n,
                 re.IGNORECASE,
             ):
@@ -72,9 +72,10 @@ def inventory(file):
     return result
 
 
-def verify(file, jar, qa, sign, bt):
+def verify(file, jar, qa, sign, bt, *, live=False, pay=False):
     demo = "verification" in file.name
-    variant = "verification" if demo else "production"
+    ads = demo or live
+    variant = "verification" if demo else ("publisher" if live or pay or file.name == "VOLLEYWAKE.aab" else "production")
     prefix = qa / variant
     bundle = ["java", "-jar", jar]
     run(*bundle, "validate", "--bundle=" + str(file))
@@ -86,9 +87,26 @@ def verify(file, jar, qa, sign, bt):
         ".verification" if demo else ""
     )
     assert app.get(ANDROID + "debuggable", "false") == "false"
+    assert root.find("instrumentation") is None and app.get(ANDROID + "testOnly","false") == "false"
+    assert app.get(ANDROID + "usesCleartextTraffic") == "false"
+    assert app.get(ANDROID + "allowBackup") == "false"
+    assert app.get(ANDROID + "localeConfig") == "@xml/volley_locales"
+    assert app.get(ANDROID + "dataExtractionRules") == "@xml/volley_data_rules"
+    metadata = {e.get(ANDROID+"name"):e.get(ANDROID+"value") for e in app.findall("meta-data")}
+    assert metadata.get("com.google.android.play.billingclient.version") == "9.1.0"
+    if live:
+        from config_gate import read_config,validate
+        cfg=read_config()
+        assert validate(cfg,"production",True)=="publisher"
+        for key in ("android_app_id","android_rewarded_unit","android_interstitial_unit","android_banner_unit"):
+            assert cfg["production"][key] in xml
+    if pay:
+        assert metadata.get("com.gerigonder.PLAY_PUBLIC_KEY") == os.environ["VOLLEYWAKE_PLAY_PUBLIC_KEY"]
+    else:
+        assert not metadata.get("com.gerigonder.PLAY_PUBLIC_KEY")
     assert (
-        root.get(ANDROID + "versionName") == "0.10.1"
-        and root.get(ANDROID + "versionCode") == "12"
+        root.get(ANDROID + "versionName") == "1.0.0"
+        and root.get(ANDROID + "versionCode") == "14"
     )
     assert (
         root.find("uses-sdk").get(ANDROID + "minSdkVersion") == "24"
@@ -98,9 +116,9 @@ def verify(file, jar, qa, sign, bt):
         check_store_assets(z, "assetPackInstallTime/")
         names = z.namelist()
         dex = b"".join(z.read(n) for n in names if n.endswith(".dex"))
-        assert (b"Lcom/google/android/ump/" in dex) == demo and (
+        assert (b"Lcom/google/android/ump/" in dex) == ads and (
             b"Lcom/google/android/libraries/ads/mobile/sdk/" in dex
-        ) == demo
+        ) == ads
         assert b"Lcom/android/billingclient/api/BillingClient;" in dex
         assert b"Lcom/gerigonder/billing/PlayBillingBridge;" in dex
         assert ("ca-app-pub-3940256099942544/9214589741" in xml) == demo
@@ -108,7 +126,7 @@ def verify(file, jar, qa, sign, bt):
         checkout = app.find(
             "meta-data[@" + ANDROID + "name='com.gerigonder.STORE_CHECKOUT']"
         )
-        assert checkout is not None and checkout.get(ANDROID + "value") == "false"
+        assert checkout is not None and checkout.get(ANDROID + "value") == str(pay).lower()
         assert b"geri_ump_eea" not in dex and b"geri_ump_reset" not in dex
         assert ("ca-app-pub-3940256099942544~3347511713" in xml) == demo and (
             "ca-app-pub-3940256099942544/5224354917" in xml
@@ -138,7 +156,12 @@ def verify(file, jar, qa, sign, bt):
     perms = sorted(e.get(ANDROID + "name") for e in root.findall("uses-permission"))
     assert "android.permission.INTERNET" in perms
     assert "com.android.vending.BILLING" in perms
-    assert not any("AD_ID" in p or "AD_SERVICES" in p for p in perms)
+    allowed = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE",
+               "com.android.vending.BILLING", root.get("package") + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+    assert b"Lcom/gerigonder/account/VolleyAccount;" in dex
+    allowed.update({"android.permission.USE_BIOMETRIC","android.permission.USE_FINGERPRINT","com.google.android.providers.gsf.permission.READ_GSERVICES"})
+    if ads: allowed.update(("android.permission.WAKE_LOCK", "android.permission.FOREGROUND_SERVICE"))
+    assert set(perms) <= allowed, sorted(set(perms) - allowed)
     assert (
         "jar verified"
         in run("jarsigner", "-J-Duser.language=en", "-verify", file).lower()
@@ -158,11 +181,11 @@ def verify(file, jar, qa, sign, bt):
         "bytes": file.stat().st_size,
         "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
         "permissions": perms,
-        "sdk_and_ump": demo,
+        "sdk_and_ump": ads,
         "debug_consent": False,
         "store_catalog_verified": True,
         "billing_sdk": "9.1.0",
-        "checkout_enabled": False,
+        "checkout_enabled": pay,
         "debuggable": False,
         "all_elf_16k": True,
         "validated": True,
@@ -207,8 +230,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--build-tools", type=Path, default=CACHE / "android-sdk/build-tools/36.0.0"
     )
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--qa", type=Path)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--checkout", action="store_true")
     a = parser.parse_args()
-    qa = BASE / "qa/bundles"
+    qa = a.qa or BASE / "qa/bundles"
     qa.mkdir(parents=True, exist_ok=True)
     jar = bundletool()
     with tempfile.TemporaryDirectory(prefix="gerigonder-splits-") as tmp:
@@ -237,9 +264,10 @@ if __name__ == "__main__":
             "CN=GeriGonder Local Splits",
             env=env,
         )
-        for filename in ("verification-release", "production-local"):
+        bundles = [a.bundle] if a.bundle else [BASE / f"android/VOLLEYWAKE-{suffix}.aab" for suffix in ("verification-release","production-local")]
+        for file in bundles:
             verify(
-                BASE / f"android/VOLLEYWAKE-{filename}.aab",
+                file,
                 jar,
                 qa,
                 [
@@ -247,5 +275,5 @@ if __name__ == "__main__":
                     "--ks-key-alias=splits",
                     "--ks-pass=file:" + str(pw),
                 ],
-                a.build_tools,
+                a.build_tools, live=a.live, pay=a.checkout,
             )

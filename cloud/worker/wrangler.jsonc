@@ -1,0 +1,43 @@
+{
+  "name": "volleywake-store",
+  "main": "dist/worker.mjs",
+  "no_bundle": true,
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "APPLE_KEY_ID": "2QV4TM9QHC",
+    "APPLE_ISSUER_ID": "452c9361-7da2-40ff-87b6-f87995989076",
+    "SANDBOX_CHECKOUT": "open",
+    "PRODUCTION_CHECKOUT": "open"
+  },
+  "d1_databases": [
+    {
+      "binding": "SANDBOX",
+      "database_name": "volleywake-store-sandbox",
+      "database_id": "5e50a412-69f7-4794-8777-58549aaa6132"
+    },
+    {
+      "binding": "PRODUCTION",
+      "database_name": "volleywake-store-production",
+      "database_id": "983aebc3-c2cf-43e2-abae-0a8d49505732"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  },
+  "services": [
+    {
+      "binding": "APPLE_OCSP",
+      "service": "volleywake-apple-ocsp"
+    }
+  ]
+}

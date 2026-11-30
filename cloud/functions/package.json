@@ -1,0 +1,18 @@
+{
+  "name": "volleywake-account",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "@apple/app-store-server-library": "3.1.0",
+    "firebase-admin": "14.5.1",
+    "firebase-functions": "7.4.0",
+    "google-auth-library": "10.6.2"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

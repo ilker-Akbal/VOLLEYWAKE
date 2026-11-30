@@ -7,7 +7,7 @@ var refresh := 0.0
 func _ready() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _process(dt: float) -> void:
-	if not visible or run==null or not run.active(): return
+	if not visible or run==null or (not run.active() and run.state != RunSession.State.RESUMING): return
 	refresh -= dt
 	if refresh<=0:
 		refresh = 0.05
@@ -15,6 +15,9 @@ func _process(dt: float) -> void:
 
 func line(value: String, at: Vector2, font: Font, points: int, tint: Color, width: float = 940, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	draw_string(font,at,value,align,width,points,tint)
+
+func strip() -> Rect2:
+	return Rect2(40, size.y-330, size.x-80, 284)
 
 func _draw() -> void:
 	if run==null or run.station==null: return
@@ -25,7 +28,7 @@ func _draw() -> void:
 	draw_line(Vector2(64,200),Vector2(1016,200),Ink.LINE,2)
 	var obj := tr("obj_"+run.course.objective) if career else tr(str(run.mode.id)+"_short")
 	var progress := "%d / %d" % [mini(run.objective_progress(),run.course.target),run.course.target] if career else ("%d" % run.boss_count if run.mode.family==&"boss_rush" else str(run.kills))
-	line(obj,Vector2(64,267),Ink.BODY,38,Ink.PAPER,725)
+	line(tr("clean_up") if run.clearing else obj,Vector2(64,267),Ink.BODY,38,Ink.PAPER,725)
 	line(progress,Vector2(780,267),Ink.MONO,29,Ink.GOLD,236,HORIZONTAL_ALIGNMENT_RIGHT)
 	line("%s  %d / %d" % [tr("hull"),run.health,run.balance.health],Vector2(64,333),Ink.MONO,27,Ink.TEAL)
 	line(UIKit.clock_text(run.clock_value()),Vector2(694,337),Ink.DISPLAY,49,Ink.PAPER,322,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -38,8 +41,10 @@ func _draw() -> void:
 			line(tr("architect" if foe.spec==WaveDirector.ARCHITECT else "boss")+"   /   "+["I","II","III"][foe.phase],Vector2(92,y),Ink.MONO,25,Ink.GOLD)
 			draw_rect(Rect2(92,y+16,890,6),Ink.LINE)
 			draw_rect(Rect2(92,y+16,890*foe.health/foe.max_health,6),Ink.GOLD)
-	var bottom := size.y-322
-	var guidance := tr("firing_on" if run.station.firing else "hold_to_fire")
+	var pad := strip()
+	draw_style_box(UIKit.box(Color("#0d2634"),Ink.LINE,18,2), pad)
+	var bottom := size.y-280
+	var guidance := tr("firing_on" if run.station.firing else "strip_control")
 	var target := run.station.target
 	if target != null and target.health>0 and target.id==run.station.target_serial and not run.tutorial_active:
 		var tracking := tr("foe_"+str(target.spec.family))
@@ -64,3 +69,8 @@ func _draw() -> void:
 	line("%06d" % run.score,Vector2(690,bottom+222),Ink.MONO,31,Ink.PAPER,326,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_rect(Rect2(64,bottom+247,952,6),Ink.LINE)
 	draw_rect(Rect2(64,bottom+247,952*minf(1,float(run.xp)/run.threshold()),6),Ink.TEAL)
+
+	if run.state == RunSession.State.RESUMING:
+		draw_rect(Rect2(Vector2.ZERO,size), Color(0.02,0.04,0.07,0.78))
+		line(tr("resume_in"),Vector2(0,size.y*0.46),Ink.BODY,48,Ink.PAPER,size.x,HORIZONTAL_ALIGNMENT_CENTER)
+		line(str(maxi(1,ceili(run.resume_left))),Vector2(0,size.y*0.56),Ink.DISPLAY,160,Ink.TEAL,size.x,HORIZONTAL_ALIGNMENT_CENTER)

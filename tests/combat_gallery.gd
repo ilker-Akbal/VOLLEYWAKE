@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 func capture() -> void:
 	output = OS.get_environment("VOLLEY_QA_OUT")
-	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/phase-10/0.10.1/qa/gallery")
+	if output.is_empty(): output = ProjectSettings.globalize_path("res://build/release/1.0.0/qa/gallery")
 	DirAccess.make_dir_recursive_absolute(output)
 	view = SubViewport.new()
 	view.size = Vector2i(1080,1920)

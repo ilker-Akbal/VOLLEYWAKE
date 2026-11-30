@@ -52,6 +52,8 @@ var reserved := 0.0
 var frame := 0
 var pending_splits: Array[Dictionary] = []
 var heavy_warnings := 0
+var reinforcements := true
+var swarm_wave := false
 var summons_in_wave := 0
 var natural_melee := 0
 var natural_ranged := 0
@@ -63,6 +65,8 @@ func _init(balance: GameBalance, random: RandomNumberGenerator) -> void:
 	occupied.resize(limit + LANES)
 
 func formation(roster: Array, count: int, capacity: int, difficulty: int, spacing: float, velocity: float, variant: int) -> void:
+	reinforcements = true
+	swarm_wave = false
 	deck = roster
 	quota = count
 	crowd = mini(capacity, limit)
@@ -123,6 +127,12 @@ func champion(spec: EnemySpec, elite: bool) -> void:
 	var champion_ship := spawn(spec, Vector2.from_angle(lane) * 418, elite)
 	if champion_ship: cue.emit(&"boss_entry", champion_ship.pos, spec.kind)
 
+func stop_reinforcements() -> void:
+	reinforcements = false
+	quota = spawned
+	# Even a formation with a single main slot can have a promised pair of hatches.
+	if not pending_splits.is_empty(): crowd = mini(limit,maxi(crowd,2))
+
 func completed() -> bool:
 	return spawned >= quota and enemies.is_empty() and pending_splits.is_empty()
 
@@ -134,11 +144,12 @@ func _next_group() -> void:
 	var count := 1
 	if pressure>=2: count = 2 + int(pressure>=5 and spawned%3==0)
 	elif first==SWARM: count = 2
+	if swarm_wave: count = 4 if spawned%8 < 4 else 3
 	count = mini(count,mini(space,quota-spawned))
 	var angle := lane + spawned*(0.55 if style in [1,3] else 2.40)
 	for i: int in count:
 		var spec := FLEET[int(deck[spawned%deck.size()])]
-		var flank := 0.20*i if spec.melee==first.melee else (1.15+0.22*style)*i
+		var flank := (0.38 if swarm_wave else 0.20)*i if spec.melee==first.melee else (1.15+0.22*style)*i
 		var bearing := angle+flank+rng.randf_range(-0.12,0.12)
 		var e := spawn(spec,Vector2.from_angle(bearing)*(435+14*(spawned%3)))
 		if e==null: break
@@ -146,6 +157,7 @@ func _next_group() -> void:
 		if spec.melee: natural_melee += 1
 		else: natural_ranged += 1
 	delay = cadence*(1.0+0.26*(count-1))
+	if swarm_wave: delay *= 1.7 if spawned%8 < 4 else 0.65
 
 func clear_encounter() -> void:
 	for i: int in range(enemies.size()-1,-1,-1): _retire(i,enemies[i])
@@ -315,7 +327,7 @@ func _attack(e: OrbitEnemy) -> void:
 			spent.emit()
 	elif e.spec==SUPPORT:
 		_support(e)
-	elif e.spec==SUMMONER and e.summons<e.spec.summon_limit and summons_in_wave<5 and enemies.size()<mini(crowd,limit):
+	elif reinforcements and e.spec==SUMMONER and e.summons<e.spec.summon_limit and summons_in_wave<5 and enemies.size()<mini(crowd,limit):
 		var minion := spawn(SWARM,Vector2.from_angle(e.angle + 0.2*(1 if e.attacks%2 else -1))*(e.radius+38))
 		if minion:
 			e.summons += 1
@@ -333,8 +345,8 @@ func _attack(e: OrbitEnemy) -> void:
 		e.goal_angle = e.angle+(0.42 if e.id%2 else -0.42)
 		e.state = OrbitEnemy.State.REPOSITION
 
-func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: bool = false, family: String = "") -> void:
-	if e == null or e.health <= 0: return
+func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: bool = false, family: String = "") -> float:
+	if e == null or e.health <= 0: return 0.0
 	var multiplier := 1.0
 	if e.spec == HEAVY and not piercing: multiplier = 0.72
 	if e.spec == PRISM or e.spec.boss:
@@ -356,7 +368,7 @@ func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: 
 			damage=minf(damage,maxf(0,e.health-floor_hp-0.1))
 		elif e.phase<2:
 			damage=minf(damage,maxf(0,e.health-floor_hp+0.1))
-	if damage<=0.0001: return
+	if damage<=0.0001: return 0.0
 	e.health = maxf(0, e.health - damage)
 	if e.splitter and e.health <= e.max_health*0.60:
 		e.splitter = false
@@ -384,3 +396,4 @@ func strike(e: OrbitEnemy, raw: float, critical: bool, focused: bool, piercing: 
 			e.state = OrbitEnemy.State.APPROACH
 			e.angle += (0.5 if e.spec == BOSS else -0.75)
 			cue.emit(&"boss_phase", e.pos, phase + 1)
+	return damage

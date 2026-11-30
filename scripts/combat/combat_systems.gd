@@ -35,11 +35,11 @@ func proc(id: String) -> void:
 func charge(id: String, rank: int) -> bool:
 	if rank <= 0 or time < ready_at.get(id,0.0): return false
 	var spec: Dictionary = CATALOG.modules[id]
-	var goal := maxi(2, int(spec.hits) - rank + 1)
+	var goal := LoadoutStats.goal(id,rank)
 	charges[id] = charges.get(id,0) + 1
 	if charges[id] < goal: return false
 	charges[id] = 0
-	ready_at[id] = time + float(spec.get("cooldown",0.0))
+	ready_at[id] = time + (LoadoutStats.module_value(id,rank) if id == "critical_reactor" else float(spec.get("cooldown",0.0)))
 	proc(id)
 	return true
 
@@ -67,13 +67,13 @@ func contact(station: StationController, e: OrbitEnemy, weapon: String, critical
 	if station.stacks("armor_breaker") and consecutive % 3 == 0:
 		var fresh := e.fracture == 0
 		e.fracture = mini(2,e.fracture + 1)
-		e.fracture_left = float(CATALOG.modules.armor_breaker.seconds)
+		e.fracture_left = LoadoutStats.module_value("armor_breaker",station.stacks("armor_breaker"))
 		if fresh: field.effect.emit(&"armor_break",e.pos,1)
 		proc("armor_breaker")
 	if station.stacks("targeting") and station.firing and station.aim.dot(e.pos.normalized()) >= cos(StationController.ASSIST_ANGLE):
 		marked = e
 		marked_id = e.id
-		e.marked = float(CATALOG.modules.targeting.seconds)
+		e.marked = LoadoutStats.module_value("targeting",station.stacks("targeting"))
 		proc("targeting")
 	if e.adaptive and e.adaptation <= 0.0:
 		e.adapted_weapon = weapon
@@ -100,7 +100,7 @@ func contact(station: StationController, e: OrbitEnemy, weapon: String, critical
 	if charge("nanobots",station.stacks("nanobots")):
 		repair += 2 + station.stacks("nanobots")
 	if critical and station.stacks("critical_reactor") and not reactor_ready and time >= ready_at.get("crit_input",0.0):
-		ready_at["crit_input"] = time + float(CATALOG.modules.critical_reactor.cooldown)
+		ready_at["crit_input"] = time + LoadoutStats.module_value("critical_reactor",station.stacks("critical_reactor"))
 		if charge("critical_reactor",station.stacks("critical_reactor")): reactor_ready = true
 	if weapon=="frost" and station.evolved("absolute_zero"):
 		area("cold",e.pos,76,1.25,0,2)

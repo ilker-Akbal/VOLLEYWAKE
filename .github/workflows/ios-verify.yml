@@ -1,12 +1,94 @@
 name: iOS Build Verification
-run-name: Select phase-11-release in Use workflow from until PR 5 lands
 on:
   workflow_dispatch:
-permissions: {}
+    inputs:
+      ads_only:
+        description: Verify the EEA consent form and three Google test ads on an isolated iOS Simulator
+        type: boolean
+        default: false
+      store_gallery:
+        description: Capture the English and Turkish App Store pages on native iPhone and iPad Simulators
+        type: boolean
+        default: false
+      gallery_ipad_only:
+        description: With store_gallery, recapture the English 13-inch iPad pages only
+        type: boolean
+        default: false
+      review_only:
+        description: Capture the eight in-game product pages on iOS Simulator only
+        type: boolean
+        default: false
+      accounts_only:
+        description: Test the native Firebase bridge with an isolated Auth emulator
+        type: boolean
+        default: false
+      store_only:
+        description: Run the StoreKit purchase, restore and refund tests only
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: volley-ios-macos
+  cancel-in-progress: false
 jobs:
-  select-release-branch:
-    # Registration on the default branch. The release ref contains the implementation.
-    if: ${{ false }}
+  verify:
+    if: ${{ !inputs.ads_only && (github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main') }}
     runs-on: macos-26
+    timeout-minutes: ${{ inputs.accounts_only && 8 || inputs.store_gallery && (inputs.gallery_ipad_only && 9 || 16) || 25 }}
     steps:
-      - run: echo "Select phase-11-release in Use workflow from."
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
+        if: inputs.store_only || inputs.accounts_only
+        with:
+          ruby-version: '3.3'
+          bundler: '4.0.20'
+      - uses: ./.github/actions/ios-toolchain
+        if: ${{ !inputs.store_only && !inputs.accounts_only }}
+        with:
+          target: debug
+      - name: Build and inspect the Simulator and unsigned device apps
+        if: ${{ !inputs.store_only && !inputs.accounts_only }}
+        env:
+          VOLLEY_GALLERY_IPAD_ONLY: ${{ inputs.gallery_ipad_only }}
+          VOLLEY_STORE_GALLERY: ${{ inputs.store_gallery }}
+          VOLLEY_REVIEW_ONLY: ${{ inputs.review_only }}
+        run: python tools/ios/ci/verify.py
+      - name: Test account tokens, interrupted delivery, restore and refunds in StoreKit
+        if: ${{ !inputs.accounts_only && !inputs.review_only && !inputs.store_gallery }}
+        run: python3 tools/ios/ci/store_test.py
+      - name: Verify native account linking, refresh and Keychain session restoration
+        if: inputs.accounts_only
+        run: npx --yes --package firebase-tools@15.37.0 firebase emulators:exec --config cloud/firebase.json --only auth --project demo-volleywake "python3 tools/ios/ci/store_test.py --accounts"
+      - name: Retain verification logs and report
+        if: always() && !inputs.store_only && !inputs.accounts_only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-verify-evidence/
+          if-no-files-found: ignore
+          retention-days: 1
+  ads:
+    if: inputs.ads_only && (github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main')
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
+        with:
+          ruby-version: '3.3'
+          bundler: '4.0.20'
+      - run: python3 tools/ios/ci/ads_qa/run.py
+        env:
+          IOS_UMP_QA_APP_ID: ${{ vars.IOS_UMP_QA_APP_ID }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ios-ads-qa
+          path: ${{ runner.temp }}/ads-qa-evidence/results.json
+          if-no-files-found: ignore
+          retention-days: 1

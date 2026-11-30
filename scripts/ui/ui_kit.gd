@@ -1,6 +1,22 @@
 class_name UIKit
 extends RefCounted
 
+static var text_scale := 1.0
+
+static func read_text_scale() -> void:
+	if Engine.has_singleton("VolleyAccount"):
+		var bridge := Engine.get_singleton("VolleyAccount")
+		if bridge.has_method("textScale"): text_scale=clampf(float(bridge.call("textScale")),1.0,1.8)
+
+static func font_points(value: String, font: Font, base: int, rect: Rect2, wrap: bool = false) -> int:
+	var points := roundi(base*text_scale)
+	if points<=base or not rect.has_area() or value.is_empty(): return points
+	while points>base:
+		var extent := font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-4 if wrap else -1,points)
+		if extent.x<=rect.size.x-2 and extent.y<=rect.size.y: break
+		points -= 1
+	return points
+
 static func place(control: Control, parent: Control, rect: Rect2) -> void:
 	parent.add_child(control)
 	control.position = rect.position
@@ -28,9 +44,14 @@ static func label(parent: Control, value: String, rect: Rect2, font: Font, point
 	item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	item.horizontal_alignment = alignment
 	item.add_theme_font_override("font", font)
-	item.add_theme_font_size_override("font_size", points)
+	item.add_theme_font_size_override("font_size", font_points(value,font,points,rect,wrap))
 	item.add_theme_color_override("font_color", tint)
 	place(item, parent, rect)
+	if wrap and text_scale>1.0:
+		var actual := item.get_theme_font_size("font_size")
+		while actual>points and item.get_line_count()>item.get_visible_line_count():
+			actual-=1
+			item.add_theme_font_size_override("font_size",actual)
 	return item
 
 static func button(parent: Control, value: String, rect: Rect2, callback: Callable, primary: bool = false, points: int = 45) -> Button:
@@ -38,7 +59,7 @@ static func button(parent: Control, value: String, rect: Rect2, callback: Callab
 	item.text = value
 	item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	item.add_theme_font_override("font", Ink.DISPLAY)
-	item.add_theme_font_size_override("font_size", points)
+	item.add_theme_font_size_override("font_size", font_points(value,Ink.DISPLAY,points,rect))
 	var fill := Ink.TEAL if primary else Color("#152b3a")
 	var edge := Color("#a5ffe0") if primary else Color("#3b5966")
 	var text_color := Ink.SKY if primary else Ink.PAPER

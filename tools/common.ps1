@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$EnginePath = 'C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe'
+$EnginePath = if ($env:VOLLEYWAKE_GODOT) { $env:VOLLEYWAKE_GODOT } else { 'C:\Dev\Godot\Godot_v4.7.2-stable_win64_console.exe' }
 if (-not (Test-Path -LiteralPath $EnginePath -PathType Leaf)) {
     throw "Godot executable missing at $EnginePath"
 }
@@ -23,7 +23,7 @@ function Get-BuildDirectory {
 }
 
 function Invoke-ProjectImport {
-    $importLog = Join-Path (Get-BuildDirectory 'phase-10/0.10.1/qa') 'import.log'
+    $importLog = Join-Path (Get-BuildDirectory 'release/1.0.0-build14/qa') 'import.log'
     Invoke-Godot -EngineArgs @('--headless', '--editor', '--import', '--log-file', $importLog)
     if (Select-String -LiteralPath $importLog -Pattern 'SCRIPT ERROR|^ERROR:') { throw "Import failed. See $importLog" }
 }

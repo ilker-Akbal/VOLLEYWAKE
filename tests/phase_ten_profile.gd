@@ -30,7 +30,7 @@ func battle(p: ProfileStore,n: int) -> void:
 func exercise() -> void:
 	var destination:=OS.get_environment("VOLLEY_FIXTURE_OUT")
 	if destination=="":
-		destination=ProjectSettings.globalize_path("res://build/phase-10/0.10.1/qa")
+		destination=ProjectSettings.globalize_path("res://build/release/1.0.0/qa")
 	DirAccess.make_dir_recursive_absolute(destination)
 	if "--earned-writer" in OS.get_cmdline_user_args():
 		var input:=FileAccess.open(destination+"/earned-profiles.json",FileAccess.READ)

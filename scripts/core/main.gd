@@ -10,6 +10,7 @@ var run := RunSession.new(RULES)
 var pointer: OrbitInput:
 	get: return run.pointer
 var ads := RewardedAdService.new()
+var account := CloudAccount.new()
 var billing := BillingService.new()
 var banner_pixels := 0
 var combat_band := 0
@@ -28,6 +29,9 @@ var fixed_seed: int = -1
 var desktop_cap := Engine.max_fps
 var ticket_failed := false
 var initialized: bool = false
+var history: Array[StringName] = []
+var exit_until := 0
+var exit_hint: Label
 var last_back_request_ms: int = -1000
 
 func _ready() -> void:
@@ -38,10 +42,11 @@ func _ready() -> void:
 	if developer_preview and (profile == null or not profile.path.is_empty()):
 		profile = ProfileStore.new("")
 	elif profile == null:
-		profile = ProfileStore.new()
+		profile = ProfileStore.new(ProfileStore.player_path())
 	for catalog: Translation in LANGUAGES:
 		TranslationServer.add_translation(catalog)
 	TranslationServer.set_locale(profile.data.language)
+	UIKit.read_text_scale()
 	get_window().title = "VOLLEYWAKE"
 	get_tree().auto_accept_quit = false
 	get_tree().quit_on_go_back = false
@@ -58,6 +63,11 @@ func _ready() -> void:
 	regular_profile = profile
 	add_child(ads)
 	ui.overlay.ads = ads
+	ui.overlay.audio = audio
+	add_child(account)
+	account.setup(profile,not developer_preview and not playtest.enabled())
+	ui.overlay.account = account
+	billing.account = account
 	ui.overlay.billing = billing
 	add_child(billing)
 	ui.setup(run, profile)
@@ -75,11 +85,13 @@ func _ready() -> void:
 	ads.fullscreen.connect(_ad_fullscreen)
 	ads.banner_space_changed.connect(_banner_space)
 	billing.presentation_allowed = func() -> bool: return app_focused and ui.overlay.shown == &"store" and not ad_overlay_active and ads.can_open_payment()
+	account.changed.connect(_account_changed)
 	billing.changed.connect(_wallet_changed)
+	billing.store_profile_changed.connect(_switch_store_profile)
 	billing.setup(profile, not developer_preview and not playtest.enabled() and not AdPolicy.research_build())
 	ads.setup(regular_profile,developer_preview or playtest.enabled())
 	set_process(playtest.enabled())
-	resized.connect(_layout)
+	resized.connect(_on_resize)
 	_apply_settings()
 	initialized = true
 	if crowd_research:
@@ -92,6 +104,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	playtest.frame(Time.get_ticks_usec())
+
+func _on_resize() -> void:
+	run.cancel_fire()
+	_layout()
+
+func _reset_exit() -> void:
+	exit_until = 0
+	if is_instance_valid(exit_hint): exit_hint.hide()
+
+func _open_page(page: StringName, animate: bool = false) -> void:
+	_reset_exit()
+	if page != ui.overlay.shown: history.append(ui.overlay.shown)
+	ui.overlay.render(page, animate)
 
 func _layout() -> void:
 	if not initialized:
@@ -116,7 +141,7 @@ func _layout() -> void:
 		available.size.y = maxf(1, minf(safe.end.y, size.y - banner_pixels * sy) - safe.position.y)
 	play_rect = available
 	var resting := run.state in [RunSession.State.MENU, RunSession.State.WON, RunSession.State.LOST]
-	var anchor := ads.native_test and not developer_preview and not playtest.enabled() and resting
+	var anchor := ads.native_test and not developer_preview and not playtest.enabled() and resting and ui.overlay.shown.is_empty()
 	ui.arrange(available, arena, dp_per_unit, safe if anchor else Rect2())
 	if battle_layout_locked:
 		var fixed := safe
@@ -127,6 +152,7 @@ func _layout() -> void:
 
 func _physics_process(delta: float) -> void:
 	if initialized:
+		if exit_until > 0 and Time.get_ticks_msec() > exit_until: _reset_exit()
 		run.tick(delta)
 		audio.intensity = clampf(run.director.wave * 0.17 + minf(0.30, run.combo * 0.012), 0, 1) if run.state == RunSession.State.PLAYING else 0.0
 
@@ -142,6 +168,9 @@ func _input(event: InputEvent) -> void:
 			_back()
 			get_viewport().set_input_as_handled()
 		return
+	if ui.overlay.shown == &"store" and ui.overlay.store.touch(event):
+		get_viewport().set_input_as_handled()
+		return
 	if not run.active() or ui.overlay.visible:
 		return
 	if not (event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag):
@@ -153,11 +182,22 @@ func _input(event: InputEvent) -> void:
 			run.handle(OrbitInput.Action.CANCEL,Vector2.ZERO)
 		get_viewport().set_input_as_handled()
 		return
-	var local := arena.get_global_transform_with_canvas().affine_inverse() * pos
-	var hud_pos := ui.hud.get_global_transform_with_canvas().affine_inverse() * pos
-	var in_arena := hud_pos.y > 380 and hud_pos.y < ui.hud.size.y - 390 and not ui.pause_button.get_global_rect().has_point(pos)
-	if run.read_pointer(event, local, in_arena):
+	if event is InputEventScreenTouch and event.pressed and not event.canceled and ui.pause_button.get_global_rect().has_point(pos):
+		_command(&"pause")
 		get_viewport().set_input_as_handled()
+		return
+	var strip := ui.hud.get_global_transform_with_canvas() * ui.hud.strip()
+	if pointer.owner == OrbitInput.FREE:
+		if ui.pause_button.get_global_rect().has_point(pos): return
+		run.using_strip = strip.has_point(pos)
+	if run.using_strip:
+		if run.strip_pointer(event, strip, profile.data.sensitivity, profile.data.left_hand):
+			get_viewport().set_input_as_handled()
+	else:
+		var hud_point := ui.hud.get_global_transform_with_canvas().affine_inverse() * pos
+		var arena_point := arena.get_global_transform_with_canvas().affine_inverse() * pos
+		if run.read_pointer(event, arena_point, hud_point.y > 380 and hud_point.y < ui.hud.strip().position.y):
+			get_viewport().set_input_as_handled()
 
 func _command(key: StringName, value: Variant = null) -> void:
 	if ad_overlay_active: return
@@ -166,8 +206,14 @@ func _command(key: StringName, value: Variant = null) -> void:
 	match key:
 		&"store":
 			if run.state == RunSession.State.MENU:
-				ui.overlay.store.open()
-				ui.overlay.render(&"store",false)
+				if ui.overlay.shown != &"store": ui.overlay.store.open()
+				_open_page(&"store",false)
+		&"sync_now",&"confirm_switch",&"confirm_merge",&"save_progress",&"google",&"apple",&"guest_backup",&"delete_account",&"clear_device",&"sign_out",&"confirm_clear_device",&"confirm_sign_out",&"confirm_delete_account",&"cancel_account":
+			if ui.overlay.shown == &"account_options": account.action(String(key))
+		&"dismiss_save":
+			profile.data.remind_after = int(Time.get_unix_time_from_system()) + 604800
+			_save_settings()
+			ui.refresh(false)
 		&"restore_store":
 			if ui.overlay.shown == &"store": billing.restore()
 		&"buy_product":
@@ -176,12 +222,15 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if ui.overlay.shown == &"store" and str(value) in MetaCatalog.premium_ids():
 				ui.overlay.collection.open(&"hangar",profile)
 				ui.overlay.collection.preview_item(str(value))
-				ui.overlay.render(&"hangar",false)
-		&"about": ui.overlay.render(&"about",false)
+				_open_page(&"hangar",false)
+		&"privacy_link",&"support_link":
+			var link := GameOverlay.publisher_link(String(key))
+			if ui.overlay.shown == &"about" and not link.is_empty(): OS.shell_open(link)
+		&"about": _open_page(&"about",false)
 		&"combat_ads":
 			if AdPolicy.developer_ads() and not playtest.enabled():
 				ui.overlay.combat_ads = not ui.overlay.combat_ads
-				ui.overlay.render(&"settings",false)
+				_open_page(&"settings",false)
 		&"watch_reward":
 			if run.state in [RunSession.State.WON,RunSession.State.LOST] and not developer_preview and not playtest.enabled(): ads.select(run.run_id)
 		&"ad_privacy": ads.privacy()
@@ -193,14 +242,14 @@ func _command(key: StringName, value: Variant = null) -> void:
 		&"hangar", &"modes", &"challenges", &"achievements", &"reward_details":
 			if key == &"reward_details" or run.state == RunSession.State.MENU:
 				ui.overlay.collection.open(key, profile)
-				ui.overlay.render(key, bool(profile.data.effects))
+				_open_page(key, bool(profile.data.effects))
 		&"buy", &"equip_item":
-			if run.state != RunSession.State.MENU or ui.overlay.shown != &"hangar": return
+			if run.state != RunSession.State.MENU or ui.overlay.shown not in [&"hangar",&"arsenal",&"upgrades"]: return
 			var id := String(value)
 			var was_owned: Array = profile.data.owned.duplicate()
 			var earned_before: Array = profile.data.achieved.duplicate()
 			if key == &"buy":
-				var status := profile.buy(id)
+				var status := "sync_pending" if profile.local_funds() < MetaCatalog.price(id) and account.spend(id) else profile.buy(id)
 				ui.overlay.collection.notice = status
 				if status == "purchased":
 					var purchase_bonus := 0
@@ -212,6 +261,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 					for badge: String in profile.data.achieved:
 						if not badge in earned_before: playtest.event("achievement", {"id": badge})
 			elif profile.equip(id):
+				account.schedule()
 				ui.overlay.collection.notice = "equipped_item"
 			elif profile.last_error != OK:
 				ui.overlay.collection.notice = "save_error"
@@ -226,18 +276,22 @@ func _command(key: StringName, value: Variant = null) -> void:
 				ui.overlay.career.world=Career.encounter(Career.next_level(profile.data)).world_index
 				ui.overlay.career.map_level=0
 			ui.overlay.career.notice=""
-			ui.overlay.render(key,false)
+			if key in [&"upgrades",&"arsenal"]:
+				ui.overlay.collection.hangar.switch("upgrades" if key==&"upgrades" else "loadout")
+			_open_page(key,false)
 		&"guide_shield":
 			if run.state!=RunSession.State.WON or not _saved_result(): return
 			_command(&"menu")
 			_command(&"hangar")
 			_command(&"arsenal")
-			ui.overlay.career.tab("modules")
+			ui.overlay.collection.hangar._category("modules")
 		&"buy_rank",&"gear":
 			if run.state!=RunSession.State.MENU or not value is Array: return
-			if key==&"buy_rank" and ui.overlay.shown==&"upgrades" and value.size()==2:
+			if key==&"buy_rank" and ui.overlay.shown in [&"hangar",&"upgrades"] and value.size()==2:
+				account.schedule()
 				ui.overlay.career.notice=profile.buy_rank(value[0],value[1])
-			elif key==&"gear" and ui.overlay.shown==&"arsenal" and value.size()==3:
+			elif key==&"gear" and ui.overlay.shown in [&"hangar",&"arsenal"] and value.size()==3:
+				account.schedule()
 				ui.overlay.career.notice=profile.gear_action(value[0],value[1],value[2])
 			_apply_settings()
 			ui.refresh(false)
@@ -266,6 +320,8 @@ func _command(key: StringName, value: Variant = null) -> void:
 			run.tuning=profile.data.tuning.duplicate()
 			run.equipment=MetaCatalog.EQUIPMENT[profile.data.selected.equipment]
 			run.selected_looks=profile.data.selected.duplicate()
+			history.clear()
+			_reset_exit()
 			ui.overlay.shown=&""
 			ui.overlay.abandoned=false
 			arena.set_cover(false)
@@ -283,6 +339,8 @@ func _command(key: StringName, value: Variant = null) -> void:
 			if not developer_preview and run.reward.is_empty() and profile.last_error != OK and run.state in [RunSession.State.WON,RunSession.State.LOST]:
 				run.reward = _record_result()
 				if run.reward.is_empty() and profile.last_error != OK: return
+			history.clear()
+			_reset_exit()
 			ui.overlay.shown = &""
 			ads.leave(false)
 			run.return_to_menu()
@@ -292,7 +350,7 @@ func _command(key: StringName, value: Variant = null) -> void:
 				ui.overlay.shown = &""
 				run.return_to_menu()
 		&"playtest": _toggle_playtest()
-		&"display_options": ui.overlay.render(&"display_options", false)
+		&"display_options": _open_page(&"display_options", false)
 		&"quality":
 			profile.data.quality = DisplaySettings.next(profile.data.quality, ["low","standard","high"])
 			_save_settings()
@@ -302,19 +360,20 @@ func _command(key: StringName, value: Variant = null) -> void:
 			profile.data.frame_rate = DisplaySettings.next(current, DisplaySettings.rates(ui.overlay.refresh_hz))
 			_save_settings()
 		&"settings":
-			ui.overlay.render(&"settings", bool(profile.data.effects) and bool(profile.data.shake))
+			_open_page(&"settings", bool(profile.data.effects) and bool(profile.data.shake))
 		&"back":
-			if ui.overlay.shown in [&"challenges",&"achievements",&"history"]:
-				ui.overlay.render(&"missions",false)
-				return
-			if ui.overlay.shown==&"arsenal":
-				ui.overlay.render(&"hangar",false)
-				return
-			if ui.overlay.shown in [&"display_options", &"about"]:
-				ui.overlay.render(&"settings",false)
-				return
-			ui.overlay.shown = &""
-			ui.refresh()
+			_reset_exit()
+			var prior: StringName = history.pop_back() if not history.is_empty() else &""
+			ui.overlay.render(prior,false)
+			ui.refresh(false)
+		&"audio_options", &"control_options", &"language_options", &"account_options":
+			_open_page(key)
+		&"sensitivity":
+			profile.data.sensitivity = (int(profile.data.sensitivity)+1)%3
+			_save_settings()
+		&"left_hand":
+			profile.data.left_hand = not profile.data.left_hand
+			_save_settings()
 		&"music", &"sfx":
 			profile.data[key] = clampf(snappedf(float(profile.data[key]) + float(value), 0.05), 0.0, 1.0)
 			_save_settings()
@@ -392,6 +451,7 @@ func _record_result() -> Dictionary:
 		ticket_failed = not profile.register_run(run.run_id)
 		if ticket_failed: return {}
 	var result:=profile.record(run)
+	if not result.is_empty(): account.schedule()
 	return profile.settled_result(run.run_id) if result.is_empty() else result
 
 func _trained() -> void:
@@ -426,7 +486,7 @@ func _state_changed() -> void:
 	ui.refresh()
 	_ad_surface()
 	if run.active() and not battle_layout_locked:
-		combat_band = banner_pixels
+		combat_band = 0
 		battle_layout_locked = true
 	elif run.state in [RunSession.State.MENU, RunSession.State.WON, RunSession.State.LOST]:
 		battle_layout_locked = false
@@ -456,6 +516,7 @@ func _ad_fullscreen(active: bool) -> void:
 	ad_overlay_active = active
 	run.cancel_fire()
 	if active:
+		run.pause()
 		previous_mute = AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0,true)
 	else:
@@ -463,7 +524,7 @@ func _ad_fullscreen(active: bool) -> void:
 		_layout()
 
 func _back() -> void:
-	if ad_overlay_active: return
+	if ad_overlay_active or billing.presenting(): return
 	# Android may forward a single system gesture as both a key and a window request.
 	var now := Time.get_ticks_msec()
 	if now - last_back_request_ms < 160:
@@ -471,16 +532,24 @@ func _back() -> void:
 	last_back_request_ms = now
 	if ui.overlay.shown == &"store" and not ui.overlay.store.detail.is_empty():
 		ui.overlay.store._back()
-	elif ui.overlay.shown in [&"map",&"upgrades",&"missions",&"arsenal",&"history",&"store", &"about", &"display_options", &"settings", &"hangar", &"modes", &"challenges", &"achievements", &"reward_details"]:
+	elif not history.is_empty():
 		_command(&"back")
-	elif run.active():
+	elif run.active() or run.state in [RunSession.State.CHOOSING, RunSession.State.RESUMING]:
 		run.pause()
 	elif run.state == RunSession.State.PAUSED:
 		run.resume()
 	elif run.state in [RunSession.State.WON, RunSession.State.LOST]:
 		_command(&"menu")
-	elif run.state == RunSession.State.MENU:
-		get_tree().quit()
+	elif run.state == RunSession.State.MENU and OS.get_name() != "iOS":
+		if OS.get_name() != "Android" or now < exit_until:
+			get_tree().quit()
+		else:
+			exit_until = now + 2000
+			if not is_instance_valid(exit_hint):
+				exit_hint = UIKit.label(ui.frame,tr("exit_again"),Rect2(95,860,890,115),Ink.DISPLAY,46,Ink.GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+				exit_hint.add_theme_constant_override("outline_size",12)
+			exit_hint.text = tr("exit_again")
+			exit_hint.show()
 
 func _notification(what: int) -> void:
 	if not initialized:
@@ -488,6 +557,8 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
 			app_focused = false
+			audio.stop_preview()
+			_reset_exit()
 			_ad_surface()
 			playtest.focus(false)
 			pointer.reset()
@@ -495,6 +566,7 @@ func _notification(what: int) -> void:
 			audio.music.stream_paused = true
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			app_focused = true
+			UIKit.read_text_scale()
 			_ad_surface()
 			if billing.active: billing.refresh()
 			playtest.focus(true)
@@ -524,11 +596,21 @@ func _ad_surface() -> void:
 			page = &"result"
 		elif run.active() and not ui.overlay.visible:
 			page = &"combat"
-	ads.surface(page, _ads_removed(), ui.overlay.combat_ads)
+	ads.surface(page, _ads_removed(), false)
 
 func _banner_space(pixels: int) -> void:
 	banner_pixels = maxi(0,pixels)
 	_layout()
+
+func _switch_store_profile() -> void:
+	if profile.path != ProfileStore.player_path():
+		get_tree().call_deferred("reload_current_scene")
+
+func _account_changed() -> void:
+	if not initialized: return
+	_ad_surface()
+	if ui.overlay.shown in [&"account_options",&"hangar",&"store"] or run.state==RunSession.State.MENU:
+		ui.refresh(false)
 
 func _wallet_changed() -> void:
 	if billing.presenting(): run.cancel_fire()

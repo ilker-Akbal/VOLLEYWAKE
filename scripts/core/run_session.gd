@@ -1,7 +1,7 @@
 class_name RunSession
 extends RefCounted
 
-enum State { MENU, PLAYING, PAUSED, CHOOSING, WON, LOST }
+enum State { MENU, PLAYING, PAUSED, CHOOSING, WON, LOST, RESUMING }
 signal state_changed
 signal feedback(key: StringName, at: Vector2, amount: int)
 signal segment_started(tutorial: bool)
@@ -61,6 +61,11 @@ var press_angle := 0.0
 var fire_marks := 0
 var last_mark := -10.0
 var champion_stage := false
+var resume_left := 0.0
+var strip_x := 0.0
+var using_strip := false
+var clearing := false
+var cleanup_end := 0.0
 
 func _init(rules: GameBalance) -> void:
 	base_balance = rules
@@ -68,7 +73,8 @@ func _init(rules: GameBalance) -> void:
 
 func start(run_seed: int, tutorial: bool) -> void:
 	balance = base_balance.duplicate()
-	balance.health += int(permanent.get("core_health",0))*3
+	balance.health += roundi(Career.contribution("core_health",int(permanent.get("core_health",0))))
+	for id: String in modules: balance.health += 2*int(tuning.get(id,0))
 	balance.duration = course.deadline if mode.family == &"campaign" else mode.duration
 	health = balance.health
 	run_id = Crypto.new().generate_random_bytes(16).hex_encode()
@@ -109,6 +115,9 @@ func start(run_seed: int, tutorial: bool) -> void:
 	peak_combo = 0
 	combo_left = 0
 	settle = 0
+	resume_left = 0
+	clearing = false
+	cleanup_end = 0
 	tutorial_active = tutorial
 	aimed = false
 	dragged = false
@@ -130,6 +139,7 @@ func stage_number() -> int:
 	return sector
 
 func clock_value() -> float:
+	if clearing: return maxf(0,cleanup_end-elapsed)
 	return elapsed if mode.family in [&"endless",&"boss_rush"] else maxf(0,balance.duration-elapsed)
 
 func active() -> bool:
@@ -141,6 +151,7 @@ func _change(next: State) -> void:
 	state_changed.emit()
 
 func cancel_fire() -> void:
+	using_strip = false
 	pointer.reset()
 	if station: station.input(OrbitInput.Action.CANCEL, Vector2.ZERO)
 
@@ -152,6 +163,23 @@ func read_pointer(event: InputEvent, local: Vector2, can_begin: bool = true) -> 
 	var action := pointer.read(event)
 	if action == OrbitInput.Action.NONE: return owned
 	handle(action, local)
+	return true
+
+func strip_pointer(event: InputEvent, bounds: Rect2, sensitivity: int, left_hand: bool) -> bool:
+	if not active() or bounds.size.x <= 0: return false
+	var pos := OrbitInput.point(event)
+	if pointer.owner == OrbitInput.FREE and not bounds.has_point(pos): return false
+	var action := pointer.read(event)
+	if action == OrbitInput.Action.NONE: return false
+	if action == OrbitInput.Action.MOVE and not bounds.has_point(pos):
+		cancel_fire()
+		return true
+	var heading := station.aim
+	if action == OrbitInput.Action.MOVE:
+		var gain: float = [0.82, 1.2, 1.7][clampi(sensitivity, 0, 2)]
+		heading = heading.rotated((pos.x-strip_x)/bounds.size.x * TAU * gain * (-1 if left_hand else 1))
+	strip_x = pos.x
+	handle(action, heading * 440.0)
 	return true
 
 func handle(action: OrbitInput.Action, point: Vector2) -> void:
@@ -171,14 +199,18 @@ func _check_training() -> void:
 		trained.emit()
 
 func pause() -> void:
-	if active() or state == State.CHOOSING:
-		before_pause = state
+	if active() or state in [State.CHOOSING, State.RESUMING]:
+		if state != State.RESUMING: before_pause = state
+		resume_left = 0.0
 		_change(State.PAUSED)
 
 func resume() -> void:
 	if state == State.PAUSED:
-		settle = 0.35
-		_change(before_pause)
+		if before_pause == State.CHOOSING:
+			_change(State.CHOOSING)
+		else:
+			resume_left = 3.0
+			_change(State.RESUMING)
 
 func end_early() -> void:
 	if state == State.PAUSED: _finish(false,&"abandoned")
@@ -221,6 +253,10 @@ func _formation() -> void:
 		if course.objective=="survive" and course.pressure>=3:
 			spacing *= 1.32
 		director.formation(roster,course.quota,course.crowd,course.pressure,spacing,course.speed,int(course.world.style)+sector+course.slot%3)
+		director.swarm_wave = course.number >= 16 and course.objective in ["waves","mixed"] and sector%2 == 0
+		if director.swarm_wave:
+			director.quota += 2
+			director.cadence *= 0.90
 		if course.objective=="survive" or (course.objective=="hits" and sector>=course.groups): director.quota = 1000000
 		if course.objective in ["elite","boss","final"] and sector == course.groups+1:
 			champion_stage = true
@@ -279,6 +315,10 @@ func mastered() -> bool:
 	return state == State.WON and mode.family == &"challenges" and (elapsed <= mode.mastery_seconds if mode.mastery_seconds > 0 else damage_taken == 0)
 
 func tick(dt: float) -> void:
+	if state == State.RESUMING:
+		resume_left = maxf(0, resume_left - dt)
+		if resume_left <= 0.00001: _change(State.PLAYING)
+		return
 	if not active(): return
 	if settle > 0:
 		settle -= dt
@@ -298,26 +338,36 @@ func tick(dt: float) -> void:
 		fire_marks += 1
 		last_mark = elapsed
 	if not active(): return
+	var finite := mode.family not in [&"endless",&"boss_rush"]
+	var reached := false
 	if mode.family == &"campaign":
-		if course.objective == "waves" and director.completed() and sector == course.groups:
+		if not clearing and course.objective == "waves" and director.completed() and sector == course.groups:
 			sector += 1
-		if field.impacts > 0 and objective_progress() >= course.target and (course.objective!="hits" or sector>=course.groups) and (course.objective!="survive" or fire_marks >= course.survival_volleys()):
+		reached = objective_progress() >= course.target and (course.objective != "hits" or sector >= course.groups) and (course.objective != "survive" or fire_marks >= course.survival_volleys())
+	elif finite:
+		reached = objective_progress() >= mode.target
+	if finite and not clearing and field.impacts > 0 and reached:
+		clearing = true
+		director.stop_reinforcements()
+		cleanup_end = maxf(balance.duration,elapsed + 18.0 + 2.5*(director.enemies.size()+2*director.pending_splits.size()))
+	if clearing:
+		if director.completed():
 			_finish(true,&"objective")
 			return
-	elif mode.family in [&"classic",&"challenges"] and field.impacts > 0 and objective_progress() >= mode.target:
-		_finish(true,&"objective")
+		if elapsed >= cleanup_end: _finish(false,&"timeout")
+		if active() and xp >= threshold(): _offer()
 		return
-	if mode.family not in [&"endless",&"boss_rush"] and elapsed >= balance.duration:
+	if finite and elapsed >= balance.duration:
 		_finish(false,&"timeout")
 		return
-	var rush_clear := mode.family==&"boss_rush" and boss_count>=sector
-	if rush_clear:
-		field.clear_encounter()
-		director.clear_encounter()
-		station.systems.reset_encounter()
-		station.end_channel()
-		station.target = null
-	if director.completed() or rush_clear:
+	var rush_clear := mode.family == &"boss_rush" and boss_count >= sector
+	if rush_clear: director.stop_reinforcements()
+	if director.completed() and (mode.family != &"boss_rush" or rush_clear):
+		if rush_clear:
+			field.clear_encounter()
+			station.systems.reset_encounter()
+			station.end_channel()
+			station.target = null
 		sector += 1
 		_formation()
 		_feedback(&"wave",Vector2.ZERO,sector)
