@@ -149,7 +149,7 @@ func _reply(result: int,code: int,_headers: PackedStringArray,bytes: PackedByteA
 	retry = 5.0
 	delay = 180.0 if receipts.is_empty() and account.profile.data.cloud.outbox.is_empty() else 0.0
 	if checkout_until>0:
-		if was_sync and not checkout_allowed:
+		if was_sync and (obj.get("lane") != account.lane() or obj.get("checkoutAllowed") != true):
 			cancel_checkout()
 		elif was_sync and checkout_owner==account.uid and Time.get_ticks_msec()<checkout_until:
 			checkout_until = 0

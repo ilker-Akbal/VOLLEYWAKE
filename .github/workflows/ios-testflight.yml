@@ -8,6 +8,11 @@ on:
         required: true
         type: string
         default: '18'
+      app_store_candidate:
+        description: Allow verified App Store and sandbox environments, subject to the server checkout gate
+        required: false
+        type: boolean
+        default: false
       check_only:
         description: Only check build availability and the registered Apple sign-in capability
         required: false
@@ -40,7 +45,7 @@ jobs:
     needs: availability
     if: ${{ !inputs.check_only }}
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: ${{ inputs.app_store_candidate && 16 || 35 }}
     steps:
       - name: Check signing configuration before setting up Xcode dependencies
         shell: bash
@@ -58,6 +63,7 @@ jobs:
           target: release
       - name: Sign, archive, audit, export IPA and upload to TestFlight
         env:
+          APP_STORE_CANDIDATE: ${{ inputs.app_store_candidate }}
           BUILD_NUMBER: ${{ inputs.build_number }}
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
           IOS_FIREBASE_CONFIG_B64: ${{ secrets.IOS_FIREBASE_CONFIG_B64 }}

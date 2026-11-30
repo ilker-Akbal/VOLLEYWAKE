@@ -10,7 +10,7 @@ bool vw_store_enabled();
 int32_t vw_store_profile_lane();
 void vw_store_query(const char *);
 void vw_store_restore(bool);
-void vw_store_buy(const char *, const char *, const char *, const char *);
+void vw_store_buy(const char *, const char *, const char *, const char *, const char *);
 void vw_store_finish(const char *);
 void vw_store_stop();
 bool vw_ads_supported();
@@ -31,7 +31,7 @@ protected:
         ClassDB::bind_method(D_METHOD("profileLane"), &VolleyStoreKit::profile_lane);
         ClassDB::bind_method(D_METHOD("canLaunch"), &VolleyStoreKit::can_launch);
         ClassDB::bind_method(D_METHOD("launchPurchase", "id", "quote"), &VolleyStoreKit::buy);
-        ClassDB::bind_method(D_METHOD("launchBoundPurchase", "id", "quote", "owner", "token"), &VolleyStoreKit::buy_bound);
+        ClassDB::bind_method(D_METHOD("launchBoundPurchase", "id", "quote", "owner", "token", "lane"), &VolleyStoreKit::buy_bound);
         ClassDB::bind_method(D_METHOD("finalizePurchase", "digest", "action"), &VolleyStoreKit::finish);
         ClassDB::bind_method(D_METHOD("releaseStore"), &VolleyStoreKit::release);
         ADD_SIGNAL(MethodInfo("billing_event", PropertyInfo(Variant::STRING, "kind"), PropertyInfo(Variant::STRING, "payload")));
@@ -44,9 +44,9 @@ public:
     void restore(bool user_requested) { vw_store_restore(user_requested); }
     int profile_lane() { return vw_store_profile_lane(); }
     bool can_launch() { return vw_store_enabled(); }
-    void buy(String id, String quote) { vw_store_buy(id.utf8().get_data(), quote.utf8().get_data(), "", ""); }
-    void buy_bound(String id, String quote, String owner, String token) {
-        vw_store_buy(id.utf8().get_data(), quote.utf8().get_data(), owner.utf8().get_data(), token.utf8().get_data()); }
+    void buy(String id, String quote) { vw_store_buy(id.utf8().get_data(), quote.utf8().get_data(), "", "", ""); }
+    void buy_bound(String id, String quote, String owner, String token, String lane) {
+        vw_store_buy(id.utf8().get_data(), quote.utf8().get_data(), owner.utf8().get_data(), token.utf8().get_data(), lane.utf8().get_data()); }
     void finish(String digest, String action) {
         if (action == "finish") vw_store_finish(digest.utf8().get_data());
     }

@@ -65,6 +65,13 @@ private enum StoreLane {
                 }
             }
         }
+        if Self.mode == "distribution" || Self.mode == "sandbox" {
+            let version = generation
+            Task {
+                guard let lane = try? await verifiedAppLane(), version == generation else { return }
+                updateLane(lane)
+            }
+        }
         emit("connection", ["state": "ready", "code": 0])
     }
 
@@ -78,6 +85,21 @@ private enum StoreLane {
         if mode == "xcode", environment == .xcode { return "xcode" }
         #endif
         return nil
+    }
+
+    private func verifiedAppLane() async throws -> String? {
+        let app = try await AppTransaction.shared
+        guard case .verified(let signed) = app, signed.bundleID == Bundle.main.bundleIdentifier
+        else { return nil }
+        return Self.lane(signed.environment)
+    }
+
+    private func updateLane(_ lane: String) {
+        let next: Int32 = lane == "sandbox" ? 1 : 0
+        if StoreLane.active() != next {
+            StoreLane.select(next)
+            emit("profile_changed", [:])
+        }
     }
 
     func receipt(_ result: VerificationResult<Transaction>, unfinished: Bool) -> [String: Any]? {
@@ -160,7 +182,7 @@ private enum StoreLane {
         } catch { if version == queryGeneration { emit("products", ["code": -1, "items": []]) } }
     }
 
-    func buy(_ id: String, _ offer: String, owner: String, token: String) async {
+    func buy(_ id: String, _ offer: String, owner: String, token: String, authorizedLane: String) async {
         guard !purchasing, offers[id] == offer, enabled() else {
             emit("flow", ["state": "failed", "code": -1]); return
         }
@@ -175,14 +197,14 @@ private enum StoreLane {
                 guard let uuid = UUID(uuidString: token), matchesCurrentAccount(owner) else {
                     emit("flow", ["state": "failed", "code": -1]); return
                 }
-                // This TestFlight release permits only Apple's cryptographically identified sandbox checkout.
-                // A subsequent production release must explicitly lift this restriction.
-                if Bundle.main.object(forInfoDictionaryKey: "VolleySandboxCheckoutOnly") as? Bool == true {
-                    let app = try await AppTransaction.shared
-                    guard case .verified(let signed) = app, signed.environment == .sandbox,
-                          signed.bundleID == Bundle.main.bundleIdentifier else {
-                        emit("flow", ["state": "failed", "code": -1]); return
-                    }
+                guard let lane = try await verifiedAppLane(), generation == version,
+                      matchesCurrentAccount(owner) else {
+                    emit("flow", ["state": "failed", "code": -1]); return
+                }
+                let sandboxOnly = Bundle.main.object(forInfoDictionaryKey: "VolleySandboxCheckoutOnly") as? Bool ?? true
+                guard lane == authorizedLane, !sandboxOnly || lane == "sandbox" else {
+                    updateLane(lane)
+                    emit("flow", ["state": "failed", "code": -1]); return
                 }
                 options.insert(.appAccountToken(uuid))
             }
@@ -236,10 +258,11 @@ private enum StoreLane {
     Task { await Store.shared.query(json) }
 }
 @_cdecl("vw_store_restore") func restore(_ user: Bool) { Task { await Store.shared.restore(user) } }
-@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>, _ uid: UnsafePointer<CChar>, _ token: UnsafePointer<CChar>) {
+@_cdecl("vw_store_buy") func buy(_ product: UnsafePointer<CChar>, _ quote: UnsafePointer<CChar>, _ uid: UnsafePointer<CChar>, _ token: UnsafePointer<CChar>, _ lane: UnsafePointer<CChar>) {
     let id = String(cString: product), offer = String(cString: quote)
     let owner = String(cString: uid), accountToken = String(cString: token)
-    Task { await Store.shared.buy(id, offer, owner: owner, token: accountToken) }
+    let authorizedLane = String(cString: lane)
+    Task { await Store.shared.buy(id, offer, owner: owner, token: accountToken, authorizedLane: authorizedLane) }
 }
 @_cdecl("vw_store_finish") func finish(_ digest: UnsafePointer<CChar>) {
     let key = String(cString: digest)

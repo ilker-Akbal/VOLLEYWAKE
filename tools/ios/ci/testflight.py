@@ -54,7 +54,7 @@ def decode(value, name):
     return data
 
 
-def config_for(settings, team, number):
+def config_for(settings, team, number, *, app_store_candidate=False):
     if not re.fullmatch(r"[1-9][0-9]{1,3}", number):
         raise ValueError("Build number must be an integer from 14 to 9999")
     cfg = json.loads(settings)
@@ -68,7 +68,10 @@ def config_for(settings, team, number):
         if overrides["enable_billing"] and not overrides["cloud_transactions"]:
             raise ValueError("Store checkout requires the deployed transaction service")
         cfg.update(overrides)
-    cfg.update(team_id=team, build_number=int(number))
+    if app_store_candidate and not (services and cfg.get("enable_billing") and cfg.get("cloud_transactions")):
+        raise ValueError("App Store candidate requires the publisher's verified transaction service")
+    # This manual job may lift the client restriction. Both server gates are independent.
+    cfg.update(team_id=team, build_number=int(number), sandbox_checkout_only=not app_store_candidate)
     inputs(cfg, "distribution")
     return cfg
 
@@ -241,7 +244,8 @@ def upload(work, number):
     values = {n: os.environ.pop(n, "") for n in SECRET_NAMES}
     if not all(values.values()):
         raise ValueError("Missing Actions secrets: " + ", ".join(n for n, v in values.items() if not v))
-    cfg = config_for(values["IOS_PUBLISHER_CONFIG"], values["IOS_TEAM_ID"], number)
+    cfg = config_for(values["IOS_PUBLISHER_CONFIG"], values["IOS_TEAM_ID"], number,
+                     app_store_candidate=os.getenv("APP_STORE_CANDIDATE") == "true")
     key_id = values["ASC_KEY_ID"]
     if not re.fullmatch("[A-Z0-9]{10}", key_id):
         raise ValueError("Invalid App Store Connect team key ID")

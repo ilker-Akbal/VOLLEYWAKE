@@ -81,6 +81,19 @@ class TestFlightInputs(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     testflight.config_for(json.dumps(self.config), self.team, "14")
 
+    def test_review_candidate_checks_the_service_and_keeps_sandbox_builds_restricted(self):
+        services = {key: self.config[key] for key in
+                    ("enable_ads", "enable_billing", "uses_tracking", "tracking_domains", "privacy_url", "support_email", "admob")}
+        services.update(enable_billing=True, cloud_transactions=True, sandbox_checkout_only=True)
+        args = json.dumps(self.config), self.team, "19"
+        with patch.dict(os.environ, {"IOS_RELEASE_SERVICES_JSON": json.dumps(services)}):
+            self.assertTrue(testflight.config_for(*args)["sandbox_checkout_only"])
+            self.assertFalse(testflight.config_for(*args, app_store_candidate=True)["sandbox_checkout_only"])
+        services.update(enable_billing=False, cloud_transactions=False)
+        with patch.dict(os.environ, {"IOS_RELEASE_SERVICES_JSON": json.dumps(services)}):
+            with self.assertRaisesRegex(ValueError, "candidate requires"):
+                testflight.config_for(*args, app_store_candidate=True)
+
     def test_distribution_profile(self):
         self.assertEqual(self.profile["UUID"].upper(), testflight.profile_id(self.profile, self.cfg))
         for update in ({"TeamIdentifier": ["OTHER"]}, {"ProvisionedDevices": []},
