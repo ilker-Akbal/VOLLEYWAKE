@@ -2,6 +2,10 @@ name: iOS Build Verification
 on:
   workflow_dispatch:
     inputs:
+      store_gallery:
+        description: Capture the English and Turkish App Store pages on native iPhone and iPad Simulators
+        type: boolean
+        default: false
       review_only:
         description: Capture the eight in-game product pages on iOS Simulator only
         type: boolean
@@ -23,7 +27,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main'
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: ${{ inputs.store_gallery && 16 || 25 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -40,10 +44,11 @@ jobs:
       - name: Build and inspect the Simulator and unsigned device apps
         if: ${{ !inputs.store_only && !inputs.accounts_only }}
         env:
+          VOLLEY_STORE_GALLERY: ${{ inputs.store_gallery }}
           VOLLEY_REVIEW_ONLY: ${{ inputs.review_only }}
         run: python tools/ios/ci/verify.py
       - name: Test account tokens, interrupted delivery, restore and refunds in StoreKit
-        if: ${{ !inputs.accounts_only && !inputs.review_only }}
+        if: ${{ !inputs.accounts_only && !inputs.review_only && !inputs.store_gallery }}
         run: python3 tools/ios/ci/store_test.py
       - name: Verify native account linking, refresh and Keychain session restoration
         if: inputs.accounts_only

@@ -156,10 +156,12 @@ def main():
         project = stage / "project.godot"
         project.write_text(re.sub(r"(?m)^config/build_number=\d+$",
                                   "config/build_number="+str(cfg["build_number"]), project.read_text()))
-        if args.mode == "simulator" and os.environ.get("VOLLEY_REVIEW_CAPTURE") == "1":
+        capture = os.environ.get("VOLLEY_REVIEW_CAPTURE")
+        if args.mode == "simulator" and capture in ("1", "gallery"):
             if cfg["bundle_id"] != "com.gerigonder.arcade.verification":
                 raise ValueError("Review capture requires the isolated Simulator bundle")
-            shutil.copyfile(HERE / "ci/review_driver.gd.in", stage / "scripts/review_driver.gd")
+            driver = "gallery_driver.gd.in" if capture == "gallery" else "review_driver.gd.in"
+            shutil.copyfile(HERE / "ci" / driver, stage / "scripts/review_driver.gd")
             with project.open("a") as output:
                 output.write('\n[autoload]\nReviewDriver="*res://scripts/review_driver.gd"\n')
         preset = stage / "export_presets.cfg"
@@ -294,6 +296,9 @@ def main():
     shared = dest / "PublisherSources"
     shared.mkdir()
     shutil.copyfile(ROOT / "tools/billing/ios/VolleyAds.mm", shared / "VolleyAds.mm")
+    if args.mode == "simulator" and capture == "gallery":
+        from ci.store_gallery import instrument_test_ads
+        instrument_test_ads(shared)
     shutil.copyfile(ROOT / "tools/account/VolleyAccount.swift", shared / "Runtime.swift")
     config_b64 = os.getenv("IOS_FIREBASE_CONFIG_B64", "")
     if args.mode == "distribution" and not config_b64:

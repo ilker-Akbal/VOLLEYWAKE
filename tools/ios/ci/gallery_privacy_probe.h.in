@@ -1,0 +1,12 @@
+// Included only in the gallery Simulator's temporary copy of VolleyAds.mm.
+// Store SDK booleans in the app's temporary container. Do not read identifiers.
+static void VWGalleryObservation(NSString *key, NSNumber *value) {
+    static NSMutableDictionary *report;
+    if (!report) report = [NSMutableDictionary dictionary];
+    report[key] = value;
+    report[@"att_status"] = @(ATTrackingManager.trackingAuthorizationStatus);
+    report[@"tracking_configured"] = @([[NSBundle.mainBundle objectForInfoDictionaryKey:@"VolleyUsesTracking"] boolValue]);
+    NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"volley-gallery-privacy.json"];
+    NSData *json = [NSJSONSerialization dataWithJSONObject:report options:0 error:nullptr];
+    [json writeToFile:path atomically:YES];
+}

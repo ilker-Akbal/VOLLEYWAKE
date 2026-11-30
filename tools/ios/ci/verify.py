@@ -1,6 +1,7 @@
 """Build and inspect the two credential-free arm64 products on a macOS runner."""
 
 from review_capture import capture
+from store_gallery import capture_gallery
 
 import hashlib
 import json
@@ -12,7 +13,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BUILD_NUMBER = 18
+BUILD_NUMBER = 19
 
 
 def output(*args):
@@ -97,7 +98,8 @@ def main():
     report = {"source": output("git", "rev-parse", "HEAD").strip(),
               "xcode": output("xcodebuild", "-version").strip(), "products": {}}
     review_only = os.environ.get("VOLLEY_REVIEW_ONLY") == "true"
-    for mode in (("simulator",) if review_only else ("unsigned-device", "simulator")):
+    gallery = os.environ.get("VOLLEY_STORE_GALLERY") == "true"
+    for mode in (("simulator",) if review_only or gallery else ("unsigned-device", "simulator")):
         dest = temp / ("volley-" + mode)
         try:
             # Stream build failures to the run and keep a bounded artifact for diagnosis.
@@ -106,7 +108,7 @@ def main():
                        "--output", str(dest)]
                 env = dict(os.environ)
                 if mode == "simulator":
-                    env.update(VOLLEY_REVIEW_CAPTURE="1", DEVELOPER_DIR="/Applications/Xcode_26.2.app/Contents/Developer")
+                    env.update(VOLLEY_REVIEW_CAPTURE="gallery" if gallery else "1", DEVELOPER_DIR="/Applications/Xcode_26.2.app/Contents/Developer")
                 with subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                       text=True, errors="replace", bufsize=1) as proc:
                     for line in proc.stdout:
@@ -115,7 +117,9 @@ def main():
                     if proc.wait():
                         raise subprocess.CalledProcessError(proc.returncode, cmd)
             report["products"][mode] = inspect_app(dest, mode)
-            if mode == "simulator":
+            if mode == "simulator" and gallery:
+                report["store_gallery"] = capture_gallery(dest, cfg["bundle_id"], reports)
+            elif mode == "simulator":
                 report["simulator_launch"] = launch_simulator(dest,cfg["bundle_id"],reports)
             if mode == "unsigned-device":
                 report["release_archive"] = json.loads(output(
@@ -132,7 +136,7 @@ def main():
         summary.write("**iOS verification** at `" + report["source"] + "`.\n\n")
         for mode, product in report["products"].items():
             summary.write(f"- {mode} · {product['sdk']} · arm64 · iOS 16+ · StoreKit 2, AdMob, UMP\n")
-        if not review_only: summary.write("- Release archive · app and SDK privacy manifests and vendor signatures checked\n")
+        if not (review_only or gallery): summary.write("- Release archive · app and SDK privacy manifests and vendor signatures checked\n")
 
 
 if __name__ == "__main__":
