@@ -87,7 +87,8 @@ jobs:
                   return status, {}
 
           summary = {'firebase_signup_http': None, 'worker_http': None,
-                     'lane': None, 'checkoutAllowed': None, 'firebase_delete_http': None}
+                     'lane': None, 'checkoutAllowed': None, 'sandbox_http': None,
+                     'sandbox_checkoutAllowed': None, 'firebase_delete_http': None}
           cleanup_token = ''
           firebase = ''
           ready = False
@@ -122,13 +123,20 @@ jobs:
                   raise ValueError()
               # This token can only come from the fresh anonymous signUp above.
               cleanup_token = token
+              summary['sandbox_http'], sandbox_result = post(
+                  'https://volleywake-store.ilkerakbal2.workers.dev/v1/store',
+                  {'kind': 'sync', 'lane': 'sandbox'}, token)
+              sandbox_allowed = sandbox_result.get('checkoutAllowed')
+              summary['sandbox_checkoutAllowed'] = sandbox_allowed if type(sandbox_allowed) is bool else None
+              sandbox_ready = (summary['sandbox_http'] == 200 and sandbox_result.get('lane') == 'sandbox'
+                               and sandbox_allowed is True)
               summary['worker_http'], result = post(
                   'https://volleywake-store.ilkerakbal2.workers.dev/v1/store',
                   {'kind': 'sync', 'lane': 'production'}, token)
               summary['lane'] = 'production' if result.get('lane') == 'production' else None
               allowed = result.get('checkoutAllowed')
               summary['checkoutAllowed'] = allowed if type(allowed) is bool else None
-              ready = summary['worker_http'] == 200 and summary['lane'] == 'production' and allowed is True
+              ready = sandbox_ready and summary['worker_http'] == 200 and summary['lane'] == 'production' and allowed is True
           except Exception:
               # URLs, tokens, response bodies and exception details never enter public logs.
               ready = False
