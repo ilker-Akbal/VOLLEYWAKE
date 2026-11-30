@@ -5,12 +5,25 @@
 typedef void (*VWEvent)(const char *, int64_t, int32_t);
 
 #if VOLLEY_ADS
+#import <os/log.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
 #import <UserMessagingPlatform/UserMessagingPlatform.h>
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
 
 static NSString *setting(NSString *key) {
     return [NSBundle.mainBundle objectForInfoDictionaryKey:key];
+}
+
+static int32_t adError(NSError *error) {
+    if (error == nil) return -1;
+    return [error.domain isEqualToString:GADErrorDomain] ? (int32_t)error.code : -3;
+}
+
+static void adDiagnostic(const char *stage, int32_t value) {
+    static os_log_t log;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ log = os_log_create("com.gerigonder.arcade", "Ads"); });
+    os_log_info(log, "%{public}s %{public}d", stage, value);
 }
 
 static UIViewController *presenter(void) {
@@ -31,6 +44,8 @@ static UIViewController *presenter(void) {
 @property(nonatomic) BOOL ready;
 @property(nonatomic) BOOL starting;
 @property(nonatomic) BOOL stopped;
+@property(nonatomic) BOOL awaitingConsentForm;
+@property(nonatomic) BOOL presentingConsent;
 @property(nonatomic) int64_t rt, it, bt;
 @property(nonatomic) int32_t reserved;
 @property(nonatomic,strong) GADRewardedAd *reward;
@@ -40,12 +55,40 @@ static UIViewController *presenter(void) {
 @end
 
 @implementation VWAds
+- (instancetype)init {
+    if ((self = [super init])) {
+        [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(becameActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
+    }
+    return self;
+}
+- (void)becameActive:(NSNotification *)note { [self presentPendingConsent:0]; }
+- (void)presentPendingConsent:(int)attempt {
+    if (self.stopped || !self.awaitingConsentForm || self.presentingConsent) return;
+    UIViewController *view = presenter();
+    if (!view) {
+        if (attempt < 12) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [self presentPendingConsent:attempt + 1]; });
+        } else {
+            [self consented:[NSError errorWithDomain:@"VolleyPresenter" code:-4 userInfo:nil]];
+        }
+        return;
+    }
+    self.awaitingConsentForm = NO;
+    self.presentingConsent = YES;
+    [UMPConsentForm loadAndPresentIfRequiredFromViewController:view completionHandler:^(NSError *error) {
+        self.presentingConsent = NO;
+        [self consented:error];
+    }];
+}
 - (void)emit:(const char *)event token:(int64_t)t value:(int32_t)v {
     if (!self.stopped && self.callback) self.callback(event,t,v);
 }
 - (void)consented:(NSError *)error {
     UMPConsentInformation *info = UMPConsentInformation.sharedInstance;
     int flags = (info.canRequestAds ? 1 : 0) | (info.privacyOptionsRequirementStatus == UMPPrivacyOptionsRequirementStatusRequired ? 2 : 0);
+    adDiagnostic("ump_status", (int32_t)info.consentStatus);
+    adDiagnostic("ump_can_request", (int32_t)info.canRequestAds);
+    if (error) adDiagnostic("ump_error", (int32_t)error.code);
     [self emit:"consent" token:flags value:(int32_t)error.code];
 }
 - (GADRequest *)request {
@@ -69,6 +112,7 @@ static UIViewController *presenter(void) {
     [sdk.requestConfiguration setPublisherFirstPartyIDEnabled:NO];
     sdk.requestConfiguration.publisherPrivacyPersonalizationState = personalized ? GADPublisherPrivacyPersonalizationStateDefault : GADPublisherPrivacyPersonalizationStateDisabled;
     [sdk startWithCompletionHandler:^(GADInitializationStatus *status) {
+        adDiagnostic("sdk_initialized", 1);
         self.starting = NO; self.ready = YES; [self emit:"ready" token:0 value:0];
     }];
 }
@@ -80,10 +124,22 @@ static UIViewController *presenter(void) {
         self.inter.fullScreenContentDelegate = nil; self.reward = nil; self.inter = nil; return;
     }
     if ([action isEqual:@"consent"]) {
-        [info requestConsentInfoUpdateWithParameters:[[UMPRequestParameters alloc] init] completionHandler:^(NSError *error) {
+        UMPRequestParameters *parameters = [[UMPRequestParameters alloc] init];
+#if defined(VOLLEY_ADS_QA)
+#if !TARGET_OS_SIMULATOR
+#error The ads acceptance fixture requires an iOS Simulator.
+#endif
+        NSCAssert([NSBundle.mainBundle.bundleIdentifier isEqual:@"com.gerigonder.arcade.adsqa"], @"Isolated test bundle required");
+        UMPDebugSettings *debug = [[UMPDebugSettings alloc] init];
+        debug.geography = [NSProcessInfo.processInfo.arguments containsObject:@"--eea"] ? UMPDebugGeographyEEA : UMPDebugGeographyOther;
+        parameters.debugSettings = debug;
+        [info reset];
+#endif
+        [info requestConsentInfoUpdateWithParameters:parameters completionHandler:^(NSError *error) {
             if (self.stopped) return;
-            if (error || !presenter()) { [self consented:error]; return; }
-            [UMPConsentForm loadAndPresentIfRequiredFromViewController:presenter() completionHandler:^(NSError *failure) { [self consented:failure]; }];
+            if (error) { [self consented:error]; return; }
+            self.awaitingConsentForm = YES;
+            [self presentPendingConsent:0];
         }]; return;
     }
     if ([action isEqual:@"privacy"]) {
@@ -126,7 +182,8 @@ static UIViewController *presenter(void) {
         [GADRewardedAd loadWithAdUnitID:setting(@"VolleyRewarded") request:[self request] completionHandler:^(GADRewardedAd *ad, NSError *error) {
             if (self.rt != t || self.stopped) return;
             self.reward = ad; ad.fullScreenContentDelegate = self;
-            [self emit:ad ? "reward_loaded" : "reward_failed" token:t value:(int32_t)error.code];
+            adDiagnostic(ad ? "reward_loaded" : "reward_load_error", ad ? 0 : adError(error));
+            [self emit:ad ? "reward_loaded" : "reward_failed" token:t value:ad ? 0 : adError(error)];
         }]; return;
     }
     if ([action isEqual:@"load_inter"]) {
@@ -135,7 +192,8 @@ static UIViewController *presenter(void) {
         [GADInterstitialAd loadWithAdUnitID:setting(@"VolleyInterstitial") request:[self request] completionHandler:^(GADInterstitialAd *ad, NSError *error) {
             if (self.it != t || self.stopped) return;
             self.inter = ad; ad.fullScreenContentDelegate = self;
-            [self emit:ad ? "inter_loaded" : "inter_failed" token:t value:(int32_t)error.code];
+            adDiagnostic(ad ? "inter_loaded" : "inter_load_error", ad ? 0 : adError(error));
+            [self emit:ad ? "inter_loaded" : "inter_failed" token:t value:ad ? 0 : adError(error)];
         }]; return;
     }
     if ([action isEqual:@"show_reward"]) {
@@ -148,6 +206,7 @@ static UIViewController *presenter(void) {
 }
 - (void)bannerViewDidReceiveAd:(GADBannerView *)banner {
     if (banner != self.banner) return;
+    adDiagnostic("banner_loaded", 0);
     UIView *surface = banner.superview;
     if (!surface || !banner.window) { [self emit:"banner" token:self.bt value:0]; return; }
     [surface layoutIfNeeded];
@@ -157,7 +216,7 @@ static UIViewController *presenter(void) {
     [self emit:"banner" token:self.bt value:self.reserved];
 }
 - (void)bannerView:(GADBannerView *)banner didFailToReceiveAdWithError:(NSError *)error {
-    if (banner == self.banner) { int64_t t = self.bt; [self dropBanner]; [self emit:"banner" token:t value:0]; }
+    if (banner == self.banner) { adDiagnostic("banner_load_error",adError(error)); int64_t t = self.bt; [self dropBanner]; [self emit:"banner" token:t value:0]; }
 }
 - (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
     if (ad == self.reward) [self emit:"reward_shown" token:self.rt value:0];

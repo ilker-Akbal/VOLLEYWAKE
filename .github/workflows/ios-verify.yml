@@ -2,6 +2,10 @@ name: iOS Build Verification
 on:
   workflow_dispatch:
     inputs:
+      ads_only:
+        description: Verify the EEA consent form and three Google test ads on an isolated iOS Simulator
+        type: boolean
+        default: false
       store_gallery:
         description: Capture the English and Turkish App Store pages on native iPhone and iPad Simulators
         type: boolean
@@ -29,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main'
+    if: ${{ !inputs.ads_only && (github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main') }}
     runs-on: macos-26
     timeout-minutes: ${{ inputs.store_gallery && (inputs.gallery_ipad_only && 9 || 16) || 25 }}
     steps:
@@ -64,5 +68,27 @@ jobs:
         with:
           name: ios-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ios-verify-evidence/
+          if-no-files-found: ignore
+          retention-days: 1
+  ads:
+    if: inputs.ads_only && (github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main')
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
+        with:
+          ruby-version: '3.3'
+          bundler: '4.0.20'
+      - run: python3 tools/ios/ci/ads_qa/run.py
+        env:
+          IOS_UMP_QA_APP_ID: ${{ vars.IOS_UMP_QA_APP_ID }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ios-ads-qa
+          path: ${{ runner.temp }}/ads-qa-evidence/results.json
           if-no-files-found: ignore
           retention-days: 1
