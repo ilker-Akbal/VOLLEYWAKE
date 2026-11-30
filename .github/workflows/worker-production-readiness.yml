@@ -1,0 +1,133 @@
+name: Verify production checkout
+run-name: Verify Worker production checkout
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-11-release]
+    paths:
+      - .github/workflows/worker-production-readiness.yml
+
+permissions: {}
+
+concurrency:
+  group: volley-worker-production-readiness
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'ilker-Akbal/VOLLEYWAKE' && github.ref == 'refs/heads/phase-11-release' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify checkout and remove this run's temporary Firebase account
+        shell: bash
+        env:
+          IOS_FIREBASE_CONFIG_B64: ${{ secrets.IOS_FIREBASE_CONFIG_B64 }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import plistlib
+          import re
+          import signal
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          # No checkout, packages, Apple keys, purchases, or player-account inputs.
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, url):
+                  return None
+
+          client = urllib.request.build_opener(NoRedirect())
+
+          def mask(value):
+              if isinstance(value, str) and value:
+                  escaped = value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::add-mask::' + escaped, flush=True)
+
+          def interrupt(_signal, _frame):
+              raise InterruptedError()
+
+          def post(url, body, token=None):
+              headers = {'Content-Type': 'application/json'}
+              if token:
+                  headers['Authorization'] = 'Bearer ' + token
+              request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method='POST')
+              try:
+                  with client.open(request, timeout=20) as response:
+                      status = response.status
+                      raw = response.read(65537)
+                  if len(raw) > 65536:
+                      return status, {}
+                  parsed = json.loads(raw)
+                  return status, parsed if isinstance(parsed, dict) else {}
+              except urllib.error.HTTPError as error:
+                  status = error.code
+                  error.close()
+                  return status, {}
+
+          summary = {'firebase_signup_http': None, 'worker_http': None,
+                     'lane': None, 'checkoutAllowed': None, 'firebase_delete_http': None}
+          cleanup_token = ''
+          firebase = ''
+          ready = False
+          deleted = False
+          for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
+              signal.signal(sig, interrupt)
+          signal.alarm(100)
+          try:
+              encoded = ''.join(os.environ.get('IOS_FIREBASE_CONFIG_B64', '').split())
+              config = plistlib.loads(base64.b64decode(encoded, validate=True))
+              if config.get('PROJECT_ID') != 'volleywake':
+                  raise ValueError()
+              api_key = config.get('API_KEY', '')
+              mask(api_key)
+              if not isinstance(api_key, str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,160}', api_key):
+                  raise ValueError()
+              firebase = 'https://identitytoolkit.googleapis.com/v1/accounts:'
+              query = '?key=' + urllib.parse.quote(api_key, safe='')
+              summary['firebase_signup_http'], account = post(firebase + 'signUp' + query, {'returnSecureToken': True})
+              for field in ('idToken', 'refreshToken', 'localId'):
+                  mask(account.get(field))
+              token, uid = account.get('idToken'), account.get('localId')
+              if summary['firebase_signup_http'] != 200 or not isinstance(token, str) or not isinstance(uid, str) or not uid:
+                  raise ValueError()
+              payload = token.split('.')[1]
+              claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+              # Safety scope only; the Worker independently verifies the real Firebase signature.
+              if (claims.get('sub') != uid or claims.get('aud') != 'volleywake'
+                      or claims.get('iss') != 'https://securetoken.google.com/volleywake'
+                      or claims.get('firebase', {}).get('sign_in_provider') != 'anonymous'
+                      or account.get('email')):
+                  raise ValueError()
+              # This token can only come from the fresh anonymous signUp above.
+              cleanup_token = token
+              summary['worker_http'], result = post(
+                  'https://volleywake-store.ilkerakbal2.workers.dev/v1/store',
+                  {'kind': 'sync', 'lane': 'production'}, token)
+              summary['lane'] = 'production' if result.get('lane') == 'production' else None
+              allowed = result.get('checkoutAllowed')
+              summary['checkoutAllowed'] = allowed if type(allowed) is bool else None
+              ready = summary['worker_http'] == 200 and summary['lane'] == 'production' and allowed is True
+          except Exception:
+              # URLs, tokens, response bodies and exception details never enter public logs.
+              ready = False
+          finally:
+              signal.alarm(0)
+              if cleanup_token:
+                  try:
+                      signal.alarm(25)
+                      summary['firebase_delete_http'], _ = post(
+                          firebase + 'delete' + query, {'idToken': cleanup_token})
+                      deleted = summary['firebase_delete_http'] == 200
+                  except Exception:
+                      deleted = False
+                  finally:
+                      signal.alarm(0)
+              print(json.dumps(summary, separators=(',', ':')), flush=True)
+          sys.exit(0 if ready and deleted else 1)
+          PY
