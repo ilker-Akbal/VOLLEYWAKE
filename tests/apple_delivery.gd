@@ -3,8 +3,10 @@ extends SceneTree
 const StoreFixture := preload("res://tests/store_flow.gd")
 
 class Bridge extends StoreFixture.NativeFixture:
+	var last_command := ""
 	func userId() -> String: return "qa-delivery"
-	func command(_name: String) -> void: pass
+	func anonymous() -> bool: return true
+	func command(name_: String) -> void: last_command = name_
 
 var failures := 0
 var checks := 0
@@ -44,6 +46,8 @@ func exercise() -> void:
 	bridge.billing_event.emit("purchases",delivery)
 	await process_frame
 	check(store.receipts.size()==1 and billing.waiting.has(key),"duplicate StoreKit updates queue once")
+	account._change_login("switch_apple")
+	check(account.status=="settle_before_switch" and bridge.last_command!="switch_apple","unfinished purchase prevents switching UID")
 	for fault: Array in [
 		[HTTPRequest.RESULT_SUCCESS,503,"<html>1102 Worker exceeded resource limits</html>"],
 		[HTTPRequest.RESULT_SUCCESS,429,"quota exceeded"],
@@ -90,6 +94,15 @@ func exercise() -> void:
 	store.pending = {"kind":"sync","lane":"sandbox","owner":account.uid}
 	store._reply(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify(sync_reply).to_utf8_buffer())
 	check(approvals == ["",account.uid],"current environment accepts a fresh server authorization")
+	account._change_login("switch_google")
+	account._reply(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify({"lane":"sandbox","state":state}).to_utf8_buffer())
+	check(account.status=="link_guest_wallet" and account.uid==bridge.userId() and bridge.last_command!="switch_google","guest with purchased crystals keeps its UID")
+	var empty_state := {"revision":0,"grants":{},"paid":0,"owned":[]}
+	account._change_login("sign_out")
+	account._reply(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify({"lane":"sandbox","state":empty_state}).to_utf8_buffer())
+	check(account.pending.get("lane")=="production","both wallets must authorize a guest switch")
+	account._reply(HTTPRequest.RESULT_CANT_CONNECT,0,[],PackedByteArray())
+	check(account.status=="wallet_check_failed" and bridge.last_command!="sign_out" and ProfileStore.new(path).cloud_funds()==100,"offline ownership check keeps the verified server balance and session")
 	billing.free()
 	account.http.free()
 	account.free()

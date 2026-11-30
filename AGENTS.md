@@ -1,6 +1,6 @@
 # VOLLEYWAKE
 
-VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 14, TestFlight build 18, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
+VOLLEYWAKE Android ve iOS için tek parmakla oynanan çevrimdışı bir istasyon savunma oyunudur. Sürüm 1.0.0, Android versionCode 14, TestFlight build 20, ana paket kimliği `com.gerigonder.arcade`, iç proje adı `GeriGonder` ve profil yolu `user://profile.json`. İlk açılış sistem diline göre Türkçe veya İngilizcedir. Desteklenmeyen dillerde İngilizce açılır.
 
 ## Çalıştırma
 
@@ -37,7 +37,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\AndroidQA.ps1
 
 Misafir oyun çevrimdışı başlar, yerel otomatik kayıt sürer. Spark yapılandırmasında isteğe bağlı anonim, Google veya Apple kimliğiyle yalnız sahibine açık Firestore kariyer yedeği vardır. Yıldız, krediyle alınan donanım ve kalıcı yükseltmeler öğe bazında birleşir. İstemcinin yazdığı `sparkProgress` belgesinden bakiye, ücretli hak veya makbuz içe aktarmayın. Oyun kotadan ve bağlantıdan bağımsız çalışır. Kalıcı ürün geri yüklemesi mağazanın kriptografik doğrulamasını gerektirir. Yeni ticari işlemler için güvenilir sunucu koşulu korunur. iOS işlem hizmeti Workers Free ve iki AB D1 veritabanını kullanır. Sandbox checkout için sunucunun onayı ve StoreKit’in doğruladığı sandbox ortamı gerekir. Android’de `cloud_transactions` kapalıdır. Sekiz SKU ile sandbox cüzdan ayrımı sürer. [Hesap ve veri işlemleri](docs/ACCOUNTS_RELEASE_TR.md)
 
-Araştırma paketinde reklam ve Billing SDK’sı bulunmaz. Test varyantı UMP izni ve uygun yüzey sonrasında resmî demo reklamları kullanır. Üç uygun doğal bitişte bir interstitial fırsatı vardır. Tam ekranlar arasında en az 120 saniye geçer. Savaş banner’ı varsayılan kapalıdır. Geçerli `remove_ads` hakkı banner ve interstitial yüklemelerini durdurur. iOS build 17 yayıncı reklam birimlerini UMP sonrasında kullanır. Üretim checkout’u kapalıdır.
+Araştırma paketinde reklam ve Billing SDK’sı bulunmaz. Test varyantı UMP izni ve uygun yüzey sonrasında resmî demo reklamları kullanır. Üç uygun doğal bitişte bir interstitial fırsatı vardır. Tam ekranlar arasında en az 120 saniye geçer. Savaş banner’ı varsayılan kapalıdır. Geçerli `remove_ads` hakkı banner ve interstitial yüklemelerini durdurur. iOS build 20 yayıncı reklam birimlerini UMP sonrasında kullanır. Uygun gönüllü reklam iOS’ta dört kristal verir. Üretim checkout’u sunucuda kapalıdır. [iPhone kabulü](docs/BUILD_20_DEVICE_ACCEPTANCE_TR.md)
 
 ## Kabul ve Git
 

@@ -2,7 +2,7 @@
 
 ## Build 19 cihaz sonucu
 
-Yayıncı iPhone 12’de 100 Sandbox kristali alıp yeniden açtı ve tek teslimi doğruladı. Remove Ads geri yükleme, uçak modunda savaş ve yerel kaydın yeniden açılması geçti. Apple ve Google sağlayıcı pencerelerinin açıldığını, girişlerin başarıyla tamamlanmadığını bildirdi. Misafir girişi de başarısız bildirildi. Cihaz hata kodu henüz yok. Ödüllü reklam doğrulanamadı. Test sırasında Remove Ads etkindi ve izin ekranı gözlenmedi.
+Yayıncı iPhone 12’de 100 Sandbox kristali alıp yeniden açtı ve tek teslimi doğruladı. Remove Ads geri yükleme, uçak modunda savaş ve yerel kaydın yeniden açılması geçti. Apple ve Google girişlerini başarısız bildirdi. Girişe dokununca sağlayıcı penceresinin açıldığını belirtti. Misafir girişi de başarısız bildirildi. Cihaz hata kodu henüz yok. Ödüllü reklam doğrulanamadı. Test sırasında Remove Ads etkindi ve izin ekranı gözlenmedi.
 
 İmzalı IPA’da reklam kodu etkin. AdMob uygulama kimliği ve üç ayrı iOS birimi yayıncı ayarlarıyla eşleşti. Google Mobile Ads 13.13.0 ve UMP 3.1.0 pakette. `VolleyUsesTracking=false`. Uygulama ATT izni istemiyor. UMP’nin ekran göstermesi, bölgeye ve var olan izin durumuna bağlı. AdMob’un canlı talep ve mağaza inceleme durumu bu cihaz gözleminden belirlenemiyor.
 
@@ -28,3 +28,15 @@ iPhone 17 Pro, iOS 26.2 Simulator üzerinde yalnız QA uygulaması Google’ın 
 4. Normal bölgede UMP her açılışta görünmez. Gizlilik seçenekleri gereken bölgede Ayarlar → Hakkında bölümünü kontrol edin. ATT bu yayın yapılandırmasında kapalıdır. Uçak modunda bir savaş oynayıp yerel kaydı yeniden açın.
 
 Kanıt dizini `build/release/app-review-1.0.0/`. İmzalı paket ayrıntıları `build19-native-services.json`, Firebase denetimleri `auth-provider-configuration.json` ve `signed-ios-firebase-probe.json`, test reklamlarının gerçek geri çağrıları `ios-test-ads.json`, oyun testleri `build20-regressions/results.json` içindedir.
+
+Aynı kodla Windows Godot 4.7.2 altında reklam yerleşimi 36/36, cihaz regresyonları 194/194, yayın öncesi kontroller 164/164, mağaza akışı 56/56 ve dil doğrulamaları 2499/2499 geçti. İki cüzdan testi kesintiden sonra yeniden teslimi ve hakların ortam ayrımını doğruladı. Gerçek Firebase Auth ve Firestore emülatörleriyle iki cihazın kariyer birleşimi, cüzdan ayrımı, kota ve sahiplik testi de geçti.
+
+İki ayrı iOS XCTest sürecinde gerçek Firebase Auth SDK, Google Sign-In SDK ve yalıtılmış Auth emülatörü kullanıldı. İlk test misafir isteklerini, Apple/Google bağlamayı ve başka UID ile çakışmayı doğruladı (3,609 s). İkinci süreç ilk Keychain bildirimi gelmeden misafir isteyip aynı bağlı oturuma geri döndü, belirteci yeniledi ve çıkış yaptı (0,269 s). Her iki test geçti. Emülatörün sağlayıcı kimlik belgeleri fiziksel Apple veya Google oturum açma sonucu değildir. [Yerel SDK hesap testleri](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46482849290)
+
+## İmzalı teslim
+
+GitHub Actions, kaynak `0060e0fa3e66104e373916f66d6750d1e95747bb` üzerinden 1.0.0 (20) arşivini imzaladı. Apple yüklemeyi kabul etti. Yerel `VOLLEYWAKE-1.0.0-20.ipa` dosyası ve imzalama kaydı aynı SHA-256 özetini taşıyor, `6c1b13b2e1a25e5b09cb37d3b2215847003ae65d07bfb7b875d64f1b6b2e55ff`. Build 19 ile aynı yayıncı reklam birimleri, URL şeması, Sign in with Apple yetkisi ve 20 gizlilik manifesti doğrulandı. Test reklamı hedefi ve zorlanmış UMP coğrafyası imzalı IPA’ya girmedi. [İmzalama ve TestFlight yüklemesi](https://github.com/ilker-Akbal/VOLLEYWAKE/actions/runs/46483700485)
+
+Apple, build 20 kaydını `VALID` ve iç testi `IN_BETA_TESTING` olarak döndürdü. Sürüm kaydında build 19 seçili, yayın elle, uygulama `PREPARE_FOR_SUBMISSION` ve sekiz IAP `READY_TO_SUBMIT`. Hesap sahibinin talebiyle inceleme başvurusu bekliyor. Build 20’nin fiziksel iPhone 12 sonucu bekleniyor. Apple’ın tek yükleme uyarısı (90725), Nisan 2027’de başlayacak iOS 27 SDK koşuluyla ilgili.
+
+`VOLLEYWAKE Internal` grubunun build listesinde 20 numarası doğrulandı. Türkçe ve İngilizce “What to Test” notları TestFlight’a kaydedildi ve Apple’dan geri okunarak içerikleri karşılaştırıldı.
