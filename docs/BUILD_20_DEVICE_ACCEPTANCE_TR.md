@@ -4,7 +4,9 @@
 
 Yayıncı iPhone 12’de 100 Sandbox kristali alıp yeniden açtı ve tek teslimi doğruladı. Remove Ads geri yükleme, uçak modunda savaş ve yerel kaydın yeniden açılması geçti. Apple ve Google girişlerini başarısız bildirdi. Girişe dokununca sağlayıcı penceresinin açıldığını belirtti. Misafir girişi de başarısız bildirildi. Cihaz hata kodu henüz yok. Ödüllü reklam doğrulanamadı. Test sırasında Remove Ads etkindi ve izin ekranı gözlenmedi.
 
-İmzalı IPA’da reklam kodu etkin. AdMob uygulama kimliği ve üç ayrı iOS birimi yayıncı ayarlarıyla eşleşti. Google Mobile Ads 13.13.0 ve UMP 3.1.0 pakette. `VolleyUsesTracking=false`. Uygulama ATT izni istemiyor. UMP’nin ekran göstermesi, bölgeye ve var olan izin durumuna bağlı. AdMob’un canlı talep ve mağaza inceleme durumu bu cihaz gözleminden belirlenemiyor.
+İmzalı IPA’da reklam kodu etkin. AdMob uygulama kimliği ve üç ayrı iOS birimi yayıncı ayarlarıyla eşleşti. Google Mobile Ads 13.13.0 ve UMP 3.1.0 pakette. `VolleyUsesTracking=false`. Uygulama ATT izni istemiyor. UMP’nin ekran göstermesi, bölgeye ve var olan izin durumuna bağlı.
+
+30 Kasım’da AdMob panelinde VOLLEYWAKE iOS için üç etkin reklam birimi, “İnceleme gerekli” ve “Sınırlı reklam sunumu” görüldü. Panel, sınırın kaldırılması için mağaza bağlantısını istiyor. Uyumlulaştırmada yalnız AdMob’un varsayılan grubu var. Remove Ads, banner’ı ve geçiş reklamını durduruyor. İsteğe bağlı reklam için uygun sonuç ekranı, UMP izni ve SDK’dan dolu reklam gerekiyor. Build 19 cihaz testinde bu son isteğin sonucunu gösteren bir kod alınmadı. [AdMob uygulamaları](https://admob.google.com/v2/apps/list)
 
 Firebase iOS istemcisi, uygulamanın bundle kimliği, geri dönüş URL şeması, Godot’un URL temsilcileri ve imzalı çalıştırılabilirin Sign in with Apple yetkisi denetlendi. Projedeki Apple ve Google sağlayıcıları ile anonim oturum etkin. IPA’nın Firebase yapılandırmasıyla açılan geçici misafir için kayıt, kimlik sorgusu ve belirteç yenileme HTTP 200 verdi. UID aynı kaldı, test hesabı silindi. Bu deneme sunucu yolunu doğruluyor. Fiziksel telefondaki sağlayıcı dönüşünün sonucunu ölçmüyor.
 
@@ -39,4 +41,4 @@ GitHub Actions, kaynak `0060e0fa3e66104e373916f66d6750d1e95747bb` üzerinden 1.0
 
 Apple, build 20 kaydını `VALID` ve iç testi `IN_BETA_TESTING` olarak döndürdü. Sürüm kaydında build 19 seçili, yayın elle, uygulama `PREPARE_FOR_SUBMISSION` ve sekiz IAP `READY_TO_SUBMIT`. Hesap sahibinin talebiyle inceleme başvurusu bekliyor. Build 20’nin fiziksel iPhone 12 sonucu bekleniyor. Apple’ın tek yükleme uyarısı (90725), Nisan 2027’de başlayacak iOS 27 SDK koşuluyla ilgili.
 
-`VOLLEYWAKE Internal` grubunun build listesinde 20 numarası doğrulandı. Türkçe ve İngilizce “What to Test” notları TestFlight’a kaydedildi ve Apple’dan geri okunarak içerikleri karşılaştırıldı.
+`VOLLEYWAKE Internal` grubunun build listesinde 20 numarası doğrulandı. Türkçe ve İngilizce “What to Test” notları TestFlight’a kaydedildi ve Apple’dan geri okunarak içerikleri karşılaştırıldı. Yayıncı build 20’nin iPhone 12 kabulünü daha sonra yapacağını bildirdi.

@@ -24,7 +24,11 @@ Yerel kanıt dizini `build/release/app-review-1.0.0/`. `signed-build19.json`, `s
 
 ## Mağaza beyanlarının durumu
 
-App Store Connect'te 1.0.0 sürümü için seçili build 19 ve yayın türü `MANUAL`. 30 Kasım tarihli API okumasında başvuru durumu `PREPARE_FOR_SUBMISSION`. App Privacy cevapları ve kişisel DSA doğrulaması herkese açık App Store Connect API şemasında bulunmuyor. Bu iki konu yayıncı panelinden teyit gerektiriyor. İmzalı SDK’larda görülen 15 benzersiz veri kategorisinin kaynağı ve kullanım amacı `privacy-manifest-matrix.csv` dosyasında kayıtlı.
+App Store Connect’te 1.0.0 sürümü için build 19 seçili ve yayın türü `MANUAL`. 30 Kasım tarihli API okumasında sürüm `PREPARE_FOR_SUBMISSION` durumundaydı. İç test grubu ayrıca build 20’ye erişebiliyor. [Build 20 ve fiziksel cihaz kabulü](BUILD_20_DEVICE_ACCEPTANCE_TR.md)
+
+App Privacy panelinde imzalı SDK’larla eşleşen 15 veri türü var. On dördünün amaç ve bağlantı yanıtları kayıtlı. Son tür olan Device ID için üçüncü taraf reklam, analiz ve kullanıcıyla bağlantı yanıtları forma girildi. Apple son takip sorusuna yanıt verilmeden kaydetmeye izin vermiyor. `Save` ve `Publish` düğmeleri devre dışı. Bu üç seçim henüz Apple’a kaydedilmiş sayılmıyor. Alıcıların kimlik kullanımına ilişkin kanıtlar veri envanterinde, arşivin alan ve amaçları `privacy-manifest-matrix.csv` içinde. [Teknik inceleme](PRIVACY_DATA_INVENTORY.md) · [App Privacy paneli](https://appstoreconnect.apple.com/apps/6840165728/distribution/privacy)
+
+Apple Business panelinde Free Apps Agreement ve Paid Apps Agreement etkin. AB için `Complete Compliance Requirements` bildirimi açık. Emirhan Keser’in kendi trader/non-trader statüsünü bildirmesi ve Apple isterse doğrulama belgelerini sunması gerekiyor. [Apple Business](https://appstoreconnect.apple.com/business)
 
 ## Mağaza galerileri
 
