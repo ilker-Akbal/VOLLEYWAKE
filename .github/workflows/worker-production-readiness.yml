@@ -53,7 +53,10 @@ jobs:
               raise InterruptedError()
 
           def post(url, body, token=None):
-              headers = {'Content-Type': 'application/json'}
+              # Cloudflare's documented workers.dev requirement: identify this
+              # application truthfully instead of urllib's default user agent.
+              headers = {'Content-Type': 'application/json',
+                         'User-Agent': 'VOLLEYWAKE-Release-Check/1.0 (+https://github.com/ilker-Akbal/VOLLEYWAKE)'}
               if token:
                   headers['Authorization'] = 'Bearer ' + token
               request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method='POST')
