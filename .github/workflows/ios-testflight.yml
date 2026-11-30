@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      ads_att:
+        description: Request iOS tracking permission before allowing identifier-based ad measurement
+        required: false
+        type: boolean
+        default: false
       short_archive:
         description: Limit the standard macOS signing job to 11 minutes when its engine cache is available
         type: boolean
@@ -68,6 +73,7 @@ jobs:
       - name: Sign, archive, audit, export IPA and upload to TestFlight
         env:
           APP_STORE_CANDIDATE: ${{ inputs.app_store_candidate }}
+          ADS_ATT: ${{ inputs.ads_att }}
           BUILD_NUMBER: ${{ inputs.build_number }}
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
           IOS_FIREBASE_CONFIG_B64: ${{ secrets.IOS_FIREBASE_CONFIG_B64 }}
