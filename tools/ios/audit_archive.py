@@ -95,7 +95,10 @@ def audit(archive, config, packages, *, signed=True):
             for r in manifest["NSPrivacyAccessedAPITypes"]
         }
 
-    require(reasons(actual) == reasons(expected), "Unexpected first-party API reasons")
+    expected_reasons = reasons(expected)
+    if config["enable_ads"]:
+        expected_reasons["NSPrivacyAccessedAPICategoryUserDefaults"] = {"CA92.1"}
+    require(reasons(actual) == expected_reasons, "Unexpected first-party API reasons")
     require(
         actual["NSPrivacyTracking"] == config["uses_tracking"],
         "Tracking declaration mismatch",
@@ -123,6 +126,17 @@ def audit(archive, config, packages, *, signed=True):
                     ["codesign", "--verify", "--strict", str(vendor)], check=True
                 )
     if config["enable_ads"]:
+        if config["uses_tracking"]:
+            mobile_ads = [
+                read_plist(app / name) for name in manifests
+                if "googlemobileads" in name.lower()
+            ]
+            require(any(
+                item.get("NSPrivacyCollectedDataType") == "NSPrivacyCollectedDataTypeDeviceID"
+                and item.get("NSPrivacyCollectedDataTypeTracking") is True
+                for manifest in mobile_ads
+                for item in manifest.get("NSPrivacyCollectedDataTypes", [])
+            ), "Signed Google Mobile Ads manifest must declare Device ID tracking")
         require(
             info.get("GADApplicationIdentifier") == ad_units["app_id"],
             "Wrong AdMob application",
@@ -146,6 +160,8 @@ def audit(archive, config, packages, *, signed=True):
                 "sdk": info["DTSDKName"],
                 "signed": signed,
                 "privacy_manifests": manifests,
+                "att_usage_description": bool(info.get("NSUserTrackingUsageDescription")),
+                "tracking_domains": actual["NSPrivacyTrackingDomains"],
             },
             indent=2,
         )
