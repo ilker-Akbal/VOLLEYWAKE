@@ -1,5 +1,6 @@
 """Capture the actual game at the native pixel size of each App Store display family."""
 import json
+import os
 import plistlib
 import struct
 import subprocess
@@ -77,6 +78,44 @@ def observe_test_ads(uid, original, bundle, dest):
     print("Simulator ad SDK observations:", report, flush=True)
 
 
+def system_banner(bmp):
+    # Sample the upper centre where iOS presents system notifications. The game's
+    # dark HUD has sparse text there. This copy is for analysis only.
+    data = bmp.read_bytes()
+    offset, = struct.unpack_from("<I", data, 10)
+    width, height = struct.unpack_from("<ii", data, 18)
+    bits, = struct.unpack_from("<H", data, 28)
+    if data[:2] != b"BM" or bits not in (24, 32) or width <= 0 or height == 0:
+        raise ValueError("Unsupported sips bitmap")
+    stride = ((width * bits + 31) // 32) * 4
+    neutral = count = 0
+    for y in range(max(1, int(abs(height) * .065))):
+        row = offset + (height - 1 - y if height > 0 else y) * stride
+        for x in range(int(width * .2), int(width * .8)):
+            point = row + x * (bits // 8)
+            rgb = data[point:point + 3]
+            neutral += min(rgb) > 110 and max(rgb) - min(rgb) < 24
+            count += 1
+    return neutral / count > .20
+
+
+def photograph(uid, shot):
+    until = time.monotonic() + 25
+    probe = shot.with_suffix(".bmp")
+    try:
+        while True:
+            sim("io", uid, "screenshot", shot)
+            subprocess.run(["sips", "-Z", "256", "-s", "format", "bmp", shot, "--out", probe],
+                           stdout=subprocess.DEVNULL, check=True, timeout=8)
+            if not system_banner(probe):
+                return
+            if time.monotonic() >= until:
+                raise RuntimeError("System notification still covers " + shot.name)
+            time.sleep(2)
+    finally:
+        probe.unlink(missing_ok=True)
+
+
 def capture_gallery(folder, bundle, evidence):
     if bundle != "com.gerigonder.arcade.verification":
         raise ValueError("Gallery requires the isolated Simulator application")
@@ -89,7 +128,10 @@ def capture_gallery(folder, bundle, evidence):
     dest = evidence / "store-gallery"
     dest.mkdir(exist_ok=True)
     results = []
+    ipad_only = os.environ.get("VOLLEY_GALLERY_IPAD_ONLY") == "true"
     for family, names in MODELS.items():
+        if ipad_only and family != "ipad":
+            continue
         device = next((d for name in names for d in devices if d.get("isAvailable") and d["name"] == name), None)
         if not device:
             raise ValueError(f"No supported {family} in iOS 26.2: {[d['name'] for d in devices]}")
@@ -105,7 +147,7 @@ def capture_gallery(folder, bundle, evidence):
             sim("launch", uid, bundle, "--", "--volley-gallery", timeout=75)
             data = Path(sim("get_app_container", uid, bundle, "data")) / "tmp/volley-gallery"
             data.mkdir(exist_ok=True)
-            for locale in ["en", "tr"]:
+            for locale in (["en"] if ipad_only else ["en", "tr"]):
                 for scene in ["battle", "hangar", "map"]:
                     value = f"{locale}/{scene}"
                     temp = data / "next"
@@ -122,7 +164,7 @@ def capture_gallery(folder, bundle, evidence):
                         raise TimeoutError(f"No rendered {device['name']} {value}")
                     filename = f"{family}-{locale}-{scene}.png"
                     shot = dest / filename
-                    sim("io", uid, "screenshot", shot)
+                    photograph(uid, shot)
                     with shot.open("rb") as image:
                         header = image.read(24)
                     size = struct.unpack(">II", header[16:])

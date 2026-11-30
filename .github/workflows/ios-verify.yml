@@ -6,6 +6,10 @@ on:
         description: Capture the English and Turkish App Store pages on native iPhone and iPad Simulators
         type: boolean
         default: false
+      gallery_ipad_only:
+        description: With store_gallery, recapture the English 13-inch iPad pages only
+        type: boolean
+        default: false
       review_only:
         description: Capture the eight in-game product pages on iOS Simulator only
         type: boolean
@@ -27,7 +31,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/phase-11-release' || github.ref == 'refs/heads/main'
     runs-on: macos-26
-    timeout-minutes: ${{ inputs.store_gallery && 16 || 25 }}
+    timeout-minutes: ${{ inputs.store_gallery && (inputs.gallery_ipad_only && 9 || 16) || 25 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -44,6 +48,7 @@ jobs:
       - name: Build and inspect the Simulator and unsigned device apps
         if: ${{ !inputs.store_only && !inputs.accounts_only }}
         env:
+          VOLLEY_GALLERY_IPAD_ONLY: ${{ inputs.gallery_ipad_only }}
           VOLLEY_STORE_GALLERY: ${{ inputs.store_gallery }}
           VOLLEY_REVIEW_ONLY: ${{ inputs.review_only }}
         run: python tools/ios/ci/verify.py
