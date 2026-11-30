@@ -201,7 +201,7 @@ func result(view: GameOverlay) -> void:
 	if host._ad_result():
 		if host.ads.ready_for(run.run_id):
 			button("watch_reward",host.tr(&"watch_reward")%host.ads.amount,Rect2(55,y,832,115),host.send.bind(&"watch_reward"))
-		else: label(host.tr("ad_credited")%[host.ads.credited,host.profile.data.crystals] if host.ads.message=="ad_credited" else host.tr("ad_unavailable"),55,y,832,115,34,Ink.MUTED)
+		else: label(host.tr("ad_credited")%[host.ads.credited,host.profile.data.crystals] if host.ads.message=="ad_credited" else host.tr(host.ads.offer_status()),55,y,832,115,34,Ink.MUTED)
 		y+=140
 	if career: button("NextBattle",host.tr("next_battle") if host.profile.data.cleared<Career.count() else host.tr("map"),Rect2(55,y,832,125),host.send.bind(&"next_battle"),true)
 	else: button("run_again",host.tr("run_again"),Rect2(55,y,832,125),host.send.bind(&"run_again"),true)

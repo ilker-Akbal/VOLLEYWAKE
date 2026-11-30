@@ -75,6 +75,21 @@ func exercise() -> void:
 	store._reply(HTTPRequest.RESULT_SUCCESS,200,[],ack)
 	var reopened := ProfileStore.new(path)
 	check(reopened.crystal_balance()==100 and reopened.data.commerce.entries.size()==1,"redelivery after finish remains exactly once")
+	# A fresh sync authorizes only its own environment while the checkout is pending.
+	var approvals: Array[String] = []
+	store.checkout_ready.connect(func(owner: String, _token: String) -> void: approvals.append(owner))
+	var sync_reply := {"state":{"revision":0,"paid":0,"grants":{},"owned":[]},"lane":"production",
+		"appAccountToken":"12345678-1234-8234-9234-123456789012","checkoutAllowed":true}
+	store.checkout()
+	store.pending = {"kind":"sync","lane":"production","owner":account.uid}
+	store._reply(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify(sync_reply).to_utf8_buffer())
+	check(approvals == [""] and store.checkout_until == 0,"late approval for another environment cancels checkout")
+	sync_reply.lane = "sandbox"
+	sync_reply.state = state
+	store.checkout()
+	store.pending = {"kind":"sync","lane":"sandbox","owner":account.uid}
+	store._reply(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify(sync_reply).to_utf8_buffer())
+	check(approvals == ["",account.uid],"current environment accepts a fresh server authorization")
 	billing.free()
 	account.http.free()
 	account.free()

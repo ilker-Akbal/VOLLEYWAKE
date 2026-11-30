@@ -17,6 +17,9 @@ var busy := false
 var confirm := ""
 var providers := PackedStringArray()
 var auth_action := ""
+var auth_diagnostic := ""
+var queued_provider := ""
+var queued_owner := ""
 var conflict_provider := ""
 var prior_owner := ""
 var backup_status := "backup_waiting"
@@ -71,6 +74,11 @@ func schedule() -> void:
 	wait_time = 60.0 if backup_enabled else 0.5
 
 func _process(delta: float) -> void:
+	if not busy and not queued_provider.is_empty():
+		var next := queued_provider
+		queued_provider = ""
+		if bridge and queued_owner == uid and uid == str(bridge.call("userId")): action(next)
+		return
 	if busy or bridge == null or uid.is_empty() or not needs_sync: return
 	wait_time -= delta
 	if wait_time <= 0:
@@ -97,6 +105,7 @@ func last_sync() -> int:
 
 func _native(action_name: String) -> void:
 	auth_action = action_name
+	auth_diagnostic = ""
 	busy = true
 	bridge.call("command",action_name)
 	changed.emit()
@@ -122,8 +131,16 @@ func _identity_changed() -> void:
 	if live.is_empty(): _event("signed_out","")
 	else: _event("signed_in",live)
 
+func waits_for_backup(key: String) -> bool:
+	return busy and queued_provider.is_empty() and key in ["apple","google","guest_backup"] and pending.get("kind") in ["backup_get","backup_put"]
+
 func action(key: String) -> void:
-	if busy: return
+	if busy:
+		if waits_for_backup(key):
+			queued_provider = key
+			queued_owner = uid
+			changed.emit()
+		return
 	confirm = ""
 	if key == "cancel_account":
 		conflict_provider = ""
@@ -227,6 +244,17 @@ func verify_purchase(platform: String,row: Dictionary) -> void:
 func _event(kind: String,value: String) -> void:
 	match kind:
 		"identity_changed": _identity_changed()
+		"guest_ready":
+			# A checkout can request a guest while a provider is being linked.
+			# Only the provider's verified completion can finish that login.
+			if auth_action in ["","guest"]: _event("signed_in",value)
+		"guest_error":
+			if store_service: store_service.cancel_checkout()
+			if auth_action=="guest": _event("error","account_unavailable")
+		"auth_diagnostic":
+			var fields := value.split(" ",false)
+			if fields.size()==2 and fields[0] in ["FIREBASE","GOOGLE","APPLE","NETWORK","NATIVE","CONFIG","CREDENTIAL","PRESENTER","IDENTITY"] and fields[1].length()<=10 and fields[1].is_valid_int():
+				if not auth_action.is_empty(): auth_diagnostic = value
 		"provider_conflict":
 			busy = false
 			auth_action = ""
@@ -282,6 +310,8 @@ func _event(kind: String,value: String) -> void:
 			else: _status("account_local_save")
 		"deleted","signed_out":
 			auth_action = ""
+			auth_diagnostic = ""
+			queued_provider = ""
 			providers.clear()
 			backup_status = "backup_waiting"
 			if store_service:

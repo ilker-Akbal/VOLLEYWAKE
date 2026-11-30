@@ -5,6 +5,7 @@ import Security
 import FirebaseCore
 import FirebaseAuth
 import GoogleSignIn
+import OSLog
 
 typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer<CChar>?) -> Void
 
@@ -17,10 +18,19 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     var expectedUID: String?
     var provider = ""
     var listener: NSObjectProtocol?
+    private var identityReady = false
+    private var identityWaiters = [CheckedContinuation<Void, Never>]()
+    private var guestRequest: Task<Void, Error>?
+    private var authorizing = false
+    private let log = Logger(subsystem: "com.gerigonder.arcade", category: "Account")
     func observe() {
         guard listener == nil else { return }
         listener = Auth.auth().addStateDidChangeListener { _, user in
             Task { @MainActor in
+                self.identityReady = true
+                let waiting = self.identityWaiters
+                self.identityWaiters.removeAll()
+                for waiter in waiting { waiter.resume() }
                 self.emit("identity_changed")
                 if let user {
                     try? await user.reload()
@@ -32,7 +42,11 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     var deletingUID: String?
     var controller: ASAuthorizationController?
     var window: UIWindow? {
-        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first(where: \.isKeyWindow)
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for state in [UIScene.ActivationState.foregroundActive, .foregroundInactive] {
+            if let key = scenes.filter({ $0.activationState == state }).flatMap(\.windows).first(where: \.isKeyWindow) { return key }
+        }
+        return nil
     }
     override init() {
         super.init()
@@ -44,18 +58,44 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
             _ = delegate.perform(NSSelectorFromString("addService:"),with:self)
         }
     }
+    private func handleGoogleURL(_ url: URL) -> Bool {
+        let handled = GIDSignIn.sharedInstance.handle(url)
+        if let client = GIDSignIn.sharedInstance.configuration?.clientID,
+           url.scheme == client.components(separatedBy: ".").reversed().joined(separator: ".") {
+            log.notice("Google callback handled \(handled, privacy: .public)")
+        }
+        return handled
+    }
     @objc(scene:openURLContexts:) func scene(_ scene:UIScene, open contexts:Set<UIOpenURLContext>) {
-        for context in contexts { _ = GIDSignIn.sharedInstance.handle(context.url) }
+        for context in contexts { _ = handleGoogleURL(context.url) }
+    }
+    @objc(scene:willConnectToSession:options:) func scene(_ scene: UIScene, willConnect session: UISceneSession, options: UIScene.ConnectionOptions) {
+        for context in options.urlContexts { _ = handleGoogleURL(context.url) }
     }
     @objc(application:openURL:options:) func application(_ app:UIApplication, open url:URL, options:[UIApplication.OpenURLOptionsKey:Any]) -> Bool {
-        GIDSignIn.sharedInstance.handle(url)
+        handleGoogleURL(url)
     }
     func emit(_ kind:String,_ value:String="") { kind.withCString { k in value.withCString { callback?(k,$0) } } }
-    func failure(_ error:Error) {
+    private func diagnostic(_ family: String, _ code: Int) {
+        // Only internal labels and numeric SDK codes reach the local log or the game.
+        log.notice("Account result \(family, privacy: .public) \(code, privacy: .public)")
+        emit("auth_diagnostic", "\(family) \(code)")
+    }
+    func failure(_ error:Error, guest: Bool = false) {
         let failure = error as NSError
-        if [17012,17025,17007].contains(failure.code), !deleting, !switching {
+        let family: String
+        switch failure.domain {
+        case "FIRAuthErrorDomain": family = "FIREBASE"
+        case kGIDSignInErrorDomain: family = "GOOGLE"
+        case ASAuthorizationError.errorDomain: family = "APPLE"
+        case NSURLErrorDomain: family = "NETWORK"
+        default: family = "NATIVE"
+        }
+        diagnostic(family, failure.code)
+        if guest { emit("guest_error"); return }
+        if family == "FIREBASE", [17012,17025,17007].contains(failure.code), !deleting, !switching {
             emit("provider_conflict",provider)
-        } else if failure.domain == kGIDSignInErrorDomain && failure.code == -5 {
+        } else if (family == "GOOGLE" && failure.code == -5) || (family == "APPLE" && failure.code == ASAuthorizationError.canceled.rawValue) {
             emit("error","account_cancelled")
         } else {
             emit("error","account_unavailable")
@@ -68,7 +108,7 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
     }
     func finish(_ credential:AuthCredential,code:String?=nil) async throws {
         let auth=Auth.auth()
-        guard auth.currentUser?.uid == expectedUID else { emit("error","account_conflict"); return }
+        guard auth.currentUser?.uid == expectedUID else { diagnostic("IDENTITY", 1); emit("error","account_conflict"); return }
         if deleting, let user=auth.currentUser {
             _ = try await user.reauthenticate(with:credential)
             if let code { try await auth.revokeToken(withAuthorizationCode:code) }
@@ -82,23 +122,32 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
             } else {
                 result = try await current.link(with: credential).user
             }
-            guard result.uid == expectedUID else { emit("error","account_conflict"); return }
+            guard result.uid == expectedUID else { diagnostic("IDENTITY", 2); emit("error","account_conflict"); return }
         } else {
             result = try await auth.signIn(with: credential).user
         }
-        try await result.reload()
+        // Linking has already committed. Only fetch fresh data if the returned
+        // provider list is incomplete. An offline retry must not undo a valid link.
+        if !result.providerData.contains(where: { $0.providerID == credential.provider }) {
+            try await result.reload()
+        }
         guard let active = auth.currentUser, active.uid == result.uid, !active.isAnonymous,
               active.providerData.contains(where: { $0.providerID == credential.provider }) else {
-            emit("error","account_unavailable"); return
+            diagnostic("IDENTITY", 3); emit("error","account_unavailable"); return
         }
+        log.notice("Firebase provider confirmed for the active account")
         emit("signed_in",active.uid)
     }
     func action(_ name:String) async {
-        guard FirebaseApp.app() != nil else { emit("error","account_unavailable"); return }
+        guard FirebaseApp.app() != nil else { diagnostic("CONFIG", 1); emit("error","account_unavailable"); return }
         let auth=Auth.auth()
+        observe()
+        if name == "observe" { return }
+        if !identityReady {
+            await withCheckedContinuation { identityWaiters.append($0) }
+        }
         do {
             switch name {
-            case "observe": observe()
             case "store_ticket":
                 guard let user = auth.currentUser else { emit("store_error"); return }
                 do { emit("store_ticket", try await user.getIDToken(forcingRefresh: deletingUID == user.uid)) }
@@ -115,10 +164,21 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
                 GIDSignIn.sharedInstance.signOut()
                 emit("deleted")
             case "guest":
-                if let user=auth.currentUser { emit("signed_in",user.uid) }
-                else { let r=try await auth.signInAnonymously(); emit("signed_in",r.user.uid) }
+                if auth.currentUser == nil {
+                    guard !authorizing else { return }
+                    if let pending = guestRequest { try await pending.value }
+                    else {
+                        let pending = Task { @MainActor in _ = try await auth.signInAnonymously() }
+                        guestRequest = pending
+                        defer { guestRequest = nil }
+                        try await pending.value
+                    }
+                }
+                if let user = auth.currentUser { emit("guest_ready", user.uid) }
             default:
                 guard ["delete","apple","google","switch_apple","switch_google"].contains(name) else { return }
+                guard !authorizing else { return }
+                if let pending = guestRequest { try await pending.value }
                 deleting = name == "delete"
                 switching = name.hasPrefix("switch_")
                 expectedUID = auth.currentUser?.uid
@@ -126,36 +186,46 @@ typealias AccountCallback = @convention(c) (UnsafePointer<CChar>?, UnsafePointer
                 if deleting, let user=auth.currentUser, user.isAnonymous { try await finishDeletion(user); return }
                 if provider == "apple" || (deleting && auth.currentUser?.providerData.contains(where:{$0.providerID=="apple.com"}) == true) {
                     var bytes=[UInt8](repeating:0,count:32)
-                    guard SecRandomCopyBytes(kSecRandomDefault,bytes.count,&bytes)==errSecSuccess, window != nil else { emit("error","account_unavailable"); return }
+                    guard window != nil else { diagnostic("PRESENTER", 1); emit("error","account_unavailable"); return }
+                    guard SecRandomCopyBytes(kSecRandomDefault,bytes.count,&bytes)==errSecSuccess else { diagnostic("CREDENTIAL", 1); emit("error","account_unavailable"); return }
                     let raw=Data(bytes).base64EncodedString()
                     nonce=raw
                     let req=ASAuthorizationAppleIDProvider().createRequest()
                     req.nonce=SHA256.hash(data:Data(raw.utf8)).map {String(format:"%02x",$0)}.joined()
                     let ctrl=ASAuthorizationController(authorizationRequests:[req])
                     ctrl.delegate=self; ctrl.presentationContextProvider=self
-                    controller=ctrl; ctrl.performRequests()
+                    authorizing=true; controller=ctrl; ctrl.performRequests()
                 } else {
-                    guard var view=window?.rootViewController else { emit("error","account_unavailable"); return }
+                    guard GIDSignIn.sharedInstance.configuration != nil else { diagnostic("CONFIG", 2); emit("error","account_unavailable"); return }
+                    guard var view=window?.rootViewController else { diagnostic("PRESENTER", 2); emit("error","account_unavailable"); return }
                     while let shown=view.presentedViewController { view=shown }
+                    authorizing=true
+                    defer { authorizing=false }
                     let result=try await GIDSignIn.sharedInstance.signIn(withPresenting:view)
-                    guard let token=result.user.idToken?.tokenString else { emit("error","account_unavailable"); return }
+                    guard let token=result.user.idToken?.tokenString else { diagnostic("CREDENTIAL", 4); emit("error","account_unavailable"); return }
                     try await finish(GoogleAuthProvider.credential(withIDToken:token,accessToken:result.user.accessToken.tokenString))
                 }
             }
-        } catch { failure(error) }
+        } catch { failure(error, guest: name == "guest") }
     }
     func presentationAnchor(for controller:ASAuthorizationController) -> ASPresentationAnchor { window ?? UIWindow() }
     func authorizationController(controller:ASAuthorizationController,didCompleteWithAuthorization authorization:ASAuthorization) {
-        guard let c=authorization.credential as? ASAuthorizationAppleIDCredential, let n=nonce,
-              let token=c.identityToken.flatMap({String(data:$0,encoding:.utf8)}) else { emit("error","account_unavailable"); return }
+        guard self.controller === controller else { return }
+        let raw = nonce
         nonce=nil; self.controller=nil
+        guard let c=authorization.credential as? ASAuthorizationAppleIDCredential, let n=raw,
+              let token=c.identityToken.flatMap({String(data:$0,encoding:.utf8)}) else { authorizing=false; diagnostic("CREDENTIAL", 2); emit("error","account_unavailable"); return }
         let code=c.authorizationCode.flatMap {String(data:$0,encoding:.utf8)}
-        if deleting && code==nil { emit("error","account_unavailable"); return }
-        Task { do {try await finish(OAuthProvider.appleCredential(withIDToken:token,rawNonce:n,fullName:nil),code:code)} catch {failure(error)} }
+        if deleting && code==nil { authorizing=false; diagnostic("CREDENTIAL", 3); emit("error","account_unavailable"); return }
+        Task {
+            defer { authorizing=false }
+            do {try await finish(OAuthProvider.appleCredential(withIDToken:token,rawNonce:n,fullName:nil),code:code)} catch {failure(error)}
+        }
     }
     func authorizationController(controller:ASAuthorizationController,didCompleteWithError error:Error) {
-        nonce=nil; self.controller=nil
-        emit("error",(error as NSError).code == ASAuthorizationError.canceled.rawValue ? "account_cancelled" : "account_unavailable")
+        guard self.controller === controller else { return }
+        nonce=nil; self.controller=nil; authorizing=false
+        failure(error)
     }
 }
 @_cdecl("vw_account_info") func accountInfo(_ key:UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {

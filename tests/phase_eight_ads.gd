@@ -42,6 +42,18 @@ func finish(p: ProfileStore, placement: CommercialPlacements, seconds: float = 2
 	return r.run_id
 
 func _run() -> void:
+	for base: int in [1,2,3,4,9]:
+		check(RULES.bonus(base,"iOS")==4 and RULES.bonus(base,"Android")==mini(base,4),"new iOS reward amount at base "+str(base))
+	check(RULES.bonus(0,"iOS")==0,"a zero-payout run remains ineligible")
+	var ios := RewardedAdService.new()
+	ios.provider = IOSAdsProvider.new()
+	ios.permitted = true
+	for code: int in [1,2,5,0,3,-3]:
+		ios.state = RewardedAdService.State.LOADING
+		ios._load_failed(ios.token,code)
+		var expected := "ad_no_fill" if code==1 else ("ad_network_unavailable" if code in [2,5] else "ad_unavailable")
+		check(ios.offer_status()==expected,"iOS error "+str(code)+" has its own load outcome")
+	ios.free()
 	var folder := OS.get_temp_dir().path_join("volleywake-commercial-"+str(Time.get_ticks_usec()))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var file := folder.path_join("profile.json")
@@ -116,7 +128,10 @@ func _run() -> void:
 	ads.surface(&"store",true)
 	check(units.reserved == 0 and not units.banner_requested,"remove_ads reclaims entire space and cancels objects")
 	ads.surface(&"result",true)
-	finish(p,units)
+	var voluntary := finish(p,units)
+	ads.result(voluntary)
+	fake.loaded.emit(ads.token)
+	check(ads.ready_for(voluntary) and not units.banner_requested,"Remove Ads retains a voluntary rewarded offer at an eligible result")
 	check(p.data.interstitial_count == 9 and fake.shows.size() == 1,"remove_ads suspends automatic frequency")
 	ads.set_payment_open(true)
 	ads.surface(&"menu",false)

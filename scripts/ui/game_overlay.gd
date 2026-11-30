@@ -192,7 +192,10 @@ func _account_section(y: int) -> int:
 		UIKit.label(card,tr("last_sync")%previous,Rect2(56,y,832,64),Ink.BODY,30,Ink.MUTED)
 		y += 77
 	if account and account.status in ["account_unavailable","account_cancelled","account_conflict","signout_first","save_error","backup_delete_retry","settle_before_switch","wallet_check_failed","link_guest_wallet"]:
-		UIKit.label(card,tr(account.status),Rect2(56,y,832,115),Ink.BODY,31,Ink.GOLD,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var feedback := tr(account.status)
+		if account.status in ["account_unavailable","account_conflict","account_cancelled"] and not account.auth_diagnostic.is_empty():
+			feedback += " · " + account.auth_diagnostic
+		UIKit.label(card,feedback,Rect2(56,y,832,115),Ink.BODY,31,Ink.GOLD,HORIZONTAL_ALIGNMENT_LEFT,true)
 		y += 122
 	if account and account.confirm in ["clear_device","sign_out","delete_account","switch","merge"]:
 		var explanation := "explain_"+account.confirm
@@ -219,7 +222,7 @@ func _account_section(y: int) -> int:
 		y += 108
 	if not connected: actions.append(&"clear_device")
 	for action: StringName in actions:
-		_button(action,y,action==&"sync_now").disabled = account != null and account.busy
+		_button(action,y,action==&"sync_now").disabled = account != null and account.busy and not account.waits_for_backup(String(action))
 		y += 130
 	return y
 

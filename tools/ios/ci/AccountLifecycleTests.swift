@@ -3,7 +3,7 @@
 import XCTest
 
 @MainActor final class AccountLifecycleTests: XCTestCase {
-    private func connect() async throws -> (FirebaseAuth.Auth, Account) {
+    private func connect(waitForIdentity: Bool = true) async throws -> (FirebaseAuth.Auth, Account) {
         if FirebaseApp.app() == nil {
             let options = FirebaseOptions(googleAppID:"1:123456789:ios:1234567890abcdef", gcmSenderID:"123456789")
             options.apiKey = "emulator-only"
@@ -13,6 +13,7 @@ import XCTest
         }
         let auth = Auth.auth()
         auth.useEmulator(withHost:"127.0.0.1",port:9195)
+        if !waitForIdentity { return (auth, Account.shared) }
         // Firebase loads its Keychain session asynchronously at process startup.
         let initial = expectation(description:"Firebase initial auth state")
         var waiting = true
@@ -32,9 +33,13 @@ import XCTest
     }
     func testLinkAndCollision() async throws {
         let (auth, bridge) = try await connect()
-        await bridge.action("guest")
+        async let checkoutGuest: Void = bridge.action("guest")
+        async let backupGuest: Void = bridge.action("guest")
+        _ = await (checkoutGuest, backupGuest)
         let guest = try XCTUnwrap(auth.currentUser)
         XCTAssertTrue(guest.isAnonymous)
+        await bridge.action("guest")
+        XCTAssertEqual(auth.currentUser?.uid, guest.uid)
         let sub = UUID().uuidString
         for provider in ["apple","google"] {
             bridge.expectedUID = guest.uid
@@ -63,7 +68,9 @@ import XCTest
         UserDefaults.standard.set(guest.uid,forKey:"VolleyTestExpectedUID")
     }
     func testPersistedSessionAndSignOut() async throws {
-        let (auth, bridge) = try await connect()
+        let (auth, bridge) = try await connect(waitForIdentity: false)
+        // Checkout may ask for a guest before Firebase has restored the Keychain.
+        await bridge.action("guest")
         let previous = try XCTUnwrap(UserDefaults.standard.string(forKey:"VolleyTestExpectedUID"))
         let restored = try XCTUnwrap(auth.currentUser)
         XCTAssertEqual(restored.uid,previous)

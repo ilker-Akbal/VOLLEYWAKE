@@ -38,5 +38,6 @@ func eligible(data: Dictionary, run_id: String, now: int) -> bool:
 		if age < window_seconds: count += 1
 	return count < window_limit
 
-func bonus(base: int) -> int:
+func bonus(base: int, platform: String = OS.get_name()) -> int:
+	if platform == "iOS" and base > 0: return MetaCatalog.RULES.future_bonus_cap
 	return clampi(base, 0, MetaCatalog.RULES.future_bonus_cap)
