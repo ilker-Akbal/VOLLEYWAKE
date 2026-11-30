@@ -67,6 +67,19 @@ jobs:
                   return status, parsed if isinstance(parsed, dict) else {}
               except urllib.error.HTTPError as error:
                   status = error.code
+                  if url == 'https://volleywake-store.ilkerakbal2.workers.dev/v1/store':
+                      content_type = error.headers.get('Content-Type', '').split(';')[0].lower()
+                      summary['worker_content_type'] = content_type if content_type in ('application/json', 'text/html', 'text/plain') else 'other'
+                      summary['worker_cf_challenge'] = error.headers.get('cf-mitigated') == 'challenge'
+                      raw_error = error.read(16384).decode('utf-8', errors='replace')
+                      edge_code = re.search(r'error code:\s*(\d{4})', raw_error, re.I)
+                      summary['worker_edge_code'] = edge_code.group(1) if edge_code else None
+                      try:
+                          body_error = json.loads(raw_error).get('error')
+                      except (ValueError, AttributeError):
+                          body_error = None
+                      known = {'authentication-required', 'invalid-token', 'unknown-signing-key', 'identity-keys-unavailable', 'temporarily-unavailable', 'account-deleted', 'reauthenticate', 'json-required', 'invalid-environment'}
+                      summary['worker_error'] = body_error if isinstance(body_error, str) and body_error in known else None
                   error.close()
                   return status, {}
 
