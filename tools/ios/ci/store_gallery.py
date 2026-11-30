@@ -1,13 +1,11 @@
 """Capture the actual game at the native pixel size of each App Store display family."""
 import json
-import os
 import plistlib
 import struct
 import subprocess
 import time
 from pathlib import Path
 
-DEV = "/Applications/Xcode_26.2.app/Contents/Developer"
 MODELS = {
     "iphone": ("iPhone 17 Pro", "iPhone 16 Pro"),
     "iphone-large": ("iPhone 17 Pro Max", "iPhone 16 Pro Max"),
@@ -17,8 +15,14 @@ SIZES = {"iphone": {(1206, 2622)}, "iphone-large": {(1320, 2868)}, "ipad": {(206
 
 
 def sim(*args, timeout=35):
-    return subprocess.check_output(["xcrun", "simctl", *map(str, args)], env=dict(os.environ, DEVELOPER_DIR=DEV),
-                                   text=True, timeout=timeout).strip()
+    # Use the runner's selected CoreSimulator tool, as in the verified XCTest host.
+    # Long-running system services must not inherit a captured stdout pipe.
+    command = ["xcrun", "simctl", *map(str, args)]
+    print("simctl", args[0], flush=True)
+    if args[0] in ("list", "get_app_container"):
+        return subprocess.check_output(command, text=True, timeout=timeout).strip()
+    subprocess.run(command, check=True, timeout=timeout)
+    return ""
 
 
 def instrument_test_ads(shared):
@@ -45,6 +49,11 @@ def instrument_test_ads(shared):
         if source.count(anchor) != 1:
             raise ValueError("Ad SDK bridge changed at " + anchor)
         source = source.replace(anchor, anchor + "\n    " + probe)
+    switch = 'return [setting(@"VolleyAdsEnabled") boolValue];'
+    if source.count(switch) != 1:
+        raise ValueError("Simulator ad switch not found")
+    source = source.replace(switch, 'return [setting(@"VolleyAdsEnabled") boolValue] && '
+                            '![NSProcessInfo.processInfo.arguments containsObject:@"--volley-gallery"];')
     bridge.write_text(source)
 
 
@@ -52,8 +61,7 @@ def observe_test_ads(uid, original, bundle, dest):
     info = plistlib.loads((original / "Info.plist").read_bytes())
     if not info["VolleyAdsEnabled"] or info["VolleyUsesTracking"] or "3940256099942544" not in info["GADApplicationIdentifier"]:
         raise ValueError("Expected official demo ads with tracking disabled")
-    sim("install", uid, original)
-    sim("launch", uid, bundle)
+    sim("launch", uid, bundle, timeout=75)
     temporary = Path(sim("get_app_container", uid, bundle, "data")) / "tmp"
     report = {"sdk_started": False}
     until = time.monotonic() + 32
@@ -72,17 +80,10 @@ def observe_test_ads(uid, original, bundle, dest):
 def capture_gallery(folder, bundle, evidence):
     if bundle != "com.gerigonder.arcade.verification":
         raise ValueError("Gallery requires the isolated Simulator application")
-    original, = (folder / "DerivedData/Build/Products/Debug-iphonesimulator").glob("*.app")
-    app = folder / "gallery-host" / original.name
-    app.parent.mkdir()
-    subprocess.run(["ditto", original, app], check=True, timeout=55)
-    info_path = app / "Info.plist"
-    info = plistlib.loads(info_path.read_bytes())
+    app, = (folder / "DerivedData/Build/Products/Debug-iphonesimulator").glob("*.app")
+    info = plistlib.loads((app / "Info.plist").read_bytes())
     if info["CFBundleIdentifier"] != bundle or sorted(info["UIDeviceFamily"]) != [1, 2]:
         raise ValueError("Unexpected Simulator bundle or device families")
-    info["VolleyAdsEnabled"] = False
-    info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
-    subprocess.run(["codesign", "--force", "--sign", "-", app], check=True, timeout=40)
     runtimes = json.loads(sim("list", "devices", "available", "-j"))["devices"]
     devices, = [items for key, items in runtimes.items() if key.endswith(".iOS-26-2")]
     dest = evidence / "store-gallery"
@@ -97,10 +98,11 @@ def capture_gallery(folder, bundle, evidence):
             sim("boot", uid)
         try:
             sim("bootstatus", uid, "-b", timeout=180)
+            print(f"Installing on {device['name']}", flush=True)
+            sim("install", uid, app, timeout=180)
             if family == "iphone":
-                observe_test_ads(uid, original, bundle, dest)
-            sim("install", uid, app)
-            sim("launch", uid, bundle)
+                observe_test_ads(uid, app, bundle, dest)
+            sim("launch", uid, bundle, "--", "--volley-gallery", timeout=75)
             data = Path(sim("get_app_container", uid, bundle, "data")) / "tmp/volley-gallery"
             data.mkdir(exist_ok=True)
             for locale in ["en", "tr"]:
@@ -128,8 +130,8 @@ def capture_gallery(folder, bundle, evidence):
                         raise ValueError(f"Unexpected native display for {filename}: {size}")
                     results.append(dict(file=filename, device=device["name"], runtime="iOS 26.2", locale=locale,
                                         page=scene, width=size[0], height=size[1]))
+                    (dest / "screens.json").write_text(json.dumps(results, indent=2))
                     print(f"Captured {device['name']} {value} {size}", flush=True)
         finally:
             sim("shutdown", uid, timeout=75)
-    (dest / "screens.json").write_text(json.dumps(results, indent=2))
     return results
