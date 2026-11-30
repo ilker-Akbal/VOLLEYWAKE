@@ -46,6 +46,8 @@ static UIViewController *presenter(void) {
 @property(nonatomic) BOOL stopped;
 @property(nonatomic) BOOL awaitingConsentForm;
 @property(nonatomic) BOOL presentingConsent;
+@property(nonatomic) BOOL awaitingTracking;
+@property(nonatomic) BOOL trackingAuthorized;
 @property(nonatomic) int64_t rt, it, bt;
 @property(nonatomic) int32_t reserved;
 @property(nonatomic,strong) GADRewardedAd *reward;
@@ -57,11 +59,56 @@ static UIViewController *presenter(void) {
 @implementation VWAds
 - (instancetype)init {
     if ((self = [super init])) {
+        self.rt = self.it = self.bt = -1;
+        [self updateAdPrivacy];
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(becameActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
     }
     return self;
 }
-- (void)becameActive:(NSNotification *)note { [self presentPendingConsent:0]; }
+- (void)updateAdPrivacy {
+    BOOL authorized = [setting(@"VolleyUsesTracking") boolValue] &&
+        ATTrackingManager.trackingAuthorizationStatus == ATTrackingManagerAuthorizationStatusAuthorized;
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    if (authorized) {
+        // Remove this publisher override. UMP still controls regional consent.
+        [defaults removeObjectForKey:@"gad_has_consent_for_cookies"];
+    } else {
+        // Use Google's limited ads path without local identifiers for ad measurement.
+        [defaults setInteger:0 forKey:@"gad_has_consent_for_cookies"];
+    }
+    BOOL revoked = self.trackingAuthorized && !authorized;
+    self.trackingAuthorized = authorized;
+    if (!revoked) return;
+
+    int64_t bannerToken = self.bt, rewardToken = self.rt, interToken = self.it;
+    [self dropBanner];
+    self.reward.fullScreenContentDelegate = nil;
+    self.inter.fullScreenContentDelegate = nil;
+    self.reward = nil;
+    self.inter = nil;
+    self.rt = self.it = -1;
+    if (bannerToken >= 0) [self emit:"banner" token:bannerToken value:0];
+    if (rewardToken >= 0) [self emit:"reward_failed" token:rewardToken value:-1];
+    if (interToken >= 0) [self emit:"inter_failed" token:interToken value:-1];
+}
+- (void)beginAdsAfterTrackingDecision {
+    if (self.stopped || !self.awaitingTracking) return;
+    if (ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusNotDetermined) {
+        self.awaitingTracking = NO;
+        [self initializeAds];
+        return;
+    }
+    if (!presenter()) return;
+    self.awaitingTracking = NO;
+    [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self initializeAds]; });
+    }];
+}
+- (void)becameActive:(NSNotification *)note {
+    [self updateAdPrivacy];
+    [self presentPendingConsent:0];
+    [self beginAdsAfterTrackingDecision];
+}
 - (void)presentPendingConsent:(int)attempt {
     if (self.stopped || !self.awaitingConsentForm || self.presentingConsent) return;
     UIViewController *view = presenter();
@@ -93,11 +140,9 @@ static UIViewController *presenter(void) {
 }
 - (GADRequest *)request {
     GADRequest *request = [GADRequest request];
-    if (![setting(@"VolleyUsesTracking") boolValue] || ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusAuthorized) {
-        GADExtras *extras = [[GADExtras alloc] init];
-        extras.additionalParameters = @{@"npa": @"1"};
-        [request registerAdNetworkExtras:extras];
-    }
+    GADExtras *extras = [[GADExtras alloc] init];
+    extras.additionalParameters = @{@"npa": @"1"};
+    [request registerAdNetworkExtras:extras];
     return request;
 }
 - (BOOL)canLoad { return self.ready && !self.stopped && UMPConsentInformation.sharedInstance.canRequestAds; }
@@ -106,17 +151,18 @@ static UIViewController *presenter(void) {
 }
 - (void)initializeAds {
     if (self.stopped || !UMPConsentInformation.sharedInstance.canRequestAds) { self.starting = NO; [self consented:nil]; return; }
+    [self updateAdPrivacy];
     GADMobileAds *sdk = GADMobileAds.sharedInstance;
-    BOOL personalized = [setting(@"VolleyUsesTracking") boolValue] &&
-        ATTrackingManager.trackingAuthorizationStatus == ATTrackingManagerAuthorizationStatusAuthorized;
+    [sdk disableMediationInitialization];
     [sdk.requestConfiguration setPublisherFirstPartyIDEnabled:NO];
-    sdk.requestConfiguration.publisherPrivacyPersonalizationState = personalized ? GADPublisherPrivacyPersonalizationStateDefault : GADPublisherPrivacyPersonalizationStateDisabled;
+    sdk.requestConfiguration.publisherPrivacyPersonalizationState = GADPublisherPrivacyPersonalizationStateDisabled;
     [sdk startWithCompletionHandler:^(GADInitializationStatus *status) {
         adDiagnostic("sdk_initialized", 1);
         self.starting = NO; self.ready = YES; [self emit:"ready" token:0 value:0];
     }];
 }
 - (void)command:(NSString *)action token:(int64_t)t value:(int32_t)v {
+    [self updateAdPrivacy];
     UIViewController *view = presenter();
     UMPConsentInformation *info = UMPConsentInformation.sharedInstance;
     if ([action isEqual:@"stop"]) {
@@ -151,11 +197,12 @@ static UIViewController *presenter(void) {
         if (self.ready) { [self emit:"ready" token:0 value:0]; return; }
         if (self.starting) return;
         self.starting = YES;
-        if ([setting(@"VolleyUsesTracking") boolValue] && view && ATTrackingManager.trackingAuthorizationStatus == ATTrackingManagerAuthorizationStatusNotDetermined) {
-            [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
-                dispatch_async(dispatch_get_main_queue(), ^{ [self initializeAds]; });
-            }];
-        } else { [self initializeAds]; }
+        if ([setting(@"VolleyUsesTracking") boolValue]) {
+            self.awaitingTracking = YES;
+            [self beginAdsAfterTrackingDecision];
+        } else {
+            [self initializeAds];
+        }
         return;
     }
     if ([action isEqual:@"drop_banner"]) { [self dropBanner]; return; }
