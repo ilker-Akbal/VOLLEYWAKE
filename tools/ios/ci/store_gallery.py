@@ -9,10 +9,11 @@ from pathlib import Path
 
 DEV = "/Applications/Xcode_26.2.app/Contents/Developer"
 MODELS = {
-    "iphone": ("iPhone 17 Pro Max", "iPhone 16 Pro Max"),
+    "iphone": ("iPhone 17 Pro", "iPhone 16 Pro"),
+    "iphone-large": ("iPhone 17 Pro Max", "iPhone 16 Pro Max"),
     "ipad": ("iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)"),
 }
-SIZES = {"iphone": {(1320, 2868)}, "ipad": {(2064, 2752), (2048, 2732)}}
+SIZES = {"iphone": {(1206, 2622)}, "iphone-large": {(1320, 2868)}, "ipad": {(2064, 2752), (2048, 2732)}}
 
 
 def sim(*args, timeout=35):
